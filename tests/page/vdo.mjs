@@ -14,14 +14,17 @@ test.describe('vdo', () => {
   const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
   const stats = page => page.evaluate(() => film.stats), work = (page, w) => page.evaluate(w => vdo.run.put(s => ({ ...s, work: { ...s.work, ...w } })), w);
 
-  for (const [w, h] of [[90, 130], [140, 80]]) for (const inside of [false, true]) test(`no cut: ${inside ? 'inside a scene and a door no picture jumps' : 'each door begins at the home of its scene and ends in the state that the others share'}, ${w} x ${h}`, async ({ browser }) => {
-    test.setTimeout(60000); const { page, end } = await open(browser); const r = await page.evaluate(([w, h, inside]) => {
+  // the settings at which the seams are looked at, in three parts: a machine without a graphics chip takes long for each
+  const LOOKS = { 'as it starts, and few': [{}, { density: .1 }], 'many and large, and small': [{ density: .93, size: 1 }, { size: 0 }], 'with sound': [{ ears: { bass: 1, high: 1 } }, { size: .8, ears: { bass: .6, high: .3 } }] };
+  for (const [w, h] of [[72, 104], [112, 64]]) for (const inside of [...Object.keys(LOOKS), null]) test(`no cut: ${inside === null ? 'inside a scene and a door no picture jumps' : `each door begins at the home of its scene and ends in the state that the others share, ${inside}`}, ${w} x ${h}`, async ({ browser }) => {
+    test.setTimeout(60000); const { page, end } = await open(browser); const r = await page.evaluate(([w, h, looks]) => {
+      const inside = !looks;
       film.stop(); const t = film.parts.themeOf(vdo.run.s.work), COLS = 16;
       /** Draws a list of pictures side by side and reads them once. Gives the pixels of picture n. */
       const sheet = list => { const d = film.sheet(w, h, COLS, list.map(([scene, kind, door, u, v, more]) => [{ kind, door, beats: 8, visit: { scene, inks: [0, 1, 2], v } }, u, more])), W = w * COLS; return n => { const o = new Uint8ClampedArray(w * h * 4), X = n % COLS * w, Y = Math.floor(n / COLS) * h; for (let y = 0; y < h; y++) o.set(d.subarray(((Y + y) * W + X) * 4, ((Y + y) * W + X + w) * 4), y * w * 4); return o; }; };
       /** The share of the pixels that are another colour. */ const other = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (w * h); }; const bad = [], states = new Map(); let top = 0, seams = 0, most = 0;
       const see = (what, a, b) => { const d = other(a, b); seams++; top = Math.max(top, d); if (d > .004) bad.push(`${what}: ${(d * 100).toFixed(1)} %`); };
-      if (!inside) for (const more of [{}, { density: .1 }, { density: .93, size: 1 }, { size: 0 }, { ears: { bass: 1, high: 1 } }, { size: .8, ears: { bass: .6, high: .3 } }]) for (const v of [[.1, .2, .1, .4], [.45, .6, .4, .9], [.8, .1, .6, .2], [.95, .9, .9, .6]]) {
+      if (!inside) for (const more of looks) for (const v of [[.1, .2, .1, .4], [.45, .6, .4, .9], [.8, .1, .6, .2], [.95, .9, .9, .6]]) {
         const k = JSON.stringify(more), list = [], then = []; t.scenes.forEach((s, i) => {
           const home = list.push([i, 'loop', undefined, 0, v, more]) - 1, end = list.push([i, 'loop', undefined, 1, v, more]) - 1; then.push(at => see(`${s.id}: the loop, ${k}`, at(home), at(end)));
           for (const d of Object.keys(s.doors)) { const a = list.push([i, 'out', d, 0, v, more]) - 1, z = list.push([i, 'out', d, 1, v, more]) - 1; then.push(at => { see(`${s.id} ${d}: at home, ${k} ${v}`, at(home), at(a)); const q = at(z), key = d + k, was = states.get(key); if (was) see(`${s.id} ${d}: the state, ${k} ${v}`, was, q); else states.set(key, q); }); }
@@ -31,7 +34,7 @@ test.describe('vdo', () => {
       const areas = a => { const o = []; for (let y = 0; y + 5 <= h; y += 5) for (let x = 0; x + 5 <= w; x += 5) { let n = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const q = ((y + j) * w + x + i) * 4; n += a[q] + a[q + 1] + a[q + 2]; } o.push(n / 19125); } return o; };
       if (inside) t.scenes.forEach((s, i) => { for (const [kind, d, beats] of [['loop', undefined, s.beats], ...Object.keys(s.doors).map(d => ['out', d, 4])]) { const n = Math.round(beats * 60 / 160 * 30), at = sheet(Array.from({ length: n + 1 }, (_, k) => [i, kind, d, k / n, [.1, .6, .3, .8], {}])); let was = null; for (let k = 0; k <= n; k++) { const v = areas(at(k)); if (was) { const x = v.reduce((n, a, i) => n + Math.abs(a - was[i]), 0) / v.length; most = Math.max(most, x); if (x > .2) bad.push(`${s.id} ${d ?? 'loop'}: ${(x * 100).toFixed(0)} % in one picture at ${(k / n).toFixed(2)}`); } was = v; } } });
       return { bad, top, seams, most };
-    }, [w, h, inside]); console.log(inside ? `inside a scene an area changes by at most ${(r.most * 100).toFixed(0)} % in the mean from one picture to the next` : `${r.seams} seams: at most ${(r.top * 100).toFixed(2)} % of the pixels differ`); expect(inside ? r.most : r.seams, 'it has looked').toBeGreaterThan(.01); expect(r.bad.slice(0, 30)).toEqual([]); await end();
+    }, [w, h, LOOKS[inside] ?? null]); console.log(inside === null ? `inside a scene an area changes by at most ${(r.most * 100).toFixed(0)} % in the mean from one picture to the next` : `${r.seams} seams: at most ${(r.top * 100).toFixed(2)} % of the pixels differ`); if (inside === null) expect(r.most, 'it has looked').toBeGreaterThan(.01); else expect(r.seams, 'it has looked at each').toBe(1030); expect(r.bad.slice(0, 30)).toEqual([]); await end();
   });
 
   test('a full screen of one colour is a moment, not a pause', async ({ browser }) => {
