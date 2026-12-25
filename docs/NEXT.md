@@ -7,5 +7,5 @@ Notes: written for a reader who knows nothing of what came before.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
 Works: Swiss, Phosphor, Brutalist, Liquid evolve with no cut, with all effects and grounds; sound; export; Undo after Next.
 Not seen: a real phone, Safari, Firefox, AAC, a real microphone.
-Open: `backlog/10-pixel.md`; more palettes for Brutalist and Liquid; the tests of four themes take long on a machine with two cores.
-Traps: a sound that moves the whole picture must swell slowly, else each beat is a jump (the export test finds it). a state must be the same picture for each scene, also when a scene has more parts than places. every file of `src/` is loaded in a worker too. `docs/words.md` is made by `node tools/words.mjs`.
+Open: `backlog/10-pixel.md` (the theme Pixel is built, not in the list, with what still blocks it); the Swiss flash test in `tests/page/effects.mjs` (scene `dots`, other grounds, a beat) finds 2.5 in a second; more palettes for Brutalist and Liquid; the tests of four themes take long on a machine with two cores.
+Traps: with no `VERIFY_CHROMIUM` every page test fails at once, also in the Stop hook. a sound that moves the whole picture must swell slowly, else each beat is a jump (the export test finds it). a state must be the same picture for each scene, also when a scene has more parts than places. every file of `src/` is loaded in a worker too. `docs/words.md` is made by `node tools/words.mjs`.

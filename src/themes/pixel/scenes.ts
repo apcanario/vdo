@@ -32,7 +32,7 @@ const Weave = make({
     const piece = (nr: number) => once(['cloth', X, c.v, nr].join(), () => { let best = new Uint8Array(0), worth = -1; for (let q = 0; q < 4; q++) {
       const a = new Uint8Array(X * PIECE), rule = RULES1[floor(luck(c, nr, q, 1) * RULES1.length)], every = 3 + floor(luck(c, nr, q, 2) * 9); for (let x = 0; x < h; x++) if (x % every === 0) a[h + x] = a[h - 1 - x] = 1; let least = X; for (let y = 1; y < PIECE; y++) { let on = 0; for (let x = 0; x < X; x++) { const l = (i: number) => a[(y - 1) * X + (x + i + X) % X]; on += a[y * X + x] = rule >> (l(-1) * 4 + l(0) * 2 + l(1)) & 1; } if (y > 3) least = min(least, on, X - on); } if (least > worth) { worth = least; best = a; }
     } return best; });
-    const up = floor(L * 2.5), o = new Uint8Array(g.x * g.y); for (let y = 0; y < g.y; y++) { const r = floor(y / big) + up, nr = floor(r / PIECE), a = piece(nr), row = r - nr * PIECE, band = floor(luck(c, nr, 5) * 24), wide = 2 + floor(luck(c, nr, 6) * 9), hot = row >= band && row < band + wide; for (let x = 0; x < g.x; x++) o[y * g.x + x] = a[row * X + floor((x + off) / big)] ? hot ? 2 : 1 : 0; } return swell(o, g, bass);
+    const up = floor(L * 2), o = new Uint8Array(g.x * g.y); for (let y = 0; y < g.y; y++) { const r = floor(y / big) + up, nr = floor(r / PIECE), a = piece(nr), row = r - nr * PIECE, band = floor(luck(c, nr, 5) * 24), wide = 2 + floor(luck(c, nr, 6) * 9), hot = row >= band && row < band + wide; for (let x = 0; x < g.x; x++) o[y * g.x + x] = a[row * X + floor((x + off) / big)] ? hot ? 2 : 1 : 0; } return swell(o, g, bass);
   },
 });
 
@@ -40,12 +40,12 @@ const Weave = make({
 const Maze = make({
   id: 'maze', name: 'Maze', beats: 8, states: ['one', 'dots', 'lines'],
   at({ k, n, c, g, bass, L }) {
-    const T = 2 * max(3, round(g.n / 11 * scale(c))), thick = T * (.17 + .12 * bass + .08 * tide(L, 83)) + .4, o = new Uint8Array(g.x * g.y), X = Math.ceil(g.x / T / 2) + 1, Y = Math.ceil(g.y / T / 2) + 1, { i: nr, k: going } = station(L, 34, 17), t = k / n, mx = floor(L * .7), my = floor(L * .45), bx = floor(mx / T), by = floor(my / T), rx = mx - bx * T, ry = my - by * T; // the whole maze goes by, slowly
+    const T = 2 * max(3, round(g.n / 11 * scale(c))), thin = T * (.17 + .08 * tide(L, 83)) + .4, o = new Uint8Array(g.x * g.y), X = Math.ceil(g.x / T / 2) + 1, Y = Math.ceil(g.y / T / 2) + 1, { i: nr, k: going } = station(L, 34, 17), t = k / n, mx = floor(L * .7), my = floor(L * .45), bx = floor(mx / T), by = floor(my / T), rx = mx - bx * T, ry = my - by * T; // the whole maze goes by, slowly
     /** Which way the wall of a tile runs in the plan of that number. */ const plan = (q: number, i: number, j: number) => { const kind = q === 0 ? 0 : floor(luck(c, q, 90) * 5); const own = luck(c, i, j, q); return kind && kind < 4 ? (kind === 1 ? j : kind === 2 ? i + j : floor(i / 2) + floor(j / 2)) + +(own < .13) & 1 : +(own < (kind ? .85 : .5)); };
     for (let t1 = -Y; t1 <= Y; t1++) for (let t0 = -X; t0 <= X; t0++) {
       const i = t0 + bx, j = t1 + by, a = plan(nr, i, j), b = plan(nr + 1, i, j), I = t0 - rx / T, J = t1 - ry / T, way = nr & 1 ? clamp((I + X) / (2 * X)) : min(1, hypot(I + .5, J + .5) / hypot(X, Y)), over = clamp(going * 5 - way * 4), late = clamp(((nr & 1 ? I + J : I - J) + X + Y) / (2 * X + 2 * Y)), own = luck(c, i, j, 4) < .3 + .5 * energy(L) ? clamp((t * 1.12 - late) * 9) : 0;
       // to the next plan by a quarter turn; and in each loop half a turn, in a narrow wave
-      const w = (1 + 2 * a + (a === b ? 0 : 2 * round(over * 4) / 4) + 4 * round(own * 6) / 6) * Math.PI / 4, red = luck(c, i, j, 7) < .14, C = cos(w), S = sin(w);
+      const w = (1 + 2 * a + (a === b ? 0 : 2 * round(over * 4) / 4) + 4 * round(own * 6) / 6) * Math.PI / 4, red = luck(c, i, j, 7) < .14, thick = thin + (luck(c, i, j, 12) < .22 ? .2 * bass * T : 0), /* bass: some of the walls swell, never all */ C = cos(w), S = sin(w);
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const px = g.x / 2 + t0 * T + x - rx, py = g.y / 2 + t1 * T + y - ry; if (px < 0 || py < 0 || px >= g.x || py >= g.y) continue; const u = x + .5 - T / 2, v = y + .5 - T / 2; if (abs(u * S - v * C) < thick) o[py * g.x + px] = red ? 2 : 1; }
     } return o;
   },
@@ -70,13 +70,13 @@ const Life = make({
   at({ k, n, c, g, bass, L, since }) {
     const big = max(Math.ceil(g.n / 26), c.size > .75 ? 3 : 2), X = 2 * max(7, Math.ceil(g.x / big / 2)), Y = 2 * max(7, Math.ceil(g.y / big / 2)), far = floor((n + 1) / 8), t = k <= n / 2 ? k : n - k, age = k ? since : L;
     // what it begins with: a figure about one line, and over minutes one cell after the other comes or goes
-    const first = new Uint8Array(X * Y), r = round(X * .4), high = round(Y * .36), axis = c.v[2] < .5; for (let y = -high; y < high; y++) for (let x = 0; x < r; x++) { const p = luck(c, x, y), on = (p + age * (.4 + luck(c, x, y, 8)) / 130) % 1 < .22 + .24 * tide(age, 113) + (hypot(x / r, y / high) < .45 ? .22 : 0); if (on) for (const q of axis ? [x, -1 - x] : [x, x - r]) first[(Y / 2 + y) * X + X / 2 + q] = 1; }
+    const first = new Uint8Array(X * Y), r = round(X * .4), high = round(Y * .36); for (let y = -high; y < high; y++) for (let x = 0; x < r; x++) { const p = luck(c, x, y), on = (p + age * (.4 + luck(c, x, y, 8)) / 110) % 1 < .22 + .24 * tide(age, 113) + (hypot(x / r, y / high) < .45 ? .22 : 0); if (on) for (const q of [x, -1 - x]) first[(Y / 2 + y) * X + X / 2 + q] = 1; }
     const rows = once(['life', X, Y, c.v, age, k ? c.round : -1].join(), () => { if (!k) return [first, first]; const hot = .3 + .4 * chance(seedOf(c), c.round, 78);  const grow = (nr: number) => { const [born, stay] = RULES[nr % RULES.length], all = [first]; for (let i = 0; i < far; i++) { const a = all[i], o = new Uint8Array(X * Y); for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { let s = 0; for (let j = max(0, y - 1); j <= min(Y - 1, y + 1); j++) for (let h = max(0, x - 1); h <= min(X - 1, x + 1); h++) if ((j !== y || h !== x) && a[j * X + h]) s++; o[y * X + x] = a[y * X + x] ? +stay.includes(s) : born.includes(s) ? (abs(y - Y * hot) < 3 && abs(x + .5 - X / 2) < X * .3 ? 2 : 1) : 0; } all.push(o); } return all; };
       // a rule that leaves almost nothing gives its place to the next one
       let all = [first]; for (let q = 0; q < RULES.length; q++) { all = grow(floor(chance(seedOf(c), c.round, 77) * RULES.length) + q); if (all.every(a => { const on = a.reduce((s, v) => s + +(v > 0), 0) / X / Y; return on > .1 && on < .5; })) break; } return all; });
-    const a = rows[min(far, t >> 2)], next = rows[min(far, (t + 1) >> 2)], o = new Uint8Array(g.x * g.y), ox = floor((X * big - g.x) / 2), oy = floor((Y * big - g.y) / 2);
-    // one round of births and deaths stands for a beat, and comes in two steps: every other cell first
-    for (let y = 0; y < g.y; y++) for (let x = 0; x < g.x; x++) { const i = floor((x + ox) / big), j = floor((y + oy) / big); o[y * g.x + x] = ((i ^ j) & 1 ? next : a)[j * X + i]; } return swell(o, g, bass);
+    const a = rows[min(far, t >> 2)], next = rows[min(far, (t + 1) >> 2)], inner = X / 5, o = new Uint8Array(g.x * g.y), ox = floor((X * big - g.x) / 2), oy = floor((Y * big - g.y) / 2);
+    // one round of births and deaths stands for a beat, and comes in two steps: about the axis first
+    for (let y = 0; y < g.y; y++) for (let x = 0; x < g.x; x++) { const i = floor((x + ox) / big), j = floor((y + oy) / big); o[y * g.x + x] = (abs(i + .5 - X / 2) < inner ? next : a)[j * X + i]; } return swell(o, g, bass);
   },
 });
 
@@ -90,7 +90,7 @@ const Sort = make({
     const i = round((rows.length - 1) * (1 - min(k, n - k) / half)), { a, moved } = rows[i], split = .5 + .16 * wave(L, 61), high = (v: number) => { const x = (v + .5) / m; return mix(order(nr, x), order(nr + 1, x), going); };
     return paint(c, g, (x, y) => {
       // from below, and from above in the other order; between them the ground
-      const v = a[min(m - 1, floor(x / wide))], h = high(v), hot = moved.has(v) && i < rows.length - 1 && v % 3 === 0, low = g.y * split * (.16 + .82 * h) * (1 + .1 * bass), top = g.y - g.y * (1 - split) * (.16 + .82 * (1 - high(m - 1 - v))) * (1 + .1 * bass); if (y < low) return hot ? 2 : y > low - 2 ? 1 : .15 + .85 * h * (y / low); if (y >= top) return hot ? 1 : y < top + 2 ? 1 : .1 + .55 * (1 - (y - top) / (g.y - top)); return 0;
+      const v = a[min(m - 1, floor(x / wide))], h = high(v), hot = moved.has(v) && i < rows.length - 1 && v % 3 === 0, low = g.y * split * (.16 + .82 * h) * (1 + .1 * bass), top = g.y - g.y * (1 - split) * (.16 + .82 * (1 - high(m - 1 - v))) * (1 + .1 * bass); if (y < low) return hot && y > low - 4 ? 2 : y > low - 2 ? 1 : .15 + .85 * h * (y / low); if (y >= top) return hot ? 1 : y < top + 2 ? 1 : .1 + .55 * (1 - (y - top) / (g.y - top)); return 0;
     });
   },
 });
