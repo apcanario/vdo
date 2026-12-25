@@ -1,30 +1,34 @@
-// The shader of the theme: one field for the whole picture. Drops melt together in it, a current moves it, and its height is seen as a body, as
-// bands or as lines. All scenes are this one field with other numbers (`field.ts`), so each can flow into each.
-export const DROPS = 24;
-/** vec4: 9 for the picture, one for each drop, and the colour of four drops in each of the last ones. */
-export const SIZE = 9 + DROPS + DROPS / 4;
-/** 0: how many drops, the surface of the pool below and of the one above, how thick the skin of a pool is  1: the current: how strong, how fine, where in its round, a fine shiver
- *  2: bands: how many, where, wide inside, wide outside  3: bands along a line: how much, its direction and place  4: soft edge, colour by depth, colour by band, gloss (more than 1: metal)
- *  5: a wave from the middle: where, how high; colour by height in the picture, colour that begins again at each band  6, 7, 8: the form, the accent, the light on it. The first number after 8: a fold goes from the ground to the accent and then to the form, or the other way */
+// The shader of the theme: ink on water, seen from above, in flat colours. What has happened to the water is a list of acts: a drop fell and pushed
+// all that was there aside, a comb was drawn through it, an eddy turned it. Each of these has an exact way back, so a point of the picture asks,
+// from the last act to the first, where it came from, until it knows in which ink it lies. No simulation, no grid; the area of an ink never changes.
+export const ACTS = 34, HILLS = 4, HEAD = 6;
+/** vec4: 6 for the picture, one for each hill, two for each act. */
+export const SIZE = HEAD + HILLS + ACTS * 2;
+/** 0: how many acts, how many hills; a wave from the middle: where, how high  1: the current: how strong, how fine, where in its round, a fine shiver
+ *  2: lines of height: how many, where, wide inside of a hill and outside  3: lines on the water in place of hills: how much, direction, place  4, 5: form, accent
+ *  A hill: middle, 1 / its size, its colour. An act: x, y, a, kind; b, c, d, tone.
+ *  kind 0, a drop: middle, radius; tone 0 clear water, 1 ink, 2 the other ink.  1, a comb: direction, place; how far apart its teeth are, how sharp (from 1.5 on), how far they are drawn, 1: every other tooth goes the other way
+ *  2, an eddy: middle, radius of its ring; 0, how wide, how far it has turned */
 export const SHADER = /* glsl */`
 const float TAU=6.2831853;
-vec3 blend(vec3 a,vec3 b,float t){return sqrt(mix(a*a,b*b,t));}
+float wide(float x){return length(vec2(dFdx(x),dFdy(x)))+1e-6;}
 float cover(float s,float w,float m){return clamp((mix(-m,1.+m,w)-s)/(2.*m)+.5,0.,1.);}
+// One act, on the way back. Inside of a drop the way goes on as in a mirror, so an edge knows how steep it is. Squares in place of lengths: this runs for each act and each point.
+void act(vec4 A,vec4 B,inout vec2 p,inout vec3 col,inout float left){
+  if(A.w<.5){vec2 e=p-A.xy;float d=dot(e,e)+1e-7,r=A.z*A.z,k=left*clamp(.5-(d-r)/(fwidth(d)*.8+1e-7),0.,1.);left-=k;col+=k*(B.w<.5?ground:B.w<1.5?L[4].rgb:L[5].rgb);p=A.xy+e*sqrt(abs(1.-r/d));}
+  else if(A.w<1.5){float t=cos(TAU*.5*(dot(p,vec2(-A.y,A.x))-A.z)/B.x);p-=A.xy*B.z*(B.w>.5&&t<0.?-1.:1.)*pow(abs(t)+1e-4,B.y);}
+  else{vec2 e=p-A.xy;float d=(length(e)-A.z)/B.y,w=-B.z/(1.+d*d),C=cos(w),S=sin(w);p=A.xy+vec2(e.x*C-e.y*S,e.x*S+e.y*C);}
+}
+float luck(float n){return fract(sin(n*12.9898)*43758.547);}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px,seat=p;vec4 a=L[0],c=L[1],b=L[2],l=L[3],k=L[4],r=L[5];
-  float R=length(p),wave=(R-r.x)*7.;p-=p/max(R,.05)*r.y*exp(-wave*wave)*wave;
-  float s=c.x,f=c.y;p+=s*vec2(sin(p.y*f+c.z),sin(p.x*f*1.13-c.z+1.7));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f-c.z+4.),sin(p.x*f+c.z*2.+.6));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f+c.z*2.+2.),sin(p.x*f-c.z+5.));
-  p+=c.w*vec2(sin(p.y*41.+c.z*9.),sin(p.x*37.-c.z*8.));
-  float v=1e-5,h=0.;vec2 g=vec2(0);int n=int(a.x);for(int i=0;i<n;i++){vec4 d=L[9+i];vec2 e=(p-d.xy)*d.zw;float o_=1./max(dot(e,e),4e-3),q=o_*o_;v+=q;g+=q*o_*e*d.zw*smoothstep(.02,.075,1./d.z)*step(0.,d.w);h+=q*L[${9 + DROPS}+i/4][i%4];}
-  float y=max(1.+(p.y-a.y)/a.w,.25),z=max(1.+(a.z-p.y)/a.w,.25);float y4=1./(y*y*y*y),z4=1./(z*z*z*z);v+=y4+z4;g.y+=(y4/y-z4/z)/a.w;h/=v;
-  float D=inversesqrt(sqrt(v)),wD=length(vec2(dFdx(D),dFdy(D))),in_=clamp(.5-(D-1.)/max(wD+k.x,1e-5),0.,1.);
-  float B=mix(D*b.x,dot(p,l.yz)+l.w,l.x)-b.y,m=length(vec2(dFdx(B),dFdy(B)))+1e-5+min(k.x*2.,.06),S=abs(fract(B)-.5)*2.,body=mix(cover(S,b.w,m),cover(S,b.z,m),in_);
-  // g/v is a quarter of the slope of D, as a share of D: with it the body gets a normal
-  float deep=1.-min(D,1.),H=sqrt(max(1e-4,1.-min(D*D,1.))),f_=fract(B),t=h+k.y*deep+k.z*(.5+.5*sin(TAU*.5*B))+r.z*seat.y;
-  if(k.w>0.){vec3 N=normalize(vec3(D*D*g/v/H*.15*in_,1.));float lit=dot(N,vec3(-.42,.62,.66));t+=k.w*max(0.,lit-.6)*.8+max(0.,k.w-1.)*(.5+.5*sin(N.y*5.5+N.x*2.5));
-    vec3 col=blend(L[6].rgb,L[7].rgb,clamp(t,0.,1.))*(1.-min(k.w,1.)*.62*smoothstep(.62,-.1,lit));col=mix(col,L[8].rgb,min(k.w,1.)*smoothstep(.95,.985,lit)*in_);o=vec4(blend(ground,col,body),1);return;}
-  vec3 col=blend(L[6].rgb,L[7].rgb,clamp(t,0.,1.));
-  // cloth: each fold comes out of the ground, goes through one paint to the other, and ends with a hard edge
-  if(r.w>0.){vec3 A=L[8].w>.5?L[7].rgb:L[6].rgb,Z=L[8].w>.5?L[6].rgb:L[7].rgb,q=f_<.45?blend(ground,A,smoothstep(0.,1.,f_/.45)):blend(A,Z,(f_-.45)/.55);q=blend(ground,q,clamp((1.-f_)/m,0.,1.));col=blend(col,blend(q,A,smoothstep(.3,.9,m)),r.w);}
-  o=vec4(blend(ground,col,body),1);
+  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px;vec4 a=L[0],c=L[1],b=L[2],l=L[3];
+  float R=length(p),wave=(R-a.z)*7.;p-=p/max(R,.05)*a.w*exp(-wave*wave)*wave;p+=c.w*vec2(sin(p.y*41.+c.z*9.),sin(p.x*37.-c.z*8.));
+  vec3 col=vec3(0);float left=1.;int n=int(a.x);
+  ${Array.from({ length: ACTS }, (_, k) => ACTS - 1 - k).map(i => `if(n>${i})act(L[${HEAD + HILLS + i * 2}],L[${HEAD + HILLS + i * 2 + 1}],p,col,left);`).join('')}
+  float s=c.x,f=c.y;if(s>0.){p+=s*vec2(sin(p.y*f+c.z),sin(p.x*f*1.13-c.z+1.7));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f-c.z+4.),sin(p.x*f+c.z*2.+.6));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f+c.z*2.+2.),sin(p.x*f-c.z+5.));}
+  float ink=0.,hue=0.;
+  if(l.x>.5){float x=dot(p,l.yz)+l.w,id=floor(x),m=wide(x)+1e-5,k=luck(id+.5);ink=cover(abs(fract(x)-.5)*2.,k>.62?b.w:b.z*(.5+k),m);hue=step(.8,luck(id+7.3));}
+  else if(a.y>.5){float v=1e-5,h=0.;for(int i=0;i<${HILLS};i++){vec4 d=L[${HEAD}+i];vec2 e=(p-d.xy)*d.z;float q=1./max(dot(e,e),4e-3);q*=q;v+=q;h+=q*d.w;}
+    float D=inversesqrt(sqrt(v)),in_=clamp(.5-(D-1.)/wide(D),0.,1.),x=D*b.x-b.y,m=wide(x)+1e-5,S=abs(fract(x)-.5)*2.;ink=mix(cover(S,b.w,m),cover(S,b.z,m),in_);hue=h/v;}
+  vec3 base=mix(ground,sqrt(mix(L[4].rgb*L[4].rgb,L[5].rgb*L[5].rgb,clamp(hue,0.,1.))),ink);o=vec4(col+left*base,1);
 }`;

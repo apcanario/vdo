@@ -4,7 +4,7 @@ import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
-/** Scenes that VDO-4 makes new: they get their life there. */ const LATER = { liquid: ['lava', 'drip', 'ink', 'silk', 'marble', 'mercury'] };
+/** Scenes that have no life of their own yet. */ const LATER = {};
 test.describe('five minutes', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, theme) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin); await page.waitForFunction(() => film.on ? film.stats.pictures > 0 : vdo.run.settled); await hand(page); await page.evaluate(theme => { film.stop(); const c = vdo.run.control('theme'); vdo.run.put(s => { const n = c.set(s, c.steps(s).findIndex(t => t.id === theme), null); return { ...n, work: { ...n.work, drift: 0, wander: false } }; }); }, theme); return { page, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };

@@ -1,12 +1,11 @@
 # Next
 
-NEXT: Contour of Liquid and the new scenes of VDO-2 and VDO-4 get their five minutes (`docs/vdo.md`, "The life of a scene"). After that the owner says which scenes, palettes, grounds and effects stay.
-Where: branch `restructure/VDO-5`; a pull request only when the conductor says so; any model
+NEXT: the owner sees Contour, Drops, Comb and Eddies (theme Liquid) and says if this is the way. Then one to three more scenes of that kind (a plume that sinks, wave rings that cross, a tide line).
+Where: branch `restructure/VDO-4`; it has main, VDO-2, VDO-3 and VDO-5 in it. A pull request only when the one before it is in main; any model
 Notes: written for a reader who knows nothing of what came before.
 
-Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`, "Colours and grounds" and "Effects".
-Works: 24 and 22 palettes, 19 grounds, seven effects over any theme, one on the strip and several in Advanced; Keep and the export have them.
-Red until the merge: the test "two effects at 390" on a machine without a graphics chip.
-Not seen: a real phone, Safari, Firefox.
-Open: `backlog/09`, then `07` and `08`.
-Traps: the first eight palettes of a theme keep their places. In the merge `Glass.sheet` draws at a corner: `Pass.draw` takes that corner as x and y, and `Frame.over` must go with each picture.
+Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
+Works: Swiss, Phosphor, Brutalist, Liquid evolve with no cut, with all effects and grounds; sound; export; Undo after Next.
+Not seen: a real phone, Safari, Firefox, AAC, a real microphone.
+Open: `backlog/10-pixel.md`; more palettes for Brutalist and Liquid; the tests of four themes take long on a machine with two cores.
+Traps: a sound that moves the whole picture must swell slowly, else each beat is a jump (the export test finds it). a state must be the same picture for each scene, also when a scene has more parts than places. every file of `src/` is loaded in a worker too. `docs/words.md` is made by `node tools/words.mjs`.
