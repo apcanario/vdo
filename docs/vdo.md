@@ -236,8 +236,11 @@ Phosphor, on the same machine:
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-- Held for five minutes, with the clock given: any two of 15 moments of Passage, Haze, Chart and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
+- Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
 - At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
+
+## The page tests on GitHub
+Its machine has two cores and no graphics chip. A drawing of Phosphor takes 20 to 35 ms there, however small the picture is; here 2. So a test there asks for few pictures, and a long one is cut in parts, each with its own time. `npm run page` runs all; `page-1` to `page-6` and `page-alone-1`, `page-alone-2` are the same tests, shared out over several machines: Playwright cuts the list, so none is left out.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
