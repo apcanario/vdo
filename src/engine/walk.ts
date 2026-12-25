@@ -7,7 +7,7 @@ import type { Door, Scene, Theme } from './types.ts';
 /** Ground, form, accent. Each is a slot: 3 for each palette, counted from the one that is chosen, and the place in it. */
 export type Inks = [number, number, number];
 export interface Visit { scene: number; inks: Inks; v: number[] }
-export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door }
+export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door; /** For a theme of light: the colours of the state that it comes from. They go over into its own on the way. */ was?: Inks }
 export interface Rules {
   seed: number; /** 0 holds, 100 changes at each phrase. */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** Seconds of a beat: a door is never faster than the eye. */ long: number;
@@ -63,7 +63,7 @@ export class Walk {
   get way() { return this.piece.kind === 'loop' ? Math.min(this.u, 1 - this.u) : 0; }
   /** One colour on the ground, or two: the scenes stay, what they have of the third colour goes or comes. */
   repaint(colours: number) {
-    const fold = ([g, f, a]: Inks): Inks => { const n = g - g % 3, two = (x: number, not: number) => x % 3 < 2 ? x : n + (not % 3 === 1 ? 0 : 1); if (colours > 2) { const free = [0, 1, 2].map(i => n + i).find(i => i !== g && i !== f); return [g, f, free ?? a]; } const G = two(g, f), F = two(f, G); return [G, F === G ? n + (G % 3 === 1 ? 0 : 1) : F, F === G ? n + (G % 3 === 1 ? 0 : 1) : F]; }, done = new Map<Visit, Visit>(), one = (p: Piece): Piece => { let v = done.get(p.visit); if (!v) done.set(p.visit, v = { ...p.visit, inks: fold(p.visit.inks) }); return { ...p, visit: v }; };
+    const fold = ([g, f, a]: Inks): Inks => { const n = g - g % 3, two = (x: number, not: number) => x % 3 < 2 ? x : n + (not % 3 === 1 ? 0 : 1); if (colours > 2) { const free = [0, 1, 2].map(i => n + i).find(i => i !== g && i !== f); return [g, f, free ?? a]; } const G = two(g, f), F = two(f, G); return [G, F === G ? n + (G % 3 === 1 ? 0 : 1) : F, F === G ? n + (G % 3 === 1 ? 0 : 1) : F]; }, done = new Map<Visit, Visit>(), one = (p: Piece): Piece => { let v = done.get(p.visit); if (!v) done.set(p.visit, v = { ...p.visit, inks: fold(p.visit.inks) }); return { ...p, visit: v, ...(p.was ? { was: fold(p.was) } : {}) }; };
     this.piece = one(this.piece); this.queue = this.queue.map(one);
   }
   /** The scene that it goes to. */
@@ -96,14 +96,16 @@ export class Walk {
   private leave(stands?: Door) {
     const r = this.rules(), from = this.piece.visit, S = this.theme.scenes, a = S[from.scene], step = ++this.step, k = (i: number) => chance(r.seed, step, i), asked = this.want, goal = asked?.visit, beats = asked && goal !== this.home?.visit ? this.quick : Math.max(door(r.evolve), Math.ceil(LEAST / r.long)), next = r.wander && k(5) < .6 ? Math.floor(k(6) * this.theme.palettes.length) : 0;
     const into = (i: number, palette = goal ? 0 : next) => links(from, a, S[i], r, this.theme, palette).filter(w => !stands || w.out === stands), scene = goal?.scene ?? asked?.scene ?? this.choose(r, from.scene, k(1), k(7), i => into(i, 0));
-    let ways = into(scene); if (!ways.length) ways = into(scene, 0); if (goal) { const q = ways.filter(w => same(w.inks, goal.inks)); if (q.length) ways = q; else if (stands) ways = []; }
+    let ways = into(scene); if (!ways.length) ways = into(scene, 0); if (goal && !this.theme.light) { const q = ways.filter(w => same(w.inks, goal.inks)); if (q.length) ways = q; else if (stands) ways = []; }
     // the state has no way to it: what was meant to come comes, or the old scene again, and then it goes on
     if (!ways.length) { this.step--; if (!this.queue.length) this.queue = [{ kind: 'in', visit: from, beats: this.quick, door: stands }, this.loop(from)]; this.piece = this.queue.shift()!; return; }
     // a form that becomes another one is better than an empty screen; the same state twice in a row is dull; and paper is the ground more often than not
     const rank = (w: Link) => (FULL.includes(w.out) ? .06 : 1) * (w.out === this.through ? .3 : 1) * (w.inks[0] % 3 === 0 ? 1.5 : 1) * (w.out === 'cover' ? 2 : 1) * (w.in === 'cover' ? .7 : 1);
     let at = k(2) * ways.reduce((n, w) => n + rank(w), 0), way = ways[0]; for (const w of ways) { way = w; at -= rank(w); if (at < 0) break; }
-    const visit: Visit = goal ?? { scene, inks: way.inks, v: this.luck(r.seed, step) }; this.want = null; this.last = [from.scene, ...this.last].slice(0, 3); this.round = 0; this.through = way.out; this.queue = [];
-    const add = (p: Piece) => { if (S[p.visit.scene].home !== p.door) this.queue.push(p); }; if (!stands) add({ kind: 'out', visit: from, beats, door: way.out }); add({ kind: 'in', visit, beats, door: way.in }); this.queue.push(this.loop(visit)); this.piece = this.queue.shift()!; this.at = 0;
+    // light on black can go over into any other colour, so there every change may bring some
+    const light = this.theme.light, glide = light && r.wander && k(8) < .75 ? way.inks.map(i => Math.floor(k(9) * this.theme.palettes.length) * 3 + i % 3) as Inks : way.inks;
+    const visit: Visit = goal ?? { scene, inks: glide, v: this.luck(r.seed, step) }; this.want = null; this.last = [from.scene, ...this.last].slice(0, 3); this.round = 0; this.through = way.out; this.queue = [];
+    const add = (p: Piece) => { if (S[p.visit.scene].home !== p.door) this.queue.push(p); }; if (!stands) add({ kind: 'out', visit: from, beats, door: way.out }); add({ kind: 'in', visit, beats, door: way.in, ...(light && visit.inks.join() !== from.inks.join() ? { was: from.inks } : {}) }); this.queue.push(this.loop(visit)); this.piece = this.queue.shift()!; this.at = 0;
   }
   /** Not one of the last, and most of the time one that this scene can become without an empty screen. */
   private choose(r: Rules, now: number, k: number, form: number, into: (i: number) => Link[]) {

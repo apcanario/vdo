@@ -30,7 +30,7 @@ describe.each(THEMES.map(t => [t.id, t] as const))('%s', (_, t) => {
   });
   test('a form always stands out from its ground, and in a full screen the colour that is seen stays', () => {
     for (let p = 0; p < t.palettes.length; p++) for (const wander of [false, true]) { const r = rules({ palette: p, wander, seed: p + 3 }), w = new Walk(t, () => r, at(0)), hex = (s: number) => colour(t, p, s); let was = w.piece; for (let i = 0; i < 3000; i++) { w.go(1); const q = w.piece; expect(apart(hex(q.visit.inks[0]), hex(q.visit.inks[1])), q.visit.inks.join()).toBeGreaterThan(2);
-      if (q.kind === 'in' && was.kind === 'out') { const seen = (x: typeof q) => x.door === 'cover' ? [hex(x.visit.inks[1])] : x.door === 'clear' ? [hex(x.visit.inks[0])] : [hex(x.visit.inks[0]), hex(x.visit.inks[1])]; expect(seen(q)).toEqual(seen(was)); } was = q; } }
+      if (q.kind === 'in' && was.kind === 'out') { const seen = (y: typeof q) => { const x = { ...y, visit: { ...y.visit, inks: y.kind === 'in' && y.was ? y.was : y.visit.inks } }; return ( x.door === 'cover' ? [hex(x.visit.inks[1])] : x.door === 'clear' ? [hex(x.visit.inks[0])] : [hex(x.visit.inks[0]), hex(x.visit.inks[1])]); }; expect(seen(q)).toEqual(seen(was)); } was = q; } }
   });
   test('Next: the loop runs home the shorter way, and goes on; a door that comes in turns round; the scene that is asked for comes without another one between', () => {
     const w = new Walk(t, () => rules({ evolve: 0 }), at(0)); w.go(1); w.next({}, () => 1); let last = w.at; for (let i = 0; i < 7; i++) { w.go(.125); expect(w.at).toBeLessThan(last); last = w.at; } w.go(.125); expect(w.step).toBe(1);

@@ -5,6 +5,7 @@ import type { Frame, Theme, Trail } from './types.ts';
 
 /** Pixels of the shorter side of the echo, in every picture: so a film of 1080 has the same echo as the page. It is soft anyway, and it is drawn 30 times in a second. */
 export const SOFT = 232;
+/** Of a light no more than this may be left when a step is forgotten: less than what a screen can show. */ const LEFT = .003;
 const FULL = '#version 300 es\nout vec2 at;void main(){at=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(at*2.-1.,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec4 L[${t.size}];\n`;
 const VERT = (t: Theme) => `${HEAD(t)}uniform float soft;out vec2 e;flat out vec4 k;flat out vec3 ink;flat out float nr;
@@ -63,14 +64,14 @@ export class Light {
   private points(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number) { const { p, at } = this.tools!.points; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.S, 1); gl.enable(gl.BLEND); gl.drawElements(gl.TRIANGLES, this.theme.light!.elements * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); }
   /** The two textures stand at the newest step of the trail. */
   private follow(gl: WebGL2RenderingContext, t: Trail, w: number, h: number) {
-    let [a, b] = this.room(gl, w, h); const n = this.theme.size * 4, row = (i: number) => t.list.subarray(i * n, (i + 1) * n), gone = t.step - this.step, last = Math.min(t.count, this.theme.light!.last(row(t.count - 1))); let from = t.count - gone; gl.viewport(0, 0, w, h);
+    let [a, b] = this.room(gl, w, h); const n = this.theme.size * 4, row = (i: number) => t.list.subarray(i * n, (i + 1) * n), gone = t.step - this.step; let last = 0; for (let left = 1; last < t.count && left > LEFT; last++) left *= this.theme.light!.left(row(t.count - 1 - last)); let from = t.count - gone; gl.viewport(0, 0, w, h);
     if (this.film !== t.film || gone < 0 || gone > last) { from = t.count - last; gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
     const { p, at } = this.tools!.step; for (let i = from; i < t.count; i++) { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform2f(at.grain, 1 / w, 1 / h); gl.uniform4fv(at.L, row(i)); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); this.points(gl, row(i), w, h); [a, b] = [b, a]; this.steps++; }
     this.soft = [a, b]; this.film = t.film; this.step = t.step; return a;
   }
   draw(w: number, h: number, f: Frame): boolean {
     const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
-    const now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.last(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
+    const now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
     if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, f.ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...f.ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }

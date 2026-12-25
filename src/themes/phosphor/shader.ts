@@ -77,7 +77,7 @@ E order(int kind,int i,int j){
   E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
   if(kind==1)ALONG(one)
   else if(kind==3){ALONG(lines)if(i==${COLS - 1})e.b=0.;}
-  else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=vec3((x-.5)*2.*L[4].x,(y-.5)*2.*L[4].y,1);e.w=.0032*THICK;e.t=.1+.3*y;e.b=.62*there(i);}
+  else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=vec3((x-.5)*2.*L[4].x,(y-.5)*2.*L[4].y,1);e.w=.0038*THICK;e.t=.1+.3*y;e.b=.85*there(i);}
   else if(kind==10)ALONG(shaft)
   else if(kind==11){ALONG(dunes)if(j%8==6){e.q=e.p;e.s=0.;e.w=.0026*THICK;}else if(i==${COLS - 1})e.b=0.;}
   else if(kind==12){ALONG(ribbon)if(i==${COLS - 1})e.b=0.;}
@@ -90,16 +90,16 @@ E order(int kind,int i,int j){
     e.w=.0052*THICK;e.t=l*.55+far*.3;e.b=(.05+lit*(.5+.55*l)+top*.7)*(d==0?1.:d==1?.34:.5*lit*(1.-l*1.25));if(d==2)e.b=max(e.b,0.);}
   else if(kind==14){
     float q=rnd(i,j),a=rnd(i+300,j)*TAU,r=.10+1.9*sqrt(rnd(i,j+90)),fast=rnd(i+50,j+7)<.25?2.:1.,z=fract(q-LOOP*fast)*5.,big=pow(rnd(i+9,j+31),9.),g=wave(z,4.5,.5);a+=.55*sin(LOOP*TAU+L[3].x*TAU)+z*.22*(L[3].y-.5)*4.*(1.+MID);
-    e.p=vec3(cos(a)*r,sin(a)*r,z+.1);e.q=e.p+vec3(0,0,(.045+.30*BASS+.16*g)*fast);e.w=(.0021+.008*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.42+.6*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
+    e.p=vec3(cos(a)*r,sin(a)*r,z+.1);e.q=e.p+vec3(0,0,(.045+.30*BASS+.16*g)*fast);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
   else if(kind==15){
-    int g4=i/24,k=i%24,col=j+g4*48;float a=rnd(col,3),z=.62+2.9*fract(a*7.+float(g4)*.25),pitch=.062,x=(rnd(col,11)-.5)*2.*(L[4].x*z+.12),run=rnd(col,5)<.3?2.:1.,tall=2.*L[4].y*z+24.*pitch,y=(.5-fract(rnd(col,8)+LOOP*run))*tall,lead=float(k)/23.;
+    int g4=i/24,k=i%24,col=j+g4*48;float a=rnd(col,3),z=.62+2.9*fract(a*7.+float(g4)*.25),pitch=.074,x=(rnd(col,11)-.5)*2.*(L[4].x*z+.12),run=rnd(col,5)<.3?2.:1.,tall=2.*L[4].y*z+24.*pitch,y=(.5-fract(rnd(col,8)+LOOP*run))*tall,lead=float(k)/23.;
     vec3 p=vec3(x,y+(float(k)-11.5)*pitch,z);float yaw=.20*sin(LOOP*TAU)*(1.+MID)+.5*(L[3].x-.5);p.xz=turn(p.xz-vec2(0,1.8),yaw)+vec2(0,1.8);p.x+=.06*MID*sin(p.y*6.+LOOP*TAU*2.);e.p=e.q=p;float g=wave(length(p.xy),1.1,.14);
-    e.w=.027*THICK*(1.+.25*BASS);int pick=int(rnd(col*31+k,int(mod(floor(FLOW*(k<3?4.:.5)+rnd(col,k)*2.),k<3?64.:8.)))*64.);e.s=1.+float(pick);
-    float tail=pow(1.-lead,1.7);e.t=.06+lead*.5+a*.12;e.b=(tail*.72+(k==0?.85:0.)+.8*glint(i,j+int(mod(FLOW*2.,16.)))*(1.-lead)+1.1*g)*smoothstep(3.7,1.0,z)*smoothstep(.35,.62,z);}
+    e.w=.033*mix(1.,THICK,.5)*(1.+.25*BASS);int pick=int(rnd(col*31+k,int(mod(floor(FLOW*(k<3?4.:.5)+rnd(col,k)*2.),k<3?64.:8.)))*64.);e.s=1.+float(pick);
+    float tail=pow(1.-lead,1.7);e.t=.06+lead*.5+a*.12;e.b=(tail*.85+(k==0?.9:0.)+.8*glint(i,j+int(mod(FLOW*2.,16.)))*(1.-lead)+1.1*g)*smoothstep(3.7,1.0,z)*smoothstep(.35,.62,z);}
   else if(kind==17){
     int arms=L[3].x<.5?4:3,m=j%arms,n=j/arms;float a0=rnd(i,n),r=.03+.62*pow(rnd(i+40,n),1.05),off=(a0+rnd(i+71,n+3)+rnd(i+17,n+9)-1.5)*(.95-.5*r),a=TAU*float(m)/float(arms)-log(r+.06)*(1.7+.9*L[3].y)+off+LOOP*TAU/float(arms),g=wave(r,.6,.075);r*=LARGE*(1.+.14*BASS);
     float y=(rnd(i+3,n+60)-.5)*.10*exp(-r*2.)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.78+.2*sin(LOOP*TAU)-.3*(L[3].z-.5));p.xy=turn(p.xy,(L[3].w-.5)*1.4);p.z+=1.05;
-    float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0019+.0055*big)*THICK;e.t=r*.85+.05*a0;e.b=.28+.75*exp(-r*5.)+.5*big+1.1*glint(i,n)+1.3*g;}
+    float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0025+.0065*big)*THICK;e.t=r*.85+.05*a0;e.b=.48+.85*exp(-r*4.5)+.5*big+1.1*glint(i,n)+1.3*g;}
   return e;}
 void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
   int i=ELEMENT%${COLS},j=ELEMENT/${COLS};float go=L[0].z,way=L[0].w,shown=there(j)*L[4].z;

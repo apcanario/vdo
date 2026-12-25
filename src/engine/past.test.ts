@@ -19,4 +19,4 @@ test('a film that closes has its own end behind its beginning', () => {
 test('before a beginning that nobody knows the scene has gone round, and what comes in stood in its state', () => {
   const loop = { kind: 'loop' as const, visit: from, beats: t.scenes[0].beats }; expect(before(t, loop, 1, 2).u).toBeCloseTo((loop.beats - 1) / loop.beats); expect(before(t, { ...loop, kind: 'out', door: 'one', beats: 3 }, 1, 2)).toEqual({ piece: loop, u: (loop.beats - 1) / loop.beats }); expect(before(t, { ...loop, kind: 'in', door: 'one', beats: 3 }, 1, 2).u).toBe(0);
 });
-test('after the steps that are kept nothing can be seen of an older picture, at each length of the echo', () => { for (let e = 0; e <= 1; e += .05) { const n = new Float32Array(t.size * 4); n[27] = e; expect(t.light!.last(n)).toBeLessThanOrEqual(MOST); expect((.62 + .31 * e) ** (e ? t.light!.last(n) : 99)).toBeLessThan(1 / 255); } });
+test('after the steps that are kept nothing can be seen of an older picture, at each length of the echo', () => { for (let e = 0; e <= 1; e += .05) { const n = new Float32Array(t.size * 4); n[27] = e; expect(t.light!.left(n) ** MOST).toBeLessThan(1 / 255); } });

@@ -28,7 +28,7 @@ export interface Scene {
 }
 export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
 /** A film to begin with. */
-export interface Preset { id: string; name: string; seed: number; scene: string; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; pool: string[] }
+export interface Preset { id: string; name: string; seed: number; scene: string; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
 export interface Theme {
   id: string; name: string; scenes: Scene[]; palettes: Palette[]; presets: Preset[];
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
@@ -36,7 +36,7 @@ export interface Theme {
 }
 /** `elements`: how many, 16000 at most. `element`: GLSL, `void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign)`: where element ELEMENT begins and ends, before the eye
  *  at 0 that looks along z; half its width; its light; more than 0: one more than the number of its sign, less than 0: a part of a line that goes on in the next one. `echo`: GLSL, `vec2 echo(vec2 p,float k)`, where in the last picture the light at p was, k steps ago, and
- *  `vec3 fade(vec3 c,float k)`, what is left of it. `signs`: a table of 8 x 8 signs, one byte for each point. `last(numbers)`: after so many steps nothing is left that can be seen. */
-export interface Light { elements: number; element: string; echo: string; signs(): { size: number; data: Uint8Array<ArrayBuffer> }; last(numbers: Float32Array): number }
+ *  `vec3 fade(vec3 c,float k)`, what is left of it. `signs`: a table of 8 x 8 signs, one byte for each point. `left(numbers)`: the share of the light that is left after one step; 0: there is no echo. */
+export interface Light { elements: number; element: string; echo: string; signs(): { size: number; data: Uint8Array<ArrayBuffer> }; left(numbers: Float32Array): number }
 /** The sound at one moment, 0 to 1. `beat`: how hard the last blow was, `age`: seconds since then. */
 export interface Ears { bass: number; high: number; middle?: number; beat?: number; age?: number }
