@@ -8,7 +8,7 @@ import { lead, read, shapeOf, start, themeOf, type Desk, type Seen, type Work } 
 
 export default mirror<Work, Desk, Seen>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
-  strip: s => ['theme', 'evolve', 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'ground', 'effect', ...(lead(s.work) ? ['strength'] : []), 'scene', 'preset', 'source'], first: 'evolve',
+  strip: s => ['theme', 'evolve', 'effect', ...(lead(s.work) ? ['strength'] : []), 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'ground', 'scene', 'preset', 'source'], first: 'evolve',
   sections: [
     { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
     { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size', 'trail'] }, { name: 'Format', controls: ['format'] }] },

@@ -35,7 +35,7 @@ export class Pass {
   /** The small copies that are out of focus. */
   private blur(on: string[], w: number, h: number, f: Over) {
     const gl = this.gl, k = Math.min(1, HAZE / Math.min(w, h)), a = Math.max(2, Math.round(w * k)), b = Math.max(2, Math.round(h * k)); if (this.half[0] !== a || this.half[1] !== b) { this.half = [a, b]; gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, a * 2, b, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.small, 0); }
-    const t = this.tool('haze', VERT, haze); this.use(t, 0, 0, w, h, f); gl.uniform1i(t.at.S, 5); gl.uniform2f(t.at.small, a, b); gl.uniform2i(t.at.want, +on.includes('tape'), +on.includes('glow')); gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame); gl.viewport(0, 0, a * 2, b); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const t = this.tool('haze', VERT, haze); this.use(t, 0, 0, w, h, f); gl.uniform1i(t.at.S, 5); gl.uniform2f(t.at.small, a, b); gl.uniform2i(t.at.want, +on.includes('tape'), +on.includes('glow')); gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame); gl.viewport(0, 0, a * 2, b); const tape = on.includes('tape'), glow = on.includes('glow'); gl.enable(gl.SCISSOR_TEST); gl.scissor(tape ? 0 : a, 0, tape && glow ? a * 2 : a, b); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   /** Over the picture of w x h px that stands at x, y of the canvas. The caller takes its own program again. */
   draw(w: number, h: number, f: Over, x = 0, y = 0) {
