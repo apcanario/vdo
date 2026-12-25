@@ -29,6 +29,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
 - A scene stays for minutes (below). Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
 - One form has one colour. To change it, the form goes to nothing and comes again. The states stand once, at the top of `scenes.ts`.
+- In a door a sound moves the forms of Swiss less (`calm` in `scenes.ts`): a beat on top of the change would be a flash more. While a camera goes from so many across to so many, `going` takes the grid over; `grid` alone slips by half a cell when its fit changes (`slip.test.ts`).
 - In a full screen the colours that are not seen change. A form stands at least 2.4 to 1 from its ground.
 - A layer goes from one set of values, `a`, to another, `b`; each cell in its own time (`order`, `spread`). A form changes by its distance: a circle becomes a triangle.
 - `v` has four numbers that make each visit another one: direction, form, which cells have the accent.

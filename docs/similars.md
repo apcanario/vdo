@@ -46,5 +46,4 @@ The scenes are behind one switch, `SIMILARS` in `src/themes/similars.ts`. It is 
 Each reviewer saw only the pictures and the words of the owner. Their last word: Tunnel, Waves (Liquid), Smoke, Swarm and Waves (Brutalist) good; Sound bars good, only just.
 
 ## When the switch goes on
-- `tests/swiss.test.mjs` needs its new number: the shader of Swiss gets one more kind of layer. The numbers of the sixteen scenes of before do not change.
-- With one more scene the walks of Swiss take another way, and three films in the tests then meet weak spots of scenes of today: 2.5 flashes in a second in the change of Triangles to Dot waves to Dots and in Cubes, and a full screen of .6 s from Half circles to Ball. With the switch off another seed finds the first kind too (`SEED=1000`). These doors have to be mended first; the limits stay.
+Write `true` in `src/themes/similars.ts`, build, and make `docs/words.md` and the contact pictures again (`node tools/words.mjs`, `node tools/contact.mjs`, `node tools/theme.mjs`, `node tools/minutes.mjs`). `tests/swiss.test.mjs` knows both numbers: with the switch and without it.

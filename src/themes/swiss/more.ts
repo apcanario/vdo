@@ -3,7 +3,7 @@
 import type { Baked, Ctx, Door, Entry, Frame, Scene } from '../../engine/types.ts';
 import { among, energy, tide, wave } from '../../engine/life.ts';
 import { hash } from './layer.ts';
-import { dot, dots, line, lines, radius } from './scenes.ts';
+import { calm, dot, dots, line, lines, radius } from './scenes.ts';
 import { SIZE } from './shader.ts';
 
 const TAU = Math.PI * 2, { sin, cos, floor, ceil, max, min, abs, hypot, round } = Math, clamp = (v: number, a = 0, b = 1) => max(a, min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * (3 - 2 * t), part = (u: number, a: number, b: number) => clamp((u - a) / (b - a));
@@ -71,7 +71,7 @@ const swarmHome = (c: Ctx, b = 0): Mark[] => {
 };
 const Swarm = make('flock', 'Swarm', 8, ['dots', 'one', 'lines'], swarmHome);
 
-export const MORE: Scene[] = [Swarm];
+export const MORE: Scene[] = [Swarm].map(calm);
 export const MORE_ENTRIES: Entry[] = [
   { scene: 'flock', seed: 96, palette: 'ultra', inks: 2, speed: 45, density: 55, size: 50, pool: ['flock', 'globe', 'dots', 'halftone'] },
 ];
