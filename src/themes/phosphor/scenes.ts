@@ -29,7 +29,7 @@ export const SCENES: Scene[] = ([
   { id: 'orb', name: 'Sphere', beats: 8, echo: [1.030, .016, 0, 0], bare: .05, states: ['one', 'dots'] },
   { id: 'whirl', name: 'Galaxy', beats: 8, echo: [1.014, .020, 0, 0], bare: .036, states: ['one', 'dots'] },
   { id: 'cable', name: 'Knot', beats: 16, echo: [1.024, .014, 0, 0], bare: .046, states: ['one', 'lines'] },
-  { id: 'passage', name: 'Tunnel', beats: 12, echo: [1.026, .008, 0, 0], short: .75, states: ['one', 'lines'], air: true },
+  { id: 'passage', name: 'Tunnel', beats: 12, echo: [1.05, 0, 0, 0], short: .3, states: ['one', 'lines'], air: true },
   { id: 'haze', name: 'Smoke', beats: 12, echo: [1.004, 0, 0, 0], short: .12, states: ['dots', 'one'], air: true },
   { id: 'chart', name: 'Constellations', beats: 12, echo: [1.002, 0, 0, 0], short: .5, states: ['dots', 'lines'], air: true },
   { id: 'swarm', name: 'Swarm', beats: 12, echo: [1.012, .010, 0, 0], bare: .02, states: ['one', 'dots'], air: true },

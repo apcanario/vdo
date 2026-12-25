@@ -20,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- Tunnel is drawn again: a flight through a bending tube of storm clouds, with a bright end that opens to stars. It comes with the colours Forge.
 - Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
 - The colours go over into related ones over the minutes. The control Colour drift says how far; 0 keeps them.

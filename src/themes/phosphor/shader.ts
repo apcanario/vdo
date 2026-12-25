@@ -3,6 +3,7 @@
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
 import { AIR, BOTH, SPACE } from './space.ts';
+import { MADE, PAINT, PLACE, RINGS, SIDES } from './tunnel.ts';
 export const SIZE = 11, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
@@ -22,6 +23,7 @@ const NAMES = /* glsl */`
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
 float bump(float x){return exp(-x*x);}
+vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 #define LIFE L[9].x
 #define FULL L[9].y
 // the slow drives (src/engine/life.ts has the same ones): from -1 to 1 and back in p seconds; and a list of six, where it rests at each number and goes on to the next
@@ -35,7 +37,6 @@ export const ELEMENT = /* glsl */`
 ${NAMES}const float C=${COLS}.,R=${ROWS}.;
 struct E{vec3 p,q;float w,t,b,s;};
 float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
-vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 // fewer rows when Density is low: every other one goes first, then every other one of the rest
 float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
 float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
@@ -168,3 +169,5 @@ vec2 echo(vec2 p,float k){float a=-L[7].y*k,c=cos(a),s=sin(a);return vec2(p.x*c-
 vec3 fade(vec3 c,float k){float d=min(.62+.31*L[6].w,L[6].w*20.);vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
 /** The smoke. What stays of it from step to step is in the echo, so each step adds only a part. */
 export const SMOKE = `${NAMES}${AIR}`;
+/** The skins of the tunnel. */
+export const SKIN = { rings: RINGS, sides: SIDES, layers: 2, place: `${NAMES}${PLACE}`, paint: `${NAMES}${PAINT}`, made: MADE, on: (n: Float32Array) => n[0] === KIND.passage && n[2] < 1 };

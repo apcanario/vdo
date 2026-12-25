@@ -3,7 +3,7 @@ import type { Entry } from '../../engine/types.ts';
 const all = ['shaft', 'dunes', 'ribbon', 'meter', 'drift', 'script', 'orb', 'whirl', 'cable', 'passage', 'haze', 'chart', 'swarm'];
 export const ENTRIES: Entry[] = [
   { scene: 'cable', was: ['embers'], seed: 5, palette: 'ember', inks: 2, evolve: 50, speed: 45, density: 50, size: 50, trail: 70, wander: true, pool: all },
-  { scene: 'passage', was: ['eon'], seed: 61, palette: 'tide', inks: 2, evolve: 50, speed: 40, density: 60, size: 50, trail: 60, wander: true, pool: ['passage', 'haze', 'chart', 'swarm'] },
+  { scene: 'passage', was: ['eon'], seed: 61, palette: 'forge', inks: 2, evolve: 50, speed: 40, density: 60, size: 50, trail: 60, wander: true, pool: ['passage', 'haze', 'chart', 'swarm'] },
   { scene: 'haze', was: ['kiln'], seed: 72, palette: 'ember', inks: 2, evolve: 50, speed: 28, density: 60, size: 50, trail: 60, wander: true, pool: ['haze', 'passage', 'cable', 'dunes'] },
   { scene: 'chart', was: ['lore'], seed: 83, palette: 'frost', inks: 2, evolve: 50, speed: 26, density: 60, size: 50, trail: 50, wander: true, pool: ['chart', 'swarm', 'haze', 'whirl'] },
   { scene: 'swarm', was: ['merge'], seed: 94, palette: 'dusk', inks: 2, evolve: 50, speed: 30, density: 75, size: 50, trail: 65, wander: true, pool: ['swarm', 'chart', 'passage', 'whirl'] },
