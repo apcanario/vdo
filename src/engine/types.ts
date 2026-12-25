@@ -48,7 +48,7 @@ export interface Theme {
 export interface Touch {
   /** Where it is. */ x: number; y: number; /** How much it is there: 1 while it presses. When it has let go it swings to 0, and goes below it on the way. */ k: number; /** Beats that it has been there. */ held: number;
   /** Half the width and height of the picture. */ w: number; h: number;
-  /** Its last ways: where each ended, and how far it still pushes there. */ way: { x: number; y: number; dx: number; dy: number }[];
+  /** Its last ways: where each ended, and how far it still pushes there. */ way: { x: number; y: number; dx: number; dy: number; /** How much of a mark is left there, 0 to 1: nothing where it only rested. */ mark: number }[];
 }
 /** The answer of a theme. */
 export interface Answer {

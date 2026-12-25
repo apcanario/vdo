@@ -22,7 +22,7 @@ export interface Cue { theme: string; scene: string; at: number; told: boolean }
 /** An effect is there at once, and gone in so many seconds. */ const GONE = .05;
 export class PlayFilm {
   s: St; readonly fingers = new Fingers(); readonly held = new Set<Hold>(); readonly taps = new Taps(); readonly ear = new Ear(); cue: Cue | null = null; /** One that was tapped when the walk was on its way to `cue`: it comes a bar later. */ private after: Cue | null = null; /** Beats since the start of Play; a bar begins at each fourth. */ beat = 0; /** Seconds of a beat. */ long: number;
-  /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
+  /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; /** When the pad that is on was hit again. */ private hit = -9; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
   private shown: { density: number; size: number; trail: number; triple: Triple | null; was: Triple | null; fade: number }; private over: Strengths; private since = -9; private calm = new Calm(); private scratch: HTMLCanvasElement | null = null; private place: [number, number] = [2, 2]; /** Pictures shown, and those that the limit of the light held back in part. */ stats = { shown: 0, held: 0 };
   /** Shows a picture: so much of it over the last one. */ show: (p: CanvasImageSource, much: number) => void = () => {};
   constructor(host: Host, s: St) { this.host = host; this.s = s; const from = host.moment; this.long = beatOf(s.work); const w = s.work; this.shown = { density: w.density / 100, size: w.size / 100, trail: w.trail / 100, triple: null, was: null, fade: 1 }; this.over = Object.fromEntries(EFFECTS.map(e => [e.id, w.over[e.id] / 100])); this.walk = this.fresh(from); }
@@ -32,7 +32,7 @@ export class PlayFilm {
   // ---- what a hand does ----
   /** A pad: its scene waits for the bar. The same pad again, or the scene that is on: nothing waits any more. */
   call(theme: string, scene: string) {
-    const c = this.waiting, on = this.on, same = (q: { theme: string; scene: string } | null) => !!q && q.theme === theme && q.scene === scene; if (same(c) || same(on)) { if (this.cue?.told) this.after = same(on) && !same(c) ? { theme, scene, at: this.cue.at + BAR, told: false } : null; else this.cue = null; return; }
+    const c = this.waiting, on = this.on, same = (q: { theme: string; scene: string } | null) => !!q && q.theme === theme && q.scene === scene; if (same(on) && !c) { this.hit = this.fingers.struck = this.t; return; } if (same(c) || same(on)) { if (this.cue?.told) this.after = same(on) && !same(c) ? { theme, scene, at: this.cue.at + BAR, told: false } : null; else this.cue = null; return; }
     if (this.cue?.told) this.after = { theme, scene, at: this.cue.at + BAR, told: false }; else this.cue = { theme, scene, at: nextBar(this.beat), told: false }; if (theme !== this.s.work.theme) this.warm(theme);
   }
   /** The pad that waits, and the one that is on. */ get waiting(): Cue | null { return this.after ?? this.cue; }
@@ -76,8 +76,8 @@ export class PlayFilm {
   }
   frame(): Frame {
     const [w, h] = this.place, m = Math.min(w, h), f = this.of({ piece: this.walk.piece, u: this.walk.u, t: this.walk.t }); if (this.past) f.trail = this.past.trail(); const two = this.fingers.turned(this.beat), t = this.fingers.touch(this.t, this.beat, this.long);
-    if (this.fingers.on) this.eye = { x: t.x, y: t.y }; else if (!this.much.zoom) this.eye = { x: 0, y: 0 }; const on = HOLDS.some(h => this.much[h] > 0), other = Math.abs(two.turn) > 1e-3 || Math.abs(two.zoom - 1) > 1e-3, own = EFFECTS.some(e => (this.over[e.id] ?? 0) > 0);
-    if (on || other || own) f.over = laid(this.over, { seed: this.s.work.seed, t: this.time, loop: 0, kick: this.s.work.kick / 100 }, this.host.ears(this.follower.heard, this.s), w / m, h / m, this.much, two, this.eye, this.beat); return f;
+    if (this.fingers.on) this.eye = { x: t.x, y: t.y }; else if (!this.much.zoom) this.eye = { x: 0, y: 0 }; const on = HOLDS.some(h => this.much[h] > 0), other = Math.abs(two.turn) > 1e-3 || Math.abs(two.zoom - 1) > 1e-3, hit = Math.exp(-(this.t - this.hit) * 7), own = EFFECTS.some(e => (this.over[e.id] ?? 0) > 0);
+    if (on || other || own || hit > .01) f.over = laid(this.over, { seed: this.s.work.seed, t: this.time, loop: 0, kick: this.s.work.kick / 100 }, this.host.ears(this.follower.heard, this.s), w / m, h / m, this.much, two, this.eye, this.beat, hit); return f;
   }
   /** One picture: `dt` seconds after the last one, w x h px. */
   step(dt: number, w: number, h: number) {
@@ -88,5 +88,5 @@ export class PlayFilm {
   /** Until the first picture is there the film stands. */ get waits() { const p = this.host.pipe; return p.ready && !this.stats.shown; }
   /** Makes the shaders of a theme ready. */
   warm(theme: string) { const t = THEMES.find(q => q.id === theme); if (!t) return; const s = pick(dress(this.s, t), t.entries[0].scene), w = themeOf(s.work), v = visit(s), f = picture(w, { kind: 'loop', visit: v, beats: w.scenes[v.scene].beats }, 0, { density: .5, size: .5, trail: 0, w: 8, h: 8, ears: { bass: 0, high: 0 } }, inkOf(w, paletteAt(s.work))); f.over = ready(this.over); this.host.pipe.warm(theme, f); }
-  end() { this.host.pipe.live = null; this.fingers.none(this.t, this.beat); this.held.clear(); }
+  end() { this.host.pipe.live = null; this.fingers.release(this.t, this.beat); this.fingers.none(this.t, this.beat); this.held.clear(); }
 }

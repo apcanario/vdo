@@ -201,6 +201,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Zoom | zoom |  |
 | Invert | invert |  |
 | Freeze | freeze |  |
+| Hold | hold | yes |
 | …, on | on |  |
 | …, waits for the bar | waits |  |
 | The picture. Put a finger on it and move. Two fingers turn it and bring it nearer | picture |  |
