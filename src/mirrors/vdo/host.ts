@@ -11,7 +11,7 @@ import { Sounds } from './sound.ts';
 import { beatOf, paletteAt, rules, start, themeOf, visit, type Seen, type St } from './types.ts';
 
 const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, SILENT: Ears = { bass: 0, high: 0 };
-/** The fastest that the walk goes on after Next, in seconds. */ const SOON = .75;
+/** Seconds until the walk goes on after Next, at least, and for a whole loop that runs out: faster, it would flicker. */ const SOON = .75, OUT = 1.3;
 export const NONE = 'This browser cannot draw the film: it has no WebGL 2';
 export class Host {
   /** For the tests. */ readonly parts = { Walk, Follower, rules, themeOf, visit };
@@ -50,8 +50,10 @@ export class Host {
     if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed || a.inks !== b.inks) { const to = visit(s); if (this.on) this.next({ visit: to }); else this.walk = null; }
     if (!this.on) this.set(s); if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
+  /** Beats until a loop has run out when it is asked to: it ends on a beat. */
+  soon(k: Walk, pos: number, long: number) { return Math.ceil(pos + Math.max(SOON, k.piece.kind === 'loop' ? (1 - k.u) * OUT : 0) / long) - pos; }
   /** On to the next scene, on a beat. */
-  next(want: { visit?: Visit } = {}) { const long = beatOf(this.s.work), to = Math.ceil(this.pos + SOON / long) - this.pos; this.walkOf(this.s).next(want, to); if (!this.on) { this.begin(); void this.sound(); } }
+  next(want: { visit?: Visit } = {}) { const k = this.walkOf(this.s); k.next(want, this.soon(k, this.pos, beatOf(this.s.work))); if (!this.on) { this.begin(); void this.sound(); } }
   async choose(hand: Hand<St, Seen>) { const [f] = await hand.files('audio/*,video/mp4'); if (!f) return; try { await this.sounds.load(f); hand.put(s => ({ ...s, work: { ...s.work, source: 'file' } })); this.sounds.on = 'none'; this.begin(); await this.sound(); hand.say(f.name); } catch (e) { hand.say((e as Error).message); } hand.draw(); }
 
   private tick(moving: boolean) {

@@ -100,13 +100,13 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |
 | Preset | preset | yes |
-| Signal, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
+| Signal, Bodies, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
 | Scene | scene | yes |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, Waves, One | scene: steps |  |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | scene: steps |  |
 | It comes on the next beats, without a cut | scene: line under it |  |
 | Hold | held | yes |
 | Scenes | pool | yes |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, Waves, One | pool: steps |  |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | pool: steps |  |
 | Those that may come | pool: line under it |  |
 | Walk | walk | yes |
 | Another walk | walk: steps | yes |
