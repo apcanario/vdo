@@ -9,7 +9,7 @@ Moving pictures that are generated, with or without sound. Circles grow until th
 - **Export:** a loop that closes, or a film, as MP4 with its sound.
 - It works with no network and no account.
 
-Two themes. **Swiss:** flat forms on a grid: dots, halftones, stripes, rings, quarter circles, triangles. **Phosphor:** light on black with depth and an echo: a tunnel, dunes, a ribbon, sound bars, stars, falling signs, a planet, a spiral, a cable.
+Two themes. **Swiss:** flat forms on a grid: dots, halftones, stripes, rings, quarter circles, triangles. **Phosphor:** light on black with depth and an echo: a tunnel, dunes, a ribbon, sound bars, stars, falling signs, a planet, a spiral, a cable, a time tunnel, glowing smoke, constellations, two galaxies.
 
 ## Work on it
 

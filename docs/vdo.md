@@ -37,9 +37,11 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 ## Phosphor, the theme of light
 - A picture is 4608 elements: short strokes, points or signs. The vertex shader says where each one stands in space (`order` in `shader.ts`). A scene is one order of all of them, so a scene becomes a state when each element goes to its new place. No table, no geometry from outside.
-- Nine scenes: Shaft, Dunes, Ribbon, Meter, Drift, Script, Orb, Whirl, Cable. Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
+- Thirteen scenes: Shaft, Dunes, Ribbon, Meter, Drift, Script, Orb, Whirl, Cable, and four of space in `space.ts`: Passage (a tunnel of smoke), Haze (smoke that glows from inside, with sparks), Chart (figures of stars), Swarm (two flocks of light that pass through each other). Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
 - What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
 - At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
+- **Smoke** is no element. It is reckoned for each point of the echo (`air`) from a table of soft chance (`cloud.ts`): it is soft anyway, so 200 px are enough. Each step adds as much of it as the echo loses, so its light does not depend on Echo; with Echo 0 a very short echo is left for it alone. Each layer moves a whole number of tables in a loop, else the loop has a seam.
+- **What takes minutes** follows `Ctx.age`, the beats since the visit began. `slow()` in `scenes.ts` makes of it an arc (quiet, build, peak, release, 150 to 240 beats) and three drives with other periods. Whoever draws may give the age (`Look.age`); without it all of that goes round once in each loop, and that is also how a film can close. The walk does not count it yet.
 - Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
 - The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
 - The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
@@ -85,6 +87,8 @@ Phosphor, on the same machine:
 - A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.6 s there: its shader is made then.
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
+
+- Held for five minutes, with the age given: any two of 15 rounds of Passage, Haze, Chart and Swarm differ by 5 to 9 of 255 in the mean; at home the seam is 0.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.

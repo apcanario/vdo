@@ -78,13 +78,18 @@ vec3 cable(float i,int j,out float t,out float b){
 
 ${SPACE}
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
-E order(int kind,int i,int j){
+// the three states stand for themselves: so the shader holds each scene one time, and is made in half the time
+E state(int kind,int i,int j){
   // e.s: 1 and more a sign, -1 a stroke that goes on in the next one
   E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
   if(kind==1)ALONG(one)
   else if(kind==3){ALONG(lines)if(i==${COLS - 1})e.b=0.;}
   else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=sheet(x*2.-1.,y*2.-1.);e.w=.0038*THICK;e.t=.1+.3*y;e.b=(.25+.95*bump(length(vec2(x-.5,y-.5))*2.1))*there(i);}
-  else if(kind==10)ALONG(shaft)
+  return e;}
+E order(int kind,int i,int j){
+  // e.s: 1 and more a sign, -1 a stroke that goes on in the next one
+  E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
+  if(kind==10)ALONG(shaft)
   else if(kind==11){ALONG(dunes)if(j%8==6){e.q=e.p;e.s=0.;e.w=.0026*THICK;}else if(i==${COLS - 1})e.b=0.;}
   else if(kind==12){ALONG(ribbon)if(i==${COLS - 1})e.b=0.;}
   else if(kind==16)ALONG(orb)
@@ -123,7 +128,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     vec2 when;for(int k=0;k<2;k++){float x=(float(i+k))/C;when[k]=way<.33?float(j)/R:way<.66?abs(x-.5)*2.:.7*fract(float(j)*.618)+.3*abs(sin(x*PI));}
     vec2 k=smoothstep(0.,1.,go*1.75-.75*when);int kind=int(L[0].y);
     if(kind==0){float far=1.+go*go*(.4+1.8*rnd(6,j));a.p.xy*=far;a.q.xy*=far;a.b*=1.-go*go*go;}
-    else{E b=order(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
+    else{E b=state(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
   p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
