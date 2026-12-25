@@ -2,7 +2,7 @@
 
 NEXT: the owner plays with Play on a phone (`dist/vdo.html`, the button Play), with a finger on the picture, for each theme, and says what stays. Nothing of it is approved. After that, or beside it: the five minutes of the scenes (Evolve at 50), then `backlog/11-after-five-minutes.md`.
 Play: branch `restructure/VDO-PLAY`, made from VDO-5; how it is made: `docs/vdo.md`, "Play"; the big screen: `docs/play-output.md`.
-Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve; four empty pads in Liquid. Not seen: a real phone, a real microphone, a projector.
+Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve; four empty pads in Liquid. Not seen: a real phone, a real microphone, a projector. Parked: it waits for the word of the owner. All 252 page tests and 143 unit tests pass; in Play the page works under 0.5 ms for a picture.
 Where: branch `restructure/VDO-5`; it has main, VDO-2, VDO-3 and VDO-4 in it. A pull request only when the one before it is in main; any model
 Notes: written for a reader who knows nothing of what came before.
 
