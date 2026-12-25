@@ -22,7 +22,7 @@ export interface Clock { seed: number; t: number; loop: number; kick: number }
  *  3: film: moved to the side and up, light, strength  4: two scratches: where, how strong  5: tape: strength, where the band is, how strong it is, a slow sway
  *  6 and 7: print: strength, where red and blue lie; turn, where the paper lies  8 to 13: dust: where, how large (a hair: less than 0), its turn
  *  14: bokeh: its phase, how large, seed  15 and on: parts that slip, two for each: middle, half its size; moved by, what is done to it */
-export const DUST = 6, SLIPS = 16, SIZE = 15 + SLIPS * 2;
+export const DUST = 6, SLIPS = 16, /** The two rows of Play (src/play/mix.ts): the picture turned and nearer, streaks, the negative. */ HAND = 15 + SLIPS * 2, SIZE = HAND + 2;
 const TAU = Math.PI * 2, ease = (x: number) => x * x * (3 - 2 * x), clip = (x: number) => Math.max(0, Math.min(1, x));
 /** Two swells of a sound are at least .6 s apart (ear.ts). Without a sound a glitch has a place of so many seconds, and at most one in each. */ const SLOT = .75;
 
