@@ -88,12 +88,12 @@ vec3 knot(float u,float a,float b){return vec3(cos(a*u)*(1.+.42*cos(b*u)),sin(a*
 vec3 cable(float i,int j,out float t,out float b){
   const vec2 K[6]=vec2[6](vec2(2,3),vec2(3,2),vec2(1,4),vec2(2,5),vec2(1,2),vec2(3,4));vec2 s=station(47.,15.,floor(L[3].x*3.)),A=K[int(s.x)],B=K[(int(s.x)+1)%6];
   #define KNOT(u) mix(knot(u,A.x,A.y),knot(u,B.x,B.y),s.y)
-  float u=TAU*i/C,f=TAU*(float(j)+.5)/R,g=wave(abs(mod(i/C+.5,1.)-.5)*2.,.9,.12),open=smoothstep(.1,.9,.5+.5*W(113.,L[3].z*.3+.62))*(.5+.5*FULL),strand=TAU*float(j%3)/3.+u*6.+LIFE*.35;
-  vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(mix(.055,.27,FULL)*(1.+.25*W(29.,.1))*(1.-.55*open)+.09*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.12*g)*(1.+.28*FULL*sin(u*among(vec3(3,5,2),vec3(8,4,6),61.,18.,0.)+LIFE*.9));f+=u*2.+LOOP*TAU;
+  float u=TAU*i/C,f=TAU*(float(j)+.5)/R,g=wave(abs(mod(i/C+.5,1.)-.5)*2.,.9,.12),open=smoothstep(.1,.9,.5+.5*W(113.,L[3].z*.3+.62))*(.45+.3*FULL),strand=TAU*float(j%3)/3.+u*4.+LIFE*.35;
+  vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(mix(.055,.27,FULL)*(1.+.25*W(29.,.1))*(1.-.55*open)+.09*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.12*g)*(1.+.28*FULL*sin(u*among(vec3(3,4,2),vec3(5,3,4),61.,18.,0.)+LIFE*.9));f+=u*2.+LOOP*TAU;
   vec3 p=c+(n*cos(strand)+m*sin(strand))*open*(.16+.16*FULL)+(n*cos(f)+m*sin(f))*r;p*=.30*LARGE*(mix(.92,1.75,FULL*FULL)+.16*W(67.,.4));
   p.xz=turn(p.xz,LIFE*.21+.6*W(37.,0.)+L[3].y*TAU);p.yz=turn(p.yz,.95*W(101.,L[3].z*.2)-.3);p.xy=turn(p.xy,LIFE*.13);
   float runs=1.+floor(among(vec3(1,2,1),vec3(3,1,2),53.,.1,0.)+.5),run=fract(i/C*runs-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f)+open*float(j%3)*.17;
-  b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*mix(1.6,.85,FULL)*pow(THICK,-.4)+(.45+.5*FULL)*pow(run,5.)*smoothstep(1.,.96,run)+(1.1-.6*FULL)*g;return p+vec3(0,0,1.);}
+  b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*mix(1.25,.8,FULL)*pow(THICK,-.4)+(.45+.5*FULL)*pow(run,5.)*smoothstep(1.,.96,run)+(1.1-.6*FULL)*g;return p+vec3(0,0,1.);}
 
 ${SPACE}
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
@@ -129,7 +129,7 @@ E order(int kind,int i,int j){
     // points of light on their way past the eye: spread out, then in arms, then in a tube or a sheet; the way itself bends
     float arms=among(vec3(3,5,2),vec3(4,1,6),59.,.1,0.),group=smoothstep(.15,.9,.5+.5*W(59.,-.25)),tube=smoothstep(.3,.9,.5+.5*W(83.,.62)),flat_=smoothstep(.45,.95,.5+.5*W(101.,.45));a=mix(a,(floor(a/TAU*arms)+.5+.16*sin(a*7.))*TAU/arms,group*.93);r=mix(r,.62+.14*(rnd(i+7,j+3)-.5)+.12*sin(z*2.+LIFE*.6),tube);
     a+=LIFE*.14+z*(1.1*W(71.,L[3].x)*(.35+FULL)+.3*MID);
-    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.10,flat_);pp.y-=.22*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
+    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.34,flat_);pp.y-=.08*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
   else if(kind==15){
     int g4=i/24,k=i%24,col=j+g4*48;float a=rnd(col,3),z=.62+2.9*fract(a*7.+float(g4)*.25),pitch=.074,x=(rnd(col,11)-.5)*2.*(L[4].x*z+.12),run=rnd(col,5)<.3?2.:1.,tall=2.*L[4].y*z+24.*pitch,y=(.5-fract(rnd(col,8)+LOOP*run))*tall,lead=float(k)/23.;
     vec3 p=vec3(x,y+(float(k)-11.5)*pitch,z);float yaw=.62*W(53.,L[3].x*.4)*(.35+FULL)+.2*MID*W(7.,0.);
@@ -140,7 +140,7 @@ E order(int kind,int i,int j){
   else if(kind==17){
     int arms=L[3].x<.5?4:3,m=j%arms,n=j/arms;float open=mix(.75,1.75,.5+.5*W(67.,.1)),bar=smoothstep(.35,.95,.5+.5*W(79.,.6))*(.82-.6*FULL),a0=rnd(i,n),r=.03+.62*pow(rnd(i+40,n),1.05),off=(a0+rnd(i+71,n+3)+rnd(i+17,n+9)-1.5)*(.95-.5*r),a=TAU*float(m)/float(arms)-log(r+.06)*(1.7+.9*L[3].y)*open+off*mix(.45,1.15,.5+.5*W(41.,.7))+LIFE*.16*(1.+.8*bump(r*3.)),g=wave(r,.6,.075);r=mix(r,.42+.16*(r-.3)+.05*sin(a*2.+LIFE*.4),bar);r*=LARGE*mix(.8,1.65,FULL*FULL)*(1.+.14*BASS);
     // the disc tips from flat to upright, its arms wind up and open, a ring comes out of it, and at the peak a wave stands in it
-    float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.80+.68*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.xy+=vec2(.14*W(59.,.3)*L[4].x,.22*W(101.,.7)*L[4].y);p.z+=1.05;
+    float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.92+.44*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.xy+=vec2(.14*W(59.,.3)*L[4].x,.22*W(101.,.7)*L[4].y);p.z+=1.05;
     float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0025+.0065*big)*THICK;e.t=r*.85+.05*a0;e.b=.48+.85*exp(-r*4.5)+.5*big+1.1*glint(i,n)+1.3*g;}
   return e;}
 void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){

@@ -136,7 +136,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | One, Two | inks: steps |  |
 | New colours | wander | yes |
 | The next scene may have other colours | wander: line under it |  |
-| Drift | drift | yes |
+| Colour drift | drift | yes |
 | How far the colours go over the minutes. 0 keeps them | drift: line under it |  |
 | Effect | effect | yes |
 | None, Grain, Glitch, Bokeh, Old film, Tape, Print, Glow | effect: steps |  |

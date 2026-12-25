@@ -21,11 +21,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
-- The colours go over into related ones over the minutes. The control Drift says how far; 0 keeps them.
+- The colours go over into related ones over the minutes. The control Colour drift says how far; 0 keeps them.
 - The export begins with the picture that is on the screen, and a loop closes there.
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- At most two flashes a second in Swiss also with Density and Size at 100. The test looks at each scene of each theme at the ends of Density, Size and Speed.
+- Next is seen at once: the door that it opens leaves fast.
 - "Screen" as the format saves the picture with the edges that the page shows.
 - Undo after Next brings the scene before it back.
 

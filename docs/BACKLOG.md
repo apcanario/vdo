@@ -48,7 +48,7 @@ Repaired after the review: a scene of points that went dark on its way in, signs
 
 Repaired after the review: Strength that lost its effect at 0 or went to another one, a brown gate under Glow, Tape that took the split of Glitch away, a milky Glow, grey Bokeh, a starry Print, accents that turned to mud, colours shown as words in Advanced, unclear words. Open:
 
-0. **More than two flashes a second in Swiss, when Density and Size are both at 100** at Speed and Evolve 100. Not new: the build before the colours and effects has it too. Quarters: 3 in a second without any sound (one ink, seeds 66 and 82). Lift: 3.5 with a hard beat (seed 63, its door `one`). The test of the flashes did not see it: it has only one film at that corner. The repair is in the scenes, and then the test gets more films there. In Phosphor it is repaired (`calmer` in `src/engine/film.ts`).
+0. Done: more than two flashes a second in Swiss with Density and Size at 100. The test `at the ends of Density, Size and Speed` in `tests/page/life.mjs` holds it, for each scene of each theme.
 1. A loop of 8 s can become 5 or 14 s. Only Advanced says why; Simple says it only in the name of the file.
 2. On a strong ground several palettes of Swiss look nearly alike: black and cream are what reads there.
 3. Phosphor on Orange: most palettes become dark brown or dark green. An ink on orange has little room.
@@ -69,6 +69,16 @@ The folder has seven scenes that passed the tests of seams, flashes, Keep, expor
 6. Life: accent only for the outermost births; start off centre.
 7. Maze: turn few tiles at a time, else it is rubble half-way.
 8. Moon: give the dark half a shade, fewer and larger craters.
+
+### 11-after-five-minutes · What a fresh reviewer found in the five minutes, and is open (M)
+
+Repaired after the review: Evolve that did not say a time on the strip, a beat that nobody saw in six scenes of Swiss, Next that answered late, empty moments in Dots, Topple, Hall, Whirl and Drift, letters that nobody could read in Type, one and the same way of the colours in each palette, an end that went back to the beginning. Open:
+
+1. Weak in the eye of the reviewer, although each picture differs: Corridor, Moire and Halftone (one idea, varied), Meter (a wall and a ring, by turns), Script (the camera does most of it), Press and Slice (the same layouts come again in another place).
+2. Ball, Halftone and Moire have no accent: a third colour would give them a point to look at.
+3. A change from One to Lift, asked for by hand, has only an empty screen as a way. A state that both share would be better.
+4. The longest export is 60 seconds, a scene lives for more than four minutes. A longer film needs a file that is written in parts: at 11 Mbit/s five minutes are 400 MB.
+5. Undo cannot take back a Keep. The wrapper does so.
 
 ## Done
 

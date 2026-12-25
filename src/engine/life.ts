@@ -5,11 +5,11 @@ import type { Ctx } from './types.ts';
 
 const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 /** The arc: how full a scene is, second by second. Quiet, a first build and a breath, the long build, the peak, the release; then another arc, a little shorter or longer. */
-const ARC: [number, number][] = [[0, .22], [34, .4], [72, .72], [104, .34], [150, .55], [205, 1], [238, .86], [276, .12], [300, .22]], LONG = 300;
+const ARC: [number, number][] = [[0, .22], [34, .4], [72, .72], [104, .34], [150, .55], [205, 1], [238, .9], [276, .4], [300, .52]], LONG = 300;
 export function energy(life: number): number {
   if (life <= 0) return ARC[0][1]; const n = Math.floor(life / LONG), t = life - n * LONG; let i = 1; while (ARC[i][0] < t) i++; const [a, p] = ARC[i - 1], [b, q] = ARC[i], k = ease((t - a) / (b - a));
   // every later arc has other heights inside, and the same ends
-  const own = (j: number, v: number) => n && j > 0 && j < ARC.length - 1 ? clamp(v + (chance(n, j, 3) - .5) * .5, .08, 1) : v; return own(i - 1, p) + (own(i, q) - own(i - 1, p)) * k;
+  const own = (j: number, v: number) => !n ? v : j === 0 ? ARC[ARC.length - 1][1] : j < ARC.length - 1 ? clamp(v + (chance(n, j, 3) - .5) * .5, .08, 1) : v; return own(i - 1, p) + (own(i, q) - own(i - 1, p)) * k;
 }
 /** From -1 to 1 and back in so many seconds. `at`: where it begins, in turns. */
 export const wave = (life: number, period: number, at = 0) => Math.sin(TAU * (life / period + at));

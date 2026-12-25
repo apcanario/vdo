@@ -6,19 +6,19 @@ export const BOTH = /* glsl */`
 #define ARC L[9].y
 #define SLOW L[10].xyz
 // the way of the time tunnel: where its middle is at a depth
-vec2 way(float z){float a=LOOP*TAU;return vec2(sin(z*.40+a+L[3].x*TAU)+.4*SLOW.x*z*.3,cos(z*.31-a+L[3].y*TAU)+.4*SLOW.y*z*.3)*(.037+.013*ARC)*z*z/(1.+z*.12);}
+vec2 way(float z){float a=LOOP*TAU+LIFE*.17;return vec2(sin(z*.40+a+L[3].x*TAU)+.4*SLOW.x*z*.3,cos(z*.31-a+L[3].y*TAU)+.4*SLOW.y*z*.3)*(.034+.03*ARC+.014*W(43.,.2))*z*z/(1.+z*.12);}
 // how far the wall has turned at a depth
 float curl(float z){return z*(.85+.30*SLOW.z+.35*MID)*(L[3].x>.5?1.:-1.);}
 // the middle of galaxy m, 0 or 1. Two times in a round they go through each other
-vec3 core(float m){float a=LOOP*TAU+PI*.5,s=m*2.-1.,w=1.3*SLOW.y,x=cos(w),y=sin(w);w+=1.25*smoothstep(1.,1.3,L[4].y/L[4].x);x=cos(w);y=sin(w);vec3 c=vec3(s*cos(a)*(.30+.05*SLOW.x)*max(1.,L[4].y*1.7),s*sin(a)*.13*(L[3].x>.5?1.:-1.)+s*.05*SLOW.y,1.35-.18*ARC+s*sin(a)*.38);return vec3(c.x*x-c.y*y,c.x*y+c.y*x,c.z);}
+vec3 core(float m){float a=LOOP*TAU+PI*.5+LIFE*.21,s=m*2.-1.,w=1.3*SLOW.y,x=cos(w),y=sin(w);w+=1.25*smoothstep(1.,1.3,L[4].y/L[4].x);x=cos(w);y=sin(w);vec3 c=vec3(s*cos(a)*(.30+.13*W(47.,.3))*max(1.,L[4].y*1.7),s*sin(a)*.13*(L[3].x>.5?1.:-1.)+s*.05*SLOW.y,1.5-.42*ARC*ARC+.28*W(67.,.6)+s*sin(a)*.38)+vec3(.13*W(73.,.1)*L[4].x*2.,.13*W(59.,.35)*L[4].y*2.,0.);return vec3(c.x*x-c.y*y,c.x*y+c.y*x,c.z);}
 // the lights in the smoke: one wanders, one stays in the lower half
 vec2 lamp(int k){float a=LOOP*TAU;return k==0?vec2(sin(a+L[3].x*TAU)*.16+.20*SLOW.x,.16*L[4].y+cos(a+L[3].y*TAU)*.12+.22*SLOW.y*L[4].y):vec2(cos(a+L[3].z*TAU)*.14-.20*SLOW.z,-.42*L[4].y+sin(a+L[3].w*TAU)*.09+.12*SLOW.x);}
 `;
 export const SPACE = /* glsl */`
 E passage(int i,int j){
-  E e;float q=rnd(i,j),a=rnd(i+300,j)*TAU,fast=rnd(i+50,j+7)<.4?2.:1.,f=fract(q-LOOP*fast),z=.12+f*f*3.+f*3.4,big=pow(rnd(i+9,j+31),7.),r=.56*LARGE*(.80+.34*rnd(i+7,j+61))*(1.+.16*BASS),g=wave(z,5.5,.6),l=(.025+.05*ARC+.16*BASS+.12*g)*fast*(.5+z*.4),y=z+l;
+  E e;float q=rnd(i,j),a=rnd(i+300,j)*TAU,fast=rnd(i+50,j+7)<.4?2.:1.,f=fract(q-LOOP*fast),z=.12+f*f*3.+f*3.4,big=pow(rnd(i+9,j+31),7.),r=(.58+.32*W(43.,.1)*(.5+ARC))*LARGE*(.80+.34*rnd(i+7,j+61))*(1.+.16*BASS),g=wave(z,5.5,.6),l=(.025+.05*ARC+.16*BASS+.12*g)*fast*(.5+z*.4),y=z+l;
   // arms of light on the wall: the elements stand closer there
-  a=mix(a,floor(a/TAU*5.+.5)/5.*TAU,.12+.38*ARC)+LOOP*TAU;// a streak lies where its point has just been
+  a=mix(a,floor(a/TAU*5.+.5)/5.*TAU,.10+.75*smoothstep(.2,.95,.5+.5*W(53.,.55)))+LOOP*TAU;// a streak lies where its point has just been
   float b=a-TAU*l/((6.*f+3.4)*fast)+curl(y);a+=curl(z);
   e.p=vec3(vec2(cos(a),sin(a))*r+way(z)-way(.12),z);e.q=vec3(vec2(cos(b),sin(b))*r+way(y)-way(.12),y);
   e.w=(.0013+.0045*big)*THICK*smoothstep(.0,.9,z);e.t=.10+z*.075+.16*rnd(i+5,j+5);e.b=smoothstep(.02,.20,f)*pow(1.-f,.8)*(.16+.95*big+.14*ARC)+1.0*g*(1.-f);e.s=0.;return e;}
@@ -53,7 +53,7 @@ E chart(int i,int j){
 // two swarms of points. Each is a flock that wanders, winds itself into arms and lets go again; they pass through each other
 E swarm(int i,int j){
   E e;float m=float(i%2),s=m*2.-1.;int n=i/2;float seed=rnd(n+int(m)*400,j),wind=.62+.38*ARC,r=.02+.46*pow(seed,.85),arm=floor(rnd(n+90,j)*(2.+m))/(2.+m)*TAU,loose=(rnd(n+17,j+5)+rnd(n+31,j+9)-1.)*mix(2.4,.62,wind);
-  vec3 c=core(m),o=core(1.-m);float a=arm+loose-log(r+.05)*mix(.5,1.9,wind)*s+s*LOOP*TAU,high=(rnd(n+3,j+60)-.5)*(.05+.22*(1.-wind))*(1.-r);vec3 p=vec3(cos(a)*r,high,sin(a)*r)*LARGE*(1.+.20*BASS);
+  vec3 c=core(m),o=core(1.-m);float a=arm+loose-log(r+.05)*mix(.5,1.9,wind)*s+s*LOOP*TAU,high=(rnd(n+3,j+60)-.5)*(.05+.22*(1.-wind))*(1.-r);r=mix(r,.30+.10*(seed-.5),.8*smoothstep(.35,.95,.5+.5*W(59.,m*.4+.1)));vec3 p=vec3(cos(a)*r,high,sin(a)*r)*LARGE*(1.+.35*W(41.,m*.5+.2))*(1.+.20*BASS);
   // the flock: neighbours are carried the same way
   float f=(.022+.055*(1.-wind)+.05*MID);p+=f*vec3(sin(p.z*13.+LOOP*TAU+m*2.),sin(p.x*11.-LOOP*TAU*2.),sin(p.x*9.+p.y*17.+LOOP*TAU));
   p.yz=turn(p.yz,-.95+.75*m+.55*SLOW.z);p.xy=turn(p.xy,s*.55+.7*SLOW.x);p+=c;

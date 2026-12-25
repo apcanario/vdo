@@ -8,20 +8,20 @@ import type { Ctx, Ears, Frame, Rgb, Theme } from './types.ts';
 export const rgb = rgbOf;
 /** Ground, form, accent. */
 export type Triple = [Rgb, Rgb, Rgb];
-export interface Look { density: number; size: number; trail?: number; w: number; h: number; ears: Ears; /** The clock of the film (`Walk.t`). */ t?: number }
+export interface Look { density: number; size: number; trail?: number; w: number; h: number; ears: Ears; /** The clock of the film (`Walk.t`). */ t?: number; /** Seconds of a beat. */ long?: number }
 /** A full screen is a moment and no pause: a door that ends there gets faster towards it, and one that begins there starts fast. */
-const HASTE = .42;
+const HASTE = .37;
 /** The colours of slots, at a time of the film. */
 export type Ink = (l: Inks, t: number) => Triple;
 /** The colours of a piece: its own, or on the way to them. */
 function inks(p: Piece, u: number, t: number, ink: Ink): Triple { const own = ink(p.visit.inks, t); if (!p.was) return own; const k = p.kind === 'in' ? u : 1 - u, e = k * k * (3 - 2 * k), was = ink(p.was, t); return own.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * e)) as Triple; }
 /** Each scene has the beat in it, also with no sound: as a soft bass, more of it the fuller the scene is. A real sound takes its place; a state has none of it. */
-const pulse = (e: Ears, flow: number, life: number, to: number): Ears => { const own = kick(flow) * (.16 + .3 * energy(life)) * (1 - to) ** 2 * (1 - Math.min(1, (e.beat ?? 0) * 3)); return own < 1e-4 ? e : { ...e, bass: e.bass + (1 - e.bass) * own }; };
+const pulse = (e: Ears, flow: number, life: number, to: number, long = .65): Ears => { /* a fast film breathes on every second beat: more than two swells in a second would be flashes */ const own = kick(long < .52 ? flow / 2 : flow) * (.34 + .3 * energy(life)) * (1 - to) ** 2 * (1 - Math.min(1, (e.beat ?? 0) * 3)); return own < 1e-4 ? e : { ...e, bass: e.bass + (1 - e.bass) * own }; };
 /** Light that swells over a large part of the picture is a flash. In a theme of light the sound moves it less where a swell weighs more: when many elements are large, and on a light ground (`ink`). At the values of the start nothing changes, but for that ground. */
 function calmer(q: Look, ink: number): Ears { const full = Math.max(0, Math.min(1, (q.density + q.size - 1.3) / .7)), k = 1 - .25 * ink - .45 * full - .3 * ink * full; return k === 1 ? q.ears : { ...q.ears, bass: q.ears.bass * k, high: q.ears.high * k, ...(q.ears.beat ? { beat: q.ears.beat * k } : {}), ...(q.ears.middle ? { middle: q.ears.middle * k } : {}) }; }
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: Ink): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], t = look.t ?? 0, flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, life = lifeOf(p.visit, t), to = p.kind === 'loop' ? 0 : p.kind === 'out' ? u : 1 - u, own = inks(p, u, t, ink), ears = pulse(look.ears, flow, life, to);
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], t = look.t ?? 0, flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, life = lifeOf(p.visit, t), /* what a person has asked for is seen at once: such a door leaves fast */ to = p.kind === 'loop' ? 0 : p.kind === 'out' ? p.brisk ? 1 - (1 - u) ** 1.9 : u : 1 - u, own = inks(p, u, t, ink), ears = pulse(look.ears, flow, life, to, look.long);
   const c: Ctx = { ink: theme.light ? [own[0], lamp(own[1], own[0]), lamp(own[2], own[0])] : own, w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: theme.light ? calmer({ ...look, ears }, inked(own[0])) : ears, v: p.visit.v, flow, trail: look.trail ?? 0, life, then: p.clock === undefined ? life : lifeOf(p.visit, p.clock), round: p.turn ?? 0, since: p.since ?? 0 };
   if (p.kind === 'loop') return s.loop(u, c); return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }

@@ -26,7 +26,7 @@ type Stand = [L: number, C: number, turn: number];
 const clear = (own: Lab, [L, C, turn]: Stand, much: number): Stand => { if (Math.min(L, own[0]) > .74 || own[1] < .05) return [L, C, turn]; for (let q = .1; q < 1.05; q += .1) { const w = ((own[2] + turn * q) * 180 / Math.PI % 360 + 360) % 360; if (w > 56 && w < 122) return [L, C, -Math.sign(turn) * much]; } return [L, C, turn]; };
 /** The colour of a slot at station n: its own; then by turns one of a palette that is related, and its own turned. */
 function at(theme: Theme, p: number, k: number, n: number, own: Lab, kin: number[]): Stand {
-  const m = n % 5; if (m === 0) return [own[0], own[1], 0]; if (m % 2 === 0 || !kin.length) return clear(own, [own[0], own[1], m === 4 ? ROUND[m] : -ROUND[m]], ROUND[m]);
+  const m = n % 5 && (n % 5 - 1 + p) % 4 + 1; /* each palette goes its own way */ if (m === 0) return [own[0], own[1], 0]; if (m % 2 === 0 || !kin.length) return clear(own, [own[0], own[1], m === 4 ? ROUND[m] : -ROUND[m]], ROUND[m]);
   const o = wheel(labs(theme)[kin[(m >> 1) % kin.length]][k]), turn = o[1] < .02 ? 0 : Math.atan2(Math.sin(o[2] - own[2]), Math.cos(o[2] - own[2])); return clear(own, [own[0] + (o[0] - own[0]) * .35, k === 2 ? Math.max(o[1], own[1] * .9) : k === 0 ? Math.min(o[1], own[1] + .045) : o[1], turn], ROUND[m]);
 }
 /** Of each palette, once: its three colours on the wheel, those that are related, and if its ground is one that a person has picked. */

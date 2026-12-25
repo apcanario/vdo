@@ -10,7 +10,7 @@ export type Inks = [number, number, number];
 export interface Visit { scene: number; inks: Inks; v: number[]; /** The age of the scene less the clock of the film, in seconds. */ shift?: number }
 /** How old a scene is at a time of the film. */
 export const lifeOf = (v: Visit, t: number) => t + (v.shift ?? 0);
-export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door; /** For a theme of light: the colours of the state that it comes from. They go over into its own on the way. */ was?: Inks; /** It came in and has turned round: it goes back over the beats that it came. */ back?: number; /** Which round of the loop it is; the clock of the film when it began, and for a door the clock when it stands at the home of its scene. */ turn?: number; clock?: number; /** It leaves its loop here, in beats, and not at its home. */ since?: number }
+export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door; /** For a theme of light: the colours of the state that it comes from. They go over into its own on the way. */ was?: Inks; /** It came in and has turned round: it goes back over the beats that it came. */ back?: number; /** Which round of the loop it is; the clock of the film when it began, and for a door the clock when it stands at the home of its scene. */ turn?: number; clock?: number; /** It leaves its loop here, in beats, and not at its home. */ since?: number; /** A person has asked for it. */ brisk?: boolean }
 export interface Rules {
   seed: number; /** How long a scene stays (`stays`). */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** Seconds of a beat: a door is never faster than the eye. */ long: number;
@@ -122,7 +122,7 @@ export class Walk {
     const light = this.theme.light, glide = light && r.wander && k(8) < .75 ? way.inks.map(i => Math.floor(k(9) * this.theme.palettes.length) * 3 + i % 3) as Inks : way.inks;
     // a scene that stays long begins at its beginning; one that is there for half a minute shows any part of its life
     const v = goal?.v ?? this.luck(r.seed, step), stay = stays(r.evolve, v[3]), begins = neat((stay < 150 ? 210 * k(11) : 0) - this.t - (stands ? 0 : beats * pace(r))), visit: Visit = goal ? goal === this.home?.visit || goal.shift !== undefined ? goal : { ...goal, shift: begins } : { scene, inks: glide, v, shift: begins }; this.want = null; this.last = [from.scene, ...this.last].slice(0, 3); this.round = 0; this.through = way.out; this.queue = [];
-    const add = (p: Piece) => { if (S[p.visit.scene].home !== p.door) this.queue.push(p); }; if (!stands) add({ kind: 'out', visit: from, beats, door: way.out }); add({ kind: 'in', visit, beats, door: way.in, ...(light && visit.inks.join() !== from.inks.join() ? { was: from.inks } : {}) }); this.queue.push(this.loop(visit)); this.shift(); this.at = 0;
+    const add = (p: Piece) => { if (S[p.visit.scene].home !== p.door) this.queue.push(p); }; if (!stands) add({ kind: 'out', visit: from, beats, door: way.out, ...(asked && goal !== this.home?.visit ? { brisk: true } : {}) }); add({ kind: 'in', visit, beats, door: way.in, ...(light && visit.inks.join() !== from.inks.join() ? { was: from.inks } : {}) }); this.queue.push(this.loop(visit)); this.shift(); this.at = 0;
   }
   /** Not one of the last, and most of the time one that this scene can become without an empty screen. */
   private choose(r: Rules, now: number, k: number, form: number, into: (i: number) => Link[]) {

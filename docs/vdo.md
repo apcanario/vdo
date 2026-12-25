@@ -45,7 +45,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 - What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
 - At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
 - **Smoke** is no element. It is reckoned for each point of the echo (`air`) from a table of soft chance (`cloud.ts`): it is soft anyway, so 200 px are enough. Each step adds as much of it as the echo loses, so its light does not depend on Echo; with Echo 0 a very short echo is left for it alone. Each layer moves a whole number of tables in a loop, else the loop has a seam.
-- **What takes minutes** follows `Ctx.life`, the age of the scene in seconds (`src/engine/life.ts`): how full it is (`energy`), three slow drives (`slow` in `scenes.ts`), and in Passage, Haze and Swarm the colours, which walk round through violet and blue to green and back (`walked`). None of it is in a state. The clock comes in as `Look.t`; the walk does not count it yet, so on this branch a film stands at the age 0.
+- **What takes minutes** follows `Ctx.life`, the age of the scene in seconds (`src/engine/life.ts`): how full it is (`energy`), and slow drives, in the shader or in `slow` (`scenes.ts`). None of it is in a state. The colours move with Colour drift, as in every theme.
 - Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
 - The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
 - The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
@@ -149,6 +149,10 @@ A scene stays for minutes, so it has to change by itself and stay itself. How to
 | Orb | Smooth, then hills, then horns; the rings open like a gyroscope; the eye comes to its skin |
 | Whirl | The disc tips from flat to upright, winds up, opens to a ring, waves stand in it |
 | Cable | It is tied into another knot every 47 seconds, swells, opens into three strands, and the eye goes in between them |
+| Passage | The tunnel of light gets wide and narrow, its middle wanders, its streaks gather in arms and let go |
+| Haze | The smoke glows in one place and then in another, its veils get dense and thin, sparks come and go |
+| Chart | Figures of stars find each other, stand, and come apart; others follow, never the same one twice |
+| Swarm | Two flocks go round each other, pass through each other, open to rings, wind up, come near |
 
 | Brutalist | |
 |---|---|
