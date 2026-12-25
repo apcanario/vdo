@@ -1,5 +1,5 @@
 // The scene of Swiss that has a relative in Phosphor: Swarm. There it is light in space; here flat dots and dashes, and only their size says how near
-// they are. No grid holds them, so they have a kind of layer of their own: a list of marks. It waits behind the switch in ../similars.ts.
+// they are. No grid holds them, so they have a kind of layer of their own: a list of marks.
 import type { Baked, Ctx, Door, Entry, Frame, Scene } from '../../engine/types.ts';
 import { among, energy, tide, wave } from '../../engine/life.ts';
 import { hash } from './layer.ts';

@@ -1,5 +1,5 @@
 // Scenes of Brutalist that have a relative in another theme: Sound bars of Phosphor and Waves of Swiss. Here each is made of weight: a column is
-// driven up and its cap falls after it, a wave is a row of walls that go up and down in steps. They wait behind the switch in ../similars.ts.
+// driven up and its cap falls after it, a wave is a row of walls that go up and down in steps.
 import type { Entry, Scene } from '../../engine/types.ts';
 import { among, energy, tide, wave } from '../../engine/life.ts';
 import { eye, fresh, jolt, luck, make, skin } from './scenes.ts';

@@ -1,7 +1,7 @@
 // The life of a scene: five minutes of each, on made-up time. 21 pictures, 15 seconds apart, at the same place of the loop, silent and in fixed colours: so all that differs is the scene itself.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { hand, same } from './hand.mjs';
+import { hand, same, SMALL, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
 /** Scenes that have no life of their own yet. */ const LATER = {};
@@ -30,23 +30,23 @@ test.describe('five minutes', () => {
   });
 
   for (const theme of THEMES) test(`${theme}: nothing jumps in five minutes`, async ({ browser }) => {
-    test.setTimeout(90000); const { page, end } = await open(browser, theme), r = await page.evaluate(() => {
+    test.setTimeout(90000); const { page, end } = await open(browser, theme), r = await page.evaluate(until => {
       const { Walk, rules, themeOf, visit } = film.parts, s = vdo.run.s, t = themeOf(s.work), w = 48, h = 72, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), long = .65, bad = []; let top = 0, where = '', n = 0; /* a slab that hits may move a lot, as in the test of the doors; the join of two rounds is no blow */ const LIMIT = [.2, .1];
       const see = (scene, W) => { film.still(g, w, h, W.piece, W.u, { t: W.t }); const d = g.getImageData(0, 0, w, h).data, o = []; for (let y = 0; y < h; y += 6) for (let x = 0; x < w; x += 6) { let m = 0; for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const q = ((y + j) * w + x + i) * 4; m += d[q] + d[q + 1] + d[q + 2]; } o.push(m / 27540); } return o; };
       // where something can jump: at the end of a round, where another one begins; and at moments between
-      t.scenes.forEach((q, scene) => { const W = new Walk(t, () => ({ ...rules(s), evolve: 0, long }), { ...visit(s), scene, v: [.1, .62, .3, .8] }), beats = q.beats; for (let k = 1; W.t < 300; k++) for (const at of k % 2 ? [beats] : [beats * .37, beats]) { W.go(at - (W.at || 0) - 1 / 60 / long); const a = see(scene, W); W.go(1 / 30 / long); const b = see(scene, W), d = a.reduce((m, v, i) => m + Math.abs(v - b[i]), 0) / a.length; n++; if (d > top) { top = d; where = `${q.id} at ${W.t.toFixed(1)} s`; } if (d > LIMIT[+(at === beats)]) bad.push(`${q.id} at ${W.t.toFixed(1)} s: ${(d * 100).toFixed(0)} %`); } });
-      return { top, where, n, bad }; }); console.log(`${theme}: ${r.n} pairs of pictures, 1/30 s apart: at most ${(r.top * 100).toFixed(1)} % (${r.where})`); expect(r.bad).toEqual([]); await end();
+      t.scenes.forEach((q, scene) => { const W = new Walk(t, () => ({ ...rules(s), evolve: 0, long }), { ...visit(s), scene, v: [.1, .62, .3, .8] }), beats = q.beats; for (let k = 1; W.t < until; k++) for (const at of k % 2 ? [beats] : [beats * .37, beats]) { W.go(at - (W.at || 0) - 1 / 60 / long); const a = see(scene, W); W.go(1 / 30 / long); const b = see(scene, W), d = a.reduce((m, v, i) => m + Math.abs(v - b[i]), 0) / a.length; n++; if (d > top) { top = d; where = `${q.id} at ${W.t.toFixed(1)} s`; } if (d > LIMIT[+(at === beats)]) bad.push(`${q.id} at ${W.t.toFixed(1)} s: ${(d * 100).toFixed(0)} %`); } });
+      return { top, where, n, bad }; }, some(300, 60)); console.log(`${theme}: ${r.n} pairs of pictures, 1/30 s apart: at most ${(r.top * 100).toFixed(1)} % (${r.where})`); expect(r.bad).toEqual([]); await end();
   });
   // each scene alone, at the ends of Density, Size and Speed, at the peak of its life, silent and with a hard beat
-  for (const theme of THEMES) for (const part of [0, 1, 2]) test(`${theme}: at most two flashes in a second in each scene, at the ends of Density, Size and Speed, part ${part + 1} of 3`, async ({ browser }) => {
-    test.setTimeout(120000); const { page, end } = await open(browser, theme), r = await page.evaluate(async ([part, more]) => {
+  for (const theme of THEMES) for (const part of some([0, 1, 2], [0])) test(`${theme}: at most two flashes in a second in each scene, at the ends of Density, Size and Speed, part ${part + 1} of 3`, async ({ browser }) => {
+    test.setTimeout(120000); const { page, end } = await open(browser, theme), r = await page.evaluate(async ([part, more, corners, sounds]) => {
       const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 32, h = 46, fps = 30, S = 4, W0 = w * fps, base = vdo.run.s, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), bad = [], t = themeOf(base.work); let top = 0, films = 0;
-      for (const [scene, q] of t.scenes.entries()) { if (scene % 3 !== part) continue; for (let corner = 0; corner < 8; corner++) for (const sound of [false, true]) { const [density, size, speed] = [1, 2, 4].map(b => corner & b ? 100 : 0), s = { ...base, work: { ...base.work, density, size, speed, evolve: 0, react: 100, bass: 100, middle: 100, high: 100, seed: 5 + corner + more } }; vdo.run.put(() => s); film.stop();
+      for (const [scene, q] of t.scenes.entries()) { if (scene % 3 !== part) continue; for (const corner of corners) for (const sound of sounds) { const [density, size, speed] = [1, 2, 4].map(b => corner & b ? 100 : 0), s = { ...base, work: { ...base.work, density, size, speed, evolve: 0, react: 100, bass: 100, middle: 100, high: 100, seed: 5 + corner + more } }; vdo.run.put(() => s); film.stop();
         const from = visit(s), W = new Walk(t, () => rules(s), { row: [{ kind: 'loop', visit: { ...from, scene, shift: 0 }, beats: q.beats }], at: 0, step: 0, round: corner, t: 60 + corner * 21 }), f = new Follower(), list = []; let now = { bass: 0, high: 0 }; const roll = film.roll(w, h, W, { density: density / 100, size: size / 100, trail: .6 }, () => now), long = 60 / (40 * 4 ** (speed / 100));
         for (let i = 0; i < S * fps; i++) { f.step(1 / fps, sound ? (i / fps / long % 1 < .3 ? [-8, -18, -14, -6] : [-70, -70, -70, -70]) : null, s.work.hold / 100); if (sound) now = film.ears(f.heard, s); list.push(roll.next(1 / fps)); }
         const d = film.sheet(w, h, fps, list), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })); films++; let most = 0; for (let i = 0; i < S * fps; i++) { const X = i % fps * w, Y = Math.floor(i / fps) * h, sum = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((Y + y) * W0 + X + x) * 4, l = .2126 * lin[d[o]] + .7152 * lin[d[o + 1]] + .0722 * lin[d[o + 2]], k = 1 + +(x >= w / 2) + 2 * +(y >= h / 2); sum[0] += l; n[0]++; sum[k] += l; n[k]++; }
           areas.forEach((a, k) => { const v = sum[k] / n[k]; a.last ??= v; const step = v - a.last; if (Math.abs(step) >= .1) { const dir = Math.sign(step); if (dir !== a.dir) { a.dir = dir; a.turns.push(i / fps); } a.last = v; } else if (Math.sign(step) === a.dir) a.last = v; while (a.turns.length && a.turns[0] < i / fps - 1) a.turns.shift(); most = Math.max(most, a.turns.length / 2); }); }
         top = Math.max(top, most); if (most > 2) bad.push(`${q.id}, density ${density}, size ${size}, speed ${speed}, ${sound ? 'beat' : 'silent'}: ${most}`); } await new Promise(r => setTimeout(r)); }
-      return { bad, top, films }; }, [part, +(process.env.SEED ?? 0)]); console.log(`${theme}: ${r.films} films at the ends of the controls: at most ${r.top} flashes in a second`); expect(r.films).toBeGreaterThan(15); expect(r.bad).toEqual([]); await end();
+      return { bad, top, films }; }, [part, +(process.env.SEED ?? 0), some([0, 1, 2, 3, 4, 5, 6, 7], [3, 7]), some([false, true], [true])]); console.log(`${theme}: ${r.films} films at the ends of the controls: at most ${r.top} flashes in a second`); expect(r.films).toBeGreaterThan(SMALL ? 1 : 15); expect(r.bad).toEqual([]); await end();
   });
 });

@@ -1,5 +1,5 @@
 // Scenes of Liquid that have a relative in another theme: Tunnel and Smoke of Phosphor, Waves of Swiss. Here each is what ink on water can do of it:
-// flat, seen from above. They wait behind the switch in ../similars.ts.
+// flat, seen from above.
 import type { Entry, Scene } from '../../engine/types.ts';
 import { among, energy, roam, tide, wave } from '../../engine/life.ts';
 import { luck, make, push } from './scenes.ts';

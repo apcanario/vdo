@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- Behind a switch that is off: six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.
+- Six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
 - The theme Swiss: sixteen scenes, eight sets of colours. Seven of the scenes show a body or a space with flat forms alone.
 - The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
@@ -28,6 +28,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- Swiss: no change between two scenes flashes more than twice a second with a hard beat and Next again and again; the grid no longer slips by half a cell while the camera moves.
 - After an effect was on once, Tunnel, Smoke, Constellations and Swarm were drawn wrong until the page was opened again. A test turns each effect on and off and looks at each point.
 - At most two flashes a second in Swiss also with Density and Size at 100. The test looks at each scene of each theme at the ends of Density, Size and Speed.
 - Next is seen at once: the door that it opens leaves fast.

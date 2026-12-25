@@ -1,4 +1,4 @@
-// The scenes behind the switch, also while it is off: each is found by its name, gives the same film for the same seed, and closes as an export does.
+// The scenes of docs/similars.md, whether their switch is on or off: each is found by its name, gives the same film for the same seed, and closes as an export does.
 import { expect, test } from 'vitest';
 import { film, inkOf, picture } from '../engine/film.ts';
 import type { Theme } from '../engine/types.ts';

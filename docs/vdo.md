@@ -68,7 +68,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 ## Brutalist, the theme of slabs
 - A picture is 48 flat slabs (`slab.ts`), drawn one over the other: the engine has a path for bodies (`Theme.bodies`). A slab stands in space, so slabs also build a hall or a tower. All colours are flat; hatching opens and closes to change a colour.
-- Eight scenes: Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
+- Ten scenes: Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc, and in `more.ts` Sound bars and Waves. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
 - Weight: a thing that is let go gets faster, hits and recoils once (`slam`). In Dominoes and Rubble a slab moves only when it is touched. The letters of that scene are our own, made of the slabs.
 - There is no `cover`: a full dark screen read as a cut.
 
@@ -76,7 +76,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 ## Liquid, the theme of ink on water
 - Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
-- Four scenes: Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
+- Seven scenes: Tunnel, Waves and Smoke in `more.ts`, Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
 - A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
 - Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
@@ -86,8 +86,8 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 `node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
 
-## Similars, not in the lists yet
-Six scenes that have a relative in another theme, in `more.ts` of Swiss, Brutalist and Liquid. One switch, off: `src/themes/similars.ts`. What each is, what was tried, and what to do when it goes on: `docs/similars.md`. A theme with the switch off has the shader and the numbers of before.
+## Similars
+Six scenes that have a relative in another theme, in `more.ts` of Swiss, Brutalist and Liquid. What each is, what happens in it in five minutes, and what was tried and left: `docs/similars.md`. `src/themes/similars.ts` has one switch that takes them out.
 
 ## Pixel, not in the list yet
 `src/themes/pixel/` has six scenes on a coarse grid: Weave, Maze, Map, Life, Sort, Terrain. Each lives five minutes (`pixel-life.jpg`), and a change is strips of the grid that travel up and down in whole cells (`pixel.jpg`). It passes the tests of seams, flashes, sound, Keep, export, five minutes and speed when its line is in `src/themes/index.ts` and its name in `THEMES` in `tests/page/`. It waits for a reviewer (`backlog/10-pixel.md`).
@@ -243,10 +243,18 @@ Phosphor, on the same machine:
 - Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
 - At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
 
-## The page tests on GitHub
-Its machine has two cores and no graphics chip. A drawing of Phosphor takes 20 to 35 ms there, however small the picture is; here 2. So a test there asks for few pictures, and a long one is cut in parts, each with its own time. `npm run page` runs all; `page-1` to `page-6` and `page-alone-1`, `page-alone-2` are the same tests, shared out over several machines: Playwright cuts the list, so none is left out.
+## Which tests run where
+| | Where | What |
+|---|---|---|
+| the short run | GitHub, on each pull request (`npm run short` here) | for each theme each kind of question at least once: flashes, seams, strip, what is kept, the join of the export, the finger in time |
+| the whole run | the machine of who works on it, **before each pull request and each merge**: `npm run check` | every palette, door, scene and shape, and the film at 18 ms a picture |
+
+The numbers of the whole run go into the text of the pull request: how many tests, the most flashes in a second, the seams, the time of a picture. Without them nobody knows that it has run.
+GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there.
+How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## Known, and left
+- **One film flashes 2.5 times in a second**, where the rule is two. The usual run does not have it; `SEED=1000` does (the test `flashes`): Brutalist, Blocks with a hard beat at Speed 100 (seed 1011, part 2). To be repaired in the scene; the limit stays. The one of Swiss (Bulge on its way to the dots) is mended: 324 films at the hardest settings, at 9 values of `SEED`, have none over two.
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
 - High notes are not seen for a moment around the home of a loop, for the reason above.
 - When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.

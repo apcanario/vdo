@@ -1,10 +1,10 @@
 # Similars: a scene of one theme, and what another theme makes of it
 
-The scenes are behind one switch, `SIMILARS` in `src/themes/similars.ts`. It is off until the owner has seen them. `VITE_SIMILARS=on npm run build` makes a build with them; for good, write `true` there.
+They are in the lists since 25 December 2026. The switch `SIMILARS` in `src/themes/similars.ts` takes all six out again.
 
 ![Each new scene at four moments, beside its relative](similars.jpg)
 
-`node tools/similars.mjs` makes this picture again (after a build with the switch on).
+`node tools/similars.mjs` makes this picture again.
 
 ## The table
 **Bold**: new. A dash: stays empty, and why stands below.
@@ -45,5 +45,5 @@ The scenes are behind one switch, `SIMILARS` in `src/themes/similars.ts`. It is 
 
 Each reviewer saw only the pictures and the words of the owner. Their last word: Tunnel, Waves (Liquid), Smoke, Swarm and Waves (Brutalist) good; Sound bars good, only just.
 
-## When the switch goes on
-Write `true` in `src/themes/similars.ts`, build, and make `docs/words.md` and the contact pictures again (`node tools/words.mjs`, `node tools/contact.mjs`, `node tools/theme.mjs`, `node tools/minutes.mjs`). `tests/swiss.test.mjs` knows both numbers: with the switch and without it.
+## The switch
+`tests/swiss.test.mjs` knows both numbers, on and off. After a change of the switch: `node tools/words.mjs`.

@@ -1,4 +1,4 @@
-// Each scene behind the switch (src/themes/similars.ts) at four moments, beside its relative in another theme: docs/similars.jpg. After `VITE_SIMILARS=on npm run build`:
+// Each scene that has a relative in another theme (docs/similars.md) at four moments, beside that relative: docs/similars.jpg. After `npm run build`:
 //   node tools/similars.mjs
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';

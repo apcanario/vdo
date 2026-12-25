@@ -72,6 +72,9 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 3. A change from One to Lift, asked for by hand, has only an empty screen as a way. A state that both share would be better.
 4. The longest export is 60 seconds, a scene lives for more than four minutes. A longer film needs a file that is written in parts: at 11 Mbit/s five minutes are 400 MB.
 5. Undo cannot take back a Keep. The wrapper does so.
+### 10-whole-run-weekly · The whole run once a week on GitHub (S)
+
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
 
 ## Done
 
