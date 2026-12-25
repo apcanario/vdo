@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Play, a first draft beside the app as it is: the picture is an instrument for one and two fingers, scenes on pads that come in on the bar, effects while a finger holds them, a tempo by taps or by ear, and a second window with only the picture (`docs/play-output.md`).
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
 - The theme Swiss: sixteen scenes, eight sets of colours. Seven of the scenes show a body or a space with flat forms alone.
 - The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.

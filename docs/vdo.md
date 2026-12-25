@@ -24,6 +24,13 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/mirrors/vdo/sound.ts`, `beat.ts`, `ear.ts` | the sources, the small beat, what is heard |
 | `src/mirrors/vdo/out.ts`, `mp4.ts` | the export, and the writer of the file |
 
+## Play
+A draft, not approved. The same film, played by hand: `src/play/`. Watch is the app as it was; the button Play in its top row goes over, Watch comes back, and the film goes on in both directions.
+- `film.ts`: the film while it is played. `page.ts`, `play.css`: the page. `beat.ts`: the bar, taps, the tempo by ear. `hand.ts`: the fingers as numbers. `mix.ts`: held effects. `output.ts`: the second window. `banks.ts`: eight scenes in a bank.
+- **The answer of a theme** is `touch.ts` in its folder (`Answer` in `engine/types.ts`): `look`, the place of the finger as amounts, and `hand`, the picture with the hand in it. Swiss swells and is pulled like cloth, Phosphor flies to the finger and turns round it, Brutalist is shoved away, Liquid is drawn along and gets rings of ink. With no hand each picture is the one of before.
+- A hand that lets go swings back and stands still on a beat. A pad comes in on the bar: the loop runs home in the two beats before it, a door has two beats, so the change is one bar.
+- **The light** is held by `engine/calm.ts` in the worker: it looks at each picture and lets it come only so far that no large area flashes more than twice in a second.
+
 ## A scene
 - It has a **loop** of 8 to 16 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
