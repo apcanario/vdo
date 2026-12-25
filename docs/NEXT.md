@@ -1,12 +1,12 @@
 # Next
 
-NEXT: the owner says which palettes, grounds and effects stay. Then point 0 of `backlog/09-after-the-third-review.md`.
-Where: pull request 2, branch `restructure/VDO-3`; repairs in a session on vdo, any model
+NEXT: VDO-5 merges `restructure/VDO-3` and becomes the last pull request. Then the owner says which palettes, grounds and effects stay.
+Where: pull request 2, branch `restructure/VDO-3`; any model
 Notes: written for a reader who knows nothing of what came before.
 
-Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`, "Colours and grounds" and "Effects".
-Works: 24 and 22 palettes, 19 grounds, seven effects over any theme, one on the strip and several in Advanced; Keep and the export have them.
-Not seen: a real phone, Safari, Firefox.
-Before a merge: `npm run check` here, its numbers into the text of the pull request; GitHub runs a short set (`docs/vdo.md`, "Which tests run where").
+Works: 24 and 22 palettes, 19 grounds, seven effects over any theme; Keep and the export have them. Green on GitHub at 6a70ffb, in 8 min 16 s.
+Does not: Swiss with Density and Size both at 100 has more than two flashes a second (`backlog/09`, point 0; VDO-5 repairs it). Not seen: a real phone, Safari, Firefox.
+Next command: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Without that variable the Stop hook is red in the cloud.
+Decided: GitHub runs a short set, the whole run is done here before each merge and its numbers go into the pull request (`docs/vdo.md`, "Which tests run where"); no split over machines (`docs/plans/split.md`).
 Open: `backlog/09` and `10`, then `07` and `08`.
-Traps: the first eight palettes of a theme keep their places. A new effect must pass the test of the flashes with several `SEED`s. The runner on GitHub draws about ten times slower: a test that draws much needs few pictures there. `src/contract.ts` does not change without a yes. `docs/words.md` is made by `node tools/words.mjs`.
+Traps: the first eight palettes of a theme keep their places. A new effect must pass the flash tests with several `SEED`s. The gate stops the page tests at 600 s and they need 430: a test that draws much uses `some` in `tests/page/hand.mjs`. `src/contract.ts` does not change without a yes.
