@@ -16,6 +16,7 @@ export function work() {
       const ask = fetch.bind(globalThis), kit: Kit = { small: q.small, file: async path => { const p = q.packs[path]; if (p) return new Uint8Array(p); const r = await ask(q.base + path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); } };
       mine = bench(MIRRORS.find(m => m.id === q.start)!, kit); mine.open.then(() => say({ ready: true }), () => say({ ready: true })); return;
     }
+    if (!('ask' in q)) return; // a word for another part of the bundle
     // one after the other, in the order in which they came
     row = row.then(async () => {
       try { const answer = await mine!.serve(q.ask, (done, of) => say({ id: q.id, done, of })); say({ id: q.id, answer }, pictures(answer)); }

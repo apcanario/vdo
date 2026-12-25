@@ -211,6 +211,9 @@ export interface Mirror<W = any, D = any, N = any> {
   /** What was stored, made whole. Never throws: what it cannot read takes its start value. */
   read(raw: unknown): State<W, D>;
 
+  /** The state as it is seen now, where an app goes on by itself. Keep stores this one. Without it: the state itself. */
+  now?(s: State<W, D>): State<W, D>;
+
   /** All its controls. The order says nothing. */
   controls: Control<State<W, D>, N>[];
   /** Simple: the ids on the strip, in their order. `upright`: a tablet on its side. */

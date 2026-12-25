@@ -6,7 +6,7 @@ import { busy, line, make } from './vdo/out.ts';
 import { read, shapeOf, start, themeOf, type Desk, type Seen, type Work } from './vdo/types.ts';
 
 export default mirror<Work, Desk, Seen>({
-  id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, controls,
+  id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
   strip: () => ['evolve', 'speed', 'density', 'size', 'palette', 'scene', 'preset', 'source'], first: 'evolve',
   sections: [
     { name: 'Film', tabs: [{ name: 'Walk', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },

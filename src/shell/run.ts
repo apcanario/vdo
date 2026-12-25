@@ -66,9 +66,9 @@ export class Run {
 
   // ---- Keep ----
   keep(): 'kept' | 'already' | 'full' {
-    const t = JSON.stringify(this.s.work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
+    const now = this.m.now?.(this.s) ?? this.s, t = JSON.stringify(now.work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
     if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
-    this.kept.push(this.s.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
+    this.kept.push(now.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
   }
   /** The kept one at the point is the one on the screen. */
   get shows() { return JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }

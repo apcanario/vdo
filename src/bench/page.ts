@@ -11,7 +11,8 @@ const own = here ? document.getElementById('vdo-code') : null, packs = here ? [.
 const bytes = (t: string): ArrayBuffer => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
 const packOf = (app: string) => Object.fromEntries(packs.filter(p => p.dataset.app === app).map(p => [p.dataset.pack!, bytes(p.textContent!)]));
 let code: string | null = null;
-const address = () => own ? code ??= URL.createObjectURL(new Blob([own.textContent!], { type: 'text/javascript' })) : import.meta.url;
+/** Where the bundle stands: a worker runs the same file. */
+export const address = () => own ? code ??= URL.createObjectURL(new Blob([own.textContent!], { type: 'text/javascript' })) : import.meta.url;
 
 interface Wait { ask: Ask; rank: number; key?: string; ok: (a: any) => void; no: (e: Error) => void; tell?: (done: number, of: number) => void }
 export class Gone extends Error {}

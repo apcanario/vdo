@@ -1,18 +1,20 @@
-// The pipe to the shader: one hidden WebGL2 canvas for all pictures, small and large. A picture is drawn on it and copied at once.
+// The pipe to the shader: one hidden WebGL2 canvas for all pictures, small and large. A picture is drawn on it and copied at once. The film
+// that plays comes from such a glass in a worker (stream.ts); the page has its own for a picture that stands, for Keep and for the export.
 import type { Frame, Theme } from './types.ts';
 
+type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec3 ground;uniform int count;uniform highp sampler2D T;uniform vec4 L[${t.size * t.layers}];out vec4 o;\n#define SIZE ${t.size}\n`;
 export class Glass {
-  readonly canvas: HTMLCanvasElement; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private at: Record<string, WebGLUniformLocation | null> = {}; private data: Float32Array; private table = new Float32Array(0); private wide = 0; private high = 0;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private at: Record<string, WebGLUniformLocation | null> = {}; private data: Float32Array; private table = new Float32Array(0); private wide = 0; private high = 0;
   constructor(theme: Theme) {
-    this.theme = theme; this.data = new Float32Array(theme.size * theme.layers * 4); this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
+    this.theme = theme; this.data = new Float32Array(theme.size * theme.layers * 4); this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
     // a phone may take the context away and give it back
     this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => this.open()); this.open();
   }
   /** False: this browser cannot draw it, or not now. */ get ready() { return !!this.gl; }
   private open() {
-    const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) return;
+    const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null; if (!gl) return;
     const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; }, p = gl.createProgram();
     gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, HEAD(this.theme) + this.theme.shader)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { if (gl.isContextLost()) return; throw new Error(gl.getProgramInfoLog(p) ?? 'program'); }
     gl.useProgram(p); for (const n of ['res', 'ground', 'count', 'L']) this.at[n] = gl.getUniformLocation(p, n); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); this.wide = this.high = 0; this.gl = gl;
@@ -29,6 +31,6 @@ export class Glass {
     gl.viewport(0, 0, w, h); gl.uniform2f(this.at.res, w, h); gl.uniform3fv(this.at.ground, f.ground); this.tables(gl, f); gl.uniform1i(this.at.count, f.layers.length);
     f.layers.forEach((l, i) => this.data.set(l.numbers, i * this.theme.size * 4)); gl.uniform4fv(this.at.L, this.data); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
   }
-  /** The picture on another canvas. */
-  copy(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }
+  /** The picture on another canvas, at once. */
+  copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }
 }

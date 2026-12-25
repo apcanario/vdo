@@ -21,6 +21,7 @@ The wrapper came from a repo with several apps, and it can still hold several. v
 |---|---|
 | `id`, `name`, `does`, `engine` | who it is, and where its engine stands |
 | `start`, `read` | a new state; a stored one made whole. `read` never throws |
+| `now` | optional, for an app that goes on by itself: the state as it is seen now. Keep stores this one, so a kept thing is what was on the screen |
 | `controls` | every control: `range`, `steps`, `mix` (any mix), `switch`, `text`, `colour`, `act`, `surface` (played with a finger), `group` (controls that depend on the thing of now) |
 | `strip`, `first` | Simple: the ids on the strip, in their order. It can depend on the state, for example on the view |
 | `sections`, `menu`, `views` | Advanced: sections with tabs, the menu of the app name, the row of views.  A tab with `when` is there only then |

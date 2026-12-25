@@ -11,6 +11,8 @@ export interface Rules {
   seed: number; /** 0 holds, 100 changes at each phrase. */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean;
 }
+/** Where a walk stands, as plain data: this piece and those that are fixed after it. A walk can begin there again. */
+export interface Place { row: Piece[]; at: number; step: number; round: number }
 export const DOOR = 4;
 const FULL: Door[] = ['cover', 'clear'], same = (a: Inks, b: Inks) => a[0] === b[0] && a[1] === b[1];
 /** How often a loop is played before the walk goes on. */
@@ -39,7 +41,8 @@ export class Walk {
   piece: Piece; /** Beats since the piece began. */ at = 0; /** How many visits before this one. */ step = 0; /** Loops of this visit that are done. */ round = 0; /** Beats since the start. */ total = 0;
   /** A film that closes: from so many beats on it goes home, to its first visit. */ home: { after: number; visit: Visit } | null = null;
   private theme: Theme; private rules: () => Rules; private queue: Piece[] = []; private last: number[] = []; private want: { scene?: number; visit?: Visit } | null = null; private rate = 1; private through: Door | '' = '';
-  constructor(theme: Theme, rules: () => Rules, scene: number, visit?: Visit) { this.theme = theme; this.rules = rules; const r = rules(); this.piece = this.loop(visit ?? { scene, inks: first(r), v: this.luck(r.seed, 0) }); }
+  constructor(theme: Theme, rules: () => Rules, from: Visit | Place) { this.theme = theme; this.rules = rules; if ('row' in from) { this.piece = from.row[0]; this.queue = from.row.slice(1); this.at = from.at; this.step = from.step; this.round = from.round; } else this.piece = this.loop(from); }
+  get place(): Place { return { row: [this.piece, ...this.queue], at: this.at, step: this.step, round: this.round }; }
   private luck(seed: number, step: number) { return [0, 1, 2, 3].map(i => chance(seed, step, 7 + i)); }
   private loop(visit: Visit): Piece { return { kind: 'loop', visit, beats: this.theme.scenes[visit.scene].beats }; }
   /** The scene that is on, or that comes in. */
