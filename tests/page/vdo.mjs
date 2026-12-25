@@ -78,7 +78,7 @@ test.describe('vdo', () => {
   test('Evolve on the strip: at 100 the scenes change, at 0 they stay; Scene brings the one that is asked for', async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser); await work(page, { speed: 100 }); await h.choose('evolve'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); expect((await h.state()).work.evolve).toBe(100); const n = (await stats(page)).step; for (let k = 1; k < 3; k++) { /* a scene stays 25 s there: its time is nearly over */ await page.evaluate(() => { film.walk.stood = 24; }); await page.waitForFunction(m => film.stats.step >= m && film.stats.kind === 'loop', n + k, { timeout: 20000 }); }
     await page.keyboard.press('Home'); await h.still(); expect((await h.word()).said).toBe('Hold'); await page.waitForFunction(() => film.stats.kind === 'loop'); const m = (await stats(page)).step; await h.wait(7000); expect((await stats(page)).step).toBe(m);
-    await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'sheet' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Waves'); await end();
+    await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'flock' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Swarm'); await end();
   });
 
   test('Scene is one choice: beside Theme, with its own colours, pace and form; ground, effect and Hold stay; Undo brings the old state back whole', async ({ browser }) => {
