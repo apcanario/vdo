@@ -5,7 +5,7 @@ import { hand, same, some } from './hand.mjs';
 
 test.describe('the strip', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
-  for (const [width, height] of some([[360, 740], [390, 844], [412, 915], [1180, 820]], [[360, 740], [1180, 820]])) for (const mode of ['simple', 'advanced']) test(`${width}, ${mode}: no label touches its neighbour, at each value of every option of every theme`, async ({ browser }) => {
+  for (const [width, height] of some([[360, 740], [390, 844], [412, 915], [1180, 820]], [[360, 740], [1180, 820]])) for (const mode of some(['simple', 'advanced'], [width < 900 ? 'simple' : 'advanced'])) test(`${width}, ${mode}: no label touches its neighbour, at each value of every option of every theme`, async ({ browser }) => {
     test.setTimeout(60000); const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', reducedMotion: 'reduce' }), page = await c.newPage(); await same(page); await page.goto(site.origin); await page.waitForFunction(() => vdo.run.settled); await hand(page);
     const r = await page.evaluate(mode => {
       film.stop(); vdo.f.setMode(mode); const bad = [], seen = new Set(); let values = 0, labels = 0, close = 1e9, where = ''; const themes = vdo.run.control('theme').steps(vdo.run.s).map(t => t.id);
