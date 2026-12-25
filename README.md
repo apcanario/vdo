@@ -4,6 +4,7 @@ Moving pictures that are generated, with or without sound. Circles grow until th
 
 ![Every scene over five minutes, one row for each](docs/five-minutes.jpg)
 
+- **Play:** the picture under your fingers, scenes on pads that come in on the next bar, effects while you hold them, a tempo by taps. A first draft.
 - **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the film changes in the same frame.
 - **Advanced:** every control, in sections, one tap away.
 - **Theme and Scene:** four themes, 47 scenes. Each scene lives for minutes and changes all the time.

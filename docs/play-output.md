@@ -15,7 +15,8 @@ A draft. Nothing here is decided.
 **Send the controls, not the picture.** One picture of vdo is 1 to 81 KB as numbers (measured), a touch about 40 bytes. A film is a pure function of seed, time and sound, so a second page that gets the start and then only the touches draws the same one, sharp and in its own shape.
 
 ## What "Output" does today
-- One tap opens the window, a second one closes it. The film then has the shape of that window, and the phone or laptop shows all of it.
+- One tap opens the window, a second one closes it. The film then has the shape of that window, and the first window shows all of it.
+- The key Output is there only on a computer: on a phone or a tablet the new window would lie over the first one.
 - The first window must stay visible: a browser stops a page that is covered or in the back.
 - In a page inside another page (a private page on claude.ai) the browser may not allow a second window. Play says so then.
 
