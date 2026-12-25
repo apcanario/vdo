@@ -53,10 +53,10 @@ async function soundOf(s: St, beats: number, long: number, tell: (s: number, of:
   const n = Math.round(seconds * rate); if (s.desk.closed) return { l: close(l, n), r: close(r, n), rate };
   const end = (x: Float32Array) => { const o = new Float32Array(x.subarray(0, n)), f = Math.min(n, Math.round(rate * .5)); for (let i = 0; i < f; i++) o[n - 1 - i] *= i / f; return o; }; return { l: end(l), r: end(r), rate };
 }
-/** What is heard at each picture. A film that closes goes round three times: the last round begins as the one before it has ended. */
-export function score(mono: Float32Array | null, rate: number, n: number, seconds: number, hold: number, closed: boolean): Follower['heard'][] {
+/** What is heard at each picture. A film that closes goes round three times: the last round begins as the one before it has ended. `past`: so many pictures after the end too, as they would go on. */
+export function score(mono: Float32Array | null, rate: number, n: number, seconds: number, hold: number, closed: boolean, past = 0): Follower['heard'][] {
   const f = new Follower(), out: Follower['heard'][] = [], dt = seconds / n, buf = new Float32Array(SIZE), len = mono?.length ?? 1, rounds = closed ? 3 : 1;
-  for (let k = 0; k < rounds * n; k++) { let b = null; if (mono) { const at = Math.round((k % n) / n * len) - SIZE / 2; for (let j = 0; j < SIZE; j++) { const i = at + j; buf[j] = closed ? mono[(i % len + len) % len] : mono[i] ?? 0; } b = listenTo(buf, 0, rate); } f.step(dt, b, hold); if (k >= (rounds - 1) * n) out.push(f.heard); }
+  for (let k = 0; k < rounds * n + past; k++) { let b = null; if (mono) { const at = Math.round((k % n) / n * len) - SIZE / 2; for (let j = 0; j < SIZE; j++) { const i = at + j; buf[j] = closed ? mono[(i % len + len) % len] : mono[i] ?? 0; } b = listenTo(buf, 0, rate); } f.step(dt, b, hold); if (k >= (rounds - 1) * n) out.push(f.heard); }
   return out;
 }
 
@@ -105,16 +105,23 @@ async function recorder(paint: Paint, n: number, fps: number, seconds: number, s
 export const size = (s: St): [number, number] => shapeOf(s.work) ?? within(...host.place);
 /** The same shape, as large as it goes in 1080 x 1920 or 1920 x 1080. Whole pairs of pixels: an encoder asks for them. */
 export function within(w: number, h: number): [number, number] { const k = Math.min(1080 / Math.min(w, h), 1920 / Math.max(w, h)), even = (n: number) => Math.max(2, Math.round(n * k / 2) * 2); return [even(w), even(h)]; }
+/** All that a film is made of, before a file is: its sound, and a hand that draws picture i. It can draw the one after the last too: in a film that closes that is the first one again. */
+export async function reel(s: St, said: (done: number, of: number, drawing: number) => void = () => {}) {
+  const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), here = host.moment, f = plan(s, here), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, long }, ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), glass = glassFor(t);
+  try {
+    const snd = s.desk.sound ? await soundOf(s, f.beats, long, (d, of) => said(d, of, n * .03)) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
+    // a theme of light needs what stands behind the first picture. A film that closes has its own end there: it goes round once, unseen. The step fits the film a whole number of times
+    let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (m: Mark, i: number) => picture(t, m.piece, m.u, { ...look, t: m.t, ears: host.ears(heard[i], s) }, ink);
+    const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
+    const begin = () => { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, m => draw(m, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) move(i, i + 1); walk = f.start(); } }; begin();
+    const paint = ((i: number) => { if (i < at) begin(); move(at, i); at = i; const q = draw({ piece: walk.piece, u: walk.u, t: walk.t }, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i], s), w, h); if (!glass.draw(w, h, q)) throw new Error(BLIND); }) as Paint; paint.canvas = glass.canvas as HTMLCanvasElement;
+    return { paint, n, fps, seconds, snd, w, h, end: () => glass.end() };
+  } catch (e) { glass.end(); throw e; }
+}
 export async function make(s: St, tell: Tell): Promise<Made[]> {
   if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false }; let shut = () => {}; host.hush(true);
   try {
-    const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), here = host.moment, f = plan(s, here), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, long }, ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), glass = glassFor(t); shut = () => glass.end();
-    let cost = n * .03, took = 0; const whole = () => took + cost, snd = s.desk.sound ? await soundOf(s, f.beats, long, (d, of) => { took = of; tell(d, whole()); }) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed);
-    // a theme of light needs what stands behind the first picture. A film that closes has its own end there: it goes round once, unseen. The step fits the film a whole number of times
-    let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (m: Mark, i: number) => picture(t, m.piece, m.u, { ...look, t: m.t, ears: host.ears(heard[i % n], s) }, ink);
-    const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
-    const begin = () => { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, m => draw(m, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) move(i, i + 1); walk = f.start(); } }; begin();
-    const paint = ((i: number) => { if (i < at) begin(); move(at, i); at = i; const q = draw({ piece: walk.piece, u: walk.u, t: walk.t }, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i % n], s), w, h); if (!glass.draw(w, h, q)) throw new Error(BLIND); }) as Paint; paint.canvas = glass.canvas as HTMLCanvasElement;
+    let cost = 0, took = 0; const whole = () => took + cost, { paint, n, fps, seconds, snd, w, h, end } = await reel(s, (d, of, drawing) => { took = of; cost = drawing; tell(d, whole()); }); shut = end; cost = n * .03;
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step) : null) ?? (typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
     return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];
