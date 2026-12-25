@@ -2,7 +2,7 @@
 // the elements of this step are drawn on it. The picture itself is that echo, and the elements of this moment over it in full size.
 import { Pass } from '../effects/pass.ts';
 import { inked } from './paint.ts';
-import type { Pen } from './glass.ts';
+import { sheet, type Pen } from './glass.ts';
 import type { Frame, Rgb, Theme, Trail } from './types.ts';
 
 /** Pixels of the shorter side of the echo, in every picture: so a film of 1080 has the same echo as the page. It is soft anyway, and it is drawn 30 times in a second. */
@@ -39,12 +39,12 @@ void main(){
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
 interface Soft { t: WebGLTexture; f: WebGLFramebuffer }
 export class Light {
-  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool; flat: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private over = false; private high = 0; private signs: WebGLTexture | null = null;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private shut = false; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool; flat: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private high = 0; private signs: WebGLTexture | null = null;
   /** What stands in the first of the two textures: the step `step` of the film `film`. */ private film = 0; private step = 0;
   /** Steps that were drawn. For the tests. */ steps = 0;
   constructor(theme: Theme) {
     this.theme = theme; this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
-    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => { if (!this.over) this.open(); }); this.open();
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => { if (!this.shut) this.open(); }); this.open();
   }
   get ready() { return !!this.gl; }
   private open() {
@@ -73,22 +73,22 @@ export class Light {
     this.soft = [a, b]; this.film = t.film; this.step = t.step; return a;
   }
   /** ground + (1 - ink - ground) x what stands there: at 0 light over the ground, at 1 the ground without that light. What is taken away and what is added are two goes, each with its colours. */
-  private turn(gl: WebGL2RenderingContext, g: Rgb, ink: number, w: number, h: number) {
-    const k = g.map(v => 1 - ink - v), less = k.map(v => v < 0); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.enable(gl.BLEND); gl.useProgram(this.tools!.flat.p); gl.uniform3fv(this.tools!.flat.at.ground, g); gl.blendColor(Math.abs(k[0]), Math.abs(k[1]), Math.abs(k[2]), 1); gl.blendFunc(gl.ONE, gl.CONSTANT_COLOR);
+  private turn(gl: WebGL2RenderingContext, g: Rgb, ink: number, w: number, h: number, x: number, y: number) {
+    const k = g.map(v => 1 - ink - v), less = k.map(v => v < 0); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.enable(gl.BLEND); gl.useProgram(this.tools!.flat.p); gl.uniform3fv(this.tools!.flat.at.ground, g); gl.blendColor(Math.abs(k[0]), Math.abs(k[1]), Math.abs(k[2]), 1); gl.blendFunc(gl.ONE, gl.CONSTANT_COLOR);
     for (const sign of [false, true]) { if (!less.includes(sign)) continue; gl.colorMask(less[0] === sign, less[1] === sign, less[2] === sign, false); gl.blendEquation(sign ? gl.FUNC_SUBTRACT : gl.FUNC_ADD); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.colorMask(true, true, true, true); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
   }
-  draw(w: number, h: number, f: Frame): boolean {
-    const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+  draw(w: number, h: number, f: Frame, x = 0, y = 0): boolean {
+    const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < x + w || c.height < y + h) { c.width = Math.max(c.width, x + w); c.height = Math.max(c.height, y + h); }
     // on a light ground the elements take light away: they are drawn on black, and that is turned round on the ground
     const ink = inked(f.ground), ground: Rgb = ink > 0 ? [0, 0, 0] : f.ground, now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, y, w, h);
     if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
-    this.points(gl, now, w, h); if (ink > 0) this.turn(gl, f.ground, ink, w, h); if (f.over) (this.pass ??= new Pass(gl)).draw(w, h, f.over); return true;
+    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
+    this.points(gl, now, w, h); if (ink > 0) this.turn(gl, f.ground, ink, w, h, x, y); if (f.over) (this.pass ??= new Pass(gl)).draw(w, h, f.over, x, y); return true;
   }
-  /** It is not needed any more. */
-  end() { this.over = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
+  sheet(w: number, h: number, cols: number, list: Frame[]) { return sheet(this, this.gl, w, h, cols, list); }
+  end() { this.shut = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
   /** The canvas has just this size: copying a large one for a small picture costs as much as a large picture. */
   fit(w: number, h: number) { if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } }
   copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }

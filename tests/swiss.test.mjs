@@ -1,4 +1,4 @@
-// The theme Swiss stays as it is, whatever comes beside it: its shader, and the numbers of 1500 pictures. A wanted change of Swiss changes this word too.
+// The theme Swiss stays as it is, whatever comes beside it: its shader, and the numbers of 1500 pictures. A wanted change of Swiss changes this word too: the last one gave the shader a corner, so that many pictures stand on one canvas.
 import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 import { inkOf, picture } from '../src/engine/film.ts';

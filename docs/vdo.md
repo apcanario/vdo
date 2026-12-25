@@ -188,7 +188,7 @@ One last pass over the picture that a theme has drawn, on the canvas of its glas
 - How each stands is a pure function of seed, seconds of the film and sound (`over`). Keep stores the seconds. In a film that closes all rows of chance close too.
 - Lengths are in shorter sides of the picture, so fewer pixels or a film of 1080 look the same.
 - A beat sets off glitch, a jump of the old film, a lost track of the tape and a slip of the inks; high notes split colours and light up bokeh. Trigger says how much.
-- The lamp of the old film moves by less than a tenth, slowly: the light of the whole picture never flickers. A glitch comes at most once in .9 s, or with a beat.
+- The lamp of the old film moves by less than a tenth, slowly: the light of the whole picture never flickers. A glitch comes at most once in .75 s, or with a beat; its bands go left and right by turns, so the light stays spread as it was.
 - Tried and dropped: a vignette of its own. On flat paper it looked like dirt; the old film has one.
 A new effect: its line in `EFFECTS`, its numbers in `over`, its part in `PARTS`, its row in SPEC.md.
 
@@ -212,8 +212,8 @@ Where a picture of the film takes longer than a frame, it is drawn with fewer pi
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
 - Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at both. Without a graphics chip the film at 1180 has about a third of the sharpness for that; at 390 it has all.
-- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds. A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
-- With two effects at 390 a picture takes 17 to 45 ms on a server without a graphics chip, when each pixel is drawn. Not measured on a real phone.
+- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds (`SEED` 0, 5000, 8000, 9000). A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
+- With two effects at 390 a new picture comes every 17 ms. Without a graphics chip the film has a quarter to two thirds of the sharpness for that. Not measured on a real phone.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 

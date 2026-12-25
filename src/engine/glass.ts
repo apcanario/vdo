@@ -9,8 +9,13 @@ const GIVEN = (t: Theme) => `#version 300 es\nprecision highp float;precision hi
 const HEAD = (t: Theme) => `${GIVEN(t)}out vec4 o;\n`;
 /** A theme of bodies: two triangles for each, one after the other, the last one over those before it. */
 const BODY = (t: Theme) => `${GIVEN(t)}#define BODY (gl_VertexID/6)\nconst vec2 AT[6]=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(-1,1),vec2(1,-1),vec2(1,1));\n#define CORNER AT[gl_VertexID%6]\n${t.bodies}`;
+/** Draws many small pictures on the canvas of a glass and reads it once. */
+export function sheet(glass: { canvas: HTMLCanvasElement | OffscreenCanvas; draw(w: number, h: number, f: Frame, x: number, y: number): boolean }, gl: WebGL2RenderingContext | null, w: number, h: number, cols: number, list: Frame[]): Uint8Array<ArrayBuffer> {
+  const W = w * cols, H = h * Math.ceil(list.length / cols), o = new Uint8Array(W * H * 4), c = glass.canvas; if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
+  list.forEach((f, n) => glass.draw(w, h, f, n % cols * w, Math.floor(n / cols) * h)); gl?.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, o); return o;
+}
 export class Glass {
-  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private mine: WebGLProgram | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private at: Record<string, WebGLUniformLocation | null> = {}; private data: Float32Array; private table = new Float32Array(0); private wide = 0; private high = 0; private over = false;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private mine: WebGLProgram | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private at: Record<string, WebGLUniformLocation | null> = {}; private data: Float32Array; private table = new Float32Array(0); private wide = 0; private over = false; private high = 0;
   constructor(theme: Theme) {
     this.theme = theme; this.data = new Float32Array(theme.size * theme.layers * 4); this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
     // a phone may take the context away and give it back
@@ -38,10 +43,7 @@ export class Glass {
     if (f.over) { (this.pass ??= new Pass(gl)).draw(w, h, f.over, x, y); gl.useProgram(this.mine); if (this.theme.bodies) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } } return true;
   }
   /** Many small pictures side by side, read once: the pixels of all, the lowest line first. */
-  sheet(w: number, h: number, cols: number, list: Frame[]): Uint8Array<ArrayBuffer> {
-    const W = w * cols, H = h * Math.ceil(list.length / cols), o = new Uint8Array(W * H * 4); if (this.canvas.width < W || this.canvas.height < H) { this.canvas.width = Math.max(this.canvas.width, W); this.canvas.height = Math.max(this.canvas.height, H); }
-    list.forEach((f, n) => this.draw(w, h, f, n % cols * w, Math.floor(n / cols) * h)); this.gl?.readPixels(0, 0, W, H, this.gl.RGBA, this.gl.UNSIGNED_BYTE, o); return o;
-  }
+  sheet(w: number, h: number, cols: number, list: Frame[]) { return sheet(this, this.gl, w, h, cols, list); }
   /** It is not needed any more. */
   end() { this.over = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
   /** The canvas has just this size: copying a large one for a small picture costs as much as a large picture. */

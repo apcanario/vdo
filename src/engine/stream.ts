@@ -16,11 +16,12 @@ export class Pace {
     if (this.was) { const [s, ms] = this.was; this.was = null; if (this.mean > ms * .85) { this.useless = true; this.to(s); return; } }
     if (this.mean > SLOW && this.scale > LEAST && !this.useless) { this.was = [this.scale, this.mean]; this.to(Math.max(LEAST, this.scale * Math.max(.5, Math.sqrt(GOAL / this.mean)))); } else if (this.n > 90 && this.scale < 1 && this.mean / (UP * UP) < GOAL) this.to(Math.min(1, this.scale / UP));
   }
+  /** Another theme, or other effects: what was learnt of the last ones counts no more. The sharpness stays until it is known better. */ again() { this.useless = false; this.was = null; this.n = 0; }
   private to(s: number) { this.scale = s; this.n = 0; }
 }
 const SLOW = 14, GOAL = 10, UP = .8, LEAST = .25;
 export class Stream {
-  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private asked = 0; private theme = ''; /** How sharp the film can be drawn, for the theme of now. */ pace = new Pace(); /** Pictures that have come. */ count = 0;
+  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0;
   constructor(address: string) {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { this.failed = true; return; }
     try { this.worker = new Worker(address, { type: 'module' }); } catch { this.failed = true; return; }
@@ -30,7 +31,10 @@ export class Stream {
   /** False: the page has to draw. */ get ready() { return !this.failed && !(this.asked && !this.now && performance.now() - this.asked > 4000); }
   private send(a: Ask) { this.busy = true; this.asked ||= performance.now(); this.worker!.postMessage(a); }
   /** Shows the newest picture that is there, and asks for this one. */
-  flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) { if (this.now) g.drawImage(this.now, 0, 0, w, h); if (this.theme !== theme) { this.theme = theme; this.pace = new Pace(); } const k = this.pace.scale, a: Ask = { glass: theme, f, w: Math.max(2, Math.round(w * k)), h: Math.max(2, Math.round(h * k)) }; if (this.busy) this.next = a; else this.send(a); }
+  flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) {
+    if (this.now) g.drawImage(this.now, 0, 0, w, h); const kind = `${theme} ${f.over?.on ?? ''}`; if (kind !== this.kind) { this.kind = kind; this.pace.again(); }
+    const k = this.pace.scale, a: Ask = { glass: theme, f, w: Math.max(2, Math.round(w * k)), h: Math.max(2, Math.round(h * k)) }; if (this.busy) this.next = a; else this.send(a);
+  }
 }
 /** The pipe that a theme needs. */
 export const glassFor = (t: Theme): Glass | Light => t.light ? new Light(t) : new Glass(t);

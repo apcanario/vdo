@@ -111,7 +111,7 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 
 ### vdo
 
-On the strip, in this order: Theme, Evolve, Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Effect, Strength (only with an effect), Scene, Preset, Sound.
+On the strip, in this order: Theme, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Scene, Preset, Sound.
 Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
 
 | Today | Simple | Advanced | Kind |

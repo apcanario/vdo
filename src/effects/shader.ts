@@ -26,9 +26,8 @@ const PARTS: Record<string, Part> = {
       vec4 z=texture(N,vec2(row*.0171+O[0].x,O[0].y+row*.0533));float drop=step(1.-.010*k,z.a)*smoothstep(.05,.0,abs(p.x-z.g*size.x*1.6+.3*size.x)-.09*z.r);c=mix(c,vec3(.95),drop*.8*k);}`,
   },
   glitch: {
-    move: `{part.x+=O[2].y;for(int i=0;i<${SLIPS};i++){vec4 a=O[14+i*2],b=O[15+i*2];if(a.w<=0.)break;vec2 d=abs(p-a.xy)-a.zw;if(max(d.x,d.y)>0.)continue;
+    move: `{part.x+=O[2].y;for(int i=0;i<${SLIPS};i++){vec4 a=O[15+i*2],b=O[16+i*2];if(a.w<=0.)break;vec2 d=abs(p-a.xy)-a.zw;if(max(d.x,d.y)>0.)continue;
       if(b.z<.5)q+=b.xy;else if(b.z<1.5){q.x=b.w+(q.x-b.w)*.018;}else{float s=.020;q=(floor(q/s)+.5)*s+b.xy;}part.x=b.z>.5&&b.z<1.5?0.:part.x+O[2].y*1.3;}q.x=mod(q.x,size.x);}`,
-    tone: `{float h=O[2].z;if(h>0.){float r=texture(N,vec2(O[2].w,floor(p.y*130.)*.0371+O[2].w)).a;c=mix(c,c*c*1.05,step(1.-.10*h,r));}}`,
   },
   film: {
     more: `float gate(vec2 p,float k,float r){vec2 d=abs(p-size*.5)-size*.5+k+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}`,
@@ -54,7 +53,7 @@ export const laid = (on: string[]) => ORDER.filter(id => on.includes(id));
 /** Those that need the picture out of focus. */ export const SOFT = ['tape', 'glow'];
 export const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 /** The soft copies, made small first, since nobody sees how sharp they are. They stand beside each other: on the left the late colour of a tape, on the right the picture far out of focus. `HAZE` px on the shorter side. */
-export const HAZE = 128, BLUR = ['tape', 'glow'];
+export const HAZE = 96, BLUR = ['tape', 'glow'];
 export const haze = `${HEAD}uniform vec2 small;uniform bvec2 want;out vec4 o;vec2 size;
 vec3 soft(vec2 q,float r){float px=min(res.x,res.y),l=max(0.,log2(r*px)),d=exp2(l)/px*.55;return (textureLod(P,(q+vec2(d,d*.4))/size,l).rgb+textureLod(P,(q+vec2(-d*.4,d))/size,l).rgb+textureLod(P,(q+vec2(-d,-d*.4))/size,l).rgb+textureLod(P,(q+vec2(d*.4,-d))/size,l).rgb)*.25;}
 void main(){size=res/min(res.x,res.y);bool right=gl_FragCoord.x>small.x;vec2 q=clamp((gl_FragCoord.xy-vec2(right?small.x:0.,0))/small,0.,1.)*size;vec3 c=vec3(0);
@@ -67,19 +66,21 @@ export function whole(on: string[]): string {
 }
 
 /** Bokeh: discs on places of their own that drift. Each has a colour of the picture, and is seen as far as that is another one than the mean of all: over a full screen there is none. */
-export const DISCS = 54;
+export const DISCS = 48;
 export const DISC = {
   vert: `${HEAD}out vec2 e;flat out vec4 ink;flat out vec3 lean;
-float h(float a,float b){return fract(sin(a*127.1+b*311.7+O[30].z*74.7)*43758.5453);}
+float h(float a,float b){return fract(sin(a*127.1+b*311.7+O[14].z*74.7)*43758.5453);}
 void main(){
-  vec2 size=res/min(res.x,res.y);float i=float(gl_VertexID/6),near=pow(h(i,1.),1.7),r=mix(.030,.135,near)*O[30].y,cols=max(1.,round(sqrt(${DISCS}.*size.x/size.y))),rows=ceil(${DISCS}./cols);vec2 at=(vec2(mod(i,cols),floor(i/cols))+vec2(h(i,2.),h(i,3.))*1.3-.15)/vec2(cols,rows)*size;
-  float a=O[30].x*(h(i,4.)<.6?1.:2.)*(h(i,5.)<.5?-1.:1.)+h(i,6.)*TAU;at+=vec2(cos(a),sin(a))*mix(.03,.10,near);
+  vec2 size=res/min(res.x,res.y);float i=float(gl_VertexID/6),near=pow(h(i,1.),1.6),r=mix(.020,.170,near)*O[14].y,cols=max(1.,round(sqrt(${DISCS}.*size.x/size.y))),rows=ceil(${DISCS}./cols);vec2 at=(vec2(mod(i,cols),floor(i/cols))+vec2(h(i,2.),h(i,3.))*1.3-.15)/vec2(cols,rows)*size;
+  float a=O[14].x*(h(i,4.)<.6?1.:2.)*(h(i,5.)<.5?-1.:1.)+h(i,6.)*TAU;at+=vec2(cos(a),sin(a))*mix(.03,.10,near);
   // its colour: the strongest that it finds, near it and far from it. So on paper too it is a light, and no shadow
   float px=min(res.x,res.y),l=log2(.045*px),sum=0.;vec3 m=textureLod(P,vec2(.5),16.).rgb,c=vec3(0);for(int n=0;n<7;n++){float t=float(n),far=n<2?.10:.60;vec2 g=clamp((at+(vec2(h(i,20.+t),h(i,30.+t))-.5)*2.*far)/size,.02,.98);vec3 s=textureLod(P,g,l).rgb;float hi=max(s.r,max(s.g,s.b)),lo=min(s.r,min(s.g,s.b)),f=((hi-lo)*1.6+hi*.18)*length(s-m);f=f*f*f+1e-7;c+=s*f;sum+=f;}c/=sum;
-  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),up=smoothstep(.02,.16,length(c-m)),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
-  float k=O[1].w*O[30].w*up*breath*mix(1.,.50,near);ink=vec4(c*k*mix(.90,.86,paper),k*mix(.45,.66,paper));lean=vec3((at-size*.5)*.28,0);
+  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),here=dot(textureLod(P,at/size,l+.6).rgb,vec3(.299,.587,.114)),up=smoothstep(.02,.16,length(c-m))*mix(.45+1.25*smoothstep(.02,.40,here),1.,paper),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
+  float k=O[1].w*O[14].w*up*breath*mix(1.,.42,near);ink=vec4(c*k*mix(.90,.86,paper),k*mix(.45,.66,paper));lean=vec3((at-size*.5)*.28,mix(.16,.75,smoothstep(0.,.8,near)));
   int v=gl_VertexID%6;vec2 c2=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.);e=c2*1.04;gl_Position=vec4((at+c2*1.04*r)/size*2.-1.,0,k>.004?1:0);}`,
-  frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;void main(){float d=max(length(e),length(e+lean.xy)-.06),w=max(fwidth(d),.035);float m=smoothstep(1.,1.-w*1.5,d);m*=.50+.50*smoothstep(.50,.93,d);if(m<=0.)discard;o=ink*m;}`,
+  frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;
+// full in the middle and soft at its edge, the more so the nearer it is; only the far ones have a little of a rim
+void main(){float d=max(length(e),length(e+lean.xy)-.06),w=lean.z,m=smoothstep(1.,1.-w,d);m*=1.-(1.-w)*.22*(1.-smoothstep(.35,.90,d));if(m<=0.)discard;o=ink*m;}`,
 };
 /** What lies on an old film: two scratches and the dust, each a small piece of its own, so the rest of the picture has no work with them. Dark on a light picture, light on a dark one. */
 export const MARKS = 2 + DUST;
