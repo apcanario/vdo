@@ -95,11 +95,15 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Format | tab of Form | yes |
 | Colour | section | yes |
 | Colour | tab of Colour | yes |
+| Ground | tab of Colour | yes |
+| Effects | section | yes |
+| Single | tab of Effects | yes |
+| Mix | tab of Effects | yes |
 | Sound | section | yes |
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Theme | theme | yes |
-| Swiss, Phosphor, Brutalist, Liquid, Pixel | theme: steps |  |
+| Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |
@@ -123,11 +127,31 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Only a theme of light has an echo | trail: when it is not there |  |
 | How long a picture stays behind the next one | trail: line under it |  |
 | Colour | palette | yes |
-| Red, Black, Blue, Yellow, Green, Rose, Night, Sky | palette: steps |  |
+| Red, Black, Blue, Yellow, Green, Rose, Night, Sky, Cobalt, Cinnabar, Bottle, Carbon, Citron, Clay, Riviera, Olive, Plum, Cinema, Petrol, Ultra, Tangerine, Mint, Lilac, Kraft | palette: steps |  |
+| Red | palette: line under it | yes |
+| Ground | ground | yes |
+| Own, White, Paper, Fog, Blush, Butter, Pistachio, Ice, Yellow, Orange, Pink, Red, Green, Blue, Violet, Wine, Forest, Midnight, Slate, Black | ground: steps |  |
+| Own: each set of colours brings its ground | ground: line under it |  |
 | Inks | inks | yes |
 | One, Two | inks: steps |  |
 | New colours | wander | yes |
 | The film goes on to other colours too | wander: line under it |  |
+| Effect | effect | yes |
+| None, Grain, Glitch, Bokeh, Old film, Tape, Print, Glow | effect: steps |  |
+| The picture as it is | effect: line under it |  |
+| Strength | strength | yes |
+| Choose an effect first | strength: when it is not there |  |
+| Of the effect | strength: line under it |  |
+| Grain | over-grain | yes |
+| Glitch | over-glitch | yes |
+| Bokeh | over-bokeh | yes |
+| Old film | over-film | yes |
+| Tape | over-tape | yes |
+| Print | over-print | yes |
+| Glow | over-glow | yes |
+| Trigger | kick | yes |
+| It needs a sound | kick: when it is not there |  |
+| How much the sound drives them. Grain and Glow do not hear it | kick: line under it |  |
 | Sound | source | yes |
 | None, Beat, Mic, File | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |

@@ -3,12 +3,24 @@ import { expect, test } from 'vitest';
 import { Follower, GAP, listenTo, SIZE, type Bands } from './ear.ts';
 import { close, score, within } from './out.ts';
 import { THEMES } from '../../themes/index.ts';
-import { dress, onward, read, start, undone } from './types.ts';
+import type { Range, Steps } from '../../contract.ts';
+import { controls } from './controls.ts';
+import { dress, lead, onward, palettesOf, read, start, themeOf, undone, type Seen, type St } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
   const s = start(), odd = { ...s, work: { ...s.work, speed: 33, palette: 'blue', scene: 'rings', pool: ['rings', 'one'], inks: 1 as const }, desk: { ...s.desk, held: true } }; expect(read(JSON.parse(JSON.stringify(odd)))).toEqual(odd);
   const row = [{ kind: 'loop', visit: { scene: 2, inks: [0, 1, 2], v: [0, .5, .5, 1] }, beats: 8 }], from = { row, at: 3.5, step: 4, round: 1 }; expect(read({ work: { ...s.work, from } }).work.from).toEqual(from); for (const no of [{ ...from, at: 90 }, { ...from, row: [] }, { ...from, row: [{ ...row[0], visit: { ...row[0].visit, scene: 99 } }] }, 'x']) expect(read({ work: { ...s.work, from: no } }).work.from).toBe(null);
   for (const raw of [null, 3, { work: { speed: 'fast', palette: 'no', scene: 4, pool: ['no'], evolve: 900 } }]) expect(read(raw).work).toEqual(s.work);
+});
+test('what was kept before the other palettes came goes on among the first ones, and a new choice opens them all', () => {
+  const { ground: _g, first: _f, over: _o, kick: _k, ...old } = start().work, w = read({ work: { ...old, palette: 'rose', wander: true } }).work; expect([w.first, w.ground, w.palette, lead(w)]).toEqual([true, 'own', 'rose', null]); expect(themeOf(w).palettes.length).toBe(8); expect(palettesOf(w).length).toBeGreaterThan(16); expect(read({ work: w }).work).toEqual(w);
+  const c = controls.find(c => c.id === 'palette') as Steps<St, Seen>, s = c.set({ ...start(), work: w }, 12, null); expect(s.work.first).toBe(false); expect(s.work.palette).toBe(c.steps(s, null)[12].id); expect(c.get(s, null)).toBe(12);
+});
+test('one effect takes the place of the other, with its strength; at 0 it stays chosen; None takes all away', () => {
+  const c = (id: string) => controls.find(c => c.id === id) as Range<St, Seen>, e = controls.find(c => c.id === 'effect') as Steps<St, Seen>, at = (s: St) => e.steps(s, null)[e.get(s, null)].id, to = (s: St, id: string) => e.set(s, e.steps(s, null).findIndex(q => q.id === id), null);
+  let s = to(start(), 'film'); expect(s.work.over.film).toBe(50); s = c('strength').set(s, 0, null); expect([at(s), c('strength').there!(s, null)]).toEqual(['film', true]); s = c('strength').set(s, 80, null); expect(s.work.over.film).toBe(80);
+  s = c('over-glow').set(s, 90, null); s = c('strength').set(s, 20, null); expect([at(s), s.work.over.film, s.work.over.glow]).toEqual(['film', 20, 90]); s = to(s, 'tape'); expect([s.work.over.tape, s.work.over.film, s.work.over.glow]).toEqual([20, 0, 0]);
+  s = to(s, 'none'); expect(lead(s.work)).toBe(null); s = c('over-glow').set(s, 30, null); expect(at(s)).toBe('glow'); expect(read(JSON.parse(JSON.stringify(s)))).toEqual(s);
 });
 const tone = (hz: number, rate = 48000) => Float32Array.from({ length: SIZE }, (_, i) => Math.sin(2 * Math.PI * hz * i / rate) * .5);
 test('the ear: a low tone is bass, a high one is high', () => { const a = listenTo(tone(80), 0, 48000), b = listenTo(tone(4000), 0, 48000); expect(a[0]).toBeGreaterThan(a[2] + 20); expect(b[2]).toBeGreaterThan(b[0] + 20); });

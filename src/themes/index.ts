@@ -3,6 +3,5 @@ import type { Theme } from '../engine/types.ts';
 import { brutalist } from './brutalist/index.ts';
 import { liquid } from './liquid/index.ts';
 import { phosphor } from './phosphor/index.ts';
-import { pixel } from './pixel/index.ts';
 import { swiss } from './swiss/index.ts';
-export const THEMES: Theme[] = [swiss, phosphor, brutalist, liquid, pixel];
+export const THEMES: Theme[] = [swiss, phosphor, brutalist, liquid];

@@ -1,8 +1,9 @@
 // A film: the walk as a picture for each moment. The page plays one that never ends; an export has one with an end.
 import { colour, Walk, type Inks, type Piece, type Rules, type Visit } from './walk.ts';
+import { inked, lamp, rgbOf } from './paint.ts';
 import type { Ctx, Ears, Frame, Rgb, Theme } from './types.ts';
 
-export const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
+export const rgb = rgbOf;
 /** Ground, form, accent. */
 export type Triple = [Rgb, Rgb, Rgb];
 export interface Look { density: number; size: number; trail?: number; w: number; h: number; ears: Ears }
@@ -10,9 +11,11 @@ export interface Look { density: number; size: number; trail?: number; w: number
 const HASTE = .5;
 /** The colours of a piece: its own, or on the way to them. */
 function inks(p: Piece, u: number, ink: (l: Inks) => Triple): Triple { const own = ink(p.visit.inks); if (!p.was) return own; const k = p.kind === 'in' ? u : 1 - u, e = k * k * (3 - 2 * k), was = ink(p.was); return own.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * e)) as Triple; }
+/** Light that swells over a large part of the picture is a flash. In a theme of light the sound moves it less where a swell weighs more: when many elements are large, and on a light ground (`ink`). At the values of the start nothing changes, but for that ground. */
+function calmer(q: Look, ink: number): Ears { const full = Math.max(0, Math.min(1, (q.density + q.size - 1.3) / .7)), k = 1 - .25 * ink - .45 * full - .3 * ink * full; return k === 1 ? q.ears : { ...q.ears, bass: q.ears.bass * k, high: q.ears.high * k, ...(q.ears.beat ? { beat: q.ears.beat * k } : {}), ...(q.ears.middle ? { middle: q.ears.middle * k } : {}) }; }
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (l: Inks) => Triple): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, c: Ctx = { ink: inks(p, u, ink), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v, flow, trail: look.trail ?? 0, since: p.since ?? 0 };
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, own = inks(p, u, ink), c: Ctx = { ink: theme.light ? [own[0], lamp(own[1], own[0]), lamp(own[2], own[0])] : own, w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: theme.light ? calmer(look, inked(own[0])) : look.ears, v: p.visit.v, flow, trail: look.trail ?? 0, since: p.since ?? 0 };
   if (p.kind === 'loop') return s.loop(u, c); const to = p.kind === 'out' ? u : 1 - u; return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }
 export const inkOf = (theme: Theme, palette: number) => (l: Inks): Triple => l.map(slot => rgb(colour(theme, palette, slot))) as Triple;

@@ -1,6 +1,7 @@
 // The walk: which scene comes when, through which state, in which colours. It is a row of pieces, each a scene that loops, or a door on the way
 // out or in. With the same seed and the same settings the row is the same, however large the steps of time are.
 import { chance, pick } from './chance.ts';
+import { lightOf, rgbOf } from './paint.ts';
 import type { Behind } from './past.ts';
 import type { Door, Scene, Theme } from './types.ts';
 
@@ -11,10 +12,10 @@ export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: numbe
 export interface Rules {
   seed: number; /** 0 holds, 100 changes at each phrase. */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** Seconds of a beat: a door is never faster than the eye. */ long: number;
-  /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean;
+  /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean; /** The ground stays the ground: a person has picked it. Else a form may become it. */ firm?: boolean;
 }
 /** Where a walk stands, as plain data: this piece and those that are fixed after it. A walk can begin there again. */
-export interface Place { row: Piece[]; at: number; step: number; round: number; /** For a theme of light: what stands behind the picture. */ past?: Behind }
+export interface Place { row: Piece[]; at: number; step: number; round: number; /** Seconds of the film until here, for the effects that lie over it. */ time?: number; /** For a theme of light: what stands behind the picture. */ past?: Behind }
 /** Beats of a door: the more the film evolves, the shorter. */
 export const door = (evolve: number) => evolve >= 95 ? 2 : evolve >= 75 ? 3 : 4;
 /** Seconds of a door, at least, and of one that a person has asked for. */
@@ -25,9 +26,9 @@ interface Want { scene?: number; visit?: Visit }
 const FULL: Door[] = ['cover', 'clear'], same = (a: Inks, b: Inks) => a[0] === b[0] && a[1] === b[1];
 /** How often a loop is played before the walk goes on. */
 export function rounds(evolve: number, k: number): number { if (evolve <= 0) return Infinity; if (evolve >= 100) return 1; const q = (100 - evolve) / 100; return 1 + Math.floor(q * q * 11 + q * 1.2 + k * q); }
-const light = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const lights = new Map<string, number>(), light = (hex: string) => { let l = lights.get(hex); if (l === undefined) lights.set(hex, l = lightOf(rgbOf(hex)) + .05); return l; };
 /** How far two colours stand apart, 1 to 21. */
-export const apart = (a: string, b: string) => { const x = light(a) + .05, y = light(b) + .05; return x > y ? x / y : y / x; };
+export const apart = (a: string, b: string) => { const x = light(a), y = light(b); return x > y ? x / y : y / x; };
 /** The colour of a slot. */
 export const colour = (theme: Theme, palette: number, slot: number): string => theme.palettes[(palette + Math.floor(slot / 3)) % theme.palettes.length].colours[slot % 3];
 /** Two colours that a form and its ground may have. */
@@ -66,6 +67,8 @@ export class Walk {
     const fold = ([g, f, a]: Inks): Inks => { const n = g - g % 3, two = (x: number, not: number) => x % 3 < 2 ? x : n + (not % 3 === 1 ? 0 : 1); if (colours > 2) { const free = [0, 1, 2].map(i => n + i).find(i => i !== g && i !== f); return [g, f, free ?? a]; } const G = two(g, f), F = two(f, G); return [G, F === G ? n + (G % 3 === 1 ? 0 : 1) : F, F === G ? n + (G % 3 === 1 ? 0 : 1) : F]; }, done = new Map<Visit, Visit>(), one = (p: Piece): Piece => { let v = done.get(p.visit); if (!v) done.set(p.visit, v = { ...p.visit, inks: fold(p.visit.inks) }); return { ...p, visit: v, ...(p.was ? { was: fold(p.was) } : {}) }; };
     this.piece = one(this.piece); this.queue = this.queue.map(one);
   }
+  /** The ground goes back to its place, where a form had taken it. */
+  settle() { const down = ([g, f, a]: Inks): Inks => { const n = g - g % 3; return [n, f === n ? g : f, a === n ? g : a]; }, done = new Map<Visit, Visit>(), one = (p: Piece): Piece => { let v = done.get(p.visit); if (!v) done.set(p.visit, v = { ...p.visit, inks: down(p.visit.inks) }); return { ...p, visit: v, ...(p.was ? { was: down(p.was) } : {}) }; }; this.piece = one(this.piece); this.queue = this.queue.map(one); }
   /** The scene that it goes to. */
   get goal() { return this.later?.want.visit?.scene ?? this.later?.want.scene ?? this.want?.visit?.scene ?? this.want?.scene ?? (this.queue.at(-1) ?? this.piece).visit.scene; }
 
@@ -96,7 +99,7 @@ export class Walk {
   /** Out of the scene of now, or on from the state that it stands in. */
   private leave(stands?: Door) {
     const r = this.rules(), from = this.piece.visit, S = this.theme.scenes, a = S[from.scene], step = ++this.step, k = (i: number) => chance(r.seed, step, i), asked = this.want, goal = asked?.visit, beats = asked && goal !== this.home?.visit ? this.quick : Math.max(door(r.evolve), Math.ceil(LEAST / r.long)), next = r.wander && k(5) < .6 ? Math.floor(k(6) * this.theme.palettes.length) : 0;
-    const into = (i: number, palette = goal ? 0 : next) => links(from, a, S[i], r, this.theme, palette).filter(w => !stands || w.out === stands), scene = goal?.scene ?? asked?.scene ?? this.choose(r, from.scene, k(1), k(7), i => into(i, 0));
+    const into = (i: number, palette = goal ? 0 : next) => { const l = links(from, a, S[i], r, this.theme, palette).filter(w => !stands || w.out === stands), firm = r.firm ? l.filter(w => w.inks[0] % 3 === 0) : l; return firm.length ? firm : l; }, scene = goal?.scene ?? asked?.scene ?? this.choose(r, from.scene, k(1), k(7), i => into(i, 0));
     let ways = into(scene); if (!ways.length) ways = into(scene, 0); if (goal && !this.theme.light) { const q = ways.filter(w => same(w.inks, goal.inks)); if (q.length) ways = q; else if (stands) ways = []; }
     // the state has no way to it: what was meant to come comes, or the old scene again, and then it goes on
     if (!ways.length) { this.step--; if (!this.queue.length) this.queue = [{ kind: 'in', visit: from, beats: this.quick, door: stands }, this.loop(from)]; this.piece = this.queue.shift()!; return; }
