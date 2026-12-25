@@ -112,7 +112,7 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 
 ### vdo
 
-On the strip, in this order: Theme, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Scene, Preset, Sound.
+On the strip, in this order: Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound.
 Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
 
 | Today | Simple | Advanced | Kind |
@@ -121,12 +121,11 @@ Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture h
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
 | Theme | Strip: Theme | Film, Theme: Theme | steps |
+| Scene | Strip: Scene | Film, Scene: Scene | steps |
+| Next scenes | - | Film, Scene: Next scenes | any mix |
+| Another film | - | Film, Scene: Another film | act |
 | Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
 | Hold | The act on the picture | Film, Evolve: Hold | switch |
-| Scene | Strip: Scene | Film, Evolve: Scene | steps |
-| Another film | - | Film, Evolve: Another film | act |
-| Scenes | - | Film, Scenes: Scenes | any mix |
-| Preset | Strip: Preset | Film, Presets: Preset | steps |
 | Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
 | Density | Strip: Density | Form, Form: Density | range 0 to 100 |
 | Size | Strip: Size | Form, Form: Size | range 0 to 100 |

@@ -34,13 +34,13 @@ for (const [name, size] of Object.entries(SIZES)) test(`${name}: the numbers of 
   await page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, palette: 'green' } })); vdo.run.undo.length = 0; }); await h.choose('palette'); const m0 = await h.word(), u = await page.evaluate(() => vdo.f.strip.word.unit); const at = await h.swipe(u * -1.2); expect(Math.abs(at - (m0.v - 1.2))).toBeLessThan(.15); await h.still(); expect((await h.word()).v).toBe(m0.v - 1);
   expect(await page.evaluate(() => vdo.run.undo.length)).toBe(1); await page.getByRole('button', { name: 'Undo' }).tap(); await h.still(); expect((await h.word()).v).toBe(m0.v); await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
   // an end gives way at most 26 px and comes back; a touch that changes nothing is no step
-  await h.choose('preset'); const f0 = await h.word(), u2 = await page.evaluate(() => vdo.f.strip.word.unit); await h.swipe(-(f0.v + 2) * u2); await h.still(); expect((await h.word()).v).toBe(0);
+  await h.choose('scene'); const f0 = await h.word(), u2 = await page.evaluate(() => vdo.f.strip.word.unit); await h.swipe(-(f0.v + 2) * u2); await h.still(); expect((await h.word()).v).toBe(0);
   await page.evaluate(() => { vdo.run.undo.length = 0; }); await h.swipe(-300); await h.still(); expect(await page.evaluate(() => vdo.run.undo.length)).toBe(0);
   // a tap goes to that place
   const r = await page.locator('.strip-ruler').boundingBox(); await page.touchscreen.tap(r.x + r.width / 2 + (side ? 0 : u2), r.y + r.height / 2 - (side ? u2 : 0)); await h.still(); expect((await h.word()).v).toBe(1);
   // keys, and what a screen reader hears
-  const rule = page.locator('.strip-ruler'); await rule.focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).v).toBe(2); expect(await rule.getAttribute('aria-valuetext')).toBe('Print'); await page.keyboard.press('End'); await h.still(); expect((await h.word()).v).toBe(8); await page.keyboard.press('Home'); await h.still(); expect((await h.word()).v).toBe(0);
-  await page.locator('.strip-words [aria-checked=true]').focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).k).toBe('source');
+  const rule = page.locator('.strip-ruler'); await rule.focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).v).toBe(2); expect(await rule.getAttribute('aria-valuetext')).toBe('Tiles'); await page.keyboard.press('End'); await h.still(); expect((await h.word()).v).toBe(15); await page.keyboard.press('Home'); await h.still(); expect((await h.word()).v).toBe(0);
+  await page.locator('.strip-words [aria-checked=true]').focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).k).toBe('evolve');
   await end();
 });
 

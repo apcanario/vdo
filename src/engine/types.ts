@@ -32,10 +32,10 @@ export interface Scene {
   /** The home is this state already: no way to go. */ home?: Door; /** It cannot hold minutes: it comes only when a person asks for it. */ aside?: boolean;
 }
 export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
-/** A film to begin with. */
-export interface Preset { id: string; name: string; seed: number; scene: string; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
+/** How a scene begins when a person picks it. One for each scene. */
+export interface Entry { scene: string; /** The names that it had when it was a list of its own: what was stored with one still opens. */ was?: string[]; seed: number; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
 export interface Theme {
-  id: string; name: string; scenes: Scene[]; palettes: Palette[]; presets: Preset[];
+  id: string; name: string; scenes: Scene[]; palettes: Palette[]; /** One for each scene; the first one opens the theme. */ entries: Entry[];
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
   /** A theme that draws with light: many small elements over the pictures before them. Then `shader` is empty, and a frame has one layer of numbers. */ light?: Light;
   /** A theme of bodies: the body of the vertex shader, where corner CORNER of body BODY stands. `shader` then colours a body, and a layer has as many bodies as its table has columns; they are drawn in that order. */ bodies?: string;

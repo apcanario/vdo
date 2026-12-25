@@ -8,9 +8,9 @@ import { lead, read, shapeOf, start, themeOf, type Desk, type Seen, type Work } 
 
 export default mirror<Work, Desk, Seen>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
-  strip: s => ['theme', 'evolve', 'effect', ...(lead(s.work) ? ['strength'] : []), 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'ground', 'scene', 'preset', 'source'], first: 'evolve',
+  strip: s => ['theme', 'scene', 'evolve', 'effect', ...(lead(s.work) ? ['strength'] : []), 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'ground', 'source'], first: 'evolve',
   sections: [
-    { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
+    { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Scene', controls: ['scene', 'pool', 'walk'] }, { name: 'Evolve', controls: ['evolve', 'held'] }] },
     { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size', 'trail'] }, { name: 'Format', controls: ['format'] }] },
     { name: 'Colour', tabs: [{ name: 'Colour', controls: ['drift', 'palette', 'inks', 'wander'] }, { name: 'Ground', controls: ['ground'] }] },
     { name: 'Effects', tabs: [{ name: 'Single', controls: ['effect', 'strength', 'kick'] }, { name: 'Mix', controls: EFFECTS.map(e => `over-${e.id}`) }] },

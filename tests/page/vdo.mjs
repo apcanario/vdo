@@ -78,7 +78,22 @@ test.describe('vdo', () => {
   test('Evolve on the strip: at 100 the scenes change, at 0 they stay; Scene brings the one that is asked for', async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser); await work(page, { speed: 100 }); await h.choose('evolve'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); expect((await h.state()).work.evolve).toBe(100); const n = (await stats(page)).step; for (let k = 1; k < 3; k++) { /* a scene stays 25 s there: its time is nearly over */ await page.evaluate(() => { film.walk.stood = 24; }); await page.waitForFunction(m => film.stats.step >= m && film.stats.kind === 'loop', n + k, { timeout: 20000 }); }
     await page.keyboard.press('Home'); await h.still(); expect((await h.word()).said).toBe('Hold'); await page.waitForFunction(() => film.stats.kind === 'loop'); const m = (await stats(page)).step; await h.wait(7000); expect((await stats(page)).step).toBe(m);
-    await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'sheet' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Sheet'); await end();
+    await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'sheet' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Waves'); await end();
+  });
+
+  test('Scene is one choice: beside Theme, with its own colours, pace and form; ground, effect and Hold stay; Undo brings the old state back whole', async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, end } = await open(browser), undo = page.getByRole('button', { name: 'Undo' }); expect((await page.evaluate(() => vdo.m.strip(vdo.run.s, null))).slice(0, 4)).toEqual(['theme', 'scene', 'evolve', 'effect']);
+    for (const theme of THEMES) {
+      await wear(page, theme); await work(page, { ground: 'white', effect: 'grain', over: { ...(await h.state()).work.over, grain: 40 }, speed: 71, density: 13 }); await page.evaluate(() => { vdo.run.put(s => ({ ...s, desk: { ...s.desk, held: true } })); vdo.run.undo.length = 0; }); const was = (await h.state()).work; await h.choose('scene'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); const now = await h.state(), last = await page.evaluate(() => { const t = film.parts.themeOf(vdo.run.s.work), id = t.scenes.at(-1).id; return { name: t.scenes.at(-1).name, entry: t.entries.find(e => e.scene === id) }; });
+      const { was: _w, ...entry } = last.entry; expect(now.work).toMatchObject({ ...entry, ground: 'white', effect: 'grain', over: { ...was.over } }); expect(now.desk.held).toBe(true); expect((await h.word()).said).toBe(last.name); await page.waitForFunction(id => film.stats.scene === id && film.stats.kind === 'loop', entry.scene, { timeout: 15000 });
+      await undo.tap(); await h.still(); expect((await h.state()).work, `${theme}: the state before`).toEqual(was); await expect(undo).toBeDisabled(); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, held: false } })));
+    }
+    await page.getByRole('radio', { name: 'Advanced' }).tap(); const words = await page.evaluate(() => JSON.stringify([vdo.m.sections, vdo.m.controls.map(c => [c.id, c.name, typeof c.hint === 'function' ? c.hint(vdo.run.s, null) : '']), document.body.innerText, vdo.m.out.line(vdo.run.s)])); expect(words).not.toMatch(/preset/i); await end();
+  });
+
+  test('Next goes through the scenes that the scene of now goes on to', async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, next, end } = await open(browser); await page.evaluate(() => vdo.run.put(s => { const c = vdo.run.control('scene'); return c.set(s, c.steps(s).findIndex(q => q.id === 'quarters'), null); })); await work(page, { speed: 100 }); await page.waitForFunction(() => film.stats.scene === 'quarters' && film.stats.kind === 'loop', null, { timeout: 15000 }); const pool = (await h.state()).work.pool, seen = new Set(); expect(pool).toEqual(['dots', 'triangles', 'quarters'].sort((a, b) => pool.indexOf(a) - pool.indexOf(b)));
+    for (let i = 0; i < 4; i++) { const n = (await stats(page)).step; await next.tap(); await page.waitForFunction(n => film.stats.step > n && film.stats.kind === 'loop', n, { timeout: 15000 }); const id = (await stats(page)).scene; expect(pool).toContain(id); seen.add(id); } expect(seen.size).toBeGreaterThan(1); await end();
   });
 
   test('the control Theme: on the strip and in Advanced; what belongs to one theme only is there only then; Undo goes back', async ({ browser }) => {

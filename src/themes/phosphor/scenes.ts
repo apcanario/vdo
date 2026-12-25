@@ -20,18 +20,18 @@ function numbers(m: Made, c: Ctx, state: Door | null, e: number): Frame {
 }
 const make = (m: Made): Scene => ({ id: m.id, name: m.name, beats: m.beats, loop: (_, c) => numbers(m, c, null, 0), doors: Object.fromEntries((['clear', ...m.states] as Door[]).map(d => [d, (u: number, c: Ctx) => numbers(m, c, d, u)])) });
 export const SCENES: Scene[] = ([
-  { id: 'shaft', name: 'Shaft', beats: 12, echo: [1.03, .012, 0, 0], bare: .028, states: ['one', 'lines'] },
-  { id: 'dunes', name: 'Dunes', beats: 16, echo: [1.012, 0, 0, .0025], bare: .03, states: ['lines', 'dots'] },
+  { id: 'shaft', name: 'Hoops', beats: 12, echo: [1.03, .012, 0, 0], bare: .028, states: ['one', 'lines'] },
+  { id: 'dunes', name: 'Hills', beats: 16, echo: [1.012, 0, 0, .0025], bare: .03, states: ['lines', 'dots'] },
   { id: 'ribbon', name: 'Ribbon', beats: 8, echo: [1.016, .006, .001, 0], states: ['lines', 'one'] },
-  { id: 'meter', name: 'Meter', beats: 8, echo: [1.004, 0, 0, .006], states: ['dots', 'lines'] },
-  { id: 'drift', name: 'Drift', beats: 8, echo: [1.028, .008, 0, 0], bare: .035, states: ['dots'] },
-  { id: 'script', name: 'Script', beats: 16, echo: [1, 0, 0, 0], short: .3, bare: .042, states: ['dots', 'lines'] },
-  { id: 'orb', name: 'Orb', beats: 8, echo: [1.030, .016, 0, 0], bare: .05, states: ['one', 'dots'] },
-  { id: 'whirl', name: 'Whirl', beats: 8, echo: [1.014, .020, 0, 0], bare: .036, states: ['one', 'dots'] },
-  { id: 'cable', name: 'Cable', beats: 16, echo: [1.024, .014, 0, 0], bare: .046, states: ['one', 'lines'] },
-  { id: 'passage', name: 'Passage', beats: 12, echo: [1.026, .008, 0, 0], short: .75, states: ['one', 'lines'], air: true },
-  { id: 'haze', name: 'Haze', beats: 12, echo: [1.004, 0, 0, 0], short: .12, states: ['dots', 'one'], air: true },
-  { id: 'chart', name: 'Chart', beats: 12, echo: [1.002, 0, 0, 0], short: .5, states: ['dots', 'lines'], air: true },
+  { id: 'meter', name: 'Sound bars', beats: 8, echo: [1.004, 0, 0, .006], states: ['dots', 'lines'] },
+  { id: 'drift', name: 'Star flight', beats: 8, echo: [1.028, .008, 0, 0], bare: .035, states: ['dots'] },
+  { id: 'script', name: 'Sign rain', beats: 16, echo: [1, 0, 0, 0], short: .3, bare: .042, states: ['dots', 'lines'] },
+  { id: 'orb', name: 'Sphere', beats: 8, echo: [1.030, .016, 0, 0], bare: .05, states: ['one', 'dots'] },
+  { id: 'whirl', name: 'Galaxy', beats: 8, echo: [1.014, .020, 0, 0], bare: .036, states: ['one', 'dots'] },
+  { id: 'cable', name: 'Knot', beats: 16, echo: [1.024, .014, 0, 0], bare: .046, states: ['one', 'lines'] },
+  { id: 'passage', name: 'Tunnel', beats: 12, echo: [1.026, .008, 0, 0], short: .75, states: ['one', 'lines'], air: true },
+  { id: 'haze', name: 'Smoke', beats: 12, echo: [1.004, 0, 0, 0], short: .12, states: ['dots', 'one'], air: true },
+  { id: 'chart', name: 'Constellations', beats: 12, echo: [1.002, 0, 0, 0], short: .5, states: ['dots', 'lines'], air: true },
   { id: 'swarm', name: 'Swarm', beats: 12, echo: [1.012, .010, 0, 0], bare: .02, states: ['one', 'dots'], air: true },
 ] as Made[]).map(make);
 

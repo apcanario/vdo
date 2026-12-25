@@ -8,7 +8,7 @@ import { Walk } from '../../engine/walk.ts';
 import { THEMES } from '../../themes/index.ts';
 import type { Range, Steps } from '../../contract.ts';
 import { controls } from './controls.ts';
-import { beatOf, dress, lead, onward, paletteAt, palettesOf, read, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
+import { beatOf, dress, lead, onward, paletteAt, palettesOf, pick, read, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
   const s = start(), odd = { ...s, work: { ...s.work, speed: 33, palette: 'blue', scene: 'rings', pool: ['rings', 'one'], inks: 1 as const }, desk: { ...s.desk, held: true } }; expect(read(JSON.parse(JSON.stringify(odd)))).toEqual(odd);
@@ -57,4 +57,16 @@ for (const theme of THEMES) test(`${theme.id}: a closed film with its sound goes
     for (let i = 1; i <= n; i++) { w.go(f.beats / n); if (i === n - 1) last = flat(shot(i)); } const after = flat(shot(n)), far = (a: number[]) => a.length === first.length ? a.reduce((m, v, i) => Math.max(m, Math.abs(v - first[i])), 0) : Infinity;
     expect(far(after), `from ${walk.total} beats`).toBeLessThan(1e-3); expect(far(last), 'and the last picture is another one').toBeGreaterThan(1e-3);
   }
+});
+test('each scene has one entry with all that it needs, and one plain name', () => {
+  for (const t of THEMES) { const ids = t.scenes.map(s => s.id), names = t.scenes.map(s => s.name); expect([...t.entries.map(e => e.scene)].sort(), t.id).toEqual([...ids].sort()); expect(new Set(names).size).toBe(names.length); for (const e of t.entries) { expect(t.palettes.map(p => p.id), e.scene).toContain(e.palette); expect(e.pool, e.scene).toContain(e.scene); expect(e.pool.length).toBeGreaterThan(1); for (const id of e.pool) expect(ids).toContain(id); if (t.light) expect(e.trail, e.scene).toBeDefined(); } }
+});
+test('a scene that is picked sets all of its own, whatever was there before; the rest stays', () => {
+  for (const t of THEMES) for (const e of t.entries) { const s0 = dress(start(), t), odd: St = { ...s0, work: { ...s0.work, ground: 'white', first: true, wander: true, inks: 1, speed: 3, pool: [t.scenes[0].id], drift: 11, source: 'beat', format: '1:1', from: { row: [], at: 0, step: 0, round: 0 } }, desk: { ...s0.desk, held: true } }, a = pick(odd, e.scene), { was: _w, ...own } = e; expect(a.work).toEqual({ ...odd.work, wander: false, first: false, from: null, ...own, call: odd.work.call + 1 }); expect(a.desk).toEqual(odd.desk); expect(read(JSON.parse(JSON.stringify(a)))).toEqual({ ...a, work: { ...a.work, pool: t.scenes.map(s => s.id).filter(id => e.pool.includes(id)) } }); }
+});
+test('what was stored with a name of the old list opens as the scene that has taken it over', () => {
+  const OLD = { swiss: 'signal bodies print tiles solo grille arcs giant rush', phosphor: 'embers eon kiln lore merge dive coast notes console silk deep quiet surge', brutalist: 'heavy letters site crash monolith crowd', liquid: 'chart paper comb stream' };
+  for (const t of THEMES) for (const id of OLD[t.id as keyof typeof OLD].split(' ')) { const e = t.entries.find(e => e.was?.includes(id))!; expect(e, id).toBeDefined(); for (const w of [{ theme: t.id, preset: id }, ...(t.scenes.some(s => s.id === id) ? [] : [{ theme: t.id, scene: id }])]) expect(read({ work: w }).work, `${t.id} ${id}`).toMatchObject({ scene: e.scene, palette: e.palette, speed: e.speed, evolve: e.evolve, seed: e.seed }); }
+  // a scene that has the name of an old one is itself, and a film that was kept keeps its values
+  expect(read({ work: { theme: 'phosphor', scene: 'chart', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'chart', speed: 77 }); expect(read({ work: { theme: 'swiss', scene: 'one', preset: 'rush', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'one', speed: 77 });
 });

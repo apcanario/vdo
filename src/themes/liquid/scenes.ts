@@ -20,7 +20,7 @@ const lifeOf = (c: Ctx) => c.life;
 
 // ---- Contour: the height round slow hills, as lines ----
 const Contour = make({
-  id: 'contour', name: 'Contour', beats: 12, states: ['one', 'dots'],
+  id: 'contour', name: 'Contour lines', beats: 12, states: ['one', 'dots'],
   at(t, c, beats) {
     const a = t / beats * TAU, L = lifeOf(c), full = energy(L), far = .6 + full, hills: Hill[] = [0, 1, 2, 3].map(i => { const p = luck(c, i, 1) * TAU; return { x: (i % 2 ? .24 : -.24) * c.w + .13 * sin(a + p) + .17 * c.w * (wave(L, 67 + i * 14, p) - Math.sin(TAU * p)), y: (i / 3 - .5) * c.h * .74 + .1 * cos(a + p * 2) + .15 * c.h * (wave(L, 83 + i * 11, p * 2) - Math.sin(TAU * p * 2)), r: mix(.1, .17, luck(c, i, 2)) * (1 + .3 * push(c)) * (1 + .5 * (tide(L, 59 + i * 17, p) - tide(0, 1, p))), hue: i === floor(c.v[0] * 4) ? 1 : clamp(.1 + .9 * (tide(L, 140 + i * 31) - .5) * 2 * Math.min(1, L / 40)) }; });
     return { acts: [], hills, warp: .05 + .11 * Math.min(1, L / 60) * tide(L, 113, -.25) * far, fine: 3, round: a, bands: 3.1 * 2 ** ((c.density - .5) * 1.5) * 2 ** (.75 * wave(L, 97)), at: t / beats * 2, inside: clamp(.3 * scale(c) * 2 ** (1.1 * wave(L, 71)), .12, .85), outside: clamp(.17 * scale(c, 1.5) * 2 ** (1.3 * wave(L, 127)), min(.11, .17 * scale(c, 1.5)), .7) };
@@ -29,7 +29,7 @@ const Contour = make({
 
 // ---- Drops: ink and clear water fall in turn, and each pushes the rings before it aside ----
 const Drops = make({
-  id: 'drops', name: 'Drops', beats: 12, states: ['one', 'dots'],
+  id: 'drops', name: 'Ink drops', beats: 12, states: ['one', 'dots'],
   at(t, c, beats) {
     const n = count(c, 12, 6, 12), every = beats / n, live = 19, now = floor(t / every), acts: Act[] = [], feed = push(c), L = lifeOf(c), full = energy(L), ink = 2 ** (.9 * wave(L, 73)), water = 2 ** (.45 * wave(L, 101)), hands = 2;
     for (let j = now - live + 1; j <= now; j++) {
@@ -44,7 +44,7 @@ const Drops = make({
 
 // ---- Comb: lines of ink, and a comb that is drawn through them, to and fro ----
 const Comb = make({
-  id: 'comb', name: 'Comb', beats: 12, states: ['one', 'dots'],
+  id: 'comb', name: 'Combed ink', beats: 12, states: ['one', 'dots'],
   at(t, c, beats) {
     // the ink lies in lines, and each comb goes across them: the lines become feathers, and never a tangle
     const n = 4, every = beats / n, live = 3, now = floor(t / every), acts: Act[] = [], L = lifeOf(c), full = energy(L), way = (.5 + .35 * (c.v[2] - .5)) * Math.PI + among(L, [0, .7, -.5, 1.3, .3], 47, 21); for (let j = now - live + 1; j <= now; j++) {
@@ -56,7 +56,7 @@ const Comb = make({
 
 // ---- Eddies: lines of a stream that go round a stone, and the eddies that let go behind it ----
 const Eddies = make({
-  id: 'eddies', name: 'Eddies', beats: 8, states: ['one', 'dots'],
+  id: 'eddies', name: 'Stream', beats: 8, states: ['one', 'dots'],
   at(t, c, beats) {
     const n = 4, every = beats / n, now = t / every, acts: Act[] = [], up = c.h >= c.w, long = up ? c.h : c.w, side = c.v[0] < .5 ? 1 : -1, L = lifeOf(c), full = energy(L), stone = .115 * scale(c, 1.2) * 2 ** (.8 * wave(L, 97)), S = (-.3 + .07 * wave(L, 73)) * long, aside = .12 * (up ? c.w : c.h) * wave(L, 61), lean = among(L, [0, .5, -.35, .2, -.6], 67, 27) * .5, turn = (.5 + .8 * full) * (1 + .35 * push(c));
     /** The stream leans over minutes: all that lies in it turns with it. */ const at = (x: number, y: number) => ({ x: x * cos(lean) - y * sin(lean), y: x * sin(lean) + y * cos(lean) });

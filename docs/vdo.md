@@ -16,8 +16,8 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/themes/grounds.ts` | the grounds, and a theme as a film wears it |
 | `src/engine/life.ts`, `tint.ts` | the slow drives of a scene, and the colours that move |
 | `src/engine/chance.ts` | chance that is the same for the same seed |
-| `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `presets.ts` |
-| `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `presets.ts` |
+| `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `entries.ts` |
+| `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `entries.ts` |
 | `src/mirrors/vdo.ts` | vdo in the wrapper: strip, sections, what a tap does |
 | `src/mirrors/vdo/types.ts`, `controls.ts` | the state, and the controls |
 | `src/mirrors/vdo/host.ts` | the film while it runs |
@@ -41,7 +41,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 ## Phosphor, the theme of light
 - A picture is 4608 elements: short strokes, points or signs. The vertex shader says where each one stands in space (`order` in `shader.ts`). A scene is one order of all of them, so a scene becomes a state when each element goes to its new place. No table, no geometry from outside.
-- Thirteen scenes: Shaft, Dunes, Ribbon, Meter, Drift, Script, Orb, Whirl, Cable, and four of space in `space.ts`: Passage (a tunnel of smoke), Haze (smoke that glows from inside, with sparks), Chart (figures of stars), Swarm (two flocks of light that pass through each other). Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
+- Thirteen scenes: Hoops, Hills, Ribbon, Sound bars, Star flight, Sign rain, Sphere, Galaxy, Knot, and four of space in `space.ts`: Tunnel (of smoke), Smoke (it glows from inside, with sparks), Constellations (figures of stars), Swarm (two flocks of light that pass through each other). Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
 - What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
 - At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
 - **Smoke** is no element. It is reckoned for each point of the echo (`air`) from a table of soft chance (`cloud.ts`): it is soft anyway, so 200 px are enough. Each step adds as much of it as the echo loses, so its light does not depend on Echo; with Echo 0 a very short echo is left for it alone. Each layer moves a whole number of tables in a loop, else the loop has a seam.
@@ -67,19 +67,19 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 ## Brutalist, the theme of slabs
 - A picture is 48 flat slabs (`slab.ts`), drawn one over the other: the engine has a path for bodies (`Theme.bodies`). A slab stands in space, so slabs also build a hall or a tower. All colours are flat; hatching opens and closes to change a colour.
-- Eight scenes: Press, Crush, Type, Break, Hall, Towers, Topple, Slice. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
-- Weight: a thing that is let go gets faster, hits and recoils once (`slam`). In Topple and Break a slab moves only when it is touched. The letters of Type are our own, made of the slabs.
+- Eight scenes: Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
+- Weight: a thing that is let go gets faster, hits and recoils once (`slam`). In Dominoes and Rubble a slab moves only when it is touched. The letters of that scene are our own, made of the slabs.
 - There is no `cover`: a full dark screen read as a cut.
 
 ![Each scene without and with sound, and two changes](brutalist.jpg)
 
 ## Liquid, the theme of ink on water
 - Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
-- Four scenes: Contour (lines of height round slow hills), Drops (ink and clear water in turn push the rings before them aside), Comb (lines that combs draw into waves), Eddies (a stream round a stone, with eddies that let go on one side and then on the other).
+- Four scenes: Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
 - A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
 - Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
-- Each act costs time for every point: Drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
+- Each act costs time for every point: Ink drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
 
 ![Each scene without and with sound, and two changes](liquid.jpg)
 
@@ -123,51 +123,51 @@ A scene stays for minutes, so it has to change by itself and stay itself. How to
 |---|---|
 | Dots | The grid goes from five across to ten and back, stands on its corner, dots stretch into bars, waves of size run through; at the peak they grow over all and open in the other colour |
 | Triangles | They turn in another order each round, by thirds and by halves; three across, then one and a half, then six; rows swell, the accent goes to others |
-| Quarters | The tiles turn into other patterns each round, part from each other, close, stand on their corner, get huge and small |
-| Halftone | The wave turns, gets steep, becomes rings from a wandering middle; the screen gets coarse and fine |
+| Tiles | The tiles turn into other patterns each round, part from each other, close, stand on their corner, get huge and small |
+| Dot waves | The wave turns, gets steep, becomes rings from a wandering middle; the screen gets coarse and fine |
 | Ball | The light goes round it, it comes near until it fills the picture, a small ball goes round it |
 | Stripes | They lean over by eighths, get few and many, even and wild; one in the accent moves |
-| Disc | A second disc comes out of the first; they go round each other over lines that turn, get close and wide |
+| Hidden disc | A second disc comes out of the first; they go round each other over lines that turn, get close and wide |
 | Rings | Whole rings break into short arcs that turn against each other, thin and heavy, round a middle that wanders |
-| Moire | The two patterns turn as one and against each other; bands of shadow run, a disc in the negative goes over them |
-| One | The halves open, slide along the cut, one gets small; the circle gets larger than the picture; the point swells and goes round |
-| Lift | The ball under the grid wanders, gets large, sinks; the grid leans, dots become lines |
+| Fine lines | The two patterns turn as one and against each other; bands of shadow run, a disc in the negative goes over them |
+| Half circles | The halves open, slide along the cut, one gets small; the circle gets larger than the picture; the point swells and goes round |
+| Bulge | The ball under the grid wanders, gets large, sinks; the grid leans, dots become lines |
 | Globe | Land drifts over a planet of dots, dots grow into stripes, it comes near as a horizon, a moon goes round it |
-| Cone | The eye goes round the pit and over it; many thin rings, few heavy ones; at the peak it is larger than the picture |
+| Funnel | The eye goes round the pit and over it; many thin rings, few heavy ones; at the peak it is larger than the picture |
 | Corridor | It gets narrow and wide, its end wanders and is a door in the accent, the steps get close and far |
 | Cubes | The walls sink and rise in other orders each round, open to gaps, turn by sixths, one cube fills the picture |
-| Sheet | The waves get high and long, the lines many and few, the cloth leans over |
+| Waves | The waves get high and long, the lines many and few, the cloth leans over |
 
 | Phosphor | |
 |---|---|
-| Shaft | Its walls go from six sides to three, four, eight and round; it bends, winds, and ribs swell in it |
-| Dunes | A flat sea, then hills, then a pass between mountains; the eye rises and leans |
+| Hoops | Its walls go from six sides to three, four, eight and round; it bends, winds, and ribs swell in it |
+| Hills | A flat sea, then hills, then a pass between mountains; the eye rises and leans |
 | Ribbon | The cloth waves, twists more and more, parts into three, stands upright |
-| Meter | The wall of columns closes into a ring and opens again; the levels rise over the minutes |
-| Drift | Points fly past, gather in arms, then in a tube, then in a plain that tips |
-| Script | A few columns, then many; they lie down as a floor, bend into a drum, come near |
-| Orb | Smooth, then hills, then horns; the rings open like a gyroscope; the eye comes to its skin |
-| Whirl | The disc tips from flat to upright, winds up, opens to a ring, waves stand in it |
-| Cable | It is tied into another knot every 47 seconds, swells, opens into three strands, and the eye goes in between them |
-| Passage | The tunnel of light gets wide and narrow, its middle wanders, its streaks gather in arms and let go |
-| Haze | The smoke glows in one place and then in another, its veils get dense and thin, sparks come and go |
-| Chart | Figures of stars find each other, stand, and come apart; others follow, never the same one twice |
+| Sound bars | The wall of columns closes into a ring and opens again; the levels rise over the minutes |
+| Star flight | Points fly past, gather in arms, then in a tube, then in a plain that tips |
+| Sign rain | A few columns, then many; they lie down as a floor, bend into a drum, come near |
+| Sphere | Smooth, then hills, then horns; the rings open like a gyroscope; the eye comes to its skin |
+| Galaxy | The disc tips from flat to upright, winds up, opens to a ring, waves stand in it |
+| Knot | It is tied into another knot every 47 seconds, swells, opens into three strands, and the eye goes in between them |
+| Tunnel | The tunnel of light gets wide and narrow, its middle wanders, its streaks gather in arms and let go |
+| Smoke | The smoke glows in one place and then in another, its veils get dense and thin, sparks come and go |
+| Constellations | Figures of stars find each other, stand, and come apart; others follow, never the same one twice |
 | Swarm | Two flocks go round each other, pass through each other, open to rings, wind up, come near |
 
 | Brutalist | |
 |---|---|
-| Press | The weight goes from slab to slab, the row lies down and stands up, lines open in the paint; the blows get harder |
-| Crush | Another block is the heavy one each time; the wall tips over by quarters, gaps get wide, the eye comes close |
-| Type | The letters get thin and fat, square and round, lie on their side, stand on their head |
-| Break | The hammer comes another way each round and gets heavier; the grid gets thin, leans, rolls as a sea |
+| Slabs | The weight goes from slab to slab, the row lies down and stands up, lines open in the paint; the blows get harder |
+| Blocks | Another block is the heavy one each time; the wall tips over by quarters, gaps get wide, the eye comes close |
+| Letters | The letters get thin and fat, square and round, lie on their side, stand on their head |
+| Rubble | The hammer comes another way each round and gets heavier; the grid gets thin, leans, rolls as a sea |
 | Hall | It gets narrow and wide, winds, tips over by quarters, beams come down in it; at the peak the eye goes twice as fast |
 | Towers | Low roofs, then high towers; the view gets steep and flat, the roofs small and wide |
-| Topple | They fall to the other side each round; heights and weights change; the ground is above, then below |
-| Slice | The cuts lie down, go across, slide apart as saw, wave or chance; the circle swells |
+| Dominoes | They fall to the other side each round; heights and weights change; the ground is above, then below |
+| Cut disc | The cuts lie down, go across, slide apart as saw, wave or chance; the circle swells |
 
 | Liquid | |
 |---|---|
-| Contour | Hills grow out of the plain, wander, meet in a ring and part; lines get many and few, hair-thin and heavy |
+| Contour lines | Hills grow out of the plain, wander, meet in a ring and part; lines get many and few, hair-thin and heavy |
 
 ### How it is measured
 `tests/page/life.mjs`, on made-up time, without sound, in fixed colours, at the same place of the loop.
@@ -176,9 +176,15 @@ A scene stays for minutes, so it has to change by itself and stay itself. How to
 - **Nothing jumps**: pairs of pictures 1/30 second apart, at the join of all rounds and between.
 
 ## A new scene, a new theme
-A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
+A scene: write it in `scenes.ts`, put it into `SCENES`, and give it its line in `entries.ts`: the colours, the pace, the form and the next scenes that it comes with when a person picks it. The page test then looks at each of its doors in pixels.
 A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.
-The control Theme puts on the first preset of the other theme; the last picture goes out over the new one in 0.7 s. That is the only place where two pictures lie over each other.
+The control Theme puts on the first entry of the other theme; the last picture goes out over the new one in 0.7 s. That is the only place where two pictures lie over each other.
+
+## Theme and scene
+A person has two choices: a theme (how all is drawn), and in it a scene (what one sees). There is no third list.
+- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Evolve, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift and Hold stay. It is one step of undo.
+- Next, and the walk by itself, go to one of those next scenes and change none of the values.
+- The id of a scene never changes, only its name: kept films know it by its id. `was` in an entry has the names of the list that there was before, so a state with one of them opens as this scene.
 
 ## Colours and grounds
 - A palette has three colours: ground, form, accent. Some are one colour in two strengths. The control Ground puts another ground under any of them.

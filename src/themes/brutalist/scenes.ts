@@ -40,7 +40,7 @@ const fresh = (c: Ctx, ...n: number[]) => luck(c, 700 + c.round, ...n);
 
 // ---- Press: a few huge slabs are thrown against a wall; the largest one lands last and squeezes the others ----
 const Press = make({
-  id: 'press', name: 'Press', beats: 8, states: ['lines'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
+  id: 'press', name: 'Slabs', beats: 8, states: ['lines'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
     const b = u * 8, n = count(c, 4 * max(1, c.w * .7), 3, 9), huge = floor(luck(c, 7) * (n - 1)), red = (huge + 1 + floor(luck(c, 8) * (n - 1))) % n, gap = .016 + .05 * (c.ears.middle ?? 0), E = eye(c, [0, 0, 1, 1, 0, -1], 41, [1, 1.22]), over = E.wide + .08, hold = (i: number) => slam(part(b, .1 + i, 1.5 + i));
     // three moves: thrown to the right, crushed there, and all of it back; when it is quiet they are only pushed. Over the minutes the weight goes from one slab to another, and the row stands up and lies down
@@ -58,7 +58,7 @@ const shares = (long: number, n: number, gap: number, heavy: number, was: number
 const turns = (b: number, n: number, k: number, late = 0) => { const q = ((b - late) / 2 + 4) % 4, i = floor(q), a = (j: number) => floor(((j % 4) * .37 + k) * 97) % n, step = (j: number) => n < 2 ? 0 : (a(0) + [0, 1, 0, 1][j % 4] * (1 + floor(k * 7) % (n - 1)) + (j % 4 === 2 && n > 2 ? 1 : 0)) % n; return { was: step(i), now: step(i + 1), t: .1 * soft(clamp((q - i) * 1.4)) + .9 * slam(clamp((q - i) * 1.5 - .3)) }; };
 const fills = (c: Ctx, k: number, g: number): Look => k < .58 ? {} : k < .78 ? accent(c) : hatched(.5, .085, g < .5 ? 0 : Math.PI / 2);
 const Crush = make({
-  id: 'crush', name: 'Crush', beats: 8, states: ['dots', 'lines'],
+  id: 'crush', name: 'Blocks', beats: 8, states: ['dots', 'lines'],
   at(u, c) {
     const b = u * 8, rows = count(c, 2.7 * min(1.3, c.h), 2, 7), L = c.life, E = eye(c, [0, 1, 1, 0, 2, 1], 47, [1, 1.28], { drift: .42 }), gap = mix(.014, .062, tide(L, 59, .55)) * weight(c, -.5), heavy = mix(1.6, 5.2, energy(L)) * weight(c, 2) * (1 + .5 * c.ears.bass), r = turns(b, rows, luck(c, 1)), ys = shares(E.high + .04, rows, gap, heavy, r.was, r.now, r.t, i => .7 + luck(c, i, 2) * .6 + .55 * wave(L, 37 + 6 * i, luck(c, i, 8))), slabs: Slab[] = [];
     ys.forEach(([y0, y1], j) => { const cols = min(6, max(2, round((2 + (luck(c, j, 3) < .5 ? 0 : 1)) * c.w))), k = turns(b, cols, luck(c, j, 4), j % 2 ? 1 : 0), xs = shares(E.wide + .04, cols, gap, heavy * .8, k.was, k.now, k.t, i => .8 + luck(c, i, j, 5) * .6 + .6 * wave(L, 29 + 5 * i + 3 * j, luck(c, i, j, 9))); xs.forEach(([x0, x1], i) => { const k = luck(c, i, j, 6); slabs.push(from(x0, -y1, x1, -y0, k < .58 ? skin(c, i + j * 7, .5) : k < .78 ? fills(c, k, 0) : hatched(mix(.12, .88, tide(L, 43 + 5 * i, luck(c, i, j, 10))), mix(.05, .14, luck(c, j, i, 11)), luck(c, i, j, 7) < .5 ? 0 : Math.PI / 2))); }); });
@@ -86,7 +86,7 @@ function letter(id: string, w: number, h: number, t: number): Stroke[] {
 }
 const WORDS = ['BSRO', 'HARD', 'SOBA', 'ROCK', 'DECK', 'BASS', 'OXEN', 'PUSH', 'BRUT', 'SCAR'];
 const Type = make({
-  id: 'type', name: 'Type', beats: 8, states: ['one'],
+  id: 'type', name: 'Letters', beats: 8, states: ['one'],
   at(u, c) {
     const b = u * 8, d = c.density, across = c.w > c.h * 1.05, much = d < .3 ? 1 : d < .62 ? 2 : d < .85 ? 4 : 6, few = much < 3, [long, wide] = much === 1 ? [1, 1] : much === 2 ? [2, 1] : much === 4 ? [2, 2] : [3, 2], rows = across ? wide : long, cols = across ? long : wide, word = one(WORDS, c.v[0]), first = few && c.v[3] < .5 ? 2 : 0, gap = few ? .045 : .035, r = turns(b, rows, luck(c, 1)), slabs: Slab[] = [], L = c.life, e = energy(L), heavy = mix(.5, 1.7, e) * weight(c, .7) * (1 + .12 * c.ears.bass), fat = mix(.62, 1.3, tide(L, 67, .4)), bent = .62 * mix(.1, 1.45, tide(L, 83, .3)), red = floor(luck(c, 9) * rows * cols);
     // a few letters are larger than the picture, and the eye is thrown from one part of them to the next
@@ -101,7 +101,7 @@ const Type = make({
 
 // ---- Break: a hard grid, and a hammer that goes through it ----
 const Break = make({
-  id: 'break', name: 'Break', beats: 8, states: ['dots'], order: (s, i, c) => 1 - far(s, c),
+  id: 'break', name: 'Rubble', beats: 8, states: ['dots'], order: (s, i, c) => 1 - far(s, c),
   at(u, c) {
     const b = u * 8; let n = count(c, 4, 3, 6); while (round(c.w * n) * round(c.h * n) > 46) n--; const A = round(c.w * n), B = round(c.h * n), p = c.w / A, q = c.h / B, L = c.life, e = energy(L), side = min(p, q) * min(.97, .9 * weight(c, .2)) * mix(.62, 1.05, tide(L, 53, .3)) * (1 - .2 * (c.ears.middle ?? 0)), S = min(.72, .52 * weight(c, .7) * mix(.62, 1.05, energy(c.then))) * (1 + .05 * c.ears.bass), flip = fresh(c, 1) < .5 ? 1 : -1, tilt = fresh(c, 2) < .5, l = (k: number) => fresh(c, 40 + k) - .5, thin = mix(1, .22, soft(clamp(tide(L, 71, .62) * 2 - .9))), lean = 1.4 * soft(clamp(tide(L, 89, .4) * 2 - .7)), roll = .5 * e * wave(L, 41), sx = .3 * p * wave(L, 73, .2), sy = .3 * q * wave(L, 57);
     // it comes from one side, goes to two other places, and leaves. Its way is another one in each round. Between, the grid lives: blocks get thin, lean, and roll as a sea
@@ -152,7 +152,7 @@ const Towers = make({
 /** How far the next slab leans at least, when this one of height h leans by a against it: their faces are s apart, and they are w thick. */
 const pushed = (a: number, s: number, w: number, h: number) => { let lo = 0, hi = a; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (sin(a - m) * h > s * cos(m) - w) lo = m; else hi = m; } return hi; };
 const Topple = make({
-  id: 'topple', name: 'Topple', beats: 8, states: ['one'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
+  id: 'topple', name: 'Dominoes', beats: 8, states: ['one'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
     const b = u * 8, n = count(c, 4 * max(1, c.w * .8), 3, 9), L = c.life, e = energy(L), hard = mix(.45, 1, energy(c.then)), raw = Array.from({ length: n }, (_, i) => (.4 + 1.5 * luck(c, i, 1) ** 1.4) * (1 + .6 * wave(L, 31 + 5 * i, luck(c, i, 6)))), all = raw.reduce((a, v) => a + v, 0), long = c.w * 1.04, solid = min(.86, mix(.4, .8, tide(L, 61, .4)) * weight(c, .5)) * (1 + .1 * c.ears.bass) * (1 - .22 * (c.ears.middle ?? 0)), gap = long * (1 - solid) / n, low = -c.h * .37, red = floor(luck(c, 4) * n), slabs: Slab[] = [], fall = (fresh(c, 1) < .5 ? 1 : -1) * hard * (slam(part(b, .1, 2.7)) * (1 - shove(part(b, 2.9, 4.1))) - slam(part(b, 4.2, 6.8)) * (1 - shove(part(b, 7, 8)))), side = fall < 0 ? -1 : 1; let a = abs(fall) * .74, x = -long / 2 + gap / 2;
     const w = raw.map(v => v / all * long * solid), left = w.map(v => { const q = x; x += v + gap; return q; });
@@ -165,7 +165,7 @@ const Topple = make({
 
 // ---- Slice: one large circle, cut into slabs that slide ----
 const Slice = make({
-  id: 'slice', name: 'Slice', beats: 8, states: ['one', 'lines'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
+  id: 'slice', name: 'Cut disc', beats: 8, states: ['one', 'lines'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
     const b = u * 8, n = count(c, 5 * c.w, 3, 24), E = eye(c, [0, 0, .5, 1, 1, -.5], 41, [1, 1.1]), h = (E.wide + .03) / n, L = c.life, e = energy(L), R = min(c.h * .7, .52 * weight(c, 1.2)) * mix(.6, 1.12, tide(L, 59, .1) * .5 + e * .5) * (1 + .16 * c.ears.bass), open = mix(.12, 1.15, tide(L, 47, .15)) * mix(.5, 1, e), alter = floor(fresh(c, 1) * 3), i = min(3, floor(b / 2)), slabs: Slab[] = [], cut = max(1, round(n * mix(.35, .65, luck(c, 1)))), red = cut;
     // home: slid apart; then whole; then apart in another way; then in halves

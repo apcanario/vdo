@@ -2,7 +2,7 @@
 import type { State } from '../../contract.ts';
 import type { Place, Rules, Visit } from '../../engine/walk.ts';
 import type { Piece } from '../../engine/walk.ts';
-import type { Theme } from '../../engine/types.ts';
+import type { Entry, Theme } from '../../engine/types.ts';
 import { MOST, type Behind } from '../../engine/past.ts';
 import { first } from '../../engine/walk.ts';
 import { chance } from '../../engine/chance.ts';
@@ -49,7 +49,9 @@ function place(raw: unknown, theme: Theme): Place | null {
   return last && last.kind === 'loop' && row.length < 9 && row.every(good) && n(p.at) && (p.at as number) <= row[0].beats && n(p.step) && n(p.round) ? { row, at: p.at as number, step: p.step as number, round: p.round as number, ...(n(p.t) ? { t: p.t as number } : {}), ...(n(p.stood) ? { stood: p.stood as number } : {}), ...(n(p.time) ? { time: p.time as number } : {}), ...past() } : null;
 }
 export function read(raw: unknown): St {
-  const S = start(), r = thing(raw), w = thing(r.work), d = thing(r.desk), W = S.work, theme = one(w.theme, THEMES.map(t => t.id), W.theme), t = THEMES.find(q => q.id === theme)!, ids = t.scenes.map(s => s.id), pool = Array.isArray(w.pool) ? ids.filter(i => (w.pool as unknown[]).includes(i)) : walked(t),
+  const S = start(), r = thing(raw), w0 = thing(r.work), d = thing(r.desk), W = S.work, theme = one(w0.theme, THEMES.map(t => t.id), W.theme), t = THEMES.find(q => q.id === theme)!,
+    // the name of an old list in the place of a scene, or beside it: it opens as the scene that has taken it over
+    old = (v: unknown) => t.scenes.some(q => q.id === v) ? undefined : t.entries.find(e => e.was?.includes(v as string)), entry = old(w0.scene) ?? (w0.scene === undefined ? t.entries.find(e => e.was?.includes(w0.preset as string)) : undefined), w: Record<string, unknown> = entry ? { drift: W.drift, ...of(entry), ...w0, scene: entry.scene } : w0, ids = t.scenes.map(s => s.id), pool = Array.isArray(w.pool) ? ids.filter(i => (w.pool as unknown[]).includes(i)) : walked(t),
     // a state from before scenes had a life: its Evolve meant something else
     evolve = w.drift === undefined && w.evolve !== 0 ? W.evolve : num(w.evolve, 0, 100, W.evolve);
   return {
@@ -64,8 +66,12 @@ export const paletteAt = (w: Work) => Math.max(0, themeOf(w).palettes.findIndex(
 export const rules = (s: St): Rules => ({ seed: s.work.seed, evolve: s.desk.held ? 0 : s.work.evolve, pool: s.work.pool.map(id => sceneAt(s.work, id)), colours: s.work.inks + 1, palette: paletteAt(s.work), wander: s.work.wander, firm: s.work.ground !== 'own', long: beatOf(s.work) });
 /** The scene that the film begins with, or goes to. */
 export const visit = (s: St): Visit => s.work.from?.row.at(-1)!.visit ?? ({ scene: sceneAt(s.work), inks: first(rules(s)), v: [0, 1, 2, 3].map(i => chance(s.work.seed, s.work.call, 7 + i)), shift: 0 });
-/** Another theme: it begins with its first preset. The sound, the format and what the ear does stay. */
-export function dress(s: St, theme: Theme): St { if (theme.id === s.work.theme) return s; const { id: _i, name: _n, ...p } = theme.presets[0]; return { ...s, work: { ...s.work, theme: theme.id, wander: false, ground: 'own', first: false, ...p, pool: [...p.pool], from: null, call: s.work.call + 1 } }; }
+/** What an entry sets: all of it, so nothing of the scene before is left. */
+const of = ({ was: _w, ...e }: Entry): Partial<Work> => ({ wander: false, first: false, ...e, pool: [...e.pool], from: null });
+/** Another theme: it begins with its first entry. The sound, the format and what the ear does stay. */
+export function dress(s: St, theme: Theme): St { return theme.id === s.work.theme ? s : { ...s, work: { ...s.work, theme: theme.id, ground: 'own', ...of(theme.entries[0]), call: s.work.call + 1 } }; }
+/** A scene that a person picks comes with its colours, its pace, its form and the scenes that it goes on to. The ground, the effects, the sound, the format and Hold stay. */
+export function pick(s: St, id: string): St { const e = plainOf(s.work).entries.find(e => e.scene === id); return { ...s, work: { ...s.work, scene: id, from: null, ...(e ? of(e) : {}), call: s.work.call + 1 } }; }
 /** The state after Next, when `on` was on the screen: one step of undo, and it knows what it has left. */
 export const onward = (s: St, on: Visit): St => ({ work: { ...s.work, call: s.work.call + 1 }, desk: { ...s.desk, left: [...s.desk.left.filter(l => l.call !== s.work.call), { call: s.work.call, visit: on }].slice(-LEFT) } });
 /** The visit that Undo goes back to, when what it takes back is a Next. */

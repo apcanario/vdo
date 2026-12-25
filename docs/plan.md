@@ -5,7 +5,7 @@ Moving pictures that are generated, with or without sound. Two themes: Swiss, an
 ## Engine
 - One picture is a **frame**: a ground colour and at most three layers. A layer is a lattice of cells, a set of bands, or a set of rings, drawn by one shader (WebGL2) from signed distances. So every edge is exact at every size, and a form changes by its distance: a circle becomes a triangle, it is no cross-fade.
 - A layer stands between two sets of values, A and B. Each cell goes from A to B in its own time: along a line, out from a point, or by chance. That is the only way in which things move, so the whole theme has one hand.
-- All of it is a pure function of seed, time and sound. `src/engine/` has the walk, the time and the pipe to the shader. `src/themes/swiss/` has the shader, the scenes, the colours and the presets. The engine has no word about a theme.
+- All of it is a pure function of seed, time and sound. `src/engine/` has the walk, the time and the pipe to the shader. `src/themes/swiss/` has the shader, the scenes, the colours and the entries (how each scene begins). The engine has no word about a theme.
 - Sound only multiplies: bass the size, high notes the detail from cell to cell. Nothing stays nothing and full stays full, so a state that two scenes share is the same picture with any sound.
 
 ## Shared states
@@ -39,4 +39,4 @@ A scene was a loop of eight beats and left after one or two of them. Now it stay
 Order: engine and Globe, Cable, Hall, Lava; then the rest, theme by theme. A scene that cannot hold five minutes leaves the walk (`aside`) and stays under Scenes.
 
 ## Order
-1. Shader, walk, four scenes, Evolve; push. 2. All scenes, colours, presets, controls. 3. Sound: beat, file, microphone. 4. Export: a film, or a loop that closes. 5. Tests, a fresh reviewer, repairs.
+1. Shader, walk, four scenes, Evolve; push. 2. All scenes, colours, entries, controls. 3. Sound: beat, file, microphone. 4. Export: a film, or a loop that closes. 5. Tests, a fresh reviewer, repairs.

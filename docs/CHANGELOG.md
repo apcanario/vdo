@@ -6,13 +6,13 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
-- The theme Swiss: sixteen scenes, eight sets of colours, nine presets. Seven of the scenes show a body or a space with flat forms alone.
-- The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours, nine presets. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
+- The theme Swiss: sixteen scenes, eight sets of colours. Seven of the scenes show a body or a space with flat forms alone.
+- The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
 - 16 more palettes for Swiss (24) and 14 for Phosphor (22), and Ground: 19 grounds, light, strong and dark, under any palette. On a light ground the light of Phosphor becomes ink.
 - Effects over any theme: grain, glitch, bokeh, old film, tape, print, glow. One on the strip with its strength, several over each other in Advanced; beats and high notes set them off.
-- The theme Brutalist: eight scenes of heavy slabs that push, hit and crowd each other; four sets of colours, six presets.
-- The theme Liquid: ink on water, seen from above. Four scenes: Contour, Drops, Comb, Eddies; four sets of colours, four presets.
-- The theme Phosphor: thirteen scenes of light on black with depth, smoke and an echo, eight sets of colours, thirteen presets. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
+- The theme Brutalist: eight scenes of heavy slabs that push, hit and crowd each other; four sets of colours.
+- The theme Liquid: ink on water, seen from above. Four scenes; four sets of colours.
+- The theme Phosphor: thirteen scenes of light on black with depth, smoke and an echo, eight sets of colours. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
 - Keep stores what is on the screen (`now` in the contract).
 - Evolve, Next, Hold, Scene, Speed, Density, Size, Colour, Inks; the walk can go on to new colours.
 - Sound from a small beat of its own, a file or the microphone. Bass is the size, high notes the detail; at most two swells in a second.
@@ -20,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
 - The colours go over into related ones over the minutes. The control Colour drift says how far; 0 keeps them.
 - The export begins with the picture that is on the screen, and a loop closes there.

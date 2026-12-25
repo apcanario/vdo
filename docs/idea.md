@@ -31,7 +31,7 @@ Colour belongs to the work, the wrapper is grey. No cut, ever. At most two flash
 Cross-fades. Shadows, gloss and gradients that are not made of forms. Names or looks of the players of others.
 
 ## 11. Open questions
-The name, all words, the presets. How it feels on a real phone.
+The name, all words, the values that each scene comes with. How it feels on a real phone.
 
 ## 12. Status
 go

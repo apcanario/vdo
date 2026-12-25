@@ -87,9 +87,8 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Next | second act | yes |
 | Film | section | yes |
 | Theme | tab of Film | yes |
+| Scene | tab of Film | yes |
 | Evolve | tab of Film | yes |
-| Scenes | tab of Film | yes |
-| Presets | tab of Film | yes |
 | Form | section | yes |
 | Form | tab of Form | yes |
 | Format | tab of Form | yes |
@@ -105,16 +104,14 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Theme | theme | yes |
 | Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
+| Scene | scene | yes |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | scene: steps |  |
+| It comes with its own colours, pace and form. Ground and effects stay | scene: line under it |  |
 | Evolve | evolve | yes |
 | A scene stays for about 4½ minutes | evolve: line under it |  |
-| Preset | preset | yes |
-| Signal, Bodies, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
-| Scene | scene | yes |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | scene: steps |  |
-| It comes on the next beats, without a cut | scene: line under it |  |
 | Hold | held | yes |
-| Scenes | pool | yes |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | pool: steps |  |
+| Next scenes | pool | yes |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | pool: steps |  |
 | Those that may come | pool: line under it |  |
 | Walk | walk |  |
 | Another film | walk: steps | yes |
