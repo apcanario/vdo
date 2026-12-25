@@ -10,7 +10,7 @@ export const rgb = rgbOf;
 export type Triple = [Rgb, Rgb, Rgb];
 export interface Look { density: number; size: number; trail?: number; w: number; h: number; ears: Ears; /** The clock of the film (`Walk.t`). */ t?: number; /** Seconds of a beat. */ long?: number }
 /** A full screen is a moment and no pause: a door that ends there gets faster towards it, and one that begins there starts fast. */
-const HASTE = .37;
+const HASTE = .37, /** Light goes out more softly: black is its ground. */ SOFT = .75;
 /** The colours of slots, at a time of the film. */
 export type Ink = (l: Inks, t: number) => Triple;
 /** The colours of a piece: its own, or on the way to them. */
@@ -23,7 +23,7 @@ function calmer(q: Look, ink: number): Ears { const full = Math.max(0, Math.min(
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: Ink): Frame {
   const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], t = look.t ?? 0, flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, life = lifeOf(p.visit, t), /* what a person has asked for is seen at once: such a door leaves fast */ to = p.kind === 'loop' ? 0 : p.kind === 'out' ? p.brisk ? 1 - (1 - u) ** 1.9 : u : 1 - u, own = inks(p, u, t, ink), ears = pulse(look.ears, flow, life, to, look.long);
   const c: Ctx = { ink: theme.light ? [own[0], lamp(own[1], own[0]), lamp(own[2], own[0])] : own, w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: theme.light ? calmer({ ...look, ears }, inked(own[0])) : ears, v: p.visit.v, flow, trail: look.trail ?? 0, life, then: p.clock === undefined ? life : lifeOf(p.visit, p.clock), round: p.turn ?? 0, since: p.since ?? 0 };
-  if (p.kind === 'loop') return s.loop(u, c); return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
+  if (p.kind === 'loop') return s.loop(u, c); return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** (theme.light ? SOFT : HASTE) : to, c);
 }
 /** `far`: how far the colours go over the minutes, 0 to 1 (tint.ts). */
 export const inkOf = (theme: Theme, palette: number, far = 0): Ink => { const own = new Map<number, Rgb>(); return (l, t) => l.map(slot => { if (far > 0) return tint(theme, palette, slot, t, far); let c = own.get(slot); if (!c) own.set(slot, c = rgb(colour(theme, palette, slot))); return c; }) as Triple; };
