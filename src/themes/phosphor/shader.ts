@@ -3,12 +3,12 @@
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
 import { AIR, BOTH, SPACE } from './space.ts';
-export const SIZE = 10, COLS = 96, ROWS = 48;
+export const SIZE = 11, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
-   7: the echo: larger, turned, moved  8: a pulse of its own, its age, how often the scene has gone round  9: the arc of the scene, three slow drives */
+   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is  10: three slow drives */
 const NAMES = /* glsl */`
 #define TAU 6.2831853
 #define PI 3.14159265
@@ -17,6 +17,8 @@ const NAMES = /* glsl */`
 #define HIGH L[1].z
 #define FLOW L[2].w
 #define LOOP (FLOW/L[4].w)
+// how far the colours of a scene have gone over into each other. The two swarms keep their own
+#define DRIFT (int(L[0].x)==22?.03*sin(LOOP*TAU):LOOP)
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
 float bump(float x){return exp(-x*x);}
@@ -131,7 +133,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     else{E b=state(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
-  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
+  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+DRIFT*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
   float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */

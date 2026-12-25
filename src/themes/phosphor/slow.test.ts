@@ -1,7 +1,0 @@
-// The slow side of a scene: a pure function of its seed and its age.
-import { expect, test } from 'vitest';
-import { slow } from './scenes.ts';
-const m = { beats: 12 }, v = [.1, .6, .3, .8], at = (age: number, w = v) => slow(m, { age, flow: age % 12, v: w });
-test('the arc is quiet, builds, stays at its peak and lets go, and goes on without a jump', () => { const long = 150 + 90 * v[1], arc = (p: number) => at(p * long)[0]; expect(arc(.03)).toBe(0); expect(arc(.35)).toBeGreaterThan(.2); expect(arc(.35)).toBeLessThan(.8); expect(arc(.7)).toBe(1); expect(arc(.9)).toBeLessThan(.7); let was = at(-6); for (let a = -6; a < 900; a += .05) { const n = at(a); n.forEach((x, i) => { expect(Math.abs(x - was[i])).toBeLessThan(.01); expect(Math.abs(x)).toBeLessThanOrEqual(1); }); was = n; } });
-test('in ten minutes the drives never stand together as they did before; another visit has others', () => { const l = Array.from({ length: 77 }, (_, i) => at(i * 12)); let near = 9; l.forEach((a, i) => l.forEach((b, j) => { if (j > i + 1) near = Math.min(near, Math.hypot(...a.map((x, k) => x - b[k]))); })); expect(near).toBeGreaterThan(.02); expect(at(200, [.9, .1, .8, .2])).not.toEqual(at(200)); expect(at(200)).toEqual(at(200)); });
-test('where no age is known all fits one loop: its end is its beginning', () => { const a = slow(m, { flow: 0, v }), b = slow(m, { flow: 12, v }); a.forEach((x, i) => expect(b[i]).toBeCloseTo(x, 9)); });

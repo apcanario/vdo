@@ -25,21 +25,21 @@ void main(){
 const FRAG = (t: Theme) => `${HEAD(t)}uniform sampler2D S;in vec2 e;flat in vec4 k;flat in vec3 ink;flat in float nr;out vec4 o;
 void main(){
   if(nr>0.){float n=nr-1.;vec2 c=(e*.5+.5)*.98+.01;float m=texture(S,(vec2(mod(n,8.),floor(n/8.))+c)/8.).r;o=vec4(ink*m,1);return;}
-  if(nr<0.&&(e.x<0.||e.x>=k.x))discard; // the next stroke of the line goes on here
+  if(nr<0.&&(e.x<-.12||e.x>=k.x+.12))discard; // the next stroke of the line goes on here
   float x=clamp(e.x/max(k.x,1e-3),0.,1.),r=mix(k.y,k.z,x),d=length(vec2(e.x-clamp(e.x,0.,k.x),e.y)),m=clamp(r+.5-d,0.,1.),g=max(0.,1.-max(0.,d-r+.5)/(k.w-r+.5));o=vec4(ink*max(m,g*g*.28),1);
 }`;
 const ECHO = (t: Theme, last: boolean) => `${HEAD(t)}uniform sampler2D T;uniform vec3 ground;uniform float part;uniform vec2 grain;in vec2 at;out vec4 o;
 ${t.light!.echo}
-${last || !t.light!.air ? '' : `uniform sampler2D N;\n${t.light!.air}`}
+${last ? 'uniform sampler2D O;' : ''}${last || !t.light!.air ? '' : `uniform sampler2D N;\n${t.light!.air}`}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? 'vec2 q=echo(p,part)*px/res+.5;vec3 c=part>0.?fade(texture(T,q).rgb,part):texture(T,q).rgb;o=vec4(1.-(1.-ground)*(1.-min(c,1.)),1);'
+  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? '/* between two steps the echo goes over from the one to the other, each moved to this moment: so no light comes at once */vec2 q=echo(p,part)*px/res+.5,q2=echo(p,part-1.)*px/res+.5;vec3 c=mix(texture(O,q).rgb,texture(T,q2).rgb,part);o=vec4(1.-(1.-ground)*(1.-min(c,1.)),1);'
   : 'vec2 q=echo(p,1.)*px/res+.5;vec3 c=(texture(T,q+grain*vec2(.8,.3)).rgb+texture(T,q+grain*vec2(-.3,.8)).rgb+texture(T,q+grain*vec2(-.8,-.3)).rgb+texture(T,q+grain*vec2(.3,-.8)).rgb)*.25;c=fade(c,1.);' + (t.light!.air ? '/* as much as goes out in a step comes in */vec3 a=air(p)*(1.-dot(fade(vec3(1),1.),vec3(.3333)));c=min(c+a,1.);' : '') + 'o=vec4(c,1);'}
 }`;
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
 interface Soft { t: WebGLTexture; f: WebGLFramebuffer }
 export class Light {
   readonly canvas: HTMLCanvasElement | OffscreenCanvas; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private high = 0; private signs: WebGLTexture | null = null;
-  /** What stands in the first of the two textures: the step `step` of the film `film`. */ private film = 0; private step = 0;
+  /** What stands in the first of the two textures: the step `step` of the film `film`. In the other one stands the step before it. */ private film = 0; private step = 0;
   /** Steps that were drawn. For the tests. */ steps = 0;
   constructor(theme: Theme) {
     this.theme = theme; this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
@@ -50,7 +50,7 @@ export class Light {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null; if (!gl) return; const t = this.theme;
     const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
     const tool = (v: string, f: string, names: string[]): Tool => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, v)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) ?? 'program'); return { p, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])) }; };
-    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'gain']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain', 'N']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']) }; if (gl.isContextLost()) return;
+    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'gain']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain', 'N']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'O', 'part', 'ground']) }; if (gl.isContextLost()) return;
     const s = t.light!.signs(); this.signs = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signs); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, s.size, s.size, 0, gl.RED, gl.UNSIGNED_BYTE, s.data); gl.generateMipmap(gl.TEXTURE_2D); this.shape(gl, gl.LINEAR_MIPMAP_NEAREST); gl.activeTexture(gl.TEXTURE0);
     if (t.light!.cloud) { const c = t.light!.cloud(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, c.size, c.size, 0, gl.RED, gl.UNSIGNED_BYTE, c.data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
     // four corners for each element, by number: a copy of one shape for each (instances) costs a slow machine three times as much
@@ -76,7 +76,7 @@ export class Light {
     const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
     const now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
-    if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, f.ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.soft![1].t); gl.uniform1i(at.O, 3); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, f.ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...f.ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
     this.points(gl, now, w, h); return true;
   }

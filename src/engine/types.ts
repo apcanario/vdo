@@ -17,8 +17,8 @@ export interface Ctx {
   ears: Ears;
   /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
   /** 0 to 1: how long a picture stays behind. */ trail: number;
-  /** Beats since this visit of the scene began, over all its rounds; less than 0 while it comes in, and it goes on through the door out. What takes minutes follows it.
-   *  Not there: nobody counts it, or the film has to close. Then the slow things go round once in each loop. */ age?: number;
+  /** The age of the scene in seconds, at the pace of the start: what goes slowly hangs on it, in the loop and in the doors, and never in a state (life.ts). */ life: number;
+  /** How old it was when this round of the loop began, or is when this door stands at home, and which round it is: what happens once in a round hangs on these. */ then: number; round: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
 }
 export interface Scene {

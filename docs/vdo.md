@@ -41,7 +41,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 - What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
 - At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
 - **Smoke** is no element. It is reckoned for each point of the echo (`air`) from a table of soft chance (`cloud.ts`): it is soft anyway, so 200 px are enough. Each step adds as much of it as the echo loses, so its light does not depend on Echo; with Echo 0 a very short echo is left for it alone. Each layer moves a whole number of tables in a loop, else the loop has a seam.
-- **What takes minutes** follows `Ctx.age`, the beats since the visit began. `slow()` in `scenes.ts` makes of it an arc (quiet, build, peak, release, 150 to 240 beats) and three drives with other periods. Whoever draws may give the age (`Look.age`); without it all of that goes round once in each loop, and that is also how a film can close. The walk does not count it yet.
+- **What takes minutes** follows `Ctx.life`, the age of the scene in seconds (`src/engine/life.ts`): how full it is (`energy`), three slow drives (`slow` in `scenes.ts`), and in Passage, Haze and Swarm the colours, which walk round through violet and blue to green and back (`walked`). None of it is in a state. The clock comes in as `Look.t`; the walk does not count it yet, so on this branch a film stands at the age 0.
 - Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
 - The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
 - The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
@@ -52,7 +52,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 ### The echo, and why a film is still the same film
 The last picture comes back a little larger, turned, weaker and in the other colour, and the new one is drawn over it. So a picture depends on those before it. That is solved like this:
-1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the last echo is moved by the part of the step that has gone.
+1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the picture goes over from the last but one to the last echo, each moved to its moment. If only the last one faded, the light would beat 30 times in a second.
 2. It fades, so after 84 steps at most (2.8 s) nothing of a step can be seen. A picture is therefore a function of its last 84 steps and of nothing older.
 3. `Past` holds these steps, and each picture carries their numbers with it. Who draws it can begin with black and gets the same picture. A glass that has the step before draws only the new one.
 4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
@@ -82,13 +82,14 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 
 Phosphor, on the same machine:
-- Seams: 1440 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 74 % of the darker of the two.
+- Seams: 2112 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 74 % of the darker of the two.
 - Flashes, with the hardest settings, the beat, Next again and again, and colours that change: at most 2 in a second.
-- A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.6 s there: its shader is made then.
+- A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.8 s there: its shader is made then.
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-- Held for five minutes, with the age given: any two of 15 rounds of Passage, Haze, Chart and Swarm differ by 5 to 9 of 255 in the mean; at home the seam is 0.
+- Held for five minutes, with the clock given: any two of 15 moments of Passage, Haze, Chart and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
+- At 60 pictures a second the light of no scene beats with the steps of the echo by more than 0.3 %.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
