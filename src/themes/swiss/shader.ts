@@ -5,7 +5,7 @@ export const SIZE = 8, LAYERS = 3;
 /** The functions of one layer. They stand there once for each, with the places of its numbers written in: a slow phone reads those faster.
  *  0: kind, pitch, tall, brick  1: cos and sin of the lattice, its middle  2: first cell, how many  3: row in the table, how, forms, how far a cell reaches
  *  4: circle that holds it  5: its colour, hatched or not  6: the accent, and which space it stands in  7: numbers of that space */
-const ONE = (i: number, b: number) => /* glsl */`
+const ONE = (i: number, b: number, more: (i: number, b: number) => string) => /* glsl */`
 vec4 cell${i}(ivec2 at,int more){ivec4 n=ivec4(L[${b + 2}]);ivec2 q=at-n.xy;if(q.x<0||q.y<0||q.x>=n.z||q.y>=n.w)return vec4(0);return texelFetch(T,ivec2(q.x*2+more,q.y+int(L[${b + 3}].x)),0);}
 vec2 lattice${i}(vec2 p,float px){
   vec4 h=L[${b}],k=L[${b + 1}],m=L[${b + 3}];float bent=L[${b + 6}].w;if(bent>1.5&&bent<2.5)p-=L[${b + 4}].yz;p=space(bent,L[${b + 7}],p);p-=k.zw;vec2 q=vec2(dot(p,k.xy),dot(p,vec2(-k.y,k.x)))/h.y;q.y/=h.z;float s=h.y*px,d=1.,tone=0.,big=0.;int ka=int(m.z)%8,kb=int(m.z)/8%8;bool much=m.z>=64.,four=m.w>.501;
@@ -27,13 +27,14 @@ vec2 bands${i}(vec2 p,float px,bool ring){
   if(ring&&w.y<3.14){float g=mod(atan(p.y,p.x)-v.y,TAU);g=min(g,TAU-g);d=max(d,(g-w.y)*x);}
   return vec2(clamp(.5-d*s,0.,1.)*max(clamp(v.x*s*2.,0.,1.),smoothstep(.46,.5,v.x)),w.x);
 }
-void lay${i}(vec2 p,float px,inout vec3 g,inout vec3 ink,inout vec3 col,inout float m){
-  float hatch=L[${b + 5}].w,mode=L[${b}].x,how=L[${b + 3}].y;vec2 v=mode<.5?lattice${i}(p,px):bands${i}(p,px,mode>1.5);vec4 z=L[${b + 4}];if(z.x>0.)v.x=min(v.x,clamp(.5-(length(p-z.yz)-z.x)*px,0.,1.));
+${more(i, b)}void lay${i}(vec2 p,float px,inout vec3 g,inout vec3 ink,inout vec3 col,inout float m){
+  float hatch=L[${b + 5}].w,mode=L[${b}].x,how=L[${b + 3}].y;vec2 v=${more(i, b) ? `mode>2.5?marks${i}(p,px):` : ''}mode<.5?lattice${i}(p,px):bands${i}(p,px,mode>1.5);vec4 z=L[${b + 4}];if(z.x>0.)v.x=min(v.x,clamp(.5-(length(p-z.yz)-z.x)*px,0.,1.));
   if(hatch>0.){float f=abs(fract((p.x+p.y)*.70710678/hatch)-.5)-.25;v.x=min(v.x,clamp(.5-f*hatch*px,0.,1.));}
   vec3 tone=v.y>0.?mix(L[${b + 5}].xyz,L[${b + 6}].xyz,v.y):L[${b + 5}].xyz;
   if(how<.5){g=col;ink=tone;m=v.x;}else if(how<1.5)m=m+v.x-2.*m*v.x;else m=max(m,v.x);col=mix(g,ink,m);
 }`;
-export const SHADER = /* glsl */`
+/** `more`: another kind of layer, 3 (more.ts). */
+export const SHADER = (more: (i: number, b: number) => string = () => '') => /* glsl */`
 const float TAU=6.2831853;
 float box(vec2 q,float r){vec2 d=abs(q)-r;return max(d.x,d.y);}
 float tri(vec2 p,float r){float h=r*1.347,k=1.7320508;p.x=abs(p.x)-h;p.y+=h/k;if(p.x+k*p.y>0.)p=vec2(p.x-k*p.y,-k*p.x-p.y)*.5;p.x-=clamp(p.x,-2.*h,0.);return -length(p)*sign(p.y);}
@@ -63,7 +64,7 @@ vec2 deep(vec2 p,vec2 c,vec4 n,float r,float end){
   float o=mix(strip(n.z/max(a.y,.02)-n.w,r),strip(n.z/max(a.x,.02)-n.w+.5,r),clamp(e/s+.5,0.,1.)),b=max(length(vec2(dFdx(d),dFdy(d))),1e-5);
   o=mix(o,0.,clamp((.16*end-d)/b+.5,0.,1.)*step(1e-4,end));float z=clamp((q-d)/b+.5,0.,1.)*step(1e-4,end);return vec2(max(o,z),z);
 }
-${[0, 1, 2].map(i => ONE(i, i * SIZE)).join('')}
+${[0, 1, 2].map(i => ONE(i, i * SIZE, more)).join('')}
 void main(){
   float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px;vec3 g=ground,col=ground,ink=vec3(0);float m=0.;
   ${[0, 1, 2].map(i => `if(count>${i})lay${i}(p,px,g,ink,col,m);`).join('\n  ')}

@@ -5,15 +5,15 @@ import { among, energy, tide, wave } from '../../engine/life.ts';
 import { clamp, count, frame, into, mix, scale, soft, type Act, type Hill, type Tone, type Water } from './water.ts';
 
 const TAU = Math.PI * 2, { sin, cos, floor, max, min, sqrt } = Math, mod = (a: number, n: number) => ((a % n) + n) % n;
-const luck = (c: Ctx, ...at: number[]) => chance(1 + floor(c.v[1] * 900), ...at);
+export const luck = (c: Ctx, ...at: number[]) => chance(1 + floor(c.v[1] * 900), ...at);
 /** t: beats since the home, and less than 0 before it. All of it comes again after `beats`. */
-interface Made { id: string; name: string; beats: number; states: Door[]; at(t: number, c: Ctx, beats: number): Water }
-const make = (m: Made): Scene => ({
+export interface Made { id: string; name: string; beats: number; states: Door[]; at(t: number, c: Ctx, beats: number): Water }
+export const make = (m: Made): Scene => ({
   id: m.id, name: m.name, beats: m.beats, loop: (u, c) => frame(c, m.at(u >= 1 ? 0 : u * m.beats, c, m.beats), 1),
   doors: Object.fromEntries((['cover', 'clear', ...m.states] as Door[]).map(d => [d, (e: number, c: Ctx) => { const w = m.at(c.flow, c, m.beats); return frame(c, { ...w, acts: [...w.acts, ...into(c, d, e)] }, 1 - soft(e)); }])),
 });
 /** Bass, as a fluid follows it: a blow swells and sinks, and never jumps. */
-const push = (c: Ctx) => { const age = c.ears.age ?? 9; return .18 * c.ears.bass + (age < .42 ? .8 * (c.ears.beat ?? 0) * sin(Math.PI * age / .42) ** 2 : 0); };
+export const push = (c: Ctx) => { const age = c.ears.age ?? 9; return .18 * c.ears.bass + (age < .42 ? .8 * (c.ears.beat ?? 0) * sin(Math.PI * age / .42) ** 2 : 0); };
 
 /** The age of the scene in seconds. All that goes over minutes hangs on it: no two periods divide each other, so a scene does not come back as it was. */
 const lifeOf = (c: Ctx) => c.life;

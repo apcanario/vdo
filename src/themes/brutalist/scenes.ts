@@ -5,9 +5,10 @@ import { among, energy, station, tide, wave } from '../../engine/life.ts';
 import { accent, bare, clamp, count, frame, from, hatched, mix, part, shove, slab, slam, soft, toState, weight, type Camera, type Look, type Picture, type Slab, type Vec } from './slab.ts';
 
 const TAU = Math.PI * 2, { cos, sin, min, max, floor, abs, exp, round } = Math;
-const luck = (c: Ctx, ...at: number[]) => chance(1 + floor(c.v[1] * 900), ...at), one = <T>(l: readonly T[], k: number): T => l[min(l.length - 1, floor(k * l.length))];
+export const luck = (c: Ctx, ...at: number[]) => chance(1 + floor(c.v[1] * 900), ...at);
+const one = <T>(l: readonly T[], k: number): T => l[min(l.length - 1, floor(k * l.length))];
 /** The picture shakes a little after each blow. `at`: the beats of the blows. */
-const jolt = (b: number, at: number[], x: number, y: number, end = 8): Camera => { let k = 0; for (const h of at) if (b > h) k += exp(-(b - h) * 5) * sin((b - h) * 15); k *= clamp((end - b) / .5); return { x: k * x, y: k * y }; };
+export const jolt = (b: number, at: number[], x: number, y: number, end = 8): Camera => { let k = 0; for (const h of at) if (b > h) k += exp(-(b - h) * 5) * sin((b - h) * 15); k *= clamp((end - b) / .5); return { x: k * x, y: k * y }; };
 /** What a loud sound does to every scene: a blow throws the picture nearer, high notes knock single slabs aside, the middle opens the hatching and the letters. */
 function loud(c: Ctx, p: Picture, k: number): Picture {
   const { high, middle = 0, beat = 0, age = 9 } = c.ears; if (k <= 0 || high + middle + beat < 1e-4) return p; const hit = beat * min(1, age * 11) * exp(-age * 6) * 1.4 * k, q = p.camera ?? {};
@@ -16,10 +17,10 @@ function loud(c: Ctx, p: Picture, k: number): Picture {
     return { ...s, at: [s.at[0] + (along ? a * z : 0), s.at[1] + (along ? 0 : a * z), z], ...(h > 0 && h < 1 ? { hatch: clamp(h + .22 * middle * k) } : s.wall !== undefined && s.wall < .8 ? { wall: min(.97, s.wall * (1 + .3 * middle * k)) } : {}) };
   }) };
 }
-interface Made { id: string; name: string; beats: number; states: Door[]; at(u: number, c: Ctx): Picture; /** Which slab leaves first, 0, and which last, 1. */ order?: (s: Slab, i: number, c: Ctx) => number }
+export interface Made { id: string; name: string; beats: number; states: Door[]; at(u: number, c: Ctx): Picture; /** Which slab leaves first, 0, and which last, 1. */ order?: (s: Slab, i: number, c: Ctx) => number }
 const far = (s: Slab, c: Ctx) => { const z = max(.3, s.at[2]); return part(Math.hypot(s.at[0] / z, s.at[1] / z), 0, Math.hypot(c.w, c.h) / 2); };
 const SILENT = { bass: 0, high: 0 };
-const make = (m: Made): Scene => ({
+export const make = (m: Made): Scene => ({
   id: m.id, name: m.name, beats: m.beats, loop: (u, c) => frame(c, loud(c, m.at(u >= 1 ? 0 : u, c), 1)),
   doors: Object.fromEntries((['clear', ...m.states] as Door[]).map(d => [d, (e: number, c: Ctx) => {
     const p = m.at(0, c), q = m.at(0, { ...c, life: c.then, ears: SILENT }), a = p.camera ?? {}, k = 1 - soft(e);
@@ -29,14 +30,14 @@ const make = (m: Made): Scene => ({
 
 // ---- what lives slowly (src/engine/life.ts) ----
 /** The eye: it tips over by quarters, as one shove, leans a little, and goes near and far. `wide`, `high`: what it sees then, in its own directions; who fills that has no empty edge. */
-const eye = (c: Ctx, quarters: number[], every: number, near: [number, number], o: { lean?: number; drift?: number } = {}) => {
+export const eye = (c: Ctx, quarters: number[], every: number, near: [number, number], o: { lean?: number; drift?: number } = {}) => {
   const L = c.life, e = energy(L), turn = (among(L, quarters, every, 2.6) * Math.PI / 2 + (o.lean ?? .05) * wave(L, 47, c.v[3])) * (c.v[2] < .5 ? 1 : -1), S = abs(sin(turn)), C = abs(cos(turn)), zoom = near[0] * (near[1] / near[0]) ** (.62 * e + .38 * tide(L, 61, c.v[0])), room = max(0, zoom - 1);
   return { wide: c.w * C + c.h * S, high: c.w * S + c.h * C, on: (j: Camera): Camera => ({ x: (j.x ?? 0) + (o.drift ?? .3) * room * c.w * wave(L, 37, c.v[1]), y: (j.y ?? 0) + (o.drift ?? .3) * room * c.h * wave(L, 53, c.v[3]), turn: turn + (j.turn ?? 0), zoom: zoom * (j.zoom ?? 1) }) };
 };
 /** What a slab is painted with goes on by itself: lines of paint open in it, close, and it is ink again. */
-const skin = (c: Ctx, i: number, much = .5): Look => { if (luck(c, i, 61) > much) return {}; const L = c.life, hole = bare(c) || luck(c, i, 62) < .4; return { tone: 1, with: hole ? 0 : 2, hatch: clamp(1.5 * wave(L, 31 + 7 * (i % 6), luck(c, i, 63)) - .35, 0, hole ? .55 : 1), pitch: .05 + .09 * luck(c, i, 64), lean: floor(luck(c, i, 65) * 4) * Math.PI / 4, slid: L * (luck(c, i, 66) - .5) * .5 }; };
+export const skin = (c: Ctx, i: number, much = .5): Look => { if (luck(c, i, 61) > much) return {}; const L = c.life, hole = bare(c) || luck(c, i, 62) < .4; return { tone: 1, with: hole ? 0 : 2, hatch: clamp(1.5 * wave(L, 31 + 7 * (i % 6), luck(c, i, 63)) - .35, 0, hole ? .55 : 1), pitch: .05 + .09 * luck(c, i, 64), lean: floor(luck(c, i, 65) * 4) * Math.PI / 4, slid: L * (luck(c, i, 66) - .5) * .5 }; };
 /** Something new in each round of the loop. */
-const fresh = (c: Ctx, ...n: number[]) => luck(c, 700 + c.round, ...n);
+export const fresh = (c: Ctx, ...n: number[]) => luck(c, 700 + c.round, ...n);
 
 // ---- Press: a few huge slabs are thrown against a wall; the largest one lands last and squeezes the others ----
 const Press = make({

@@ -12,7 +12,7 @@ const zoom = (a: number, b: number, t: number) => a * (b / a) ** t;
 const frame = (c: Ctx, ground: Rgb, ...layers: Layer[]): Frame => ({ ground, layers: layers.map(l => layer(l, c)) });
 
 /** How many cells stand along the shorter side. Between two whole numbers it goes over quickly, so the grid nearly always fits. */
-const count = (c: Ctx, n: number) => { const x = Math.max(1, n * 2 ** ((c.density - .5) * 2.4)), i = Math.floor(x); return n > 14 ? x : i + soft(clamp((x - i - .3) / .4)); };
+export const count = (c: Ctx, n: number) => { const x = Math.max(1, n * 2 ** ((c.density - .5) * 2.4)), i = Math.floor(x); return n > 14 ? x : i + soft(clamp((x - i - .3) / .4)); };
 /** A grid that is even about the middle: whole cells at the shorter sides, the least waste at the longer ones. */
 function grid(c: Ctx, n: number, tall = 1) {
   const pitch = 1 / n, even = Math.abs(1 - n % 2) * .5, fit = (long: number, p: number) => { if (long < 1.0001) return even * p; const cut = (half: number) => { const r = long / p / 2 - half; return r - Math.floor(r); }, a = cut(.5), b = cut(0); return a < .04 ? 0 : b < .04 ? p / 2 : a > b ? 0 : p / 2; };
@@ -20,15 +20,17 @@ function grid(c: Ctx, n: number, tall = 1) {
 }
 /** For forms that fill their cells, Size is the size of the cells. */
 const tiles = (c: Ctx, n: number) => count(c, n * 2 ** ((.5 - c.size) * 1.3));
-const big = (c: Ctx, r: number, most: number) => Math.min(most, r * 2 ** ((c.size - .5) * 1.8));
+export const big = (c: Ctx, r: number, most: number) => Math.min(most, r * 2 ** ((c.size - .5) * 1.8));
 
 // ---- the states ----
 const DOTS = 5, LINES = 7, WIDE = 2.4;
-const dot = (c: Ctx): Cell => ({ r: big(c, .3, .5), bass: .35, high: .25 }), dots = (c: Ctx) => grid(c, count(c, DOTS));
+export const dot = (c: Ctx): Cell => ({ r: big(c, .3, .5), bass: .35, high: .25 });
+export const dots = (c: Ctx) => grid(c, count(c, DOTS));
 /** Of a body that stands free: a little larger than the circle, and never cut. */
 const body = (c: Ctx) => Math.min(.475, radius(c) * 1.24);
-const radius = (c: Ctx) => big(c, .34, .46), only = (c: Ctx, pitch = WIDE): Cell => ({ r: radius(c) / pitch, bass: .22 });
-const line = (c: Ctx): Cell => ({ r: big(c, .25, .42), bass: .16 }), lines = (c: Ctx) => grid(c, count(c, LINES));
+export const radius = (c: Ctx) => big(c, .34, .46), only = (c: Ctx, pitch = WIDE): Cell => ({ r: radius(c) / pitch, bass: .22 });
+export const line = (c: Ctx): Cell => ({ r: big(c, .25, .42), bass: .16 });
+export const lines = (c: Ctx) => grid(c, count(c, LINES));
 const NONE: Cell = { r: 0 }, ALL: Cell = { r: .76 };
 
 /** An order out of a number: from a corner, from the middle, along the diagonal, or by chance. */
@@ -52,7 +54,7 @@ const zooms = (c: Ctx, list: number[], every: number, move: number) => among(c.l
 /** Angles in eighths of a turn, station by station. */
 const turns = (c: Ctx, list: number[], every: number, move: number) => among(c.life, list, every, move) * Math.PI / 4;
 /** Something new in each round of the loop: 0 to 1. */
-const fresh = (c: Ctx, n: number) => lot(c, c.round, n);
+export const fresh = (c: Ctx, n: number) => lot(c, c.round, n);
 
 // ---- Dots ----
 const dotsHome = (c: Ctx): Layer => {

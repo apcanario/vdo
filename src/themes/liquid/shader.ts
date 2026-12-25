@@ -9,7 +9,8 @@ export const SIZE = HEAD + HILLS + ACTS * 2;
  *  A hill: middle, 1 / its size, its colour. An act: x, y, a, kind; b, c, d, tone.
  *  kind 0, a drop: middle, radius; tone 0 clear water, 1 ink, 2 the other ink.  1, a comb: direction, place; how far apart its teeth are, how sharp (from 1.5 on; less than 0: with a cusp, as a pin leaves it), how far they are drawn, 1: every other tooth goes the other way
  *  2, an eddy: middle, radius of its ring; 0, how wide, how far it has turned */
-export const SHADER = /* glsl */`
+/** `more`: other things that can lie on the water, a branch for each kind of `l.x` from 3 on (more.ts). */
+export const SHADER = (more = '') => /* glsl */`
 const float TAU=6.2831853;
 float wide(float x){return length(vec2(dFdx(x),dFdy(x)))+1e-6;}
 float cover(float s,float w,float m){w=max(w,min(.5,m*1.25));return clamp((mix(-m,1.+m,w)-s)/(2.*m)+.5,0.,1.);}
@@ -27,7 +28,7 @@ void main(){
   ${Array.from({ length: ACTS }, (_, k) => ACTS - 1 - k).map(i => `if(n>${i})act(L[${HEAD + HILLS + i * 2}],L[${HEAD + HILLS + i * 2 + 1}],p,col,left);`).join('')}
   float s=c.x,f=c.y;if(s>0.){p+=s*vec2(sin(p.y*f+c.z),sin(p.x*f*1.13-c.z+1.7));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f-c.z+4.),sin(p.x*f+c.z*2.+.6));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f+c.z*2.+2.),sin(p.x*f-c.z+5.));}
   float ink=0.,hue=0.;
-  if(l.x>.5){float x=dot(p,l.yz)+l.w,id=floor(x),m=wide(x)+1e-5,k=luck(id+.5);ink=cover(abs(fract(x)-.5)*2.,k>.62?b.w:b.z*(.5+k),m);hue=step(.8,luck(id+7.3));
+  ${more}if(l.x>.5){float x=dot(p,l.yz)+l.w,id=floor(x),m=wide(x)+1e-5,k=luck(id+.5);ink=cover(abs(fract(x)-.5)*2.,k>.62?b.w:b.z*(.5+k),m);hue=step(.8,luck(id+7.3));
     // some lines in a row stay away, so there is calm water between bundles
     float g=floor(id/9.);ink*=step(l.x-1.,.5)+step(.5,l.x-1.)*step(1.5+floor(luck(g+3.1)*3.),id-g*9.);}
   else if(a.y>.5){float v=1e-5,h=0.,u=1e-30;for(int i=0;i<${HILLS};i++){vec4 d=L[${HEAD}+i];vec2 e=(p-d.xy)*d.z;float q=1./max(dot(e,e),4e-3);q*=q;v+=q;q*=q*1e-4;q*=q;u+=q;h+=q*d.w;}
