@@ -7,7 +7,7 @@ import type { Answer, Ask, FromBench, ToBench } from './wire.ts';
 // this file is loaded in the worker too, where no document is
 const here = typeof document !== 'undefined', BASE = here ? new URL('./', document.baseURI).href : '';
 /** The build that is one file has the bundle and the packs in the page itself. */
-const own = here ? document.getElementById('suite-code') : null, packs = here ? [...document.querySelectorAll<HTMLElement>('script[data-pack]')] : [];
+const own = here ? document.getElementById('vdo-code') : null, packs = here ? [...document.querySelectorAll<HTMLElement>('script[data-pack]')] : [];
 const bytes = (t: string): ArrayBuffer => { const s = atob(t.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
 const packOf = (app: string) => Object.fromEntries(packs.filter(p => p.dataset.app === app).map(p => [p.dataset.pack!, bytes(p.textContent!)]));
 let code: string | null = null;
