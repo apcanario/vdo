@@ -24,7 +24,19 @@ Flat forms that show a body or a space, asked for after the first look: Ball, Gl
 Tried and dropped: two sets of rings that cross; it said the same as Cone and Moire, and louder.
 
 ## Time
-Beats, from Speed. Evolve says how many times a loop is repeated: 100 once, 0 for ever. Next lets the loop run home fast, to a beat, and then takes a door: never a cut. At most two flashes a second at any setting.
+Beats, from Speed. Evolve says how long a scene stays (below). Next lets the loop run home fast, to a beat, and then takes a door: never a cut. At most two flashes a second at any setting.
+
+## The life of a scene
+A scene was a loop of eight beats and left after one or two of them. Now it stays for about four and a half minutes, and has to be worth it.
+1. **Two clocks.** The beat runs the loop, as before. A second clock, the age of the scene in seconds (`Ctx.life`), runs through loop and doors without a stop, and all that is slow hangs on it. A state never does, so two scenes still meet in the same picture.
+2. **An arc** (`energy` in `src/engine/life.ts`): quiet, a first build and a breath, the long build, the peak at about 3:25, the release. Then another arc with other heights.
+3. **Slow drives**, written for each scene by hand and not one wobble for all: the camera, the count, the order, the axis, the thickness, how bodies meet. Each has its own period of 13 to 211 seconds, and none divides another. Some rest at a station and go on to the next, as a player does; some swing.
+4. **The beat on top**: a soft bass of the scene's own, harder on the first beat of a bar, more of it the fuller the scene is. A real sound takes its place.
+5. **Colour** (`tint.ts`): over the minutes a palette goes over into a related one, or its own turned round the wheel. Light stays light, so a form still stands out. It hangs on the clock of the film, so two scenes that meet have the same colours. The control Drift says how far; 0 keeps the palette.
+6. **Evolve** is how long a scene stays: 0 for good, 50 about four and a half minutes, 100 about 25 seconds; there a scene begins anywhere in its life. A change takes four bars, three at the fast end, two after Next.
+7. **The export** begins with the picture that is on. In one that closes, the clock of the life goes on, slows down, turns round and comes back; the loops go round a whole number of times.
+8. **Tests on made-up time**: 21 pictures of each scene, 15 seconds apart, without colour drift: each unlike all before it, and each nearer to its own scene than to others.
+Order: engine and Globe, Cable, Hall, Lava; then the rest, theme by theme. A scene that cannot hold five minutes leaves the walk (`aside`) and stays under Scenes.
 
 ## Order
 1. Shader, walk, four scenes, Evolve; push. 2. All scenes, colours, presets, controls. 3. Sound: beat, file, microphone. 4. Export: a film, or a loop that closes. 5. Tests, a fresh reviewer, repairs.

@@ -106,7 +106,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Evolve | evolve | yes |
-| How soon a scene becomes another one | evolve: line under it |  |
+| A scene stays for about 4½ minutes | evolve: line under it |  |
 | Preset | preset | yes |
 | Signal, Bodies, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
 | Scene | scene | yes |
@@ -135,7 +135,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Inks | inks | yes |
 | One, Two | inks: steps |  |
 | New colours | wander | yes |
-| The film goes on to other colours too | wander: line under it |  |
+| The next scene may have other colours | wander: line under it |  |
+| Drift | drift | yes |
+| How far the colours go over the minutes. 0 keeps them | drift: line under it |  |
 | Effect | effect | yes |
 | None, Grain, Glitch, Bokeh, Old film, Tape, Print, Glow | effect: steps |  |
 | The picture as it is | effect: line under it |  |
@@ -172,7 +174,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
 | 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
-| The film has 18 s: a loop needs whole rounds | seconds: line under it |  |
+| The film has 16 s: a loop needs whole rounds | seconds: line under it |  |
 | Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |
 | Frames | frames | yes |

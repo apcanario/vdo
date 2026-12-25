@@ -16,7 +16,7 @@ const make = (m: Made): Scene => ({
 const push = (c: Ctx) => { const age = c.ears.age ?? 9; return .18 * c.ears.bass + (age < .42 ? .8 * (c.ears.beat ?? 0) * sin(Math.PI * age / .42) ** 2 : 0); };
 
 /** The age of the scene in seconds. All that goes over minutes hangs on it: no two periods divide each other, so a scene does not come back as it was. */
-const lifeOf = (c: Ctx) => (c as { life?: number }).life ?? 0;
+const lifeOf = (c: Ctx) => c.life;
 
 // ---- Contour: the height round slow hills, as lines ----
 const Contour = make({

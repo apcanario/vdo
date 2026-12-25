@@ -4,7 +4,7 @@ import type { Draw, Hand } from '../../contract.ts';
 import { inkOf, picture, type Look, type Triple } from '../../engine/film.ts';
 import type { Glass } from '../../engine/glass.ts';
 import type { Light } from '../../engine/light.ts';
-import { Past } from '../../engine/past.ts';
+import { Past, type Mark } from '../../engine/past.ts';
 import { glassFor, Stream } from '../../engine/stream.ts';
 import { EFFECTS, over, type Clock, type Strengths } from '../../effects/index.ts';
 import type { Ears, Frame, Over } from '../../engine/types.ts';
@@ -30,14 +30,16 @@ export class Host {
   private walkOf(s: St) { return this.walk ??= this.fresh(s, s.work.from ?? visit(s)); }
   /** The effects of a moment, or nothing. */
   over(s: St, k: Strengths, t: number, loop: number, ears: Ears, w: number, h: number): Over | undefined { const c: Clock = { seed: s.work.seed, t, loop, kick: s.work.kick / 100 }; return over(k, c, ears, w, h); }
-  private fresh(s: St, from: Place | Visit) { if ('row' in from) this.time = from.time ?? 0; const t = themeOf(s.work), k = new Walk(t, () => rules(this.s), from); this.past = t.light ? new Past(t, 'row' in from ? from : k.place, beatOf(s.work), m => this.numbers(m.piece, m.u)) : null; return k; }
+  private fresh(s: St, from: Place | Visit) { if ('row' in from) this.time = from.time ?? 0; const t = themeOf(s.work), k = new Walk(t, () => rules(this.s), from); this.past = t.light ? new Past(t, 'row' in from ? from : k.place, beatOf(s.work), m => this.numbers(m)) : null; return k; }
   private look(): Look { const [w, h] = this.place, q = this.shown; return { density: q.density, size: q.size, trail: q.trail, w, h, ears: this.ears(this.ear.heard, this.s) }; }
-  private numbers(p: Piece, u: number) { return picture(themeOf(this.s.work), p, u, this.look(), this.ink(this.s)).layers[0].numbers; }
+  private numbers(m: Mark) { return picture(themeOf(this.s.work), m.piece, m.u, { ...this.look(), t: m.t }, this.ink(this.s)).layers[0].numbers; }
   /** A picture that stands for itself, with what stands behind it. */
-  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work)), of = (p: Piece, u: number) => picture(t, p, u, look, ink), f = of(from.row[0], from.at / from.row[0].beats); if (t.light && look.trail) f.trail = new Past(t, from, beatOf(s.work), m => of(m.piece, m.u).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h); return f; }
+  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), of = (m: Mark) => picture(t, m.piece, m.u, { ...look, t: m.t }, ink), f = of({ piece: from.row[0], u: from.at / from.row[0].beats, t: from.t ?? 0 }); if (t.light && look.trail) f.trail = new Past(t, from, beatOf(s.work), m => of(m).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h); return f; }
   /** The state as it is on the screen, for Keep: opened again it begins there. */
-  seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: { ...k.place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) } } }; }
-  /** Where the film is, for an export that begins there: its scene as it is now. */
+  seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: this.moment } }; }
+  /** Where the film is, for an export that begins there. */
+  get moment(): Place { return { ...this.walkOf(this.s).place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) }; }
+  /** Its scene as it is now. */
   get now(): Visit { return this.walkOf(this.s).piece.visit; }
 
   private quiet = false; private still_: HTMLCanvasElement | null = null;
@@ -63,7 +65,7 @@ export class Host {
     if (p !== paletteAt(a) || a.inks !== b.inks || a.ground !== b.ground || a.first !== b.first) { this.shown.was = this.shown.triple; this.shown.fade = 0; if (a.inks !== b.inks) this.walk?.repaint(b.inks + 1); if (b.ground !== 'own') this.walk?.settle(); }
     if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed) {
       // Next has asked the walk itself; Undo after it goes back to what was on the screen then
-      if (this.asks) { /* it goes there already */ } else { const old = undone(was, s), k = this.walk; if (old && k && k.stay(old)) { /* it had not left */ } else if (this.on) this.next({ visit: old ?? visit(s) }); else this.walk = old ? this.fresh(s, old) : null; }
+      if (this.asks) { /* it goes there already */ } else { const old = undone(was, s), k = this.walk; if (old && k && k.stay(old)) { /* it had not left */ } else if (this.on) this.next({ visit: old ?? { ...visit(s), shift: undefined } }); else this.walk = old ? this.fresh(s, old) : null; }
       this.asks = false; }
     if (!this.on) { this.set(s); this.past?.again(); } if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
@@ -84,23 +86,23 @@ export class Host {
     const q = this.shown, k = moving ? 1 - Math.exp(-dt / .03) : 1 - Math.exp(-dt / .12), to = (a: number, b: number) => Math.abs(b - a) < .0015 ? b : a + (b - a) * k; q.density = to(q.density, s.work.density / 100); q.size = to(q.size, s.work.size / 100); q.trail = to(q.trail, s.work.trail / 100); for (const { id } of EFFECTS) q.over[id] = to(q.over[id] ?? 0, s.work.over[id] / 100); q.fade = Math.min(1, q.fade + dt / .45);
   }
   /** The colours now, while old ones go over into new ones. */
-  private ink(s: St) { const q = this.shown, of = inkOf(themeOf(s.work), paletteAt(s.work)); return (l: Inks): Triple => { const to = of(l), k = q.fade * q.fade * (3 - 2 * q.fade), was = q.was; return q.triple = was && k < 1 ? to.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * k)) as Triple : to; }; }
+  private ink(s: St) { const q = this.shown, of = inkOf(themeOf(s.work), paletteAt(s.work), s.work.drift / 100); return (l: Inks, t: number): Triple => { const to = of(l, t), k = q.fade * q.fade * (3 - 2 * q.fade), was = q.was; return q.triple = was && k < 1 ? to.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * k)) as Triple : to; }; }
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, this.alone(s, s.work.from ?? { row: [{ kind: 'loop', visit: visit(s), beats: 8 }], at: 0, step: 0, round: 0 }, { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, ears: SILENT }, strengths(s))); return null; }
     // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
     if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
-    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, this.look(), this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
+    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { ...this.look(), t: k.t }, this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
     if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) this.stream.flow(g, w, h, f, t.id); else ok = this.glassOf(s).copy(g, w, h, f);
     if (this.old) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
   /** For the tests and the contact picture: one moment of a piece, on any canvas. */
-  still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> & { over?: Strengths; time?: number } = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, this.alone(s, { row: [piece], at: u * piece.beats, step: 0, round: 0, time: more.time ?? 0 }, { density: .5, size: .5, trail: 0, ears: SILENT, ...more, w, h }, more.over)); }
+  still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, { t, ...more }: Partial<Look> & { over?: Strengths; time?: number } = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, this.alone(s, { row: [piece], at: u * piece.beats, step: 0, round: 0, t, time: more.time ?? 0 }, { density: .5, size: .5, trail: 0, ears: SILENT, ...more, w, h }, more.over)); }
   /** For the tests: a film picture by picture, as an export draws it. `tell` says what is heard. Gives what draws the next one, so many seconds later. */
-  roll(w: number, h: number, walk: Walk, more: Partial<Look> & { over?: Strengths }, tell: () => Ears) { const s = this.s, t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work)), long = beatOf(s.work), of = (p: Piece, u: number) => picture(t, p, u, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell() }, ink), past = t.light ? new Past(t, walk.place, long, m => of(m.piece, m.u).layers[0].numbers) : null; let time = 0;
-    return Object.assign((g: CanvasRenderingContext2D, seconds: number, x = 0, y = 0) => { time += seconds; if (past) past.go(walk, seconds, long); else walk.go(seconds / long); const f = of(walk.piece, walk.u); if (past) f.trail = past.trail(); f.over = this.over(s, more.over ?? {}, time, 0, tell(), w, h); g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, f); }, { /** The same picture, drawn from nothing: from what Keep would store. */ alone: (g: CanvasRenderingContext2D) => { const p: Place = JSON.parse(JSON.stringify({ ...walk.place, time, past: past?.behind })); return this.glassOf(s).copy(g, w, h, this.alone(s, p, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell() }, more.over)); } }); }
-  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, sharp: this.stream?.pace.scale ?? 1, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: this.ear.heard, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
+  roll(w: number, h: number, walk: Walk, more: Partial<Look> & { over?: Strengths }, tell: () => Ears) { const s = this.s, t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), long = beatOf(s.work), of = (m: Mark) => picture(t, m.piece, m.u, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell(), t: m.t }, ink), past = t.light ? new Past(t, walk.place, long, m => of(m).layers[0].numbers) : null; let time = 0;
+    return Object.assign((g: CanvasRenderingContext2D, seconds: number, x = 0, y = 0) => { time += seconds; if (past) past.go(walk, seconds, long); else walk.go(seconds / long); const f = of({ piece: walk.piece, u: walk.u, t: walk.t }); if (past) f.trail = past.trail(); f.over = this.over(s, more.over ?? {}, time, 0, tell(), w, h); g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, f); }, { /** The same picture, drawn from nothing: from what Keep would store. */ alone: (g: CanvasRenderingContext2D) => { const p: Place = JSON.parse(JSON.stringify({ ...walk.place, time, past: past?.behind })); return this.glassOf(s).copy(g, w, h, this.alone(s, p, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell() }, more.over)); } }); }
+  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, sharp: this.stream?.pace.scale ?? 1, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, t: k?.t ?? 0, ears: this.ear.heard, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
 }
 export const host = new Host();

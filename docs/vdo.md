@@ -14,6 +14,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/paint.ts` | how far colours stand apart, a palette on another ground, light that becomes ink |
 | `src/effects/` | the effects over a finished picture: `index.ts` (how each stands at a moment), `shader.ts` (what it looks like), `pass.ts` (how it gets onto the picture) |
 | `src/themes/grounds.ts` | the grounds, and a theme as a film wears it |
+| `src/engine/life.ts`, `tint.ts` | the slow drives of a scene, and the colours that move |
 | `src/engine/chance.ts` | chance that is the same for the same seed |
 | `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `presets.ts` |
 | `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `presets.ts` |
@@ -24,7 +25,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/mirrors/vdo/out.ts`, `mp4.ts` | the export, and the writer of the file |
 
 ## A scene
-- It has a **loop** of 8 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
+- It has a **loop** of 8 to 16 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
 - Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
 - One form has one colour. To change it, the form goes to nothing and comes again. The states stand once, at the top of `scenes.ts`.
@@ -75,7 +76,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 - Four scenes: Contour (lines of height round slow hills), Drops (ink and clear water in turn push the rings before them aside), Comb (lines that combs draw into waves), Eddies (a stream round a stone, with eddies that let go on one side and then on the other).
 - A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
-- Slow drives over minutes hang on `Ctx.life` (`src/engine/life.ts`). Until the engine gives that clock, a scene stays at its first moment and only its loop runs. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
+- Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
 - Each act costs time for every point: Drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
 
 ![Each scene without and with sound, and two changes](liquid.jpg)
@@ -84,6 +85,34 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 ## Pixel, not in the list yet
 `src/themes/pixel/` has seven scenes on a coarse grid. A reviewer found faults (`backlog/10-pixel.md`); its line in `src/themes/index.ts` is missing until they are repaired.
+## The life of a scene
+A scene stays for minutes, so it has to change by itself and stay itself. How to give one its life:
+
+1. **What a scene gets** (`Ctx` in `src/engine/types.ts`; these names do not change):
+   - `life`: its age in seconds, at the pace of the start. It runs through the loop and through the doors without a stop. All that is slow hangs on it.
+   - `then`: the same age when this round of the loop began, or, in a door, when it stands at home. What must not change in the middle of a round hangs on it: which move comes, and which body goes to which place.
+   - `round`: which round of the loop it is. A round can do something else than the last one, if it begins and ends at the same home.
+   - The beat comes by itself: `ears.bass` has a soft blow on each beat, harder on the first of a bar. Do not add another one.
+2. **The drives** (`src/engine/life.ts`), all pure functions of `life`:
+
+   | Call | What it gives |
+   |---|---|
+   | `energy(life)` | the arc, 0 to 1: quiet, a first build and a breath, the long build, the peak at 3:25, the release at 4:35. Then an arc with other heights |
+   | `wave(life, period, at)` | from -1 to 1 and back in so many seconds |
+   | `tide(life, period, at)` | the same, 0 to 1 |
+   | `among(life, list, every, move, at, zoom)` | rests at each number of the list and goes on to the next; `zoom`: as a camera |
+   | `station(life, every, move, at)` | which station, and how far on the way to the next |
+   | `roam(life, every, move, at)` | something that goes to nothing and comes back at another place |
+   | `lot(c, n)` | a number of this visit |
+
+   Phosphor has the same in its shader: `LIFE`, `FULL` (the energy), `W(period, at)`, `among(vec3, vec3, every, move, at)`, `station(every, move, at)`.
+3. **The rules**
+   - A state (`one`, `dots`, `lines`, `cover`, `clear`) never hangs on `life`, `then` or `round`: there two scenes meet.
+   - The loop begins and ends at the same picture for the same `life`.
+   - Three drives or more, each with its own period between 13 and 230 seconds, none a multiple of another. A camera, a count, an order, a thickness; not one wobble for all.
+   - Never `life * something(life)`: when `something` moves after an hour, the scene spins. A turn is `life / period`, and what sways is `wave`.
+   - Look at it: `node tools/minutes.mjs <theme> <scene>` after a build. Is minute four still worth it?
+4. The test "five minutes" in `tests/page/life.mjs` looks at each scene.
 
 ## A new scene, a new theme
 A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
