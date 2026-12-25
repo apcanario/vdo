@@ -75,6 +75,8 @@ export class Walk {
     if (p.kind === 'loop') { if (this.at > 0) { const left = this.u < .5 ? -this.at : p.beats - this.at; this.rate = left / soon(); } return; }
     if (p.kind === 'in' && !want.visit) { const beats = this.quick; this.piece = { ...p, kind: 'out', beats }; this.at = (1 - this.at / p.beats) * beats; this.queue = []; this.round = 0; } else this.rate = Math.max(this.rate, p.beats / this.quick);
   }
+  /** Takes back what has been asked for, when this visit is still on and has not begun to leave: then it stays. */
+  stay(visit: Visit): boolean { const p = this.piece; if (p.kind !== 'loop' || JSON.stringify(p.visit) !== JSON.stringify(visit)) return false; this.want = this.later = null; return true; }
   /** Time goes on, in beats. */
   go(beats: number) {
     if (this.later && this.total - this.turned >= CALM / this.rules().long) this.next(this.later.want, this.later.soon);

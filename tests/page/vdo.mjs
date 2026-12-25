@@ -57,7 +57,7 @@ test.describe('vdo', () => {
   test('it plays when it opens; Play and Stop; a tap holds the scene; Next goes on without a cut', async ({ browser }) => {
     const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); const a = await look(page); await h.wait(500); expect(await look(page), 'it moves').not.toBe(a);
     await main.tap(); await expect(main).toHaveText('Play'); await h.wait(150); const still = await look(page); await h.wait(400); expect(await look(page), 'it stands').toBe(still); await main.tap(); await expect(main).toHaveText('Stop');
-    const from = await stats(page); await next.tap(); await page.waitForFunction(n => film.stats.step > n, from.step, { timeout: 4000 }); expect(await page.evaluate(() => vdo.run.undo.length), 'Next is no step of undo').toBe(0);
+    const from = await stats(page); await next.tap(); await page.waitForFunction(n => film.stats.step > n, from.step, { timeout: 4000 }); expect(await page.evaluate(() => vdo.run.undo.length), 'Next is one step of undo').toBe(1);
     await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The scene stays'); expect((await h.state()).desk.held).toBe(true); await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The film goes on'); await end();
   });
 
@@ -65,6 +65,12 @@ test.describe('vdo', () => {
     test.setTimeout(60000); const { page, h, end } = await open(browser); await work(page, { speed: 100 }); await h.choose('evolve'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); expect((await h.state()).work.evolve).toBe(100); const n = (await stats(page)).step; await page.waitForFunction(n => film.stats.step >= n + 2, n, { timeout: 20000 });
     await page.keyboard.press('Home'); await h.still(); expect((await h.word()).said).toBe('Hold'); await page.waitForFunction(() => film.stats.kind === 'loop'); const m = (await stats(page)).step; await h.wait(7000); expect((await stats(page)).step).toBe(m);
     await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'sheet' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Sheet'); await end();
+  });
+
+  for (const [name, on] of [['while it plays', true], ['while it stands', false]]) test(`Undo after Next brings the scene before it back, ${name}`, async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, main, next, end } = await open(browser), undo = page.getByRole('button', { name: 'Undo' }), now = () => page.evaluate(() => JSON.stringify(film.now)), gone = async was => page.waitForFunction(was => film.stats.kind === 'loop' && JSON.stringify(film.now) !== was, was, { timeout: 9000 }), back = async to => page.waitForFunction(to => film.stats.kind === 'loop' && JSON.stringify(film.now) === to, to, { timeout: 12000 });
+    await work(page, { evolve: 0, speed: 100 }); await page.evaluate(() => { vdo.run.undo.length = 0; }); const a = await now(); await h.wait(700); await next.tap(); await gone(a); const b = await now(); await next.tap(); await gone(b); if (!on) { await main.tap(); await expect(main).toHaveText('Play'); }
+    await undo.tap(); await back(b); await undo.tap(); await back(a); await expect(undo).toBeDisabled(); if (!on) { await main.tap(); await h.wait(400); expect(await now()).toBe(a); } await end();
   });
 
   for (const size of [[390, 844], [1180, 820]]) test(`${size[0]}: a film in the shape of the screen has the edges of the picture on the page`, async ({ browser }) => {

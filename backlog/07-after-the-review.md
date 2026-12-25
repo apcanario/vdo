@@ -15,7 +15,7 @@ claim:
 # What a fresh reviewer found, and is open
 A reviewer who had never seen vdo used it by touch. Repaired after it: too many changes through an empty screen, Next and Scene that came late or came with a detour, a form that was cut into two colours, Inks that threw the scene away, scenes without the accent, a dull start, bodies that were cut at a large Size, a held film that did not say so. Open:
 
-1. Undo after Next does not bring the scene before it back. Next is no step of undo, as in a player.
+1. Done: Next is one step of undo, and Undo brings the scene before it back.
 2. Done: "Screen" saves the picture as it stands on the page, with the same edges. Before, the file was cut in the shape of the device.
 3. Full is only in Advanced, and a bar with Close stays under it. The wrapper does so for each app.
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.

@@ -8,7 +8,7 @@ import type { Ears } from '../../engine/types.ts';
 import { Walk, type Inks, type Piece, type Visit } from '../../engine/walk.ts';
 import { Follower } from './ear.ts';
 import { Sounds } from './sound.ts';
-import { beatOf, paletteAt, rules, start, themeOf, visit, type Seen, type St } from './types.ts';
+import { beatOf, onward, paletteAt, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
 
 const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, SILENT: Ears = { bass: 0, high: 0 };
 /** Seconds until the walk goes on after Next, at least, and for a whole loop that runs home: faster, it would flicker. */ const SOON = .3, OUT = 1.5;
@@ -42,17 +42,22 @@ export class Host {
   leave() { this.away = this.on && this.sounds.on === 'none'; this.on = false; this.sounds.rest(); }
   private async sound() { const s = this.s; if (s.work.source === this.sounds.on) return; await this.sounds.start(s.work.source, this.pos); this.hand?.draw(); }
   private set(s: St) { this.shown = { density: s.work.density / 100, size: s.work.size / 100, triple: this.shown.triple, was: null, fade: 1 }; }
-  private later = 0;
+  private later = 0; /** The next change of the state is the one of Next. */ private asks = false;
   follow(s: St) {
     const was = this.s; this.s = s; if (was === s) return; const a = was.work, b = s.work, p = paletteAt(b);
     if (p !== paletteAt(a) || a.inks !== b.inks) { this.shown.was = this.shown.triple; this.shown.fade = 0; if (a.inks !== b.inks) this.walk?.repaint(b.inks + 1); }
-    if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed) { const to = visit(s); if (this.on) this.next({ visit: to }); else this.walk = null; }
+    if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed) {
+      // Next has asked the walk itself; Undo after it goes back to what was on the screen then
+      if (this.asks) { /* it goes there already */ } else { const old = undone(was, s), k = this.walk; if (old && k && k.stay(old)) { /* it had not left */ } else if (this.on) this.next({ visit: old ?? visit(s) }); else this.walk = old ? new Walk(themeOf(b), () => rules(this.s), old) : null; }
+      this.asks = false; }
     if (!this.on) this.set(s); if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
   /** Beats until a loop has run out when it is asked to: it ends on a beat. */
   soon(k: Walk, pos: number, long: number) { return Math.ceil(pos + Math.max(SOON, k.way * OUT) / long) - pos; }
   /** On to the next scene, on a beat. */
   next(want: { visit?: Visit } = {}) { const k = this.walkOf(this.s); k.next(want, () => this.soon(k, this.pos, beatOf(this.s.work))); if (!this.on) { this.begin(); void this.sound(); } }
+  /** Next, as a person taps it. The state that comes out is a step of undo. */
+  onward(s: St): St { const on = this.now; this.next(); this.asks = true; return onward(s, on); }
   async choose(hand: Hand<St, Seen>) { const [f] = await hand.files('audio/*,video/mp4'); if (!f) return; try { await this.sounds.load(f); hand.put(s => ({ ...s, work: { ...s.work, source: 'file' } })); this.sounds.on = 'none'; this.begin(); await this.sound(); hand.say(f.name); } catch (e) { hand.say((e as Error).message); } hand.draw(); }
 
   private tick(moving: boolean) {
