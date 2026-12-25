@@ -4,7 +4,7 @@ NEXT: the owner plays the scenes for their five minutes (`dist/vdo.html`, Evolve
 Where: branch `restructure/VDO-5`; it has main, VDO-2, VDO-3 and VDO-4 in it. A pull request only when the one before it is in main; any model
 Notes: written for a reader who knows nothing of what came before.
 
-New on `restructure/VDO-2`: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`); VDO-5 up to `1737695` is in it. VDO-5 has to take it in, then `npm run check`.
+New on `restructure/VDO-2`: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`); VDO-5 up to `1737695` is in it. Run on `bcc8fca`: 116 unit tests, 223 page tests, the 4 @alone tests of Phosphor, all passed. Not run: @alone of the other themes, ten minutes of memory (`node tests/long.mjs 10 phosphor`). Parked: it waits for the owner's look. After that VDO-5 takes it in, then `npm run check`.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
 Works: every scene lives for five minutes; `node tools/minutes.mjs <theme> <scene>` shows it as a strip. Swiss, Phosphor, Brutalist, Liquid evolve with no cut, with all effects and grounds; sound; export; Undo after Next.
 Not seen: a real phone, Safari, Firefox, AAC, a real microphone.
