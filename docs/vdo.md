@@ -182,7 +182,7 @@ The control Theme puts on the first entry of the other theme; the last picture g
 
 ## Theme and scene
 A person has two choices: a theme (how all is drawn), and in it a scene (what one sees). There is no third list.
-- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Evolve, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift and Hold stay. It is one step of undo.
+- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift, Evolve and Hold stay; Evolve is at 50 until a person moves it, so every scene has its minutes. It is one step of undo.
 - Next, and the walk by itself, go to one of those next scenes and change none of the values.
 - The id of a scene never changes, only its name: kept films know it by its id. `was` in an entry has the names of the list that there was before, so a state with one of them opens as this scene.
 
