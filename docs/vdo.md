@@ -56,7 +56,7 @@ The last picture comes back a little larger, turned, weaker and in the other col
 4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
 5. Keep stores where the last 84 steps stood. A film that closes goes round once unseen, so its own end stands behind its first picture; its step fits its length a whole number of times.
 Measured: drawn from black a point differs by at most 1 of 255. The same film again: 0.
-The echo is drawn with 232 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
+The echo is drawn with 200 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
 What Keep does not know: a slider that moved in the last 2.8 seconds, and the sound. The kept picture has the values of now and is silent, as in Swiss.
 
 ## A new scene, a new theme
@@ -78,6 +78,13 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at 390, every 31 ms at 1180: there the shader runs without a graphics chip.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
+
+Phosphor, on the same machine:
+- Seams: 1440 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 74 % of the darker of the two.
+- Flashes, with the hardest settings, the beat, Next again and again, and colours that change: at most 2 in a second.
+- A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.6 s there: its shader is made then.
+- Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
+- Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
