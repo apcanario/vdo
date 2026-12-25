@@ -7,17 +7,6 @@
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
-
-Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
-
-1. The theme on the page: `themeOf` and the state know more than one already; a control Theme is missing (hidden while there is one), and `Glass` has to change its shader with the theme.
-2. Trails need the picture before this one: two textures in `Glass` that change places, and a uniform for the older one. Such a picture is no pure function of the time any more: an export has to draw from the start of the scene on, and a loop closes only when a trail is shorter than one round. Clear the trail in the state "full".
-3. Its own shared states. "full" and "one" serve as they are; a tunnel and a field of points are likely the others.
-4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
-5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
-6. Flashes: the same test, with the same limit.
-
 ### 05-poster-as-source · A poster as the source of a film (S · blocked by 01-idea)
 
 A poster of another app as the picture that a film begins with. It was wished for as a later extra and left out on purpose. A poster would come as its forms, not as a picture, so that they can become others.
@@ -30,8 +19,8 @@ Not one of these was seen: time of a frame, Safari with WebGL 2 and float tables
 
 A reviewer who had never seen vdo used it by touch. Repaired after it: too many changes through an empty screen, Next and Scene that came late or came with a detour, a form that was cut into two colours, Inks that threw the scene away, scenes without the accent, a dull start, bodies that were cut at a large Size, a held film that did not say so. Open:
 
-1. Undo after Next does not bring the scene before it back. Next is no step of undo, as in a player.
-2. "Screen" as the format: the picture on the page has another shape than the file (upright or lying, whole screen). Show the frame that will be saved.
+1. Done: Next is one step of undo, and Undo brings the scene before it back.
+2. Done: "Screen" saves the picture as it stands on the page, with the same edges. Before, the file was cut in the shape of the device.
 3. Full is only in Advanced, and a bar with Close stays under it. The wrapper does so for each app.
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.
 5. Colour on the strip has only names, in Advanced only colours.
@@ -41,6 +30,19 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.
 
 ## Done
+
+### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
+
+Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
+
+1. The theme on the page: `themeOf` and the state know more than one already; a control Theme is missing (hidden while there is one), and `Glass` has to change its shader with the theme.
+2. Trails need the picture before this one: two textures in `Glass` that change places, and a uniform for the older one. Such a picture is no pure function of the time any more: an export has to draw from the start of the scene on, and a loop closes only when a trail is shorter than one round. Clear the trail in the state "full".
+3. Its own shared states. "full" and "one" serve as they are; a tunnel and a field of points are likely the others.
+4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
+5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
+6. Flashes: the same test, with the same limit.
+
+Done: the theme Phosphor (`docs/vdo.md`). Point 4 was not needed: its two lights go over into each other, so three colours are enough and the walk stays as it is.
 
 ### 03-design · Choose the look (M · blocked by 01-idea)
 

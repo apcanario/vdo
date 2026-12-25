@@ -1,0 +1,15 @@
+// docs/visualizer.jpg: each scene of the theme Phosphor at one moment, without sound and with a loud one, and the steps of two changes. After `npm run build`: node tools/visualizer.mjs
+import { writeFileSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+import { serve } from 'toolkit/verify';
+
+const site = await serve('dist'), browser = await chromium.launch(process.env.VERIFY_CHROMIUM ? { executablePath: process.env.VERIFY_CHROMIUM } : {}), page = await browser.newPage(); await page.goto(site.origin); await page.waitForFunction(() => globalThis.film);
+const url = await page.evaluate(() => {
+  film.stop(); const c0 = vdo.run.control('theme'); vdo.run.put(s => c0.set(s, c0.steps(s).findIndex(t => t.id === 'phosphor'), null)); const W = 260, H = 380, GAP = 12, HEAD = 34, t = film.parts.themeOf(vdo.run.s.work), COLS = t.scenes.length, at = id => t.scenes.findIndex(s => s.id === id), c = document.createElement('canvas'), g = c.getContext('2d'), one = document.createElement('canvas'); one.width = W; one.height = H; const q = one.getContext('2d');
+  const MOMENT = { shaft: .3, dunes: .3, ribbon: .3, meter: .55, drift: .3, script: .3, orb: .3, whirl: .55, cable: .2 }, INK = ['tide', 'dusk', 'coral', 'brass', 'frost', 'lamp', 'ember', 'moss', 'ember'], V = [.1, .62, .3, .8], U = [.7, .2, .8, .3], LOUD = { bass: .9, middle: .8, high: .9, beat: 1, age: .16 };
+  const CHANGES = [['dunes', 'lines', 'ribbon', 'dusk'], ['whirl', 'one', 'cable', 'coral']]; c.width = COLS * (W + GAP) + GAP; c.height = (2 + CHANGES.length) * (H + HEAD + GAP) + GAP; g.fillStyle = '#161618'; g.fillRect(0, 0, c.width, c.height);
+  const words = (w, x, y) => { g.fillStyle = '#f2f2f0'; g.font = '600 20px system-ui, sans-serif'; g.fillText(w, x, y); }, put = (i, y, piece, u, palette, more = {}) => { vdo.run.put(s => ({ ...s, work: { ...s.work, palette, speed: 45 } })); film.still(q, W, H, piece, u, { trail: .65, ...more }); g.drawImage(one, GAP + i * (W + GAP), y); }, visit = (id, v) => ({ scene: at(id), inks: [0, 1, 2], v });
+  let y = GAP; for (const [what, v, more] of [['', V, {}], [' with a loud sound', U, { ears: LOUD }]]) { t.scenes.forEach((s, i) => { words(s.name + what, GAP + i * (W + GAP), y + 22); put(i, y + HEAD, { kind: 'loop', beats: s.beats, visit: visit(s.id, v) }, MOMENT[s.id], INK[(i + (what ? 4 : 0)) % INK.length], more); }); y += H + HEAD + GAP; }
+  for (const [a, door, b, palette] of CHANGES) { words(`${t.scenes[at(a)].name} becomes ${t.scenes[at(b)].name}`, GAP, y + 22); [.02, .3, .45, .6, 1].forEach((u, i) => put(i, y + HEAD, { kind: 'out', door, beats: 4, visit: visit(a, U) }, u, palette)); [.35, .5, .7, .98].forEach((u, i) => put(5 + i, y + HEAD, { kind: 'in', door, beats: 4, visit: visit(b, V) }, u, palette)); y += H + HEAD + GAP; }
+  return c.toDataURL('image/jpeg', .84); });
+const file = Buffer.from(url.split(',')[1], 'base64'); if (file.length > 2e6) throw new Error(`${file.length} bytes: more than 2 MB`); writeFileSync('docs/visualizer.jpg', file); console.log(`docs/visualizer.jpg: ${(file.length / 1024).toFixed(0)} KB`); await browser.close(); site.close();

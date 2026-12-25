@@ -9,9 +9,11 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/walk.ts` | the walk: which scene, through which state, in which colours |
 | `src/engine/film.ts` | the picture of a moment, and a film with an end or one that closes |
 | `src/engine/glass.ts` | the pipe to the shader: one hidden WebGL 2 canvas for all pictures |
+| `src/engine/light.ts`, `past.ts` | the pipe for a theme of light with an echo, and what stands behind a picture |
 | `src/engine/stream.ts` | the film from a worker, so the page never waits for a picture |
 | `src/engine/chance.ts` | chance that is the same for the same seed |
 | `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `presets.ts` |
+| `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `presets.ts` |
 | `src/mirrors/vdo.ts` | vdo in the wrapper: strip, sections, what a tap does |
 | `src/mirrors/vdo/types.ts`, `controls.ts` | the state, and the controls |
 | `src/mirrors/vdo/host.ts` | the film while it runs |
@@ -33,9 +35,34 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 `node tools/contact.mjs` makes this picture again.
 
+## Phosphor, the theme of light
+- A picture is 4608 elements: short strokes, points or signs. The vertex shader says where each one stands in space (`order` in `shader.ts`). A scene is one order of all of them, so a scene becomes a state when each element goes to its new place. No table, no geometry from outside.
+- Nine scenes: Shaft, Dunes, Ribbon, Meter, Drift, Script, Orb, Whirl, Cable. Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
+- What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
+- At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
+- Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
+- The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
+- The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
+
+![Each scene without and with sound, and two changes](visualizer.jpg)
+
+`node tools/visualizer.mjs` makes this picture again.
+
+### The echo, and why a film is still the same film
+The last picture comes back a little larger, turned, weaker and in the other colour, and the new one is drawn over it. So a picture depends on those before it. That is solved like this:
+1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the last echo is moved by the part of the step that has gone.
+2. It fades, so after 84 steps at most (2.8 s) nothing of a step can be seen. A picture is therefore a function of its last 84 steps and of nothing older.
+3. `Past` holds these steps, and each picture carries their numbers with it. Who draws it can begin with black and gets the same picture. A glass that has the step before draws only the new one.
+4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
+5. Keep stores where the last 84 steps stood. A film that closes goes round once unseen, so its own end stands behind its first picture; its step fits its length a whole number of times.
+Measured: drawn from black a point differs by at most 1 of 255. The same film again: 0.
+The echo is drawn with 232 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
+What Keep does not know: a slider that moved in the last 2.8 seconds, and the sound. The kept picture has the values of now and is silent, as in Swiss.
+
 ## A new scene, a new theme
 A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
-A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has. Two things are open for a theme with depth or trails: `backlog/04-second-theme.md`.
+A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.
+The control Theme puts on the first preset of the other theme; the last picture goes out over the new one in 0.7 s. That is the only place where two pictures lie over each other.
 
 ## Sound
 Bass makes the forms larger, high notes make them unlike each other. Sound only multiplies, so a shared state is the same picture for both scenes at any sound. A level begins to rise at most twice in a second.
@@ -53,6 +80,9 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 
 ## Known, and left
+- Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
+- High notes are not seen for a moment around the home of a loop, for the reason above.
+- When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
 - The microphone, AAC, Safari, Firefox and a real phone were not seen.
 - An export of the microphone takes the length of the film first, then the time to draw it.
 - When a kept film is opened while another one plays, it comes on the next beats at the start of its scene. After a new start it stands exactly as it was kept.

@@ -1,6 +1,6 @@
 # The plan of vdo
 
-Moving pictures that are generated, with or without sound. One theme now, Swiss; a second one comes in as a folder of its own.
+Moving pictures that are generated, with or without sound. Two themes: Swiss, and Phosphor, light on black with depth and an echo (how it is made: `docs/vdo.md`). The rest of this page is the plan of Swiss and of the engine.
 
 ## Engine
 - One picture is a **frame**: a ground colour and at most three layers. A layer is a lattice of cells, a set of bands, or a set of rings, drawn by one shader (WebGL2) from signed distances. So every edge is exact at every size, and a form changes by its distance: a circle becomes a triangle, it is no cross-fade.

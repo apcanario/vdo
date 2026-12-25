@@ -9,7 +9,7 @@ Moving pictures that are generated, with or without sound. Circles grow until th
 - **Export:** a loop that closes, or a film, as MP4 with its sound.
 - It works with no network and no account.
 
-The theme of today is Swiss: dots, halftones, stripes, rings, quarter circles, triangles, lines that shimmer.
+Two themes. **Swiss:** flat forms on a grid: dots, halftones, stripes, rings, quarter circles, triangles. **Phosphor:** light on black with depth and an echo: a tunnel, dunes, a ribbon, sound bars, stars, falling signs, a planet, a spiral, a cable.
 
 ## Work on it
 

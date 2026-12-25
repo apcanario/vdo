@@ -38,7 +38,7 @@ vec3 shaft(float i,int j,out float t,out float b){
   float f=fract((float(j)-FLOW*4.)/R),z=.2+f*f*2.2+f*4.6,side=L[3].z<.33?3.:L[3].z<.66?4.:6.,a=TAU*i/C,g=wave(z,5.5,.55);
   float corner=cos(PI/side)/cos(mod(a,TAU/side)-PI/side),r=.62*LARGE*mix(1.,corner,.75*step(.35,L[3].w))*(1.+.10*sin(a*side+z*2.4-LOOP*TAU)*(1.+2.*MID)+.22*BASS*bump(z-1.2)+.16*g);
   vec3 p=vec3(turn(vec2(cos(a),sin(a))*r,z*(.18+.5*MID)*(L[3].x>.5?1.:-1.)+LOOP*TAU/side),z)+bend(z)-bend(.2);
-  float dash=mix(1.,step(.5,fract(i/8.+float(j)*.25)),step(.6,L[3].y));t=z*.13+a/TAU*side;b=smoothstep(0.,.1,f)*pow(1.-f,1.4)*mix(.16,1.,dash)+1.5*g*(1.-f);return p;}
+  float dash=mix(1.,step(.5,fract(i/8.+float(j)*.25)),step(.6,L[3].y));t=z*.13+.25-.25*cos(a*side);b=smoothstep(0.,.1,f)*pow(1.-f,1.4)*mix(.16,1.,dash)+1.5*g*(1.-f);return p;}
 
 float hills(float x,float w){float a=w*TAU;return .5+.22*sin(x*2.1+a*3.+L[3].x*TAU)+.16*sin(x*3.7-a*5.+L[3].y*TAU)+.10*sin(x*7.9+a*11.)+.05*sin(x*15.+a*17.);}
 // one row in eight is the sky: points of light
@@ -69,7 +69,7 @@ vec3 cable(float i,int j,out float t,out float b){
   #define KNOT(u) vec3(cos(turns*(u))*(1.+.42*cos(other*(u))),sin(turns*(u))*(1.+.42*cos(other*(u))),.55*sin(other*(u)))
   vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(.17+.12*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.16*g);f+=u*2.+LOOP*TAU;
   vec3 p=(c+(n*cos(f)+m*sin(f))*r)*.30*LARGE;p.xz=turn(p.xz,.75*sin(LOOP*TAU*2.)+(L[3].y-.5));p.yz=turn(p.yz,.45*cos(LOOP*TAU)-.45+.5*(L[3].z-.5));p.xy=turn(p.xy,LOOP*TAU);
-  float run=fract(i/C*2.-LOOP*4.);t=i/C*2.+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
+  float run=fract(i/C*2.-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
 
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
 E order(int kind,int i,int j){
@@ -116,7 +116,8 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     else{E b=order(kind,i,j);float s=a.s>0.?a.s:min(a.s,b.s),m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
-  p=a.p;q=a.q;wide=a.w;sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);float light=a.b*shown;col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
+  p=a.p;q=a.q;wide=a.w;sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
+  float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45);col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`
