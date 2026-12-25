@@ -39,7 +39,7 @@ for (const [name, size] of Object.entries(SIZES)) test(`${name}: the numbers of 
   // a tap goes to that place
   const r = await page.locator('.strip-ruler').boundingBox(); await page.touchscreen.tap(r.x + r.width / 2 + (side ? 0 : u2), r.y + r.height / 2 - (side ? u2 : 0)); await h.still(); expect((await h.word()).v).toBe(1);
   // keys, and what a screen reader hears
-  const rule = page.locator('.strip-ruler'); await rule.focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).v).toBe(2); expect(await rule.getAttribute('aria-valuetext')).toBe('Tiles'); await page.keyboard.press('End'); await h.still(); expect((await h.word()).v).toBe(15); await page.keyboard.press('Home'); await h.still(); expect((await h.word()).v).toBe(0);
+  const rule = page.locator('.strip-ruler'); await rule.focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).v).toBe(2); expect(await rule.getAttribute('aria-valuetext')).toBe('Tiles'); await page.keyboard.press('End'); await h.still(); expect((await h.word()).v).toBe(16); await page.keyboard.press('Home'); await h.still(); expect((await h.word()).v).toBe(0);
   await page.locator('.strip-words [aria-checked=true]').focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.word()).k).toBe('evolve');
   await end();
 });

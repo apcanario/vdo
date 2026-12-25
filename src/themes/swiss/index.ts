@@ -2,6 +2,8 @@
 import type { Theme } from '../../engine/types.ts';
 import { PALETTES } from './colours.ts';
 import { ENTRIES } from './entries.ts';
+import { MARKS, MORE, MORE_ENTRIES } from './more.ts';
 import { SCENES } from './scenes.ts';
 import { LAYERS, SHADER, SIZE } from './shader.ts';
-export const swiss: Theme = { id: 'swiss', name: 'Swiss', scenes: SCENES, palettes: PALETTES, entries: ENTRIES, shader: SHADER, size: SIZE, layers: LAYERS };
+import { open, SIMILARS } from '../similars.ts';
+export const swiss: Theme = { id: 'swiss', name: 'Swiss', scenes: SIMILARS ? [...SCENES, ...MORE] : SCENES, palettes: PALETTES, entries: open(ENTRIES, MORE_ENTRIES, SCENES.length), shader: SHADER(SIMILARS ? MARKS : undefined), size: SIZE, layers: LAYERS };

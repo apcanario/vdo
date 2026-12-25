@@ -13,6 +13,7 @@ export type Act = { do: 'drop'; x: number; y: number; r: number; tone: Tone }
 export interface Hill { x: number; y: number; r: number; hue: number }
 export interface Water {
   /** From the first to the last. */ acts: Act[]; hills?: Hill[]; /** Lines on the water: so many, across this way. */ lines?: { many: number; way: number; place: number; gaps?: boolean };
+  /** Another thing on the water, from 3 on, and its 16 numbers (more.ts). They stand where the hills do. */ thing?: { kind: number; n: number[] };
   /** The current that bends what lies there. */ warp?: number; fine?: number; round?: number;
   /** Lines of height: how many in a hill, where, how wide inside and outside. For lines on the water: how wide a fine and a broad one is. */ bands?: number; at?: number; inside?: number; outside?: number;
 }
@@ -22,8 +23,9 @@ export const count = (c: Ctx, n: number, least = 2, most = 30) => Math.max(least
 export function frame(c: Ctx, w: Water, k: number): Frame {
   const { high, middle = 0, beat = 0, age = 9 } = c.ears, d = new Float32Array(SIZE * 4), acts = w.acts.filter(a => a.do === 'drop' ? a.r > 1e-4 : a.do === 'comb' ? Math.abs(a.far) > 1e-5 : Math.abs(a.turn) > 1e-5); if (middle * k > .002) acts.push({ do: 'eddy', x: 0, y: 0, ring: .3, wide: .22, turn: .14 * middle * k });
   const list = acts.slice(-ACTS), hills = w.hills ?? [], line = w.lines;
-  d.set([list.length, hills.length, age * .9, .07 * k * beat * 1.5 * Math.min(1, age * 8) * Math.exp(-age * 5.5), w.warp ?? 0, w.fine ?? 3, w.round ?? 0, .0024 * high * k, w.bands ?? 0, w.at ?? 0, w.inside ?? 0, w.outside ?? 0, line ? line.gaps ? 2 : 1 : 0, line ? Math.cos(line.way) * line.many : 0, line ? Math.sin(line.way) * line.many : 0, line?.place ?? 0, ...c.ink[1], 0, ...c.ink[2], 0]);
+  d.set([list.length, hills.length, age * .9, .07 * k * beat * 1.5 * Math.min(1, age * 8) * Math.exp(-age * 5.5), w.warp ?? 0, w.fine ?? 3, w.round ?? 0, .0024 * high * k, w.bands ?? 0, w.at ?? 0, w.inside ?? 0, w.outside ?? 0, line ? line.gaps ? 2 : 1 : w.thing?.kind ?? 0, line ? Math.cos(line.way) * line.many : 0, line ? Math.sin(line.way) * line.many : 0, line?.place ?? 0, ...c.ink[1], 0, ...c.ink[2], 0]);
   for (let i = 0; i < HILLS; i++) { const h = hills[i]; d.set(h ? [h.x, h.y, 1 / h.r, h.hue] : [99, 99, 1, 0], (HEAD + i) * 4); }
+  if (w.thing) d.set(w.thing.n, HEAD * 4);
   list.forEach((a, i) => d.set(a.do === 'drop' ? [a.x, a.y, a.r, 0, 0, 0, 0, a.tone] : a.do === 'comb' ? [Math.cos(a.way), Math.sin(a.way), a.at, 1, a.apart, a.sharp, a.far, a.both ? 1 : 0] : [a.x, a.y, a.ring, 2, 0, a.wide, a.turn, 0], (HEAD + HILLS + i * 2) * 4));
   return { ground: c.ink[0], layers: [{ numbers: d, row: 5 * 4 + 3, cols: 0, rows: 0, table: new Float32Array(0) }] };
 }
