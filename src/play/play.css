@@ -1,7 +1,8 @@
 /* Play: the picture on top, the keys under the thumb. The same matte greys as the wrapper, flat and square. A figure is large and white, and one small
    point in the accent stands above its middle when it is on. The colour belongs to the picture. */
 #app .sf-top .play-door, .play-top button { flex: none; background: var(--strip-key); padding: 0 10px; } #app .sf-top .play-door { min-width: 48px; padding: 0 6px; }
-#app .sf-top:has(.play-door) { gap: 6px; }
+#app .sf-top:has(.play-door) { gap: 6px; } #app .sf-top:has(.play-door) .sf-name { flex: none; white-space: nowrap; }
+#app [data-side=right] .sf-top:has(.play-door), #app [data-side=left] .sf-top:has(.play-door), #app:is([data-side=right], [data-side=left]) .sf-top:has(.play-door) { gap: 4px; padding-left: 6px; padding-right: 6px; }
 .play { position: fixed; inset: 0; height: 100dvh; padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .play-top { flex: none; display: flex; align-items: center; gap: 6px; padding: 2px 10px; } .play-top strong { flex: 1; padding: 0 8px; font-size: 18px; } .play-top [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); }
 .play-place { flex: 1 1 0; min-height: 0; position: relative; display: grid; place-items: center; overflow: hidden; background: #000; } .play-place canvas { display: block; touch-action: none; cursor: crosshair; }
@@ -9,10 +10,10 @@
 .play-hand { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--strip-hand); }
 .play-hand > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .play .play-hand button { position: relative; min-width: 0; padding: 0 2px; background: var(--strip-key); touch-action: none; font-size: 14px; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-.play .pin { position: absolute; left: 50%; top: 6px; width: 6px; height: 6px; margin-left: -3px; background: var(--strip-accent); clip-path: circle(50%); visibility: hidden; }
+.play .pin { position: absolute; left: 50%; top: 4px; width: 6px; height: 6px; margin-left: -3px; background: var(--strip-accent); clip-path: circle(50%); visibility: hidden; }
 .play [aria-pressed=true] > .pin, .play .pin.lit, .play .pad.lit .pin { visibility: visible; }
-.play .play-hand .play-banks button { background: none; color: var(--strip-soft); font-size: 13px; } .play .play-hand .play-banks [aria-pressed=true] { color: var(--strip-ink); } .play-banks small { margin-left: 4px; font-size: 11px; }
-.play .play-hand .pad { height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 1px 6px; } .pad b { font-size: 24px; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; } .pad span { margin-top: 4px; font-size: 11.5px; line-height: 13px; white-space: nowrap; color: var(--strip-soft); }
+.play .play-hand .play-banks button { background: none; color: var(--strip-soft); font-size: 13px; } .play .play-hand .play-banks [aria-pressed=true] { color: var(--strip-ink); } .play .play-hand .play-banks button { padding: 0; white-space: nowrap; } .play-banks small { margin-left: 3px; font-size: 10px; }
+.play .play-hand .pad { height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 1px 5px; } .pad b { font-size: 24px; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; } .pad span { margin-top: 3px; font-size: 11.5px; line-height: 13px; white-space: nowrap; color: var(--strip-soft); }
 .play .pad[aria-pressed=true] span, .play .pad.waits span { color: var(--strip-ink); } .play .pad:disabled { opacity: .35; } .play .pad:disabled span { visibility: hidden; }
 .pad em { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--strip-main); transform: scaleX(0); transform-origin: 0 50%; visibility: hidden; } .pad.waits em { visibility: visible; }
 .play .pad.waits { outline: 1px solid var(--strip-soft); outline-offset: -1px; }
