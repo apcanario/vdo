@@ -75,7 +75,7 @@ const WORDS = ['BSRO', 'HARD', 'SOBA', 'ROCK', 'DECK', 'BASS', 'OXEN', 'PUSH', '
 const Type = make({
   id: 'type', name: 'Type', beats: 8, states: ['one'],
   at(u, c) {
-    const b = u * 8, d = c.density, across = c.w > c.h * 1.05, much = d < .3 ? 1 : d < .62 ? 2 : d < .85 ? 4 : 6, few = much < 3, [long, wide] = much === 1 ? [1, 1] : much === 2 ? [2, 1] : much === 4 ? [2, 2] : [3, 2], rows = across ? wide : long, cols = across ? long : wide, word = one(WORDS, c.v[0]), first = few && c.v[3] < .5 ? 2 : 0, gap = few ? .045 : .035, r = turns(b, rows, luck(c, 1)), slabs: Slab[] = [], heavy = 1.3 * weight(c, .7) * (1 + .3 * c.ears.bass), red = floor(luck(c, 9) * rows * cols);
+    const b = u * 8, d = c.density, across = c.w > c.h * 1.05, much = d < .3 ? 1 : d < .62 ? 2 : d < .85 ? 4 : 6, few = much < 3, [long, wide] = much === 1 ? [1, 1] : much === 2 ? [2, 1] : much === 4 ? [2, 2] : [3, 2], rows = across ? wide : long, cols = across ? long : wide, word = one(WORDS, c.v[0]), first = few && c.v[3] < .5 ? 2 : 0, gap = few ? .045 : .035, r = turns(b, rows, luck(c, 1)), slabs: Slab[] = [], heavy = 1.2 * weight(c, .7) * (1 + .12 * c.ears.bass), red = floor(luck(c, 9) * rows * cols);
     // a few letters are larger than the picture, and the eye is thrown from one part of them to the next
     const over = few ? 1.22 : 1.02, i = min(3, floor(b / 2)), t = slam(part(b - i * 2, .3, 1.7)), look = (k: number, n: number) => k % 4 ? luck(c, k % 4, n) - .5 : luck(c, 0, n) - .5, pose = (n: number) => mix(look(i, n), look(i + 1, n), t), room = (over - 1) * .8;
     const ys = shares(c.h * over, rows, gap, rows > 1 ? heavy : 0, r.was, r.now, r.t, () => 1); ys.forEach(([y0, y1], j) => { const q = turns(b, cols, luck(c, j, 4), 1), xs = shares(c.w * over, cols, gap, cols > 1 ? heavy : 0, q.was, q.now, q.t, () => 1); xs.forEach(([x0, x1], i) => {
@@ -119,7 +119,8 @@ const Towers = make({
   id: 'towers', name: 'Towers', beats: 8, states: ['lines', 'dots'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
     const b = u * 8, n = count(c, 3, 2, 3), p = max(1, c.w * .7) * (n < 3 ? .84 : .62) * weight(c, .45) * (c.density > .8 ? .8 : 1), a: Vec = [cos(.5) * p / 2, sin(.5) * p / 2, 0], d: Vec = [-a[0], a[1], 0], slabs: Slab[] = [], i = min(3, floor(b / 2)), high = c.h * .62 * (1 + .16 * c.ears.bass), g = 1.012;
-    const tall = (k: number, x: number, y: number) => { const v = luck(c, k % 4, x, y); return v > .66 ? 1 : v > .36 ? .5 : 0; };
+    // each move is one of every other tower
+    const tall = (k: number, x: number, y: number) => { const v = (luck(c, x, y) + .5 * (floor((k + (x + y) % 2) / 2) % 2)) % 1; return v > .66 ? 1 : v > .36 ? .5 : 0; };
     for (let y = n - 1; y >= 0; y--) for (let x = n - 1; x >= 0; x--) {
       const lag = luck(c, x, y, 9) * .4, h = high * mix(tall(i, x, y), tall(i + 1, x, y), slam(part(b - i * 2, .1 + lag, 1.6 + lag))), X = (x - y) * a[0] * 2, Y = (x + y - n + 1) * a[1] * 2 - c.h * .3, top = Y + h, down = h + c.h * .9, half = down / 2, up = luck(c, x, y, 7) < .4;
       // two walls, the roof with its edge, and what lies on it
