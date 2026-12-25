@@ -5,7 +5,7 @@ import { film, inkOf, picture } from '../../engine/film.ts';
 import { Past, STEP } from '../../engine/past.ts';
 import { beat } from './beat.ts';
 import { Follower, listenTo, SIZE } from './ear.ts';
-import { host, NONE as BLIND } from './host.ts';
+import { host, NONE as BLIND, strengths } from './host.ts';
 import { mp4, type Bit, type Track } from './mp4.ts';
 import type { Piece } from '../../engine/walk.ts';
 import { beatOf, paletteAt, rules, shapeOf, themeOf, type St } from './types.ts';
@@ -114,7 +114,7 @@ export async function make(s: St, tell: Tell): Promise<Made[]> {
     let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (p: Piece, u: number, i: number) => picture(t, p, u, { ...look, ears: host.ears(heard[i % n], s) }, ink);
     const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
     const begin = () => { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, walk.place, long, m => draw(m.piece, m.u, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) move(i, i + 1); walk = f.start(); } }; begin();
-    const paint: Paint = (g, i) => { if (i < at) begin(); move(at, i); at = i; const q = draw(walk.piece, walk.u, i); if (past) q.trail = past.trail(); if (!glass.copy(g, w, h, q)) throw new Error(BLIND); };
+    const paint: Paint = (g, i) => { if (i < at) begin(); move(at, i); at = i; const q = draw(walk.piece, walk.u, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i % n], s), w, h); if (!glass.copy(g, w, h, q)) throw new Error(BLIND); };
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step) : null) ?? (typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
     return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];

@@ -111,8 +111,8 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 
 ### vdo
 
-On the strip, in this order: Theme, Evolve, Speed, Density, Size, Echo (only in a theme of light), Colour, Scene, Preset, Sound.
-Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
+On the strip, in this order: Theme, Evolve, Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Effect, Strength (only with an effect), Scene, Preset, Sound.
+Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
 
 | Today | Simple | Advanced | Kind |
 |---|---|---|---|
@@ -134,6 +134,17 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Colour | Strip: Colour | Colour, Colour: Colour | steps |
 | Inks | - | Colour, Colour: Inks | steps |
 | New colours | - | Colour, Colour: New colours | switch |
+| Ground | Strip: Ground | Colour, Ground: Ground | steps |
+| Effect | Strip: Effect | Effects, One: Effect | steps |
+| Strength | - | Effects, One: Strength | range 0 to 100 |
+| Trigger | - | Effects, One: Trigger | range 0 to 100 |
+| Grain | - | Effects, All: Grain | range 0 to 100 |
+| Glitch | - | Effects, All: Glitch | range 0 to 100 |
+| Bokeh | - | Effects, All: Bokeh | range 0 to 100 |
+| Old film | - | Effects, All: Old film | range 0 to 100 |
+| Tape | - | Effects, All: Tape | range 0 to 100 |
+| Print | - | Effects, All: Print | range 0 to 100 |
+| Glow | - | Effects, All: Glow | range 0 to 100 |
 | Sound | Strip: Sound | Sound, Source: Sound | steps |
 | Sound file | The act on the picture | Sound, Source: File | act |
 | React | - | Sound, React: React | range 0 to 100 |

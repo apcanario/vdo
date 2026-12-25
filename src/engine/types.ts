@@ -4,7 +4,9 @@
 export type Rgb = [number, number, number];
 /** A layer as the shader takes it. `table`: 8 numbers for each cell of cols x rows; where it stands among the others is written into `numbers[row]`. */
 export interface Baked { numbers: Float32Array; row: number; cols: number; rows: number; table: Float32Array }
-export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail }
+export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail; /** What lies over the picture, whatever has drawn it. Nothing: the picture itself. */ over?: Over }
+/** Effects over a finished picture (src/effects/): which are on, and how they stand at this moment. */
+export interface Over { on: string; numbers: Float32Array }
 /** The steps before a picture, oldest first: `count` rows of numbers in `list`. `step` is the number of the newest in the film `film`, `part` how much of the next step has gone by. */
 export interface Trail { film: number; step: number; part: number; count: number; list: Float32Array }
 /** The states that scenes share. 'full' is reached in two ways: `cover`, the forms cover all; `clear`, they shrink to nothing. */

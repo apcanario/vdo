@@ -1,17 +1,19 @@
 // vdo: moving pictures that are generated, with or without sound. What it is stands in docs/plan.md, how it is made in docs/vdo.md.
 import { mirror } from '../contract.ts';
+import { EFFECTS } from '../effects/index.ts';
 import { controls } from './vdo/controls.ts';
 import { host } from './vdo/host.ts';
 import { busy, line, make } from './vdo/out.ts';
-import { read, shapeOf, start, themeOf, type Desk, type Seen, type Work } from './vdo/types.ts';
+import { lead, read, shapeOf, start, themeOf, type Desk, type Seen, type Work } from './vdo/types.ts';
 
 export default mirror<Work, Desk, Seen>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
-  strip: s => ['theme', 'evolve', 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'scene', 'preset', 'source'], first: 'evolve',
+  strip: s => ['theme', 'evolve', 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'ground', 'effect', ...(lead(s.work) ? ['strength'] : []), 'scene', 'preset', 'source'], first: 'evolve',
   sections: [
     { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
     { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size', 'trail'] }, { name: 'Format', controls: ['format'] }] },
-    { name: 'Colour', tabs: [{ name: 'Colour', controls: ['palette', 'inks', 'wander'] }] },
+    { name: 'Colour', tabs: [{ name: 'Colour', controls: ['palette', 'inks', 'wander'] }, { name: 'Ground', controls: ['ground'] }] },
+    { name: 'Effects', tabs: [{ name: 'One', controls: ['effect', 'strength', 'kick'] }, { name: 'All', controls: EFFECTS.map(e => `over-${e.id}`) }] },
     { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'middle', 'high', 'hold'] }] },
   ],
   menu: [], second: { name: 'Next', run: s => host.onward(s) }, keep: { name: 'Kept' }, undo: true,

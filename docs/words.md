@@ -95,6 +95,10 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Format | tab of Form | yes |
 | Colour | section | yes |
 | Colour | tab of Colour | yes |
+| Ground | tab of Colour | yes |
+| Effects | section | yes |
+| One | tab of Effects | yes |
+| All | tab of Effects | yes |
 | Sound | section | yes |
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
@@ -123,11 +127,35 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Only a theme of light has an echo | trail: when it is not there |  |
 | How long a picture stays behind the next one | trail: line under it |  |
 | Colour | palette | yes |
-| Red, Black, Blue, Yellow, Green, Rose, Night, Sky | palette: steps |  |
+| Red, Black, Blue, Yellow, Green, Rose, Night, Sky, Cobalt, Cinnabar, Bottle, Carbon, Citron, Clay, Riviera, Olive, Plum, Cinema, Petrol, Ultra, Tangerine, Mint, Lilac, Kraft | palette: steps |  |
+| Ground | ground | yes |
+| Own, White, Paper, Fog, Blush, Butter, Pistachio, Ice, Yellow, Orange, Pink, Red, Green, Blue, Violet, Wine, Forest, Midnight, Slate, Black | ground: steps |  |
+| The one of the colours. Forms may take its place | ground: line under it |  |
 | Inks | inks | yes |
 | One, Two | inks: steps |  |
 | New colours | wander | yes |
 | The film goes on to other colours too | wander: line under it |  |
+| Effect | effect | yes |
+| None, Grain, Glitch, Bokeh, Old film, Tape, Print, Glow | effect: steps |  |
+| The picture as it is | effect: line under it |  |
+| Strength | strength | yes |
+| There is no effect | strength: when it is not there |  |
+| Grain | over-grain | yes |
+| Fine grain, new in each picture | over-grain: line under it |  |
+| Glitch | over-glitch | yes |
+| Now and then parts slip and the colours split. A beat sets it off | over-glitch: line under it |  |
+| Bokeh | over-bokeh | yes |
+| Soft discs of light, in the colours that lie under them | over-bokeh: line under it |  |
+| Old film | over-film | yes |
+| Dust, scratches, a gate, and a picture that jumps | over-film: line under it |  |
+| Tape | over-tape | yes |
+| Lines, colours that run, and a band that has lost its track | over-tape: line under it |  |
+| Print | over-print | yes |
+| Three inks that do not quite meet, on paper | over-print: line under it |  |
+| Glow | over-glow | yes |
+| Light runs over the edges | over-glow: line under it |  |
+| Trigger | kick | yes |
+| How much beats and high notes set the effects off | kick: line under it |  |
 | Sound | source | yes |
 | None, Beat, Mic, File | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
