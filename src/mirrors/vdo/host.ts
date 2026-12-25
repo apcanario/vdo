@@ -77,6 +77,6 @@ export class Host {
   still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}) { return this.glassOf(this.s).copy(g, w, h, this.moment(w, h, piece, u, more)); }
   sheet(w: number, h: number, cols: number, list: [Piece, number, Partial<Look>?][]) { return this.glassOf(this.s).sheet(w, h, cols, list.map(([p, u, more]) => this.moment(w, h, p, u, more))); }
   private moment(w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}) { const s = this.s; return picture(themeOf(s.work), piece, u, { density: .5, size: .5, ears: SILENT, ...more, w, h }, inkOf(themeOf(s.work), paletteAt(s.work))); }
-  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: { ...this.ear.ears }, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
+  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, sharp: this.stream?.pace.scale ?? 1, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: { ...this.ear.ears }, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
 }
 export const host = new Host();
