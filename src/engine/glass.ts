@@ -38,6 +38,8 @@ export class Glass {
   }
   /** It is not needed any more. */
   end() { this.over = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
+  /** The canvas has just this size: copying a large one for a small picture costs as much as a large picture. */
+  fit(w: number, h: number) { if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } }
   /** The picture on another canvas, at once. */
   copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }
 }

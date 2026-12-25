@@ -35,6 +35,6 @@ export class Stream {
 export function serve(themes: Theme[]) {
   let glass: Glass | null = null, c: OffscreenCanvas | null = null; addEventListener('message', (e: MessageEvent<Ask>) => {
     const q = e.data; if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
-    const t0 = performance.now(); try { glass ??= new Glass(themes.find(t => t.id === q.glass)!); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0 }, [picture]); } catch { say({ none: true }); }
+    const t0 = performance.now(); try { glass ??= new Glass(themes.find(t => t.id === q.glass)!); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0 }, [picture]); } catch { say({ none: true }); }
   });
 }
