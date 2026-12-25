@@ -18,11 +18,13 @@ Moving pictures that are generated, with or without sound. One theme now, Swiss;
 
 A scene is a loop of 4 or 8 beats that begins and ends at its home picture, and has doors from there to at least two states. A door is also the way in, played backwards. A change is: loop, door out, state, door in, loop. In "full" the other colours cannot be seen, so there the walk changes them.
 
-## Scenes, to be cut where they are weak
-Dots (grow until all is one colour, open again in the other), Triangles (turn, form and ground change places), Quarters (quarter circles that turn into circles, waves, leaves), Halftone (a gradient or a ball out of dots), Stripes (from thin to thick), Disc (a circle over lines, each the negative of the other), Rings (arcs that turn against each other), Moire (two line patterns that cross), One (a circle cut in two, and a point).
+## Scenes
+Flat: Dots (grow until all is one colour, open again in the other), Triangles (turn, form and ground change places), Quarters (quarter circles that make circles, scales, waves), Halftone, Stripes (from thin to thick), Disc (a circle over lines, each the negative of the other), Rings (arcs that turn against each other), Moire (two line patterns that cross), One (a circle cut in two, and a point).
+Flat forms that show a body or a space, asked for after the first look: Ball, Globe (dots or stripes go round), Lift (a ball under the grid), Cone, Corridor, Cubes, Sheet. No shade, no light, no gradient: only place and size.
+Tried and dropped: two sets of rings that cross; it said the same as Cone and Moire, and louder.
 
 ## Time
-Beats, from Speed. Evolve says how many times a loop is repeated: 100 once, 0 for ever. Next lets the loop run out fast, to the next beat, and then takes a door: never a cut. At most two flashes a second at any setting.
+Beats, from Speed. Evolve says how many times a loop is repeated: 100 once, 0 for ever. Next lets the loop run home fast, to a beat, and then takes a door: never a cut. At most two flashes a second at any setting.
 
 ## Order
 1. Shader, walk, four scenes, Evolve; push. 2. All scenes, colours, presets, controls. 3. Sound: beat, file, microphone. 4. Export: a film, or a loop that closes. 5. Tests, a fresh reviewer, repairs.

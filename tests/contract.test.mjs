@@ -12,6 +12,6 @@ describe.each(MIRRORS.map(m => [m.id, m]))('%s', (id, m) => {
 test('the test sees a fault', () => {
   const m = MIRRORS[0], rows = rowsOf(SPEC, m.id);
   expect(faults({ ...m, controls: m.controls.filter(c => c.id !== 'speed') }, rows).join()).toMatch(/lost: "Speed"/);
-  expect(faults({ ...m, sections: m.sections.slice(1) }, rows).join()).toMatch(/no tab "Film, Walk"/);
+  expect(faults({ ...m, sections: m.sections.slice(1) }, rows).join()).toMatch(/no tab "Film, Evolve"/);
 });
 test('each app has one place: a mirror or a door that says that it comes later', () => { for (const id of ORDER) expect(MIRRORS.some(m => m.id === id) || DOORS.some(d => d.id === id && /later/.test(d.later)), id).toBe(true); });

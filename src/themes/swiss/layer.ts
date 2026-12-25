@@ -29,6 +29,7 @@ export interface Layer {
   space?: { kind: 'lift'; x: number; y: number; r: number; much: number } | { kind: 'ball'; r: number; tilt: number } | { kind: 'sheet'; high: number; up: number; along: number; at: number } | { kind: 'cone'; x: number; y: number } | { kind: 'corridor'; w: number; h: number; steps: number; at: number };
   /** Drawn as fine lines, this far apart: a third tone where there are two colours. */ hatch?: number;
   ink: Rgb; accent?: Rgb; /** The share of the cells that can have the accent. */ share?: number; /** Chance of the accent, and of where arcs stand. */ seed?: number;
+  /** In place of a share: the cells of this column (or band) and row, each `every` columns. */ chosen?: { i: number; j?: number; every?: number };
 }
 const MODE = { cells: 0, bands: 1, rings: 2 }, HOW = { over: 0, turn: 1, join: 2 };
 /** Chance for a cell. */
@@ -47,13 +48,16 @@ export function layer(l: Layer, c: Ctx): Baked {
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const u = (i + brick * mod(j, 2)) * pitch, v = j * tall * pitch, x = kind === 'rings' ? u / .9 - .5 : u * cos - v * sin + X, y = kind === 'rings' ? 0 : u * sin + v * cos + Y;
     // when this cell goes: 0 first, 1 last
-    const t = line ? (x * line[0] + y * line[1]) / span * .5 + .5 : Math.hypot(x - spot[0], y - spot[1]) / span, k = ease(Math.max(0, Math.min(1, e * (1 + spread) - spread * Math.max(0, Math.min(1, t)))));
+    const when = line ? (x * line[0] + y * line[1]) / span * .5 + .5 : Math.hypot(x - spot[0], y - spot[1]) / span, k = ease(Math.max(0, Math.min(1, e * (1 + spread) - spread * Math.max(0, Math.min(1, when)))));
     let r = mix(a.r ?? 0, b.r ?? 0, k); const by = mix(a.field ?? 0, b.field ?? 0, k);
     if (f && by > 0) { let q: number; if (f.kind === 'wave') q = .5 - .5 * Math.cos(TAU * ((x * f.x + y * f.y) / f.long - f.at)); else if (f.kind === 'ramp') q = Math.max(0, Math.min(1, (x * f.x + y * f.y) / f.long + f.at)); else { const p = (x - (m?.x ?? 0)) / f.long, s = (y - (m?.y ?? 0)) / f.long, z = Math.sqrt(Math.max(0, 1 - p * p - s * s)); q = 1 - Math.max(0, Math.min(1, (p * f.x + s * f.y + z * f.at) / n)); } r = mix(r, f.lo + (f.hi - f.lo) * q, by); }
     r *= 1 + mix(a.bass ?? 0, b.bass ?? 0, k) * c.ears.bass + mix(a.high ?? 0, b.high ?? 0, k) * c.ears.high * hash(i, j, 5); if (kind === 'rings' && i === 0 && (a.arc ?? 9) < 3) r *= (b.arc ?? 9) < 3 ? 0 : k;
     let turn = mix(a.turn ?? 0, b.turn ?? 0, k); if (kind === 'rings') turn = turn * (mod(i, 2) * 2 - 1) + hash(i, 0, seed) * TAU; else if (a.stand || b.stand) { const s = stands(a.stand ?? 'same', i, j), z = stands(b.stand ?? 'same', i, j); turn += mix(s, s + mod(z - s + 1.5, 4) - 1.5, k) * TAU / 4; }
-    const long = mix(a.long ?? 0, b.long ?? 0, k) * tall, tone = share > 0 && hash(i, j, seed) < share ? mix(a.tone ?? 0, b.tone ?? 0, k) : 0, o = ((j - j0) * cols + i - i0) * 8; if (long > 0 || tone > 0) much = true;
-    table[o] = r; table[o + 1] = cells ? Math.cos(turn) : mod(turn, TAU); table[o + 2] = Math.sin(turn); table[o + 3] = k; table[o + 4] = tone; table[o + 5] = kind === 'rings' ? mix(a.arc ?? 9, b.arc ?? 9, k) : long; table[o + 6] = mix(fat(ka), fat(kb), k); const lean = fat(ka) + fat(kb) > 0 ? Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)) : 1; reach = Math.max(reach, r * mix(REACH[ka], REACH[kb], k) * lean + long);
+    const long = mix(a.long ?? 0, b.long ?? 0, k) * tall, of = l.chosen, picked = of ? (of.every ? mod(i, of.every) === of.i : i === of.i) && (of.j === undefined || j === of.j) : share > 0 && hash(i, j, seed) < share, t = picked ? mix(a.tone ?? 0, b.tone ?? 0, k) : 0, tone = t > .5 ? 1 : 0, o = ((j - j0) * cols + i - i0) * 8; if (long > 0 || tone > 0) much = true;
+    // one form has one colour: to change it, the form goes to nothing and comes again
+    if (t > 0) r *= Math.min(1, Math.abs(2 * t - 1) * 1.02);
+   
+    table[o] = r; table[o + 1] = cells ? Math.cos(turn) : mod(turn, TAU); table[o + 2] = Math.sin(turn); table[o + 3] = k; table[o + 4] = tone; table[o + 5] = kind === 'rings' ? mix(a.arc ?? 9, b.arc ?? 9, k) : long; table[o + 6] = sp?.kind === 'corridor' ? mix(a.tone ?? 0, b.tone ?? 0, k) : mix(fat(ka), fat(kb), k); const lean = fat(ka) + fat(kb) > 0 ? Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)) : 1; reach = Math.max(reach, r * mix(REACH[ka], REACH[kb], k) * lean + long);
   }
   const d = new Float32Array(SIZE * 4); d.set([MODE[kind], pitch, tall, brick, cos, sin, X, Y, i0, j0, cols, rows, 0, HOW[l.how ?? 'over'], ka + kb * 8 + (much ? 64 : 0), reach > .501 ? reach + .02 : 0, m ? m.r * (1 + (m.bass ?? 0) * c.ears.bass) : 0, m?.x ?? 0, m?.y ?? 0, 0, ...l.ink, l.hatch ?? 0, ...(l.accent ?? l.ink), ...bend(l.space)]);
   return { numbers: d, row: 12, cols, rows, table };

@@ -15,17 +15,15 @@ vec2 lattice${i}(vec2 p,float px){
       vec2 e=vec2(x-at,(q.y-y)*h.z);vec4 w=vec4(0);if(much){w=cell${i}(c,1);e.y-=clamp(e.y,-w.y,w.y);}
       e=vec2(dot(e,v.yz),dot(e,vec2(-v.z,v.y)));
       float f=form(ka,e,v.x);if(ka!=kb&&v.w>0.)f=mix(f,form(kb,e,v.x),v.w);f-=(w.z+smoothstep(.7,.76,v.x))/s;
-      // the accent is wiped away along a straight edge: a flat colour never fades through another
-      if(f<d){d=f;big=v.x;tone=w.x>.995?1.:w.x<.005?0.:clamp((dot(e,vec2(.8,.6))-(1.-2.*w.x)*v.x*1.6)*s+.5,0.,1.);}
+      if(f<d){d=f;big=v.x;tone=w.x;}
     }}
   if(bent>.5)return vec2(clamp(.5-d/max(length(vec2(dFdx(d),dFdy(d))),1e-5),0.,1.),tone);
   return vec2(clamp(.5-d*s,0.,1.)*clamp(big*s*2.,0.,1.),tone);
 }
 vec2 bands${i}(vec2 p,float px,bool ring){
-  vec4 h=L[${b}],k=L[${b + 1}],n=L[${b + 7}];float bent=L[${b + 6}].w;if(!ring)p=space(bent,n,p);p-=k.zw;float s=h.y*px,x=(ring?length(p):dot(p,k.xy))/h.y;if(bent>4.5)return vec2(deep(p,k.zw,n,cell${i}(ivec2(1,0),0).x),0);if(bent>3.5)x=cone(p/h.y,n.xy);if(bent>.5)s=1./max(length(vec2(dFdx(x),dFdy(x))),1e-4);
+  vec4 h=L[${b}],k=L[${b + 1}],n=L[${b + 7}];float bent=L[${b + 6}].w;if(!ring)p=space(bent,n,p);p-=k.zw;float s=h.y*px,x=(ring?length(p):dot(p,k.xy))/h.y;if(bent>4.5)return deep(p,k.zw,n,cell${i}(ivec2(1,0),0).x,cell${i}(ivec2(1,0),1).z);if(bent>3.5)x=cone(p/h.y,n.xy);if(bent>.5)s=1./max(length(vec2(dFdx(x),dFdy(x))),1e-4);
   float id=floor(x+.5);ivec2 c=ivec2(id,0);vec4 v=cell${i}(c,0),w=cell${i}(c,1);if(v.x<=0.)return vec2(0);
   float d=abs(x-id)-v.x-smoothstep(.46,.5,v.x)*max(.02,1./s);
-  if(ring&&w.x>.005&&w.x<.995)w.x=step(x-id,v.x*(2.*w.x-1.));
   if(ring&&w.y<3.14){float g=mod(atan(p.y,p.x)-v.y,TAU);g=min(g,TAU-g);d=max(d,(g-w.y)*x);}
   return vec2(clamp(.5-d*s,0.,1.)*max(clamp(v.x*s*2.,0.,1.),smoothstep(.46,.5,v.x)),w.x);
 }
@@ -60,10 +58,10 @@ vec2 space(float k,vec4 n,vec2 p){
 float cone(vec2 p,vec2 l){float a=1.-dot(l,l),b=dot(p,l);return (sqrt(b*b+a*dot(p,p))-b)/a;}
 // the walls and the floor are two sets of bands, half a step apart; a plain end closes it
 float strip(float x,float r){float f=abs(x-floor(x+.5))-r,w=max(length(vec2(dFdx(x),dFdy(x))),1e-4);return clamp(.5-(f-smoothstep(.46,.5,r)*max(.02,w))/w,0.,1.)*max(clamp(r*2./w,0.,1.),smoothstep(.46,.5,r));}
-float deep(vec2 p,vec2 c,vec4 n,float r){
-  vec2 w=n.xy,a=vec2(p.x/((p.x<0.?-w.x:w.x)-c.x),p.y/((p.y<0.?-w.y:w.y)-c.y));float d=max(a.x,a.y),e=a.x-a.y,s=max(length(vec2(dFdx(e),dFdy(e))),1e-5),q=.13*min(1.,r*4.);
+vec2 deep(vec2 p,vec2 c,vec4 n,float r,float end){
+  vec2 w=n.xy,a=vec2(p.x/((p.x<0.?-w.x:w.x)-c.x),p.y/((p.y<0.?-w.y:w.y)-c.y));float d=max(a.x,a.y),e=a.x-a.y,s=max(length(vec2(dFdx(e),dFdy(e))),1e-5),q=.13*end;
   float o=mix(strip(n.z/max(a.y,.02)-n.w,r),strip(n.z/max(a.x,.02)-n.w+.5,r),clamp(e/s+.5,0.,1.)),b=max(length(vec2(dFdx(d),dFdy(d))),1e-5);
-  o=mix(o,0.,clamp((.16-d)/b+.5,0.,1.)*step(r,.45));return max(o,clamp((q-d)/b+.5,0.,1.)*step(1e-4,r));
+  o=mix(o,0.,clamp((.16*end-d)/b+.5,0.,1.)*step(1e-4,end));float z=clamp((q-d)/b+.5,0.,1.)*step(1e-4,end);return vec2(max(o,z),z);
 }
 ${[0, 1, 2].map(i => ONE(i, i * SIZE)).join('')}
 void main(){

@@ -17,12 +17,16 @@ function grid(c: Ctx, n: number, tall = 1) {
   const pitch = 1 / n, even = Math.abs(1 - n % 2) * .5, fit = (long: number, p: number) => { if (long < 1.0001) return even * p; const cut = (half: number) => { const r = long / p / 2 - half; return r - Math.floor(r); }, a = cut(.5), b = cut(0); return a < .04 ? 0 : b < .04 ? p / 2 : a > b ? 0 : p / 2; };
   return { pitch, x: fit(c.w, pitch), y: fit(c.h, pitch * tall) };
 }
+/** For forms that fill their cells, Size is the size of the cells. */
+const tiles = (c: Ctx, n: number) => count(c, n * 2 ** ((.5 - c.size) * 1.3));
 const big = (c: Ctx, r: number, most: number) => Math.min(most, r * 2 ** ((c.size - .5) * 1.8));
 
 // ---- the states ----
-const DOTS = 5, LINES = 9, WIDE = 2.4;
+const DOTS = 5, LINES = 7, WIDE = 2.4;
 const dot = (c: Ctx): Cell => ({ r: big(c, .3, .5), bass: .35, high: .25 }), dots = (c: Ctx) => grid(c, count(c, DOTS));
-const radius = (c: Ctx) => big(c, .34, .47), only = (c: Ctx, pitch = WIDE): Cell => ({ r: radius(c) / pitch, bass: .22 });
+/** Of a body that stands free: a little larger than the circle, and never cut. */
+const body = (c: Ctx) => Math.min(.475, radius(c) * 1.24);
+const radius = (c: Ctx) => big(c, .34, .46), only = (c: Ctx, pitch = WIDE): Cell => ({ r: radius(c) / pitch, bass: .22 });
 const line = (c: Ctx): Cell => ({ r: big(c, .25, .42), bass: .16 }), lines = (c: Ctx) => grid(c, count(c, LINES));
 const NONE: Cell = { r: 0 }, ALL: Cell = { r: .76 };
 
@@ -34,15 +38,22 @@ const clear = (home: (c: Ctx) => Layer, spread = 1) => (u: number, c: Ctx) => { 
 /** A grid that becomes the grid of the dots while the camera goes. */
 const toDots = (home: (c: Ctx) => Layer, spread = .5) => (u: number, c: Ctx) => { const l = home(c), g = dots(c), t = soft(u); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, g.pitch, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: mix(l.x ?? 0, g.x, t), y: mix(l.y ?? 0, g.y, t), b: dot(c), e: u, spread, order: order(c.v[2]) }); };
 
+/** A grid that the camera goes into until one form is left, which is the large circle. */
+const toOne = (home: (c: Ctx) => Layer) => (u: number, c: Ctx) => { const l = home(c), t = soft(u), b = only(c), r = zoom(l.a.r!, b.r!, t); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, WIDE, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: (l.x ?? 0) * (1 - t), y: (l.y ?? 0) * (1 - t), a: { ...l.a, r }, b: { ...b, r }, e: u }); };
+/** What fills the picture becomes solid while a circle closes round it. */
+const closing = (home: (c: Ctx) => Layer, to: Cell) => (u: number, c: Ctx) => { const l = home(c); return frame(c, c.ink[0], { ...l, b: to, e: part(u, 0, .85), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(Math.hypot(c.w, c.h) / 2, radius(c), soft(u)), bass: .22 * soft(u) } }); };
+
 // ---- Dots ----
 const dotsHome = (c: Ctx): Layer => ({ ...dots(c), a: dot(c), ink: c.ink[1] });
+/** One dot beside the middle is a large one in the accent, while the colours change round it. e: 0 to 1 it comes, 1 to 2 it goes. */
+const spot = (c: Ctx, l: Layer, e: number): Layer => { const i = c.v[1] < .5 ? -1 : 1, j = c.v[3] < .5 ? 1 : -1; return { pitch: l.pitch, alone: true, x: l.x! + i * l.pitch, y: l.y! + j * l.pitch, a: { r: .9 * soft(e < 1 ? e : 2 - e) }, ink: c.ink[2] }; };
 const Dots: Scene = {
   id: 'dots', name: 'Dots', beats: 8, home: 'dots',
   loop(u, c) {
-    const [g, f] = c.ink, q = order(c.v[0]), home = dotsHome(c); if (u < .345) return frame(c, g, { ...home, b: ALL, e: part(u, 0, .36), spread: 1.4, order: q });
+    const [g, f] = c.ink, q = order(c.v[0]), home = dotsHome(c), red = spot(c, home, part(u, .08, .26) + part(u, .76, .94)); if (u < .345) return frame(c, g, { ...home, b: ALL, e: part(u, 0, .36), spread: 1.4, order: q }, red);
     // the screen is one colour: the grid in it can be another one
-    if (u < .69) return frame(c, f, { ...grid(c, count(c, c.v[1] < .5 ? 3 : 8)), a: NONE, b: ALL, e: part(u, .33, .71), spread: 1.4, order: order(c.v[1]), ink: g });
-    return frame(c, g, { ...home, a: NONE, b: dot(c), e: part(u, .67, 1), spread: 1.4, order: q });
+    if (u < .69) return frame(c, f, { ...grid(c, count(c, c.v[1] < .5 ? 3 : 8)), a: NONE, b: ALL, e: part(u, .33, .71), spread: 1.4, order: order(c.v[1]), ink: g }, red);
+    return frame(c, g, { ...home, a: NONE, b: dot(c), e: part(u, .67, 1), spread: 1.4, order: q }, red);
   },
   doors: {
     dots: (_, c) => frame(c, c.ink[0], dotsHome(c)), cover: cover(dotsHome), clear: clear(dotsHome),
@@ -52,19 +63,19 @@ const Dots: Scene = {
 };
 
 // ---- Triangles ----
-const triHome = (c: Ctx): Layer => ({ ...grid(c, count(c, 3), .866), tall: .866, brick: .5, a: { r: big(c, .34, .371), form: 'triangle', bass: .12, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .16, seed: 1 + Math.floor(c.v[1] * 900) });
+const triHome = (c: Ctx): Layer => ({ ...grid(c, tiles(c, 3), .866), tall: .866, brick: .5, a: { r: .35, form: 'triangle', bass: .12, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .16, seed: 1 + Math.floor(c.v[1] * 900) });
 const Triangles: Scene = {
   id: 'triangles', name: 'Triangles', beats: 8,
   loop(u, c) { const l = triHome(c), second = u >= .5, e = second ? part(u, .53, .97) : part(u, .03, .47), t = Math.PI; return frame(c, c.ink[0], { ...l, a: { ...l.a, turn: second ? t : 0 }, b: { ...l.a, turn: second ? 2 * t : t }, e, spread: 1.2, order: second ? { line: [-1, .4] } : order(c.v[0]) }); },
-  doors: { cover: cover(triHome), clear: clear(triHome), dots: toDots(triHome) },
+  doors: { cover: cover(triHome), clear: clear(triHome), dots: toDots(triHome), one: toOne(triHome) },
 };
 
 // ---- Quarters ----
-const quarterHome = (c: Ctx): Layer => ({ ...grid(c, count(c, 4)), a: { r: .5, form: c.v[0] < .6 ? 'quarter' : 'corner', stand: 'circles', bass: -.16, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .14, seed: 1 + Math.floor(c.v[1] * 900) });
+const quarterHome = (c: Ctx): Layer => ({ ...grid(c, tiles(c, 4)), a: { r: .5, form: c.v[0] < .6 ? 'quarter' : 'corner', stand: 'circles', bass: -.16, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .14, seed: 1 + Math.floor(c.v[1] * 900) });
 const Quarters: Scene = {
   id: 'quarters', name: 'Quarters', beats: 8,
-  loop(u, c) { const l = quarterHome(c), row = ['circles', 'same', 'turns', 'circles'] as const, i = Math.min(2, Math.floor(u * 3)); return frame(c, c.ink[0], { ...l, a: { ...l.a, stand: row[i] }, b: { ...l.a, stand: row[i + 1] }, e: part(u * 3 - i, .05, .95), spread: 1.3, order: i === 1 ? { line: [1, -.5] } : i === 2 ? { point: [0, 0] } : { line: [.4, 1] } }); },
-  doors: { cover: (u, c) => { const l = quarterHome(c); return frame(c, c.ink[0], { ...l, b: { r: .51, form: 'square', stand: 'circles' }, e: u, spread: 1, order: order(c.v[2]) }); }, clear: clear(quarterHome), dots: toDots(quarterHome) },
+  loop(u, c) { const l = quarterHome(c), row = ['circles', 'same', 'turns', 'circles'] as const, i = Math.min(2, Math.floor(u * 3)); return frame(c, c.ink[0], { ...l, a: { ...l.a, stand: row[i] }, b: { ...l.a, stand: row[i + 1] }, e: part(u * 3 - i, .05, .95), spread: 3, order: i === 1 ? { line: [1, 0] } : { line: [0, i ? -1 : 1] } }); },
+  doors: { cover: (u, c) => { const l = quarterHome(c); return frame(c, c.ink[0], { ...l, b: { r: .51, form: 'square', stand: 'circles' }, e: u, spread: 1, order: order(c.v[2]) }); }, clear: clear(quarterHome), dots: toDots(quarterHome), one: toOne(quarterHome) },
 };
 
 // ---- Halftone ----
@@ -72,25 +83,27 @@ const LEAN = [Math.PI / 4, Math.PI / 4, 0, Math.PI / 6], ways: [number, number][
 const halfHome = (c: Ctx, at = 0): Layer => { const i = Math.floor(c.v[0] * 4), [x, y] = ways[i], n = Math.hypot(x, y); return { pitch: 1 / count(c, 20), angle: LEAN[i], a: { r: .3, field: 1, bass: .25, high: .4 }, field: { kind: 'wave', x: x / n, y: y / n, at, long: (Math.abs(x) * c.w + Math.abs(y) * c.h) / n * 1.05, lo: big(c, .06, .2), hi: big(c, .66, .8) }, ink: c.ink[1] }; };
 const Halftone: Scene = {
   id: 'halftone', name: 'Halftone', beats: 8, loop: (u, c) => frame(c, c.ink[0], halfHome(c, u)),
-  doors: { cover: cover(halfHome), clear: (u, c) => { const l = halfHome(c); return frame(c, c.ink[0], { ...l, b: NONE, e: u, spread: 1, order: order(c.v[2]) }); }, dots: toDots(halfHome, 0) },
+  doors: { cover: cover(halfHome), clear: (u, c) => { const l = halfHome(c); return frame(c, c.ink[0], { ...l, b: NONE, e: u, spread: 1, order: order(c.v[2]) }); }, dots: toDots(halfHome, 0), one: closing(halfHome, ALL) },
 };
 
 // ---- Ball ----
-const ballHome = (c: Ctx, u = 0): Layer => { const w = u * TAU + 2.3; return { pitch: 1 / count(c, 26), angle: Math.PI / 4, a: { r: .3, field: 1, bass: .2, high: .4 }, field: { kind: 'ball', x: Math.cos(w) * .8, y: Math.sin(w) * .8, at: .62, long: radius(c) * 1.22, lo: .05, hi: .8 }, inside: { r: radius(c) * 1.2, bass: .22 }, ink: c.ink[1] }; };
+const ballHome = (c: Ctx, u = 0): Layer => { const w = u * TAU + 2.3; return { pitch: 1 / count(c, 26), angle: Math.PI / 4, a: { r: .3, field: 1, bass: .2, high: .4 }, field: { kind: 'ball', x: Math.cos(w) * .8, y: Math.sin(w) * .8, at: .62, long: body(c) * 1.02, lo: .05, hi: .8 }, inside: { r: body(c) }, ink: c.ink[1] }; };
 const Ball: Scene = {
   id: 'ball', name: 'Ball', beats: 8, loop: (u, c) => frame(c, c.ink[0], ballHome(c, u)),
   doors: {
-    one: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .9), spread: .8, order: { point: [-.3, .3] }, inside: { r: radius(c) * mix(1.2, 1, soft(u)), bass: .22 } }); },
-    cover: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .7), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(radius(c) * 1.2, 1.4, soft(part(u, .3, 1))), bass: .22 } }); },
+    one: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .9), spread: .8, order: { point: [-.3, .3] }, inside: { r: mix(body(c), radius(c), soft(u)), bass: .22 * soft(u) } }); },
+    cover: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .7), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(body(c), 1.4, soft(part(u, .3, 1))) } }); },
     clear: (u, c) => frame(c, c.ink[0], { ...ballHome(c), b: NONE, e: u, spread: .8, order: { point: [-.3, .3] } }),
   },
 };
 
 // ---- Stripes ----
-const stripeHome = (c: Ctx, at = 0): Layer => { const angle = c.v[0] < .4 ? 0 : c.v[0] < .75 ? Math.PI / 2 : Math.PI / 4, x = Math.cos(angle), y = Math.sin(angle); return { ...lines(c), kind: 'bands', angle, a: { r: .25, field: 1, bass: .25 }, field: { kind: 'wave', x, y, at, long: Math.abs(x) * c.w + Math.abs(y) * c.h, lo: big(c, .04, .12), hi: big(c, .45, .49) }, ink: c.ink[1] }; };
+const stripeHome = (c: Ctx, at = 0, turn = 0): Layer => { const angle = (c.v[0] < .4 ? 0 : c.v[0] < .75 ? Math.PI / 2 : Math.PI / 4) + turn, x = Math.cos(angle), y = Math.sin(angle), pitch = 1 / count(c, 7); return { pitch, kind: 'bands', angle, a: { r: .25, field: 1, bass: .16, tone: 1 }, field: { kind: 'wave', x, y, at, long: Math.hypot(c.w, c.h) * .8, lo: big(c, .05, .12), hi: big(c, .45, .49) }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0 } }; };
 const Stripes: Scene = {
-  id: 'stripes', name: 'Stripes', beats: 8, loop: (u, c) => frame(c, c.ink[0], stripeHome(c, u)),
-  doors: { cover: cover(stripeHome, { r: .5 }), clear: (u, c) => frame(c, c.ink[0], { ...stripeHome(c), b: NONE, e: u, spread: 1, order: { line: [1, 1] } }), lines: (u, c) => { const l = stripeHome(c); return frame(c, c.ink[0], { ...l, angle: l.angle! * (1 - soft(u)), b: line(c), e: u }); } },
+  id: 'stripes', name: 'Stripes', beats: 8,
+  // half a turn about the line in the middle, while the widths go through
+  loop: (u, c) => frame(c, c.ink[0], stripeHome(c, u, soft(u) * Math.PI)),
+  doors: { cover: (u, c) => frame(c, c.ink[0], { ...stripeHome(c), b: { r: .5 }, e: u, spread: 1, order: { line: [1, 1] } }), clear: (u, c) => frame(c, c.ink[0], { ...stripeHome(c), b: { r: 0, tone: 1 }, e: u, spread: 1, order: { line: [1, 1] } }), one: closing(stripeHome, { r: .5 }), lines: (u, c) => { const l = stripeHome(c), g = lines(c), t = soft(u), w = l.angle! * (1 - t), off = g.x * t; return frame(c, c.ink[0], { ...l, angle: w, pitch: zoom(l.pitch, g.pitch, t), x: off * Math.cos(w), y: off * Math.sin(w), b: line(c), e: u }); } },
 };
 
 // ---- Disc ----
@@ -141,7 +154,7 @@ const One: Scene = {
 // ---- bodies and spaces out of flat forms ----
 
 // ---- Lift: a ball under the grid of dots ----
-const liftHome = (c: Ctx, much: number, u = 0): Layer => { const g = grid(c, count(c, 11)), w = u * TAU + 1; return { ...g, a: { r: big(c, .36, .46), bass: .2, high: .2 }, ink: c.ink[1], ...(much > 1e-4 ? { space: { kind: 'lift' as const, x: Math.cos(w) * .14 * c.w, y: Math.sin(w) * .16 * c.h, r: .42, much } } : {}) }; };
+const liftHome = (c: Ctx, much: number, u = 0): Layer => { const g = grid(c, Math.max(6, count(c, 11))), w = u * TAU + 1; return { ...g, a: { r: big(c, .36, .46), bass: .2, high: .2, tone: 1 }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0, j: 0 }, ...(much > 1e-4 ? { space: { kind: 'lift' as const, x: Math.cos(w) * .1 * c.w, y: Math.sin(w) * .1 * c.h, r: mix(.3, .46, c.size), much } } : {}) }; };
 const Lift: Scene = {
   id: 'lift', name: 'Lift', beats: 8, loop: (u, c) => frame(c, c.ink[0], liftHome(c, .9, u)),
   doors: {
@@ -152,60 +165,62 @@ const Lift: Scene = {
 
 // ---- Globe: stripes or dots that go round ----
 const AROUND = 16;
-const globeHome = (c: Ctx, u = 0): Layer => { const r = radius(c) * 1.24, n = Math.max(8, Math.round(AROUND * 2 ** ((c.density - .5) * 1.6) / 2) * 2), pitch = TAU * r / n, dotted = c.v[0] < .5; return { kind: dotted ? 'cells' : 'bands', pitch, x: u * pitch * 4, y: dotted ? pitch / 2 : 0, a: { r: dotted ? big(c, .37, .47) : big(c, .25, .4), bass: .12 }, ink: c.ink[1], space: { kind: 'ball', r, tilt: dotted ? -.3 : -.6 }, inside: { r } }; };
+const globeHome = (c: Ctx, u = 0): Layer => { const r = body(c), n = Math.max(8, Math.round(AROUND * 2 ** ((c.density - .5) * 1.6) / 4) * 4), pitch = TAU * r / n, dotted = c.v[0] < .5; return { kind: dotted ? 'cells' : 'bands', pitch, x: u * pitch * 4, y: dotted ? pitch / 2 : 0, a: { r: dotted ? big(c, .37, .47) : big(c, .25, .4), bass: .12, tone: 1 }, ink: c.ink[1], accent: c.ink[2], chosen: dotted ? { i: 0, j: 0, every: 1 } : { i: 1, every: 4 }, space: { kind: 'ball', r, tilt: dotted ? -.3 : -.6 }, inside: { r } }; };
 const Globe: Scene = {
   id: 'globe', name: 'Globe', beats: 8, loop: (u, c) => frame(c, c.ink[0], globeHome(c, u)),
   doors: {
     one: (u, c) => { const l = globeHome(c), t = soft(part(u, .35, 1)); return frame(c, c.ink[0], { ...l, b: { r: l.kind === 'bands' ? .5 : .76 }, e: part(u, 0, .7), spread: .6, order: { line: [0, 1] }, inside: { r: mix(l.inside!.r, radius(c), t), bass: .22 * t } }); },
     cover: (u, c) => { const l = globeHome(c); return frame(c, c.ink[0], { ...l, b: { r: l.kind === 'bands' ? .5 : .76 }, e: part(u, 0, .5), spread: .4, order: { line: [0, 1] }, inside: { r: l.inside!.r } }, { pitch: 1, alone: true, a: { r: l.inside!.r * .9 }, b: { r: 1.5 }, e: part(u, .5, 1), how: 'join', ink: c.ink[1], ...(u <= .5 ? { a: NONE, b: NONE } : {}) }); },
-    clear: (u, c) => frame(c, c.ink[0], { ...globeHome(c), b: NONE, e: u, spread: .7, order: { line: [0, 1] } }),
+    clear: (u, c) => frame(c, c.ink[0], { ...globeHome(c), b: { r: 0, tone: 1 }, e: u, spread: .7, order: { line: [0, 1] } }),
   },
 };
 
 // ---- Cone: circles in circles, from above ----
 const LEAN_MOST = .62;
-const coneHome = (c: Ctx, lean = LEAN_MOST, u = 0): Layer => { const w = u * TAU + c.v[1] * TAU; return { kind: 'rings', pitch: .55 / count(c, 6), x: -Math.cos(w) * lean * .2, y: -Math.sin(w) * lean * .2, a: { r: big(c, .25, .4), bass: .16 }, ink: c.ink[1], space: { kind: 'cone', x: Math.cos(w) * lean, y: Math.sin(w) * lean } }; };
-const coneInside = (c: Ctx) => radius(c) * 1.24;
+/** The disc that carries it is one of its own circles, so its edge is whole; the middles of the others go round in it. */
+const cone = (c: Ctx, R: number, lean = LEAN_MOST, u = 0): Layer => { const w = u * TAU + c.v[1] * TAU, last = count(c, 7) + .25, x = Math.cos(w) * lean, y = Math.sin(w) * lean; return { kind: 'rings', pitch: R / last, x: -x * R, y: -y * R, a: { r: .25, tone: 1 }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0 }, space: { kind: 'cone', x, y }, inside: { r: R } }; };
 const Cone: Scene = {
-  id: 'cone', name: 'Cone', beats: 8, loop: (u, c) => frame(c, c.ink[0], { ...coneHome(c, LEAN_MOST, u), inside: { r: coneInside(c) } }),
+  id: 'cone', name: 'Cone', beats: 8, loop: (u, c) => frame(c, c.ink[0], cone(c, body(c), LEAN_MOST, u)),
   doors: {
-    one: (u, c) => frame(c, c.ink[0], { ...coneHome(c, LEAN_MOST * (1 - soft(u))), b: { r: .5 }, e: part(u, .1, 1), spread: .4, inside: { r: mix(coneInside(c), radius(c), soft(u)), bass: .22 * soft(u) } }),
-    cover: (u, c) => frame(c, c.ink[0], { ...coneHome(c), b: { r: .5 }, e: u, spread: .4, inside: { r: zoom(coneInside(c), 1.5, soft(u)) } }),
-    clear: (u, c) => frame(c, c.ink[0], { ...coneHome(c), b: NONE, e: u, spread: .4, inside: { r: coneInside(c) } }),
+    one: (u, c) => { const t = soft(u); return frame(c, c.ink[0], { ...cone(c, mix(body(c), radius(c), t), LEAN_MOST * (1 - t)), b: { r: .5 }, e: part(u, .1, 1), inside: { r: mix(body(c), radius(c), t), bass: .22 * t } }); },
+    cover: (u, c) => frame(c, c.ink[0], { ...cone(c, zoom(body(c), 1.6, soft(u)), LEAN_MOST * (1 - soft(u))), b: { r: .5 }, e: u }),
+    clear: (u, c) => frame(c, c.ink[0], { ...cone(c, body(c)), b: { r: 0, tone: 1 }, e: u, spread: .4 }),
   },
 };
 
 // ---- Corridor ----
-const corridorHome = (c: Ctx, u = 0): Layer => { const w = u * TAU + c.v[0] * TAU; return { kind: 'rings', pitch: 1, x: Math.cos(w) * .13 * c.w, y: Math.sin(w) * .1 * c.h, a: { r: big(c, .25, .4), bass: .14 }, ink: c.ink[1], space: { kind: 'corridor', w: c.w / 2, h: c.h / 2, steps: count(c, 2) * .6, at: -u * 3 } }; };
+const corridorHome = (c: Ctx, u = 0): Layer => { const w = u * TAU + c.v[0] * TAU; return { kind: 'rings', pitch: 1, x: Math.cos(w) * .13 * c.w, y: Math.sin(w) * .1 * c.h, a: { r: .25, bass: .14, tone: 1 }, ink: c.ink[1], accent: c.ink[2], space: { kind: 'corridor', w: c.w / 2, h: c.h / 2, steps: count(c, 2) * .6 * 2 ** ((.5 - c.size) * 1.4), at: -u * 3 } }; };
 const Corridor: Scene = {
   id: 'corridor', name: 'Corridor', beats: 8, loop: (u, c) => frame(c, c.ink[0], corridorHome(c, u)),
-  doors: { cover: (u, c) => frame(c, c.ink[0], { ...corridorHome(c), b: { r: .5 }, e: u }), clear: (u, c) => frame(c, c.ink[0], { ...corridorHome(c), b: NONE, e: u }), one: (u, c) => frame(c, c.ink[0], { ...corridorHome(c), b: { r: .5 }, e: part(u, 0, .8), inside: { r: zoom(1.2, radius(c), soft(u)), bass: .22 } }) },
+  doors: { cover: (u, c) => frame(c, c.ink[0], { ...corridorHome(c), b: { r: .5 }, e: u }), clear: (u, c) => frame(c, c.ink[0], { ...corridorHome(c), b: NONE, e: u }), one: closing(corridorHome, { r: .5 }) },
 };
 
 // ---- Cubes: three faces, one of them the ground ----
 const FACE = Math.sqrt(3) / 6;
-const face = (c: Ctx, right: boolean): Layer => { const g = grid(c, count(c, 3), .866), w = (right ? -30 : 210) * Math.PI / 180, two = c.ink[2].join() === c.ink[1].join(); return { ...g, tall: .866, brick: .5, x: g.x + Math.cos(w) * FACE * g.pitch, y: g.y + Math.sin(w) * FACE * g.pitch, a: { r: big(c, .5, .5), form: 'rhomb', turn: (right ? 4 : 2) * Math.PI / 3, bass: -.14 }, ink: right ? c.ink[2] : c.ink[1], ...(right && two ? { hatch: .022 } : {}), order: { line: [.4, 1] }, spread: 1.4 }; };
+const face = (c: Ctx, right: boolean): Layer => { const g = grid(c, tiles(c, 3), .866), w = (right ? -30 : 210) * Math.PI / 180, two = c.ink[2].join() === c.ink[1].join(); return { ...g, tall: .866, brick: .5, x: g.x + Math.cos(w) * FACE * g.pitch, y: g.y + Math.sin(w) * FACE * g.pitch, a: { r: big(c, .5, .5), form: 'rhomb', turn: (right ? 4 : 2) * Math.PI / 3, bass: -.14 }, ink: right ? c.ink[2] : c.ink[1], ...(right && two ? { hatch: .022 } : {}), order: { line: [.4, 1] }, spread: 1.4 }; };
+/** The walls on the right go first; the others become what is asked for. */
+const without = (f: (u: number, c: Ctx) => Frame) => (u: number, c: Ctx): Frame => { const l = f(part(u, .3, 1), c), r = face(c, true); return u >= .3 ? l : { ground: l.ground, layers: [...l.layers, ...frame(c, c.ink[0], { ...r, b: { ...r.a, r: 0 }, e: part(u, 0, .3), spread: .5 }).layers] }; };
 const Cubes: Scene = {
   id: 'cubes', name: 'Cubes', beats: 8,
   loop(u, c) {
     const [l, r] = [face(c, false), face(c, true)], to = (q: Layer, k: number, e: number, back: boolean, o: Order): Layer => { const s = { ...q.a, r: q.a.r! * k }; return { ...q, a: back ? s : q.a, b: back ? q.a : s, e, order: o }; }, up: Order = { line: [.4, 1] }, side: Order = { line: [1, .2] };
     // all blocks sink and rise in one wave; then the walls on one side open and close
-    if (u < .5) return frame(c, c.ink[0], ...[l, r].map(q => u < .25 ? to(q, .3, part(u, .01, .25), false, up) : to(q, .3, part(u, .25, .49), true, up))); return frame(c, c.ink[0], l, u < .75 ? to(r, .12, part(u, .51, .75), false, side) : to(r, .12, part(u, .75, .99), true, side));
+    if (u < .5) return frame(c, c.ink[0], ...[l, r].map(q => u < .25 ? to(q, .62, part(u, .01, .25), false, up) : to(q, .62, part(u, .25, .49), true, up))); return frame(c, c.ink[0], l, u < .75 ? to(r, .12, part(u, .51, .75), false, side) : to(r, .12, part(u, .75, .99), true, side));
   },
   doors: {
     cover: (u, c) => { const l = face(c, false), r = face(c, true); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, .15, 1), order: order(c.v[2]) }, { ...r, b: { ...r.a, r: 0 }, e: part(u, 0, .6) }); },
     clear: (u, c) => frame(c, c.ink[0], ...[false, true].map(k => { const l = face(c, k); return { ...l, b: { ...l.a, r: 0 }, e: k ? part(u, 0, .75) : part(u, .25, 1) }; })),
-    dots: (u, c) => { const r = face(c, true), f = toDots(q => face(q, false))(u, c), z = frame(c, c.ink[0], { ...r, b: { ...r.a, r: 0 }, e: part(u, 0, .5) }); return { ground: f.ground, layers: [...f.layers, ...z.layers] }; },
+    dots: without(toDots(q => face(q, false))), one: without(toOne(q => face(q, false))),
   },
 };
 
 // ---- Sheet: lines on a plane with waves ----
-const sheetHome = (c: Ctx, much: number, u = 0): Layer => { const g = grid(c, count(c, 17)); return { ...g, y: 0, kind: 'bands', a: { r: big(c, .25, .4), bass: .16 }, ink: c.ink[1], space: { kind: 'sheet', high: much, up: .8, along: c.v[0] < .5 ? .9 : -.9, at: u } }; };
+const sheetHome = (c: Ctx, much: number, u = 0): Layer => { const g = grid(c, count(c, 11)); return { ...g, y: 0, kind: 'bands', a: { r: big(c, .25, .4), bass: .16, tone: 1 }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0 }, space: { kind: 'sheet', high: much, up: .7, along: c.v[0] < .5 ? .8 : -.8, at: u } }; };
 const Sheet: Scene = {
-  id: 'sheet', name: 'Sheet', beats: 8, loop: (u, c) => frame(c, c.ink[0], sheetHome(c, .12, u)),
+  id: 'sheet', name: 'Sheet', beats: 8, loop: (u, c) => frame(c, c.ink[0], sheetHome(c, .12 + .05 * Math.sin(TAU * u), u)),
   doors: {
     lines: (u, c) => { const l = sheetHome(c, .12 * (1 - soft(u))), g = lines(c), t = soft(u); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, g.pitch, t), x: mix(l.x!, g.x, t), b: line(c), e: u }); },
-    cover: (u, c) => frame(c, c.ink[0], { ...sheetHome(c, .12), b: { r: .5 }, e: u, spread: 1 }), clear: (u, c) => frame(c, c.ink[0], { ...sheetHome(c, .12), b: NONE, e: u, spread: 1 }),
+    cover: (u, c) => frame(c, c.ink[0], { ...sheetHome(c, .12), b: { r: .5 }, e: u, spread: 1 }), clear: (u, c) => frame(c, c.ink[0], { ...sheetHome(c, .12), b: { r: 0, tone: 1 }, e: u, spread: 1 }), one: closing(q => sheetHome(q, .12), { r: .5 }),
   },
 };
 

@@ -9,7 +9,7 @@ export default mirror<Work, Desk, Seen>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
   strip: () => ['evolve', 'speed', 'density', 'size', 'palette', 'scene', 'preset', 'source'], first: 'evolve',
   sections: [
-    { name: 'Film', tabs: [{ name: 'Walk', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
+    { name: 'Film', tabs: [{ name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
     { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size'] }, { name: 'Format', controls: ['format'] }] },
     { name: 'Colour', tabs: [{ name: 'Colour', controls: ['palette', 'inks', 'wander'] }] },
     { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'high', 'hold'] }] },

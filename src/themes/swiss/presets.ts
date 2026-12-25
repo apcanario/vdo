@@ -2,7 +2,7 @@
 import type { Preset } from '../../engine/types.ts';
 const all = ['dots', 'triangles', 'quarters', 'halftone', 'ball', 'stripes', 'disc', 'rings', 'moire', 'one', 'lift', 'globe', 'cone', 'corridor', 'cubes', 'sheet'];
 export const PRESETS: Preset[] = [
-  { id: 'signal', name: 'Signal', seed: 7, scene: 'dots', palette: 'red', inks: 2, evolve: 70, speed: 60, density: 50, size: 50, pool: all },
+  { id: 'signal', name: 'Signal', seed: 889, scene: 'one', palette: 'red', inks: 2, evolve: 85, speed: 60, density: 50, size: 50, pool: all },
   { id: 'bodies', name: 'Bodies', seed: 15, scene: 'globe', palette: 'black', inks: 2, evolve: 70, speed: 50, density: 50, size: 50, pool: ['globe', 'lift', 'cone', 'cubes', 'ball', 'sheet', 'corridor'] },
   { id: 'print', name: 'Print', seed: 21, scene: 'halftone', palette: 'black', inks: 1, evolve: 60, speed: 45, density: 60, size: 50, pool: ['halftone', 'ball', 'dots', 'one'] },
   { id: 'tiles', name: 'Tiles', seed: 4, scene: 'quarters', palette: 'blue', inks: 2, evolve: 70, speed: 62, density: 45, size: 50, pool: ['quarters', 'triangles', 'dots'] },

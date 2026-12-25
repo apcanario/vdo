@@ -86,7 +86,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Film | the work | yes |
 | Next | second act | yes |
 | Film | section | yes |
-| Walk | tab of Film | yes |
+| Evolve | tab of Film | yes |
 | Scenes | tab of Film | yes |
 | Presets | tab of Film | yes |
 | Form | section | yes |
@@ -108,9 +108,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Scenes | pool | yes |
 | Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | pool: steps |  |
 | Those that may come | pool: line under it |  |
-| Walk | walk | yes |
-| Another walk | walk: steps | yes |
-| Number 7: the same number gives the same walk | walk: line under it |  |
+| Walk | walk |  |
+| Another film | walk: steps | yes |
+| Number 889: the same number gives the same film | walk: line under it |  |
 | Speed | speed | yes |
 | Density | density | yes |
 | How many forms there are | density: line under it |  |
@@ -138,8 +138,8 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
 | 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
-| About so long: the film needs whole loops | seconds: line under it |  |
-| Closes | closed | yes |
+| The film has 18 s: a loop needs whole rounds | seconds: line under it |  |
+| Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |
 | Frames | frames | yes |
 | 30, 60 | frames: steps |  |

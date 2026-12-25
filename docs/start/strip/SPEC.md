@@ -119,10 +119,10 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Play | Main act | Main act | act |
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
-| Evolve | Strip: Evolve | Film, Walk: Evolve | range 0 to 100 |
-| Hold | The act on the picture | Film, Walk: Hold | switch |
-| Scene | Strip: Scene | Film, Walk: Scene | steps |
-| Another walk | - | Film, Walk: Another walk | act |
+| Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
+| Hold | The act on the picture | Film, Evolve: Hold | switch |
+| Scene | Strip: Scene | Film, Evolve: Scene | steps |
+| Another film | - | Film, Evolve: Another film | act |
 | Scenes | - | Film, Scenes: Scenes | any mix |
 | Preset | Strip: Preset | Film, Presets: Preset | steps |
 | Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
@@ -138,7 +138,7 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Bass | - | Sound, React: Bass | range 0 to 100 |
 | High | - | Sound, React: High | range 0 to 100 |
 | Afterglow | - | Sound, React: Afterglow | range 0 to 100 |
-| Closes | Export | Export: Closes | switch |
+| Ending | Export | Export: Ending | switch |
 | Length | Export | Export: Length | steps |
 | Frames | - | Export: Frames | steps |
 | With sound | Export | Export: With sound | switch |

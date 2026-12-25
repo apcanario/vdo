@@ -1,17 +1,19 @@
 // A film: the walk as a picture for each moment. The page plays one that never ends; an export has one with an end.
-import { colour, Walk, type Piece, type Rules, type Visit } from './walk.ts';
+import { colour, Walk, type Inks, type Piece, type Rules, type Visit } from './walk.ts';
 import type { Ctx, Ears, Frame, Rgb, Theme } from './types.ts';
 
 export const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
+/** Ground, form, accent. */
+export type Triple = [Rgb, Rgb, Rgb];
 export interface Look { density: number; size: number; w: number; h: number; ears: Ears }
 /** A full screen is a moment and no pause: a door that ends there gets faster towards it, and one that begins there starts fast. */
 const HASTE = .5;
-/** The picture of a piece at u, 0 to 1. `ink`: the colour of a slot. */
-export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (slot: number) => Rgb): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], c: Ctx = { ink: p.visit.inks.map(ink) as Ctx['ink'], w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v };
+/** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
+export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (l: Inks) => Triple): Frame {
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], c: Ctx = { ink: ink(p.visit.inks), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v };
   if (p.kind === 'loop') return s.loop(u, c); const to = p.kind === 'out' ? u : 1 - u; return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }
-export const inkOf = (theme: Theme, palette: number) => (slot: number) => rgb(colour(theme, palette, slot));
+export const inkOf = (theme: Theme, palette: number) => (l: Inks): Triple => l.map(slot => rgb(colour(theme, palette, slot))) as Triple;
 
 const LONG = 4096;
 /** A film of about so many beats from a visit on. `closed`: its end is its beginning, to the pixel; it is as many beats long as that needs. */

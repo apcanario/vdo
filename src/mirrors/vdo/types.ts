@@ -21,7 +21,7 @@ export type St = State<Work, Desk>;
 export interface Seen { scene: string; note: string }
 
 export const themeOf = (w: Work) => THEMES.find(t => t.id === w.theme) ?? THEMES[0];
-export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 7, scene: 'dots', call: 0, from: null, evolve: 70, speed: 60, density: 50, size: 50, palette: t.palettes[0].id, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, high: 60, hold: 35, format: 'screen' }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true } }; };
+export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 889, scene: 'one', call: 0, from: null, evolve: 85, speed: 60, density: 50, size: 50, palette: t.palettes[0].id, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, high: 60, hold: 35, format: 'screen' }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true } }; };
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, one = <T>(v: unknown, l: readonly T[], d: T): T => l.includes(v as T) ? v as T : d, num = (v: unknown, a: number, b: number, d: number) => typeof v === 'number' && v >= a && v <= b ? Math.round(v) : d;
 /** A stored place is used only when each piece of it can be drawn. */
 function place(raw: unknown, theme: Theme): Place | null {
@@ -32,14 +32,14 @@ function place(raw: unknown, theme: Theme): Place | null {
 export function read(raw: unknown): St {
   const S = start(), r = thing(raw), w = thing(r.work), d = thing(r.desk), W = S.work, theme = one(w.theme, THEMES.map(t => t.id), W.theme), t = THEMES.find(q => q.id === theme)!, ids = t.scenes.map(s => s.id), pool = Array.isArray(w.pool) ? ids.filter(i => (w.pool as unknown[]).includes(i)) : ids;
   return {
-    work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve: num(w.evolve, 0, 100, W.evolve), speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size),
+    work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids.includes(W.scene) ? W.scene : ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve: num(w.evolve, 0, 100, W.evolve), speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size),
       palette: one(w.palette, t.palettes.map(p => p.id), t.palettes[0].id), inks: w.inks === 1 ? 1 : 2, wander: w.wander === true, pool: pool.length ? pool : ids, source: one(w.source, SOURCES, W.source), react: num(w.react, 0, 100, W.react), bass: num(w.bass, 0, 100, W.bass), high: num(w.high, 0, 100, W.high), hold: num(w.hold, 0, 100, W.hold), format: one(w.format, FORMATS, W.format) },
     desk: { held: d.held === true, frames: d.frames === 60 ? 60 : 30, sound: d.sound !== false, seconds: one(d.seconds, LENGTHS, 15), closed: d.closed !== false },
   };
 }
 // ---- the words of the engine ----
 export const paletteAt = (w: Work) => Math.max(0, themeOf(w).palettes.findIndex(p => p.id === w.palette)), sceneAt = (w: Work, id = w.scene) => Math.max(0, themeOf(w).scenes.findIndex(s => s.id === id));
-export const rules = (s: St): Rules => ({ seed: s.work.seed, evolve: s.desk.held ? 0 : s.work.evolve, pool: s.work.pool.map(id => sceneAt(s.work, id)), colours: s.work.inks + 1, palette: paletteAt(s.work), wander: s.work.wander });
+export const rules = (s: St): Rules => ({ seed: s.work.seed, evolve: s.desk.held ? 0 : s.work.evolve, pool: s.work.pool.map(id => sceneAt(s.work, id)), colours: s.work.inks + 1, palette: paletteAt(s.work), wander: s.work.wander, long: beatOf(s.work) });
 /** The scene that the film begins with, or goes to. */
 export const visit = (s: St): Visit => s.work.from?.row.at(-1)!.visit ?? ({ scene: sceneAt(s.work), inks: first(rules(s)), v: [0, 1, 2, 3].map(i => chance(s.work.seed, s.work.call, 7 + i)) });
 /** Seconds of a beat: 40 to 160 in a minute. */

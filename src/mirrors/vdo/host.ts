@@ -1,23 +1,23 @@
 // The film while it runs: time, the walk, the ear, and the values on their way to where a finger has put them.
 import { address } from '../../bench/page.ts';
 import type { Draw, Hand } from '../../contract.ts';
-import { inkOf, picture, type Look } from '../../engine/film.ts';
+import { inkOf, picture, type Look, type Triple } from '../../engine/film.ts';
 import { Glass } from '../../engine/glass.ts';
 import { Stream } from '../../engine/stream.ts';
-import type { Ears, Rgb } from '../../engine/types.ts';
-import { Walk, type Piece, type Visit } from '../../engine/walk.ts';
+import type { Ears } from '../../engine/types.ts';
+import { Walk, type Inks, type Piece, type Visit } from '../../engine/walk.ts';
 import { Follower } from './ear.ts';
 import { Sounds } from './sound.ts';
 import { beatOf, paletteAt, rules, start, themeOf, visit, type Seen, type St } from './types.ts';
 
 const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, SILENT: Ears = { bass: 0, high: 0 };
-/** Seconds until the walk goes on after Next, at least, and for a whole loop that runs out: faster, it would flicker. */ const SOON = .75, OUT = 1.3;
+/** Seconds until the walk goes on after Next, at least, and for a whole loop that runs home: faster, it would flicker. */ const SOON = .3, OUT = 1.5;
 export const NONE = 'This browser cannot draw the film: it has no WebGL 2';
 export class Host {
   /** For the tests. */ readonly parts = { Walk, Follower, rules, themeOf, visit };
   on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private glass: Glass | null = null; private stream: Stream | null = null;
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; private ear = new Follower(); private away = false;
-  private shown = { density: .5, size: .5, palette: 0, was: 0, fade: 1 };
+  private shown: { density: number; size: number; /** The colours of the last picture, and those from which it goes over to new ones. */ triple: Triple | null; was: Triple | null; fade: number } = { density: .5, size: .5, triple: null, was: null, fade: 1 };
 
   /** What the levels of the ear do to the picture. */
   ears(e: Follower['ears'], s: St): Ears { const w = s.work, k = w.react / 100; return { bass: e.bass * k * w.bass / 100, high: e.high * k * w.high / 100 }; }
@@ -40,33 +40,33 @@ export class Host {
   /** The page is away. A film without sound goes on when the person is back. */
   leave() { this.away = this.on && this.sounds.on === 'none'; this.on = false; this.sounds.rest(); }
   private async sound() { const s = this.s; if (s.work.source === this.sounds.on) return; await this.sounds.start(s.work.source, this.pos); this.hand?.draw(); }
-  private set(s: St) { this.shown = { density: s.work.density / 100, size: s.work.size / 100, palette: paletteAt(s.work), was: paletteAt(s.work), fade: 1 }; }
+  private set(s: St) { this.shown = { density: s.work.density / 100, size: s.work.size / 100, triple: this.shown.triple, was: null, fade: 1 }; }
   private later = 0;
   follow(s: St) {
     const was = this.s; this.s = s; if (was === s) return; const a = was.work, b = s.work, p = paletteAt(b);
-    if (p !== paletteAt(a)) { this.shown.was = this.shown.palette; this.shown.palette = p; this.shown.fade = 0; }
-    if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed || a.inks !== b.inks) { const to = visit(s); if (this.on) this.next({ visit: to }); else this.walk = null; }
+    if (p !== paletteAt(a) || a.inks !== b.inks) { this.shown.was = this.shown.triple; this.shown.fade = 0; if (a.inks !== b.inks) this.walk?.repaint(b.inks + 1); }
+    if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed) { const to = visit(s); if (this.on) this.next({ visit: to }); else this.walk = null; }
     if (!this.on) this.set(s); if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
   /** Beats until a loop has run out when it is asked to: it ends on a beat. */
-  soon(k: Walk, pos: number, long: number) { return Math.ceil(pos + Math.max(SOON, k.piece.kind === 'loop' ? (1 - k.u) * OUT : 0) / long) - pos; }
+  soon(k: Walk, pos: number, long: number) { return Math.ceil(pos + Math.max(SOON, k.way * OUT) / long) - pos; }
   /** On to the next scene, on a beat. */
-  next(want: { visit?: Visit } = {}) { const k = this.walkOf(this.s); k.next(want, this.soon(k, this.pos, beatOf(this.s.work))); if (!this.on) { this.begin(); void this.sound(); } }
+  next(want: { visit?: Visit } = {}) { const k = this.walkOf(this.s); k.next(want, () => this.soon(k, this.pos, beatOf(this.s.work))); if (!this.on) { this.begin(); void this.sound(); } }
   async choose(hand: Hand<St, Seen>) { const [f] = await hand.files('audio/*,video/mp4'); if (!f) return; try { await this.sounds.load(f); hand.put(s => ({ ...s, work: { ...s.work, source: 'file' } })); this.sounds.on = 'none'; this.begin(); await this.sound(); hand.say(f.name); } catch (e) { hand.say((e as Error).message); } hand.draw(); }
 
   private tick(moving: boolean) {
-    const s = this.s, now = performance.now() / 1000, dt = this.last ? Math.min(.1, now - this.last) : 0, long = beatOf(s.work); this.last = now; this.pos += dt / long; this.walkOf(s).go(dt / long);
+    const s = this.s, now = performance.now() / 1000, wait = this.stream?.ready && !this.stream.count, dt = this.last && !wait ? Math.min(.1, now - this.last) : 0, long = beatOf(s.work); this.last = now; this.pos += dt / long; this.walkOf(s).go(dt / long);
     this.sounds.tick(this.pos, long, s.work.seed); this.ear.step(dt, this.sounds.hear(), s.work.hold / 100);
     const q = this.shown, k = moving ? 1 - Math.exp(-dt / .03) : 1 - Math.exp(-dt / .12), to = (a: number, b: number) => Math.abs(b - a) < .0015 ? b : a + (b - a) * k; q.density = to(q.density, s.work.density / 100); q.size = to(q.size, s.work.size / 100); q.fade = Math.min(1, q.fade + dt / .45);
   }
-  /** The colour of a slot while one palette goes over into another. */
-  private ink(s: St) { const q = this.shown, t = themeOf(s.work), a = inkOf(t, q.was), b = inkOf(t, q.palette), k = q.fade * q.fade * (3 - 2 * q.fade); return k >= 1 ? b : (slot: number): Rgb => { const x = a(slot), y = b(slot); return x.map((v, i) => v + (y[i] - v) * k) as Rgb; }; }
+  /** The colours now, while old ones go over into new ones. */
+  private ink(s: St) { const q = this.shown, of = inkOf(themeOf(s.work), paletteAt(s.work)); return (l: Inks): Triple => { const to = of(l), k = q.fade * q.fade * (3 - 2 * q.fade), was = q.was; return q.triple = was && k < 1 ? to.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * k)) as Triple : to; }; }
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, picture(t, s.work.from?.row[0] ?? { kind: 'loop', visit: visit(s), beats: 8 }, s.work.from ? s.work.from.at / s.work.from.row[0].beats : 0, { density: s.work.density / 100, size: s.work.size / 100, w, h, ears: SILENT }, inkOf(t, paletteAt(s.work)))); return null; }
     if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
     if (this.on && (this.stream ??= new Stream(address(), t.id)).ready) this.stream.flow(g, w, h, f); else ok = this.glassOf(s).copy(g, w, h, f);
-    return { scene: t.scenes[k.scene].id, note: ok ? s.work.source === 'none' ? '' : this.sounds.note : NONE };
+    return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
   /** For the tests and the contact picture: one moment of a piece, on any canvas. */
   still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, picture(themeOf(s.work), piece, u, { density: .5, size: .5, ears: SILENT, ...more, w, h }, inkOf(themeOf(s.work), paletteAt(s.work)))); }

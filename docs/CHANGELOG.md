@@ -6,7 +6,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
-- The theme Swiss: its scenes, colours and presets.
+- The theme Swiss: sixteen scenes, eight sets of colours, nine presets. Seven of the scenes show a body or a space with flat forms alone.
+- Keep stores what is on the screen (`now` in the contract).
 - Evolve, Next, Hold, Scene, Speed, Density, Size, Colour, Inks; the walk can go on to new colours.
 - Sound from a small beat of its own, a file or the microphone. Bass is the size, high notes the detail; at most two swells in a second.
 - The export: a loop that closes, or a film, as MP4 with its sound.
