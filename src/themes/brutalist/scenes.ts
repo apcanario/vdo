@@ -11,8 +11,8 @@ const jolt = (b: number, at: number[], x: number, y: number): Camera => { let k 
 function loud(c: Ctx, p: Picture, k: number): Picture {
   const { high, middle = 0, beat = 0, age = 9 } = c.ears; if (k <= 0 || high + middle + beat < 1e-4) return p; const hit = beat * exp(-age * 6) * k, q = p.camera ?? {};
   return { camera: { ...q, zoom: (q.zoom ?? 1) * (1 + .05 * hit), turn: (q.turn ?? 0) + (c.v[2] < .5 ? -1 : 1) * .016 * hit }, slabs: p.slabs.map((s, i) => {
-    const w = chance(3, i), a = high * k * (w > .45 ? .07 * (w - .2) : 0) * (chance(4, i) < .5 ? -1 : 1), z = s.at[2], along = s.u[0] ** 2 + s.u[1] ** 2 > s.v[0] ** 2 + s.v[1] ** 2 === chance(5, i) < .7, h = s.hatch ?? 0;
-    return { ...s, at: [s.at[0] + (along ? a * z : 0), s.at[1] + (along ? 0 : a * z), z], ...(h > 0 && h < 1 ? { hatch: clamp(h + .34 * middle * k), slid: (s.slid ?? 0) + middle * k * .5 } : s.wall !== undefined && s.wall < 1 ? { wall: min(.97, s.wall * (1 + .3 * middle * k)) } : {}) };
+    const w = chance(3, i), a = high * k * (w > .45 && !(s.wall! > .8 && s.wall! < 1) ? .07 * (w - .2) : 0) * (chance(4, i) < .5 ? -1 : 1), z = s.at[2], along = s.u[0] ** 2 + s.u[1] ** 2 > s.v[0] ** 2 + s.v[1] ** 2 === chance(5, i) < .7, h = s.hatch ?? 0;
+    return { ...s, at: [s.at[0] + (along ? a * z : 0), s.at[1] + (along ? 0 : a * z), z], ...(h > 0 && h < 1 ? { hatch: clamp(h + .34 * middle * k), slid: (s.slid ?? 0) + middle * k * .5 } : s.wall !== undefined && s.wall < .8 ? { wall: min(.97, s.wall * (1 + .3 * middle * k)) } : {}) };
   }) };
 }
 interface Made { id: string; name: string; beats: number; states: Door[]; at(u: number, c: Ctx): Picture; /** Which slab leaves first, 0, and which last, 1. */ order?: (s: Slab, i: number, c: Ctx) => number }
@@ -97,15 +97,15 @@ const Break = make({
 // ---- Hall: slabs with a hole in them, one behind the other. The eye goes through, step by step ----
 const DEEP = 8, STEP = 1.5;
 const Hall = make({
-  id: 'hall', name: 'Hall', beats: 16, states: ['one', 'dots'], order: (s, i) => 1 - floor(i / 5) / (DEEP - 1),
+  id: 'hall', name: 'Hall', beats: 12, states: ['one', 'dots'], order: (s, i) => 1 - floor(i / 5) / (DEEP - 1),
   at(u, c) {
-    const b = u * 16, i = floor(b / 4), go = i + slam(part(b - i * 4, .9, 3.4)), slabs: Slab[] = [], T = 3, tight = weight(c, -.7), x = .1 * sin(u * TAU), y = .05 * sin(u * TAU * 2);
+    const b = u * 12, i = floor(b / 4), go = i + slam(part(b - i * 4, .9, 3.4)), slabs: Slab[] = [], T = 3, tight = weight(c, -.7), x = .1 * sin(u * TAU), y = .05 * sin(u * TAU * 2);
     for (let k = DEEP - 1; k >= 0; k--) {
-      const z = .42 * mix(1.75, STEP, c.density) ** (k + 1 - (go - floor(go))), id = (k + floor(go)) % 4, l = (n: number) => luck(c, id, n), narrow = (id + round(c.v[0])) % 2 > 0, ow = (narrow ? .3 : .42) * c.w * tight, oh = (narrow ? .4 : .28) * c.h * tight, ox = (l(2) - .5) * .22 * c.w - x, oy = (l(3) - .5) * .2 * c.h - y, d = z * (.2 + .2 * c.ears.bass), dark = id % 2 === 0, face: Look = dark ? {} : id === 1 ? { tone: 0 } : accent(c, { pitch: .2 }), rest: Look = dark ? { tone: 0 } : {};
+      const z = .42 * mix(1.75, STEP, c.density) ** (k + 1 - (go - floor(go))), id = (k + floor(go)) % 3, l = (n: number) => luck(c, id, n), narrow = (id + round(c.v[0])) % 2 > 0, ow = (narrow ? .3 : .42) * c.w * tight, oh = (narrow ? .4 : .28) * c.h * tight, ox = (l(2) - .5) * .22 * c.w - x, oy = (l(3) - .5) * .2 * c.h - y, d = z * (.2 + .2 * c.ears.bass), dark = id === 0, face: Look = dark ? {} : id === 1 ? { tone: 0 } : accent(c, { pitch: .2 }), rest: Look = dark ? { tone: 0 } : {};
       const wall = (at: Vec, u: Vec, look: Look): Slab => ({ at, u, v: [0, 0, d / 2], ...look }), m = z + d / 2, lines = hatched(.5, .09 * z, 0);
       slabs.push(wall([ox, oy + oh, m], [ow, 0, 0], rest), wall([ox, oy - oh, m], [ow, 0, 0], dark ? accent(c, { pitch: .1 }) : {}), wall([ox - ow, oy, m], [0, oh, 0], lines), wall([ox + ow, oy, m], [0, oh, 0], rest), { at: [ox, oy, z], u: [ow + T, 0, 0], v: [0, oh + T, 0], wall: T / (min(ow, oh) + T), ...face });
     }
-    return { slabs, camera: { ...jolt(b, [2.45, 6.45, 10.45, 14.45], 0, .012), turn: .03 * sin(u * TAU) } };
+    return { slabs, camera: { ...jolt(b, [2.45, 6.45, 10.45], 0, .012), turn: .03 * sin(u * TAU) } };
   },
 });
 
@@ -113,11 +113,11 @@ const Hall = make({
 const Towers = make({
   id: 'towers', name: 'Towers', beats: 8, states: ['lines', 'dots', 'one'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
-    const b = u * 8, n = count(c, 3.4, 2, 4), p = 1.25 * max(1, c.w * .8) / n * weight(c, .7), a: Vec = [cos(.5) * p / 2, sin(.5) * p / 2, 0], d: Vec = [-a[0], a[1], 0], slabs: Slab[] = [], i = min(3, floor(b / 2)), high = c.h * .62 * (1 + .35 * c.ears.bass), g = 1.012;
+    const b = u * 8, n = count(c, 3.4, 2, 4), p = 1.1 * max(1, c.w * .8) / n * weight(c, .7), a: Vec = [cos(.5) * p / 2, sin(.5) * p / 2, 0], d: Vec = [-a[0], a[1], 0], slabs: Slab[] = [], i = min(3, floor(b / 2)), high = c.h * .62 * (1 + .35 * c.ears.bass), g = 1.012;
     const tall = (k: number, x: number, y: number) => { const v = luck(c, k % 4, x, y); return v > .66 ? 1 : v > .36 ? .5 : 0; };
     for (let y = n - 1; y >= 0; y--) for (let x = n - 1; x >= 0; x--) {
       const lag = luck(c, x, y, 9) * .5, h = high * mix(tall(i, x, y), tall(i + 1, x, y), slam(part(b - i * 2, .4 + lag, 1.4 + lag))), X = (x - y) * a[0] * 2, Y = (x + y - n + 1) * a[1] * 2 - c.h * .32, top = Y + h, down = h + c.h * .9, half = down / 2;
-      slabs.push({ at: [X - a[0] / 2, top - a[1] / 2 - half, 1], u: [d[0] * -g / 2, d[1] * -g / 2, 0], v: [0, half, 0], tone: 1 }, { at: [X + a[0] / 2, top - a[1] / 2 - half, 1], u: [a[0] * g / 2, a[1] * g / 2, 0], v: [0, half, 0], ...hatched(.42, .04, Math.PI / 2) }, { at: [X, top, 1], u: [a[0] * g, a[1] * g, 0], v: [d[0] * g, d[1] * g, 0], ...accent(c, { pitch: .09, lean: 0 }) });
+      slabs.push({ at: [X - a[0] / 2, top - a[1] / 2 - half, 1], u: [d[0] * -g / 2, d[1] * -g / 2, 0], v: [0, half, 0], tone: 1 }, { at: [X + a[0] / 2, top - a[1] / 2 - half, 1], u: [a[0] * g / 2, a[1] * g / 2, 0], v: [0, half, 0], ...hatched(.42, .04, Math.PI / 2) }, { at: [X, top, 1], u: [a[0] * g, a[1] * g, 0], v: [d[0] * g, d[1] * g, 0], ...((x + y) % 2 ? hatched(.3, .055, 0) : accent(c, { pitch: .09, lean: 0 })) });
     }
     return { slabs, camera: jolt(b, [1.2, 3.2, 5.2, 7.2], 0, .02) };
   },
@@ -143,7 +143,7 @@ const Slice = make({
     const b = u * 8, n = count(c, 5 * c.w, 3, 24), gap = .014, h = c.w / n, R = min(c.h * .7, .52 * weight(c, 1.2)) * (1 + .16 * c.ears.bass), i = min(3, floor(b / 2)), slabs: Slab[] = [], cut = max(1, round(n * mix(.35, .65, luck(c, 1)))), red = cut;
     // home: slid apart; then whole; then apart in another way; then in halves
     const place = (k: number, j: number) => { const e = k % 4; return e === 0 ? (luck(c, j, 3) - .5) * 1.1 * c.h : e === 1 ? 0 : e === 2 ? (j % 2 ? 1 : -1) * .2 * c.h : (j < cut ? 1 : -1) * R * .62; };
-    for (let j = 0; j < n; j++) { const lag = j / n * .5, x = mix(place(i, j), place(i + 1, j), slam(part(b - i * 2, .4 + lag, 1.4 + lag))), y = (j - (n - 1) / 2) * h, dark = j < cut; slabs.push(slab(y, x, h - gap, c.h * 2.4, { ...(dark ? { tone: 1, with: 0 } : { tone: 0, with: 1 }), ...(j === red ? c.ink[2].join() === c.ink[1].join() ? hatched(.5, .05, 0) : { with: 2 } : {}), disc: [-y - c.w * .03, 0, R] })); }
+    for (let j = 0; j < n; j++) { const lag = j / n * .5, x = mix(place(i, j), place(i + 1, j), slam(part(b - i * 2, .4 + lag, 1.4 + lag))), y = (j - (n - 1) / 2) * h, dark = j < cut; slabs.push(slab(y, x, (h - gap) * (1 - .34 * (c.ears.middle ?? 0)), c.h * 2.4, { ...(dark ? { tone: 1, with: 0 } : { tone: 0, with: 1 }), ...(j === red ? c.ink[2].join() === c.ink[1].join() ? hatched(.5, .05, 0) : { with: 2 } : {}), disc: [-y - c.w * .03, 0, R] })); }
     return { slabs, camera: jolt(b, [1.1, 3.1, 5.1, 7.1], 0, .016) };
   },
 });
