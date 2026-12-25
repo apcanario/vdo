@@ -18,10 +18,12 @@ const known = new WeakMap<Theme, Lab[][]>(), labs = (t: Theme) => { let l = know
 export function related(theme: Theme, p: number): number[] { const all = labs(theme), side = (i: number) => all[i][0][0] > all[i][1][0], far = (i: number) => all[p].reduce((n, c, k) => n + Math.hypot(...c.map((v, j) => v - all[i][k][j])), 0); return all.map((_, i) => i).filter(i => i !== p && side(i) === side(p)).sort((a, b) => far(a) - far(b)); }
 /** Lightness, how much colour, and which. */
 const wheel = ([L, a, b]: Lab): Lab => [L, Math.hypot(a, b), Math.atan2(b, a)];
+/** A dark yellow is a brown: a colour whose way would go through it goes round the wheel the other way, a little. */
+const clear = (own: Lab, [L, C, h]: Lab, much = .85): Lab => { const d = Math.atan2(Math.sin(h - own[2]), Math.cos(h - own[2])); if (Math.min(L, own[0]) > .74 || own[1] < .05) return [L, C, h]; for (let q = .1; q < 1.05; q += .1) { const w = ((own[2] + d * q) * 180 / Math.PI % 360 + 360) % 360; if (w > 56 && w < 122) return [L, C, own[2] - Math.sign(d) * much]; } return [L, C, h]; };
 /** The colour of a slot at station n: its own; then a palette that is related, and its own turned round the wheel, by turns. */
 function at(theme: Theme, p: number, k: number, n: number): Lab {
-  const own = wheel(labs(theme)[p][k]); if (n % 5 === 0) return own; const kin = related(theme, p), m = n % 5, turned: Lab = [own[0], own[1] * (m === 2 ? 1 : .92), own[2] + (m === 2 ? 1 : -1) * (.75 + .25 * k)]; if (m % 2 === 0 || !kin.length) return turned;
-  const o = wheel(labs(theme)[kin[(m >> 1) % kin.length]][k]); return [own[0] + (o[0] - own[0]) * .35, k === 2 ? Math.max(o[1], own[1] * .9) : o[1], o[2]];
+  const own = wheel(labs(theme)[p][k]); if (n % 5 === 0) return own; const kin = related(theme, p), m = n % 5, turned: Lab = [own[0], own[1] * (m === 2 ? 1 : .92), own[2] + (m === 2 ? .9 : -2.2)]; if (m % 2 === 0 || !kin.length) return clear(own, turned, m === 2 ? .85 : 2.2);
+  const o = wheel(labs(theme)[kin[(m >> 1) % kin.length]][k]); return clear(own, [own[0] + (o[0] - own[0]) * .35, k === 2 ? Math.max(o[1], own[1] * .9) : k === 0 ? Math.min(o[1], own[1] + .045) : o[1], o[2]]);
 }
 export function tint(theme: Theme, palette: number, slot: number, t: number, far: number): Rgb {
   const p = (palette + Math.floor(slot / 3)) % theme.palettes.length, k = slot % 3, s = station(t, EVERY, MOVE, 0), a = at(theme, p, k, s.i), b = at(theme, p, k, s.i + 1), own = labs(theme)[p][k], mix = (x: number, y: number, q: number) => x + (y - x) * q;
