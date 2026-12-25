@@ -246,11 +246,11 @@ Phosphor, on the same machine:
 ## Which tests run where
 | | Where | What |
 |---|---|---|
-| the short run | GitHub, on each pull request (`npm run short` here) | for each theme nearly each kind of question once: flashes, seams, strip, what is kept, the join of the export, the finger in time |
+| the short run | GitHub, on each pull request (`npm run short` here) | for each theme one film or more for flashes, seams, what is kept and the finger in time; the strip, the wrapper and the rule pack |
 | the whole run | the machine of who works on it, **before each pull request and each merge**: `npm run check` | every palette, door, scene and shape, and the film at 18 ms a picture |
 
 The numbers of the whole run go into the text of the pull request: how many tests, the most flashes in a second, the seams, the time of a picture. Without them nobody knows that it has run.
-GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there. Not in it, because Phosphor takes minutes there: its flashes at the ends of Density, Size and Speed; and the export of Brutalist and Liquid. The gate stops the page part at 600 s.
+GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there. The whole run alone has: the export of Swiss, Brutalist and Liquid, Next through the scenes, five minutes of all themes but Brutalist, and most of Phosphor: drawn from nothing, the light on its way and at 60 pictures a second, jumps, the ends of the controls. The gate stops the page part at 600 s.
 How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## Known, and left
