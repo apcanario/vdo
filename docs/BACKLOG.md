@@ -29,6 +29,18 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 8. On a tablet the word Sound stands below the edge of the words at the start; they slide.
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.
 
+### 08-after-the-second-review · What a fresh reviewer found in Phosphor, and is open (S · blocked by 04-second-theme)
+
+Repaired after the review: a scene of points that went dark on its way in, signs that could not be read, bodies that burned out at a high Density, a faint picture at a low one, flat states, Middle that did nothing with the beat, a small Meter on a phone, a palette that turned grey. Open:
+
+1. While the export panel is open the live film goes on: what is watched is not what is saved.
+2. "Screen" saves the picture as the page shows it. In Advanced on a phone that is nearly square.
+3. In the export, "With sound: On" stands there although no sound is chosen, and the size of the file is not said (about 26 MB for 19 s).
+4. The first change to Phosphor takes about a second on a machine without a graphics chip: the old picture stands still while the shader is made. To be seen on a real phone.
+5. On the strip of a phone the word Phosphor is cut at the edge beside Swiss.
+6. Hold during a change says "The scene stays" before the scene is there.
+7. Drift has no focus: streaks everywhere.
+
 ## Done
 
 ### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)

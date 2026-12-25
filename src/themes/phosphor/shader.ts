@@ -31,14 +31,16 @@ float wave(float d,float speed,float wide){return L[1].w*exp(-L[2].x*2.2)*bump((
 float glint(int i,int j){return HIGH*step(.86,rnd(i*7+3,j*5+1));}
 
 vec3 one(float i,int j,out float t,out float b){float a=TAU*i/C+PI*.5,r=(.29+(float(j)/R-.5)*.05)*LARGE*(1.+.22*BASS);t=.04+.3*float(j)/R;b=.42;return vec3(cos(a)*r,sin(a)*r,1.);}
-vec3 lines(float i,int j,out float t,out float b){t=.02+.2*float(j)/R;b=.6;return vec3((i/(C-1.)-.5)*2.1*L[4].x,((float(j)+.5)/R-.5)*2.*L[4].y,1.);}
+// dots and lines stand on a sheet that bends away from the eye, brighter in its middle
+vec3 sheet(float x,float y){float z=1.+.30*x*x+.55*y*y+.22*sin(x*2.2+y*2.6);return vec3(x*L[4].x*1.25,(y+.10*sin(x*PI))*L[4].y*1.3,1.)*z*vec3(.92,.92,1.);}
+vec3 lines(float i,int j,out float t,out float b){float x=(i/(C-1.)-.5)*2.,y=((float(j)+.5)/R-.5)*2.;t=.02+.2*float(j)/R;b=.18+.75*bump(length(vec2(x*.8,y))*1.15);return sheet(x,y);}
 
 vec3 bend(float z){float a=LOOP*TAU;return vec3(vec2(sin(z*.55+a+L[3].x*TAU),cos(z*.42-a+L[3].y*TAU))*.030*z*z*(1.+.6*MID),0.);}
 vec3 shaft(float i,int j,out float t,out float b){
   float f=fract((float(j)-FLOW*4.)/R),z=.2+f*f*2.2+f*4.6,side=L[3].z<.33?3.:L[3].z<.66?4.:6.,a=TAU*i/C,g=wave(z,5.5,.55);
   float corner=cos(PI/side)/cos(mod(a,TAU/side)-PI/side),r=.62*LARGE*mix(1.,corner,.75*step(.35,L[3].w))*(1.+.10*sin(a*side+z*2.4-LOOP*TAU)*(1.+2.*MID)+.22*BASS*bump(z-1.2)+.16*g);
   vec3 p=vec3(turn(vec2(cos(a),sin(a))*r,z*(.18+.5*MID)*(L[3].x>.5?1.:-1.)+LOOP*TAU/side),z)+bend(z)-bend(.2);
-  float dash=mix(1.,step(.5,fract(i/8.+float(j)*.25)),step(.6,L[3].y));t=z*.13+.25-.25*cos(a*side);b=smoothstep(0.,.1,f)*pow(1.-f,1.4)*mix(.16,1.,dash)+1.5*g*(1.-f);return p;}
+  float dash=mix(1.,step(.5,fract(i/8.+float(j)*.25)),step(.6,L[3].y));t=z*.13+.25-.25*cos(a*side);b=smoothstep(0.,.1,f)*pow(1.-f,1.4)*mix(.34,1.35,dash)+1.5*g*(1.-f);return p;}
 
 float hills(float x,float w){float a=w*TAU;return .5+.22*sin(x*2.1+a*3.+L[3].x*TAU)+.16*sin(x*3.7-a*5.+L[3].y*TAU)+.10*sin(x*7.9+a*11.)+.05*sin(x*15.+a*17.);}
 // one row in eight is the sky: points of light
@@ -69,7 +71,7 @@ vec3 cable(float i,int j,out float t,out float b){
   #define KNOT(u) vec3(cos(turns*(u))*(1.+.42*cos(other*(u))),sin(turns*(u))*(1.+.42*cos(other*(u))),.55*sin(other*(u)))
   vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(.17+.12*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.16*g);f+=u*2.+LOOP*TAU;
   vec3 p=(c+(n*cos(f)+m*sin(f))*r)*.30*LARGE;p.xz=turn(p.xz,.75*sin(LOOP*TAU*2.)+(L[3].y-.5));p.yz=turn(p.yz,.45*cos(LOOP*TAU)-.45+.5*(L[3].z-.5));p.xy=turn(p.xy,LOOP*TAU);
-  float run=fract(i/C*2.-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
+  float run=fract(i/C*2.-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*pow(THICK,-.4)+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
 
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
 E order(int kind,int i,int j){
@@ -77,17 +79,17 @@ E order(int kind,int i,int j){
   E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
   if(kind==1)ALONG(one)
   else if(kind==3){ALONG(lines)if(i==${COLS - 1})e.b=0.;}
-  else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=vec3((x-.5)*2.*L[4].x,(y-.5)*2.*L[4].y,1);e.w=.0038*THICK;e.t=.1+.3*y;e.b=.85*there(i);}
+  else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=sheet(x*2.-1.,y*2.-1.);e.w=.0038*THICK;e.t=.1+.3*y;e.b=(.25+.95*bump(length(vec2(x-.5,y-.5))*2.1))*there(i);}
   else if(kind==10)ALONG(shaft)
   else if(kind==11){ALONG(dunes)if(j%8==6){e.q=e.p;e.s=0.;e.w=.0026*THICK;}else if(i==${COLS - 1})e.b=0.;}
   else if(kind==12){ALONG(ribbon)if(i==${COLS - 1})e.b=0.;}
   else if(kind==16)ALONG(orb)
   else if(kind==18)ALONG(cable)
   else if(kind==13){
-    int n=i%32,d=i/32;float x=(float(n)-15.5)/16.,far=d==1?1.:0.,l=(J+.5)/R,h=level(d==1?-x*.8:x,far),up=(J+.5)/R*.66*LARGE*max(1.,L[4].y*1.45);
+    int n=i%32,d=i/32;float x=(float(n)-15.5)/16.,far=d==1?1.:0.,l=(J+.5)/R,h=level(d==1?-x*.8:x,far),up=(J+.5)/R*.66*LARGE*max(1.,L[4].y*2.);
     vec3 p=vec3(x*max(L[4].x,.5)*1.62*(1.+far*.55),d==2?-up*.95-.03:up,1.5-.35*x*x+far*.75);float half_=max(L[4].x,.5)*.075*(1.+far*.55),lit=smoothstep(0.,.02,h-l),top=bump((l-h)/.016);
-    e.p=p-vec3(half_*.42,0,0);e.q=p+vec3(half_*.42,0,0);float a=.42*sin(LOOP*TAU)+.5*(L[3].z-.5);for(int k=0;k<2;k++){vec3 z=k==0?e.p:e.q;z.xz=turn(z.xz-vec2(0,1.6),a)+vec2(0,1.6);z.y-=.15*LARGE*max(1.,L[4].y*1.45);z.yz=turn(z.yz-vec2(0,1.6),-.22)+vec2(0,1.6);if(k==0)e.p=z;else e.q=z;}
-    e.w=.0052*THICK;e.t=l*.55+far*.3;e.b=(.05+lit*(.5+.55*l)+top*.7)*(d==0?1.:d==1?.34:.5*lit*(1.-l*1.25));if(d==2)e.b=max(e.b,0.);}
+    e.p=p-vec3(half_*.42,0,0);e.q=p+vec3(half_*.42,0,0);float a=.42*sin(LOOP*TAU)+.5*(L[3].z-.5);for(int k=0;k<2;k++){vec3 z=k==0?e.p:e.q;z.xz=turn(z.xz-vec2(0,1.6),a)+vec2(0,1.6);z.y-=.17*LARGE*max(1.,L[4].y*2.);z.yz=turn(z.yz-vec2(0,1.6),-.22)+vec2(0,1.6);if(k==0)e.p=z;else e.q=z;}
+    e.w=.0052*THICK;e.t=l*.55+far*.3;e.b=(.03+lit*(.5+.55*l)+top*.7)*(d==0?1.:d==1?.34:.5*lit*(1.-l*1.25));if(d==2)e.b=max(e.b,0.);}
   else if(kind==14){
     float q=rnd(i,j),a=rnd(i+300,j)*TAU,r=.10+1.9*sqrt(rnd(i,j+90)),fast=rnd(i+50,j+7)<.25?2.:1.,z=fract(q-LOOP*fast)*5.,big=pow(rnd(i+9,j+31),9.),g=wave(z,4.5,.5);a+=.55*sin(LOOP*TAU+L[3].x*TAU)+z*.22*(L[3].y-.5)*4.*(1.+MID);
     e.p=vec3(cos(a)*r,sin(a)*r,z+.1);e.q=e.p+vec3(0,0,(.045+.30*BASS+.16*g)*fast);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
@@ -113,11 +115,11 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     vec2 when;for(int k=0;k<2;k++){float x=(float(i+k))/C;when[k]=way<.33?float(j)/R:way<.66?abs(x-.5)*2.:.7*fract(float(j)*.618)+.3*abs(sin(x*PI));}
     vec2 k=smoothstep(0.,1.,go*1.75-.75*when);int kind=int(L[0].y);
     if(kind==0){float far=1.+go*go*(.4+1.8*rnd(6,j));a.p.xy*=far;a.q.xy*=far;a.b*=1.-go*go*go;}
-    else{E b=order(kind,i,j);float s=a.s>0.?a.s:min(a.s,b.s),m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
+    else{E b=order(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
-  p=a.p;q=a.q;wide=a.w;sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
-  float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45);col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
+  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
+  float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`

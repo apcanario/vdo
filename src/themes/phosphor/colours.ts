@@ -7,6 +7,6 @@ export const PALETTES: Palette[] = [
   { id: 'dusk', name: 'Dusk', colours: ['#07040b', '#c65bff', '#ff8a5c'] },
   { id: 'brass', name: 'Brass', colours: ['#070603', '#ffc94a', '#c9632b'] },
   { id: 'frost', name: 'Frost', colours: ['#05070a', '#dfeaf5', '#6d93c4'] },
-  { id: 'coral', name: 'Coral', colours: ['#04070a', '#ff5f57', '#35bfc0'] },
+  { id: 'coral', name: 'Coral', colours: ['#04070a', '#ff5f57', '#8f55ff'] },
   { id: 'lamp', name: 'Lamp', colours: ['#060606', '#f4e9d2', '#9c8f7a'] },
 ];

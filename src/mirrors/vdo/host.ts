@@ -23,7 +23,7 @@ export class Host {
   private shown: { density: number; size: number; trail: number; /** The colours of the last picture, and those from which it goes over to new ones. */ triple: Triple | null; was: Triple | null; fade: number } = { density: .5, size: .5, trail: .6, triple: null, was: null, fade: 1 };
 
   /** What the levels of the ear do to the picture. */
-  ears(e: Follower['heard'], s: St): Ears { const w = s.work, k = w.react / 100; return { bass: e.bass * k * w.bass / 100, high: e.high * k * w.high / 100, middle: e.middle * k * w.middle / 100, beat: e.beat * k * w.bass / 100, age: e.age }; }
+  ears(e: Follower['heard'], s: St): Ears { const w = s.work, k = w.react / 100; return { bass: e.bass * k * w.bass / 100, high: e.high * k * w.high / 100, middle: Math.min(1, e.middle * 1.8) * k * w.middle / 100, beat: e.beat * k * w.bass / 100, age: e.age }; }
   glassOf(s: St): Glass | Light { const t = themeOf(s.work); let g = this.glass.get(t.id); if (!g) this.glass.set(t.id, g = glassFor(t)); return g; }
   private walkOf(s: St) { return this.walk ??= this.fresh(s, s.work.from ?? visit(s)); }
   private fresh(s: St, from: Place | Visit) { const t = themeOf(s.work), k = new Walk(t, () => rules(this.s), from); this.past = t.light ? new Past(t, 'row' in from ? from : k.place, beatOf(s.work), m => this.numbers(m.piece, m.u)) : null; return k; }
