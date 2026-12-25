@@ -17,6 +17,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
+- The colours go over into related ones over the minutes. The control Drift says how far; 0 keeps them.
+- The export begins with the picture that is on the screen, and a loop closes there.
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed

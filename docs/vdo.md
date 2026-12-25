@@ -27,7 +27,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 ## A scene
 - It has a **loop** of 8 to 16 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
-- Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
+- A scene stays for minutes (below). Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
 - One form has one colour. To change it, the form goes to nothing and comes again. The states stand once, at the top of `scenes.ts`.
 - In a full screen the colours that are not seen change. A form stands at least 2.4 to 1 from its ground.
 - A layer goes from one set of values, `a`, to another, `b`; each cell in its own time (`order`, `spread`). A form changes by its distance: a circle becomes a triangle.
@@ -92,6 +92,61 @@ A scene stays for minutes, so it has to change by itself and stay itself. How to
    - Look at it: `node tools/minutes.mjs <theme> <scene>` after a build. Is minute four still worth it?
 4. The test "five minutes" in `tests/page/life.mjs` looks at each scene.
 
+### What happens in five minutes
+`docs/five-minutes.jpg` has each scene in one row, 0:00 to 5:00 (`node tools/minutes.mjs` makes it again).
+
+| Swiss | |
+|---|---|
+| Dots | The grid goes from five across to ten and back, stands on its corner, dots stretch into bars, waves of size run through; at the peak they grow over all and open in the other colour |
+| Triangles | They turn in another order each round, by thirds and by halves; three across, then one and a half, then six; rows swell, the accent goes to others |
+| Quarters | The tiles turn into other patterns each round, part from each other, close, stand on their corner, get huge and small |
+| Halftone | The wave turns, gets steep, becomes rings from a wandering middle; the screen gets coarse and fine |
+| Ball | The light goes round it, it comes near until it fills the picture, a small ball goes round it |
+| Stripes | They lean over by eighths, get few and many, even and wild; one in the accent moves |
+| Disc | A second disc comes out of the first; they go round each other over lines that turn, get close and wide |
+| Rings | Whole rings break into short arcs that turn against each other, thin and heavy, round a middle that wanders |
+| Moire | The two patterns turn as one and against each other; bands of shadow run, a disc in the negative goes over them |
+| One | The halves open, slide along the cut, one gets small; the circle gets larger than the picture; the point swells and goes round |
+| Lift | The ball under the grid wanders, gets large, sinks; the grid leans, dots become lines |
+| Globe | Land drifts over a planet of dots, dots grow into stripes, it comes near as a horizon, a moon goes round it |
+| Cone | The eye goes round the pit and over it; many thin rings, few heavy ones; at the peak it is larger than the picture |
+| Corridor | It gets narrow and wide, its end wanders and is a door in the accent, the steps get close and far |
+| Cubes | The walls sink and rise in other orders each round, open to gaps, turn by sixths, one cube fills the picture |
+| Sheet | The waves get high and long, the lines many and few, the cloth leans over |
+
+| Phosphor | |
+|---|---|
+| Shaft | Its walls go from six sides to three, four, eight and round; it bends, winds, and ribs swell in it |
+| Dunes | A flat sea, then hills, then a pass between mountains; the eye rises and leans |
+| Ribbon | The cloth waves, twists more and more, parts into three, stands upright |
+| Meter | The wall of columns closes into a ring and opens again; the levels rise over the minutes |
+| Drift | Points fly past, gather in arms, then in a tube, then in a plain that tips |
+| Script | A few columns, then many; they lie down as a floor, bend into a drum, come near |
+| Orb | Smooth, then hills, then horns; the rings open like a gyroscope; the eye comes to its skin |
+| Whirl | The disc tips from flat to upright, winds up, opens to a ring, waves stand in it |
+| Cable | It is tied into another knot every 47 seconds, swells, opens into three strands, and the eye goes in between them |
+
+| Brutalist | |
+|---|---|
+| Press | The weight goes from slab to slab, the row lies down and stands up, lines open in the paint; the blows get harder |
+| Crush | Another block is the heavy one each time; the wall tips over by quarters, gaps get wide, the eye comes close |
+| Type | The letters get thin and fat, square and round, lie on their side, stand on their head |
+| Break | The hammer comes another way each round and gets heavier; the grid gets thin, leans, rolls as a sea |
+| Hall | It gets narrow and wide, winds, tips over by quarters, beams come down in it; at the peak the eye goes twice as fast |
+| Towers | Low roofs, then high towers; the view gets steep and flat, the roofs small and wide |
+| Topple | They fall to the other side each round; heights and weights change; the ground is above, then below |
+| Slice | The cuts lie down, go across, slide apart as saw, wave or chance; the circle swells |
+
+| Liquid | |
+|---|---|
+| Contour | Hills grow out of the plain, wander, meet in a ring and part; lines get many and few, hair-thin and heavy |
+
+### How it is measured
+`tests/page/life.mjs`, on made-up time, without sound, in fixed colours, at the same place of the loop.
+- **Each picture is new**: 21 pictures, 15 seconds apart. Each is cut into fields of 6 x 6 px; the mean difference between two pictures, divided by how strong they are, is at least 0.2 for every pair, not only for neighbours.
+- **Still that scene**: of each picture 21 numbers are taken that do not know where a thing is: how strong the edges are at five sizes, in how many ways they run, how straight they go on, how much is covered. The picture of the theme that is nearest in these numbers, without the neighbours in time, has to be one of the same scene: in more than half of the cases, or two and a half times what chance would give where a theme has many scenes.
+- **Nothing jumps**: pairs of pictures 1/30 second apart, at the join of all rounds and between.
+
 ## A new scene, a new theme
 A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
 A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.
@@ -124,7 +179,7 @@ Bass makes the forms larger, high notes make them unlike each other. Sound only 
 Sources: none, a small beat in the tempo of the film, the microphone (nothing of it is kept, and nothing of it comes out of the loudspeaker), a file.
 
 ## The export
-A loop that closes, or a film that goes on and ends. It begins with the scene on the screen, at its home. The walk of a loop goes back to its first scene, so its length is near the one that was asked for, not equal. Beat and file are computed; the microphone is recorded for the length of the film first.
+A loop that closes, or a film that goes on and ends. It begins with the picture that is on the screen. In a loop the scene lives on, turns round without a stop and comes back to the age that it had, while its rounds go on; so its end is its beginning, and its length is a whole number of rounds. When the film evolves fast, a long one goes to other scenes and comes home. In the middle of a change a loop begins as soon as the scene stands. Beat and file are computed; the microphone is recorded for the length of the film first.
 While it runs the film on the page stands, so the export has the whole machine.
 MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser films its own canvas (`MediaRecorder`).
 
