@@ -33,7 +33,7 @@ export interface Scene {
 }
 export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
 /** How a scene begins when a person picks it. One for each scene. */
-export interface Entry { scene: string; /** The names that it had when it was a list of its own: what was stored with one still opens. */ was?: string[]; seed: number; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
+export interface Entry { scene: string; /** The names that it had when it was a list of its own: what was stored with one still opens. */ was?: string[]; seed: number; palette: string; inks: 1 | 2; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
 export interface Theme {
   id: string; name: string; scenes: Scene[]; palettes: Palette[]; /** One for each scene; the first one opens the theme. */ entries: Entry[];
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
