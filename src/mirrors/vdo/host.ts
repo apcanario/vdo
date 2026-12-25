@@ -28,6 +28,9 @@ export class Host {
   /** Where the film is, for an export that begins there: its scene as it is now. */
   get now(): Visit { return this.walkOf(this.s).piece.visit; }
 
+  private quiet = false; private still_: HTMLCanvasElement | null = null;
+  /** An export begins, or has ended. */
+  hush(on: boolean) { this.quiet = on; this.still_ = null; this.last = 0; this.hand?.draw(); }
   meet(hand: Hand<St, Seen>) {
     this.hand = hand; this.s = hand.s; this.set(this.s);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.away) { this.away = false; this.begin(); } });
@@ -64,12 +67,16 @@ export class Host {
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, picture(t, s.work.from?.row[0] ?? { kind: 'loop', visit: visit(s), beats: 8 }, s.work.from ? s.work.from.at / s.work.from.row[0].beats : 0, { density: s.work.density / 100, size: s.work.size / 100, w, h, ears: SILENT }, inkOf(t, paletteAt(s.work)))); return null; }
-    if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
-    if (this.on && (this.stream ??= new Stream(address(), t.id)).ready) this.stream.flow(g, w, h, f); else ok = this.glassOf(s).copy(g, w, h, f);
+    // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
+    if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
+    if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address(), t.id)).ready) this.stream.flow(g, w, h, f); else ok = this.glassOf(s).copy(g, w, h, f); if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
-  /** For the tests and the contact picture: one moment of a piece, on any canvas. */
-  still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, picture(themeOf(s.work), piece, u, { density: .5, size: .5, ears: SILENT, ...more, w, h }, inkOf(themeOf(s.work), paletteAt(s.work)))); }
+  /** For the tests and the contact picture: one moment of a piece, on any canvas, and many of them as pixels. */
+  still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}) { return this.glassOf(this.s).copy(g, w, h, this.moment(w, h, piece, u, more)); }
+  sheet(w: number, h: number, cols: number, list: [Piece, number, Partial<Look>?][]) { return this.glassOf(this.s).sheet(w, h, cols, list.map(([p, u, more]) => this.moment(w, h, p, u, more))); }
+  private moment(w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}) { const s = this.s; return picture(themeOf(s.work), piece, u, { density: .5, size: .5, ears: SILENT, ...more, w, h }, inkOf(themeOf(s.work), paletteAt(s.work))); }
   /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: { ...this.ear.ears }, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
 }
 export const host = new Host();

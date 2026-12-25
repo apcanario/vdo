@@ -43,6 +43,7 @@ Sources: none, a small beat in the tempo of the film, the microphone (nothing of
 
 ## The export
 A loop that closes, or a film that goes on and ends. It begins with the scene on the screen, at its home. The walk of a loop goes back to its first scene, so its length is near the one that was asked for, not equal. Beat and file are computed; the microphone is recorded for the length of the film first.
+While it runs the film on the page stands, so the export has the whole machine.
 MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser films its own canvas (`MediaRecorder`).
 
 ## Measured (Chromium on a server without a graphics chip, 25 December)

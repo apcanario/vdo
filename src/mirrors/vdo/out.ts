@@ -1,6 +1,7 @@
 // The export: a film with its sound. Every picture is drawn for its own moment, however long that takes, so picture and sound cannot drift
 // apart. The browser encodes; mp4.ts writes the file. Only the microphone has to be recorded in its own time first.
 import type { Made } from '../../contract.ts';
+import { Glass } from '../../engine/glass.ts';
 import { film, inkOf, picture } from '../../engine/film.ts';
 import { beat } from './beat.ts';
 import { Follower, listenTo, SIZE } from './ear.ts';
@@ -9,7 +10,7 @@ import { mp4, type Bit, type Track } from './mp4.ts';
 import { beatOf, paletteAt, rules, shapeOf, themeOf, type St } from './types.ts';
 
 interface Snd { l: Float32Array<ArrayBuffer>; r: Float32Array<ArrayBuffer>; rate: number }
-/** Draws picture i. */ type Paint = (g: CanvasRenderingContext2D, i: number) => void;
+/** Draws picture i on its own canvas. */ interface Paint { canvas: HTMLCanvasElement; (i: number): void }
 type Tell = (done: number, of: number) => void;
 export class Stopped extends Error {} const HALT = 'Stopped: no file was made';
 let running: { stop: boolean } | null = null; const wait = (ms = 0) => new Promise(r => setTimeout(r, ms)), check = () => { if (running?.stop) throw new Stopped(HALT); };
@@ -63,17 +64,17 @@ async function codecs(paint: Paint, n: number, fps: number, seconds: number, snd
   let conf: VideoEncoderConfig | null = null; for (const codec of VIDEO(fps)) { const q: VideoEncoderConfig = { codec, width: w, height: h, bitrate: fps > 30 ? 16e6 : 11e6, framerate: fps, latencyMode: 'quality', ...(codec.startsWith('avc') ? { avc: { format: 'avc' } } : {}) }; try { if ((await VideoEncoder.isConfigSupported(q)).supported) { conf = q; break; } } catch { /* the next one */ } }
   if (!conf) return null; const tracks: Track[] = [];
   if (snd) { const a = await sound(snd); if (!a) return null; tracks.push(a); }
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { alpha: false })!, R = 90000, bits: Bit[] = [], tick = (i: number) => Math.round(i / n * seconds * R); let extra: Uint8Array | undefined, colour: Track['colour'], bad: Error | null = null;
+  const cv = paint.canvas, R = 90000, bits: Bit[] = [], tick = (i: number) => Math.round(i / n * seconds * R); let extra: Uint8Array | undefined, colour: Track['colour'], bad: Error | null = null;
   const enc = new VideoEncoder({ output: (q, meta) => { const d = meta?.decoderConfig; if (d?.description) extra = new Uint8Array(ArrayBuffer.isView(d.description) ? d.description.buffer.slice(d.description.byteOffset, d.description.byteOffset + d.description.byteLength) as ArrayBuffer : (d.description as ArrayBuffer).slice(0)); if (d?.colorSpace) colour = d.colorSpace as Track['colour']; const data = new Uint8Array(q.byteLength); q.copyTo(data); const i = bits.length; bits.push({ data, long: tick(i + 1) - tick(i), key: q.type === 'key' }); }, error: e => { bad = e; } });
   try {
     enc.configure(conf); let since = performance.now();
     for (let i = 0; i < n; i++) {
-      check(); if (bad) throw bad; paint(g, i); const t = Math.round(i / n * seconds * 1e6), f = new VideoFrame(cv, { timestamp: t, duration: Math.round(seconds / n * 1e6) }); enc.encode(f, { keyFrame: i % (fps * 2) === 0 }); f.close(); tell((i + 1) / n);
+      check(); if (bad) throw bad; paint(i); const t = Math.round(i / n * seconds * 1e6), f = new VideoFrame(cv, { timestamp: t, duration: Math.round(seconds / n * 1e6) }); enc.encode(f, { keyFrame: i % (fps * 2) === 0 }); f.close(); tell((i + 1) / n);
       // the finger first: the page is never held longer than half a frame
       while (enc.encodeQueueSize > 3) { await wait(4); check(); if (bad) throw bad; } if (performance.now() - since > 7) { await wait(); since = performance.now(); }
     }
     await enc.flush(); if (bad) throw bad;
-  } finally { if (enc.state !== 'closed') enc.close(); cv.width = cv.height = 0; }
+  } finally { if (enc.state !== 'closed') enc.close(); }
   tracks.unshift({ kind: 'video', codec: conf.codec, extra, rate: R, bits, w, h, long: tick(n), colour }); let file = mp4(tracks);
   // how much silence an AAC encoder puts in front is another number on each phone: it is measured on the file itself
   const a = tracks[1]; if (a && a.codec !== 'opus') { const late = await lag(file, snd!); if (late > 0) { a.skip = late; file = mp4(tracks); } } return file;
@@ -91,25 +92,25 @@ async function sound(s: Snd): Promise<Track | null> {
 /** Where the browser has no encoder to be asked, it films its own canvas while the loop plays once. */
 async function recorder(paint: Paint, n: number, fps: number, seconds: number, snd: Snd | null, w: number, h: number, tell: (d: number) => void): Promise<Blob> {
   const type = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!type) throw new Error(NONE);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')!; paint(g, 0); const film = cv.captureStream(fps), ctx = snd ? new AudioContext() : null; let src: AudioBufferSourceNode | null = null, from = 0;
+  const cv = paint.canvas; paint(0); const film = cv.captureStream(fps), ctx = snd ? new AudioContext() : null; let src: AudioBufferSourceNode | null = null, from = 0;
   if (ctx && snd) { await ctx.resume(); const b = ctx.createBuffer(2, snd.l.length, snd.rate), out = ctx.createMediaStreamDestination(); b.copyToChannel(snd.l, 0); b.copyToChannel(snd.r, 1); src = ctx.createBufferSource(); src.buffer = b; src.loop = true; src.connect(out); film.addTrack(out.stream.getAudioTracks()[0]); }
   const rec = new MediaRecorder(film, { mimeType: type, videoBitsPerSecond: 11e6 }), got: Blob[] = [], done = new Promise<void>((ok, no) => { rec.onstop = () => ok(); rec.onerror = () => no(new Error('The browser stopped the film')); }); rec.ondataavailable = e => { if (e.data.size) got.push(e.data); };
-  try { rec.start(1000); src?.start(); from = ctx ? ctx.currentTime : performance.now() / 1000; for (;;) { const t = (ctx ? ctx.currentTime : performance.now() / 1000) - from; if (t >= seconds) break; check(); paint(g, Math.min(n - 1, Math.floor(t / seconds * n))); tell(t / seconds); await new Promise(r => requestAnimationFrame(r)); } } finally { if (rec.state !== 'inactive') rec.stop(); src?.stop(); }
+  try { rec.start(1000); src?.start(); from = ctx ? ctx.currentTime : performance.now() / 1000; for (;;) { const t = (ctx ? ctx.currentTime : performance.now() / 1000) - from; if (t >= seconds) break; check(); paint(Math.min(n - 1, Math.floor(t / seconds * n))); tell(t / seconds); await new Promise(r => requestAnimationFrame(r)); } } finally { if (rec.state !== 'inactive') rec.stop(); src?.stop(); }
   await done; void ctx?.close(); return new Blob(got, { type: type.split(';')[0] });
 }
 
 /** The shape of the film. "Screen" is what a screen of this device has when nothing is round the picture: upright or lying. */
 export const size = (s: St): [number, number] => shapeOf(s.work) ?? (innerWidth > innerHeight ? [1920, 1080] : [1080, 1920]);
 export async function make(s: St, tell: Tell): Promise<Made[]> {
-  if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false };
+  if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false }; let shut = () => {}; host.hush(true);
   try {
-    const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), f = plan(s), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, w, h }, ink = inkOf(t, paletteAt(s.work)), glass = host.glassOf(s);
+    const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), f = plan(s), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, w, h }, ink = inkOf(t, paletteAt(s.work)), glass = new Glass(t); shut = () => glass.end();
     let cost = n * .03, took = 0; const whole = () => took + cost, snd = s.desk.sound ? await soundOf(s, f.beats, long, (d, of) => { took = of; tell(d, whole()); }) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed);
-    let walk = f.start(), at = 0; const paint: Paint = (g, i) => { if (i < at) { walk = f.start(); at = 0; } walk.go((i - at) / n * f.beats); at = i; if (!glass.copy(g, w, h, picture(t, walk.piece, walk.u, { ...look, ears: host.ears(heard[i], s) }, ink))) throw new Error(BLIND); };
+    let walk = f.start(), at = 0; const paint = ((i: number) => { if (i < at) { walk = f.start(); at = 0; } walk.go((i - at) / n * f.beats); at = i; if (!glass.draw(w, h, picture(t, walk.piece, walk.u, { ...look, ears: host.ears(heard[i], s) }, ink))) throw new Error(BLIND); }) as Paint; paint.canvas = glass.canvas as HTMLCanvasElement;
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step) : null) ?? (typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
     return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];
-  } finally { running = null; }
+  } finally { running = null; shut(); host.hush(false); }
 }
 /** The film that begins with the scene of now. A closed one is as long as its walk needs; the other ends with a bar. */
 export function plan(s: St) { const want = s.desk.seconds / beatOf(s.work); return film(themeOf(s.work), rules(s), host.now, s.desk.closed ? want : Math.max(4, Math.round(want / 4) * 4), s.desk.closed); }
