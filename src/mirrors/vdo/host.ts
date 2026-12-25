@@ -30,7 +30,7 @@ export class Host {
   private look(): Look { const [w, h] = this.place, q = this.shown; return { density: q.density, size: q.size, trail: q.trail, w, h, ears: this.ears(this.ear.heard, this.s) }; }
   private numbers(p: Piece, u: number) { return picture(themeOf(this.s.work), p, u, this.look(), this.ink(this.s)).layers[0].numbers; }
   /** A picture that stands for itself, with what stands behind it. */
-  private alone(s: St, from: Place, look: Look): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work)), of = (p: Piece, u: number) => picture(t, p, u, look, ink), f = of(from.row[0], from.at / from.row[0].beats); if (t.light && look.trail) f.trail = new Past(t, from, beatOf(s.work), m => of(m.piece, m.u).layers[0].numbers).trail(); return f; }
+  private alone(s: St, from: Place, look: Look): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work)), of = (p: Piece, u: number) => picture(t, p, u, look, ink), f = of(from.row[0], from.at / from.row[0].beats); if (t.light && t.light.left(f.layers[0].numbers)) f.trail = new Past(t, from, beatOf(s.work), m => of(m.piece, m.u).layers[0].numbers).trail(); return f; }
   /** The state as it is on the screen, for Keep: opened again it begins there. */
   seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: this.past ? { ...k.place, past: this.past.behind } : k.place } }; }
   /** Where the film is, for an export that begins there: its scene as it is now. */

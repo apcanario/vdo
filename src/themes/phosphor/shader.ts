@@ -2,23 +2,16 @@
 // of them, so any scene becomes any state when each element goes to its new place. Lengths are in shorter sides of the picture at a depth of 1;
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
-export const SIZE = 9, COLS = 96, ROWS = 48;
+import { AIR, BOTH, SPACE } from './space.ts';
+export const SIZE = 10, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
-export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18 } as const;
+export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
-   7: the echo: larger, turned, moved  8: a pulse of its own, its age */
-export const ELEMENT = /* glsl */`
+   7: the echo: larger, turned, moved  8: a pulse of its own, its age, how often the scene has gone round  9: the arc of the scene, three slow drives */
+const NAMES = /* glsl */`
 #define TAU 6.2831853
 #define PI 3.14159265
-const float C=${COLS}.,R=${ROWS}.;
-struct E{vec3 p,q;float w,t,b,s;};
-float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
-vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
-// fewer rows when Density is low: every other one goes first, then every other one of the rest
-float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
-float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
-float bump(float x){return exp(-x*x);}
 #define BASS L[1].x
 #define MID L[1].y
 #define HIGH L[1].z
@@ -26,8 +19,18 @@ float bump(float x){return exp(-x*x);}
 #define LOOP (FLOW/L[4].w)
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
+float bump(float x){return exp(-x*x);}
 // a blow runs through each scene as a wave: how much of it is at the distance d. Without sound the scene has a pulse of its own
 float wave(float d,float speed,float wide){return L[1].w*exp(-L[2].x*2.2)*bump((d-L[2].x*speed)/wide)+L[8].x*bump((d-L[8].y*speed)/wide);}
+${BOTH}`;
+export const ELEMENT = /* glsl */`
+${NAMES}const float C=${COLS}.,R=${ROWS}.;
+struct E{vec3 p,q;float w,t,b,s;};
+float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
+vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+// fewer rows when Density is low: every other one goes first, then every other one of the rest
+float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
+float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
 float glint(int i,int j){return HIGH*step(.86,rnd(i*7+3,j*5+1));}
 
 vec3 one(float i,int j,out float t,out float b){float a=TAU*i/C+PI*.5,r=(.29+(float(j)/R-.5)*.05)*LARGE*(1.+.22*BASS);t=.04+.3*float(j)/R;b=.42;return vec3(cos(a)*r,sin(a)*r,1.);}
@@ -73,6 +76,7 @@ vec3 cable(float i,int j,out float t,out float b){
   vec3 p=(c+(n*cos(f)+m*sin(f))*r)*.30*LARGE;p.xz=turn(p.xz,.75*sin(LOOP*TAU*2.)+(L[3].y-.5));p.yz=turn(p.yz,.45*cos(LOOP*TAU)-.45+.5*(L[3].z-.5));p.xy=turn(p.xy,LOOP*TAU);
   float run=fract(i/C*2.-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*pow(THICK,-.4)+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
 
+${SPACE}
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
 E order(int kind,int i,int j){
   // e.s: 1 and more a sign, -1 a stroke that goes on in the next one
@@ -85,6 +89,8 @@ E order(int kind,int i,int j){
   else if(kind==12){ALONG(ribbon)if(i==${COLS - 1})e.b=0.;}
   else if(kind==16)ALONG(orb)
   else if(kind==18)ALONG(cable)
+  else if(kind==19)e=passage(i,j);
+  else if(kind==20)e=haze(i,j);
   else if(kind==13){
     int n=i%32,d=i/32;float x=(float(n)-15.5)/16.,far=d==1?1.:0.,l=(J+.5)/R,h=level(d==1?-x*.8:x,far),up=(J+.5)/R*.66*LARGE*max(1.,L[4].y*2.);
     vec3 p=vec3(x*max(L[4].x,.5)*1.62*(1.+far*.55),d==2?-up*.95-.03:up,1.5-.35*x*x+far*.75);float half_=max(L[4].x,.5)*.075*(1.+far*.55),lit=smoothstep(0.,.02,h-l),top=bump((l-h)/.016);
@@ -124,4 +130,6 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`
 vec2 echo(vec2 p,float k){float a=-L[7].y*k,c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c)*pow(L[7].x,-k)-L[7].zw*k;}
-vec3 fade(vec3 c,float k){float d=.62+.31*L[6].w;vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
+vec3 fade(vec3 c,float k){float d=min(.62+.31*L[6].w,L[6].w*20.);vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
+/** The smoke. What stays of it from step to step is in the echo, so each step adds only a part. */
+export const SMOKE = `${NAMES}${AIR}`;

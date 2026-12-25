@@ -1,8 +1,10 @@
 // The presets: where a film begins, and how it goes on.
 import type { Preset } from '../../engine/types.ts';
-const all = ['shaft', 'dunes', 'ribbon', 'meter', 'drift', 'script', 'orb', 'whirl', 'cable'];
+const all = ['shaft', 'dunes', 'ribbon', 'meter', 'drift', 'script', 'orb', 'whirl', 'cable', 'passage', 'haze'];
 export const PRESETS: Preset[] = [
   { id: 'embers', name: 'Embers', seed: 5, scene: 'cable', palette: 'ember', inks: 2, evolve: 85, speed: 45, density: 50, size: 50, trail: 70, wander: true, pool: all },
+  { id: 'eon', name: 'Eon', seed: 61, scene: 'passage', palette: 'tide', inks: 2, evolve: 60, speed: 40, density: 60, size: 50, trail: 60, wander: true, pool: ['passage', 'haze', 'whirl', 'drift', 'orb'] },
+  { id: 'kiln', name: 'Kiln', seed: 72, scene: 'haze', palette: 'ember', inks: 2, evolve: 40, speed: 28, density: 60, size: 50, trail: 60, wander: true, pool: ['haze', 'passage', 'cable', 'dunes'] },
   { id: 'dive', name: 'Dive', seed: 24, scene: 'shaft', palette: 'moss', inks: 2, evolve: 70, speed: 50, density: 60, size: 50, trail: 60, wander: true, pool: ['shaft', 'drift', 'orb', 'whirl'] },
   { id: 'coast', name: 'Coast', seed: 8, scene: 'dunes', palette: 'dusk', inks: 2, evolve: 55, speed: 35, density: 75, size: 45, trail: 45, wander: true, pool: ['dunes', 'ribbon', 'script', 'drift'] },
   { id: 'notes', name: 'Notes', seed: 13, scene: 'script', palette: 'brass', inks: 2, evolve: 60, speed: 40, density: 60, size: 50, trail: 55, wander: false, pool: ['script', 'meter', 'dunes'] },

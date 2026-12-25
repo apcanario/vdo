@@ -17,6 +17,8 @@ export interface Ctx {
   ears: Ears;
   /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
   /** 0 to 1: how long a picture stays behind. */ trail: number;
+  /** Beats since this visit of the scene began, over all its rounds; less than 0 while it comes in, and it goes on through the door out. What takes minutes follows it.
+   *  Not there: nobody counts it, or the film has to close. Then the slow things go round once in each loop. */ age?: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
 }
 export interface Scene {
@@ -37,6 +39,7 @@ export interface Theme {
 /** `elements`: how many, 16000 at most. `element`: GLSL, `void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign)`: where element ELEMENT begins and ends, before the eye
  *  at 0 that looks along z; half its width; its light; more than 0: one more than the number of its sign, less than 0: a part of a line that goes on in the next one. `echo`: GLSL, `vec2 echo(vec2 p,float k)`, where in the last picture the light at p was, k steps ago, and
  *  `vec3 fade(vec3 c,float k)`, what is left of it. `signs`: a table of 8 x 8 signs, one byte for each point. `left(numbers)`: the share of the light that is left after one step; 0: there is no echo. */
-export interface Light { elements: number; element: string; echo: string; signs(): { size: number; data: Uint8Array<ArrayBuffer> }; left(numbers: Float32Array): number }
+export interface Light { elements: number; element: string; echo: string;
+  /** GLSL, `vec3 air(vec2 p)`: soft light at a point of the echo, such as smoke. It reads `N`, the table of `cloud`. */ air?: string; cloud?(): { size: number; data: Uint8Array<ArrayBuffer> }; signs(): { size: number; data: Uint8Array<ArrayBuffer> }; left(numbers: Float32Array): number }
 /** The sound at one moment, 0 to 1. `beat`: how hard the last blow was, `age`: seconds since then. */
 export interface Ears { bass: number; high: number; middle?: number; beat?: number; age?: number }
