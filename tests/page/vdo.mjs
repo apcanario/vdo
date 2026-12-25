@@ -88,9 +88,9 @@ test.describe('vdo', () => {
     await (await come).setFiles({ name: 'low.wav', mimeType: 'audio/wav', buffer: wav }); await page.waitForFunction(() => film.stats.on === 'file' && film.stats.ears.bass > .1); await expect(page.locator('.note')).toBeHidden(); await end();
   });
 
-  // a short one: a machine without a graphics chip draws each of its pictures slowly. That a long film closes too stands in src/engine/walk.test.ts
+  // a short one with 15 pictures a second: a machine without a graphics chip needs most of a second for each. That a long film closes too stands in src/engine/walk.test.ts
   test('@alone the export: a film with its sound that a player opens; a loop whose end is its beginning; it can be stopped', async ({ browser }) => {
-    test.setTimeout(90000); const { page, main, end } = await open(browser); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100, scene: 'stripes', from: null, call: 1 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 3 } }))); await page.waitForFunction(() => film.stats.scene === 'stripes' && film.stats.kind === 'loop'); const out = page.locator('.sf-out');
+    test.setTimeout(90000); const { page, main, end } = await open(browser); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100, scene: 'stripes', from: null, call: 1 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 3, frames: 15 } }))); await page.waitForFunction(() => film.stats.scene === 'stripes' && film.stats.kind === 'loop'); const out = page.locator('.sf-out');
     await out.tap(); await main.tap(); await expect(out).toHaveText('Cancel'); await out.tap(); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await expect(out).toHaveText('Export');
     await out.tap(); const said = await page.evaluate(() => vdo.m.out.line(vdo.run.s)); expect(said).toContain('1080 x 1080 · the end is the beginning · with sound'); const come = page.waitForEvent('download', { timeout: 70000 }); await main.tap(); const file = await (await come).path(), data = readFileSync(file).toString('base64');
     const got = await page.evaluate(async data => {
