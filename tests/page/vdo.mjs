@@ -11,23 +11,27 @@ test.describe('vdo', () => {
     return { page, h: await hand(page), main: page.locator('.sf-acts .main'), next: page.getByRole('button', { name: 'Next' }), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
   /** The picture as a number. */
-  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 211) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
   const stats = page => page.evaluate(() => film.stats), work = (page, w) => page.evaluate(w => vdo.run.put(s => ({ ...s, work: { ...s.work, ...w } })), w);
 
-  for (const [w, h] of [[90, 130], [140, 80]]) test(`no cut: each door begins at the home of its scene and ends in the state that the others share, ${w} x ${h}`, async ({ browser }) => {
-    test.setTimeout(60000); const { page, end } = await open(browser); const r = await page.evaluate(([w, h]) => {
-      film.stop(); const t = film.parts.themeOf(vdo.run.s.work), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), at = (scene, kind, door, u, v, more) => { film.still(g, w, h, { kind, door, beats: 8, visit: { scene, inks: [0, 1, 2], v } }, u, more); return g.getImageData(0, 0, w, h).data; };
+  for (const [w, h] of [[90, 130], [140, 80]]) for (const inside of [false, true]) test(`no cut: ${inside ? 'inside a scene and a door no picture jumps' : 'each door begins at the home of its scene and ends in the state that the others share'}, ${w} x ${h}`, async ({ browser }) => {
+    test.setTimeout(60000); const { page, end } = await open(browser); const r = await page.evaluate(([w, h, inside]) => {
+      film.stop(); const t = film.parts.themeOf(vdo.run.s.work), COLS = 16, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+      /** Draws a list of pictures side by side and reads them once: on a slow machine each reading costs more than the drawing. Gives the pixels of picture n. */
+      const sheet = list => { c.width = w * COLS; c.height = h * Math.ceil(list.length / COLS); list.forEach(([scene, kind, door, u, v, more], n) => film.still(g, w, h, { kind, door, beats: 8, visit: { scene, inks: [0, 1, 2], v } }, u, more, n % COLS * w, Math.floor(n / COLS) * h)); g.setTransform(1, 0, 0, 1, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; return n => { const o = new Uint8ClampedArray(w * h * 4), X = n % COLS * w, Y = Math.floor(n / COLS) * h; for (let y = 0; y < h; y++) o.set(d.subarray(((Y + y) * c.width + X) * 4, ((Y + y) * c.width + X + w) * 4), y * w * 4); return o; }; };
       /** The share of the pixels that are another colour. */ const other = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (w * h); }; const bad = [], states = new Map(); let top = 0, seams = 0, most = 0;
       const see = (what, a, b) => { const d = other(a, b); seams++; top = Math.max(top, d); if (d > .004) bad.push(`${what}: ${(d * 100).toFixed(1)} %`); };
-      for (const more of [{}, { density: .1 }, { density: .93, size: 1 }, { size: 0 }, { ears: { bass: 1, high: 1 } }, { size: .8, ears: { bass: .6, high: .3 } }]) for (const v of [[.1, .2, .1, .4], [.45, .6, .4, .9], [.8, .1, .6, .2], [.95, .9, .9, .6]]) t.scenes.forEach((s, i) => {
-        const home = at(i, 'loop', undefined, 0, v, more), k = JSON.stringify(more); see(`${s.id}: the loop, ${k}`, home, at(i, 'loop', undefined, 1, v, more));
-        for (const d of Object.keys(s.doors)) { see(`${s.id} ${d}: at home, ${k} ${v}`, home, at(i, 'out', d, 0, v, more)); const q = at(i, 'out', d, 1, v, more), key = d + k, was = states.get(key); if (was) see(`${s.id} ${d}: the state, ${k} ${v}`, was, q); else states.set(key, q); }
-      });
+      if (!inside) for (const more of [{}, { density: .1 }, { density: .93, size: 1 }, { size: 0 }, { ears: { bass: 1, high: 1 } }, { size: .8, ears: { bass: .6, high: .3 } }]) for (const v of [[.1, .2, .1, .4], [.45, .6, .4, .9], [.8, .1, .6, .2], [.95, .9, .9, .6]]) {
+        const k = JSON.stringify(more), list = [], then = []; t.scenes.forEach((s, i) => {
+          const home = list.push([i, 'loop', undefined, 0, v, more]) - 1, end = list.push([i, 'loop', undefined, 1, v, more]) - 1; then.push(at => see(`${s.id}: the loop, ${k}`, at(home), at(end)));
+          for (const d of Object.keys(s.doors)) { const a = list.push([i, 'out', d, 0, v, more]) - 1, z = list.push([i, 'out', d, 1, v, more]) - 1; then.push(at => { see(`${s.id} ${d}: at home, ${k} ${v}`, at(home), at(a)); const q = at(z), key = d + k, was = states.get(key); if (was) see(`${s.id} ${d}: the state, ${k} ${v}`, was, q); else states.set(key, q); }); }
+        }); const at = sheet(list); then.forEach(f => f(at));
+      }
       // and inside: no step from picture to picture that is a cut, at 30 a second and the fastest tempo. Fine lines that turn change many pixels and no area: the means of 5 x 5 px are compared
       const areas = a => { const o = []; for (let y = 0; y + 5 <= h; y += 5) for (let x = 0; x + 5 <= w; x += 5) { let n = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const q = ((y + j) * w + x + i) * 4; n += a[q] + a[q + 1] + a[q + 2]; } o.push(n / 19125); } return o; };
-      t.scenes.forEach((s, i) => { for (const [kind, d, beats] of [['loop', undefined, s.beats], ...Object.keys(s.doors).map(d => ['out', d, 4])]) { const n = Math.round(beats * 60 / 160 * 30); let was = null; for (let k = 0; k <= n; k++) { const q = at(i, kind, d, k / n, [.1, .6, .3, .8], {}), v = areas(q); if (was) { const x = v.reduce((n, a, i) => n + Math.abs(a - was[i]), 0) / v.length; most = Math.max(most, x); if (x > .2) bad.push(`${s.id} ${d ?? 'loop'}: ${(x * 100).toFixed(0)} % in one picture at ${(k / n).toFixed(2)}`); } was = v; } } });
+      if (inside) t.scenes.forEach((s, i) => { for (const [kind, d, beats] of [['loop', undefined, s.beats], ...Object.keys(s.doors).map(d => ['out', d, 4])]) { const n = Math.round(beats * 60 / 160 * 30), at = sheet(Array.from({ length: n + 1 }, (_, k) => [i, kind, d, k / n, [.1, .6, .3, .8], {}])); let was = null; for (let k = 0; k <= n; k++) { const v = areas(at(k)); if (was) { const x = v.reduce((n, a, i) => n + Math.abs(a - was[i]), 0) / v.length; most = Math.max(most, x); if (x > .2) bad.push(`${s.id} ${d ?? 'loop'}: ${(x * 100).toFixed(0)} % in one picture at ${(k / n).toFixed(2)}`); } was = v; } } });
       return { bad, top, seams, most };
-    }, [w, h]); console.log(`${r.seams} seams: at most ${(r.top * 100).toFixed(2)} % of the pixels differ; inside a scene an area changes by at most ${(r.most * 100).toFixed(0)} % in the mean from one picture to the next`); expect(r.bad.slice(0, 30)).toEqual([]); await end();
+    }, [w, h, inside]); console.log(inside ? `inside a scene an area changes by at most ${(r.most * 100).toFixed(0)} % in the mean from one picture to the next` : `${r.seams} seams: at most ${(r.top * 100).toFixed(2)} % of the pixels differ`); expect(inside ? r.most : r.seams, 'it has looked').toBeGreaterThan(.01); expect(r.bad.slice(0, 30)).toEqual([]); await end();
   });
 
   test('a full screen of one colour is a moment, not a pause', async ({ browser }) => {
@@ -68,9 +72,9 @@ test.describe('vdo', () => {
   });
 
   test('Keep has what is on the screen: after a new start the same picture stands there', async ({ browser }) => {
-    const { page, h, main, next, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }); await main.tap(); await next.tap(); await page.waitForFunction(() => film.stats.step >= 1); await h.wait(900); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await look(page), at = await stats(page);
+    const { page, h, main, next, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }); await main.tap(); await next.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await page.waitForFunction(() => film.stats.step >= 1); await h.wait(900); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await look(page), at = await stats(page);
     await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('It is kept already'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled);
-    expect(await look(page), `${at.kind} ${at.scene}`).toBe(a); await main.tap(); await h.wait(500); expect(await look(page)).not.toBe(a); await end();
+    expect(await look(page), `${at.kind} ${at.scene}`).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
   });
 
   test('the beat sounds and moves the picture; a file is asked for; no microphone is said in words', async ({ browser }) => {
@@ -81,8 +85,9 @@ test.describe('vdo', () => {
     await (await come).setFiles({ name: 'low.wav', mimeType: 'audio/wav', buffer: wav }); await page.waitForFunction(() => film.stats.on === 'file' && film.stats.ears.bass > .1); await expect(page.locator('.note')).toBeHidden(); await end();
   });
 
+  // a short one: a machine without a graphics chip draws each of its pictures slowly. That a long film closes too stands in src/engine/walk.test.ts
   test('the export: a film with its sound that a player opens; a loop whose end is its beginning; it can be stopped', async ({ browser }) => {
-    test.setTimeout(90000); const { page, main, end } = await open(browser); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 8 } }))); const out = page.locator('.sf-out');
+    test.setTimeout(90000); const { page, main, end } = await open(browser); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 3 } }))); const out = page.locator('.sf-out');
     await out.tap(); await main.tap(); await expect(out).toHaveText('Cancel'); await out.tap(); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await expect(out).toHaveText('Export');
     await out.tap(); const said = await page.evaluate(() => vdo.m.out.line(vdo.run.s)); expect(said).toContain('1080 x 1080 · the end is the beginning · with sound'); const come = page.waitForEvent('download', { timeout: 70000 }); await main.tap(); const file = await (await come).path(), data = readFileSync(file).toString('base64');
     const got = await page.evaluate(async data => {
@@ -93,7 +98,7 @@ test.describe('vdo', () => {
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
-    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
+    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
   });
 
   for (const size of [[390, 844], [1180, 820]]) test(`@alone ${size[0]}: the finger comes first while the film and its sound run`, async ({ browser }) => {

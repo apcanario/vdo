@@ -18,3 +18,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - The other apps, their engines, fonts, recordings, tests and records.
+
+### Fixed
+- With a wide font the word Advanced was cut on a tablet.
