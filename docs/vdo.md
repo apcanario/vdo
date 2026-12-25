@@ -117,11 +117,8 @@ Phosphor, on the same machine:
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-## What a pull request asks, and what only the whole run asks
-GitHub's machine has no graphics chip: a picture of Phosphor takes about ten times as long there as on a computer with four free cores. So the page tests know two sizes (`SMALL` in `tests/page/hand.mjs`; the gate sets `GATE_TIER`):
-- **small**, on a pull request: each kind of question, on fewer films. Swiss: seven films for each flash test, all seams. Phosphor: two films for each flash test, half of the seams, in one shape.
-- **the whole run**, `npm run check`: every palette in its own film, every seam, both shapes. Nothing runs it by itself until the nightly run is there (`backlog/02-nightly.md`): run it before a merge that touches a theme or an effect.
-No limit is another one in either. `npm run page-1` to `page-4` and `page-alone` are the same tests for several machines.
+## The page tests on GitHub
+Its machine has two cores and no graphics chip. A drawing of Phosphor takes 20 to 35 ms there, however small the picture is; here 2. So a test there asks for few pictures, and a long one is cut in parts, each with its own time. `npm run page` runs all; `page-1` to `page-6` and `page-alone-1`, `page-alone-2` are the same tests, shared out over several machines: Playwright cuts the list, so none is left out.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.

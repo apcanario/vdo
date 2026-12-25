@@ -8,4 +8,4 @@ Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is ther
 Works: 24 and 22 palettes, 19 grounds, seven effects over any theme, one on the strip and several in Advanced; Keep and the export have them.
 Not seen: a real phone, Safari, Firefox.
 Open: `backlog/09`, then `07` and `08`.
-Traps: the first eight palettes of a theme keep their places. A new effect must pass the test of the flashes with several `SEED`s. The runner on GitHub draws about ten times slower: a test that draws much needs few pictures there (`SMALL` in `tests/page/hand.mjs`). `src/contract.ts` does not change without a yes. `docs/words.md` is made by `node tools/words.mjs`.
+Traps: the first eight palettes of a theme keep their places. A new effect must pass the test of the flashes with several `SEED`s. The runner on GitHub draws about ten times slower: a test that draws much needs few pictures there. `src/contract.ts` does not change without a yes. `docs/words.md` is made by `node tools/words.mjs`.
