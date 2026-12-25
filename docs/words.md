@@ -99,7 +99,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Theme | theme | yes |
-| Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
+| Swiss, Phosphor, Brutalist, Liquid, Pixel | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |

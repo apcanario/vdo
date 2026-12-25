@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid', 'pixel'];
 test.describe('vdo', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = [390, 844], more = {}) => {
@@ -126,12 +126,13 @@ test.describe('vdo', () => {
     test.setTimeout(150000); const { page, main, end } = await open(browser); await wear(page, theme); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 8 } }))); const out = page.locator('.sf-out');
     await out.tap(); await main.tap(); await expect(out).toHaveText('Cancel'); await out.tap(); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await expect(out).toHaveText('Export');
     await out.tap(); const said = await page.evaluate(() => vdo.m.out.line(vdo.run.s)); expect(said).toContain('1080 x 1080 · the end is the beginning · with sound'); const come = page.waitForEvent('download', { timeout: 110000 }); await main.tap(); const file = await (await come).path(), data = readFileSync(file).toString('base64');
-    const got = await page.evaluate(async data => {
+    const got = await page.evaluate(async ([data, steps]) => {
       const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'video/mp4' })), v = document.createElement('video'); v.muted = true; v.src = u; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); const s = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await (await fetch(u)).arrayBuffer()); let top = 0; for (const x of s.getChannelData(0)) top = Math.max(top, Math.abs(x));
       const c = document.createElement('canvas'); c.width = c.height = 90; const g = c.getContext('2d'), at = async t => { v.currentTime = t; await new Promise(r => { v.onseeked = r; }); g.drawImage(v, 0, 0, 90, 90); return g.getImageData(0, 0, 90, 90).data; }, a = await at(.001), m = await at(v.duration / 2), z = await at(v.duration - .01), y = await at(v.duration - .01 - 1 / 30), b = await at(.001 + 1 / 30), d = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) n++; return n / 8100; };
-      return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b)), middle: d(a, m) }; }, data);
+      /* a film in steps stands between them: there the largest step of the last and the first moments counts */ let step = 0; if (steps) for (const [from, way] of [[.001, 1], [v.duration - .01, -1]]) { let was = await at(from); for (let k = 1; k < 9; k++) { const q = await at(from + way * k / 30); step = Math.max(step, d(was, q)); was = q; } }
+      return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b), step), middle: d(a, m) }; }, [data, theme === 'pixel']);
     expect([got.w, got.h]).toEqual([1080, 1080]); expect(Math.abs(got.long - +said.match(/-(\d+)s\./)[1]), 'as long as it said').toBeLessThan(.6); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.1); console.log(`${theme}, the export: from the last picture to the first ${(got.close * 100).toFixed(1)} % change, beside them ${(got.beside * 100).toFixed(1)} %`);
-    // a flight of stars, or a current, changes many of its points from any picture to the next: there the join may not be more than the steps beside it
+    // a flight of stars, a current, a grid that goes in steps: each changes many points from any picture to the next. There the join may not be more than the steps beside it
     expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
   });
 

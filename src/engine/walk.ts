@@ -7,7 +7,7 @@ import type { Door, Scene, Theme } from './types.ts';
 /** Ground, form, accent. Each is a slot: 3 for each palette, counted from the one that is chosen, and the place in it. */
 export type Inks = [number, number, number];
 export interface Visit { scene: number; inks: Inks; v: number[] }
-export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door; /** For a theme of light: the colours of the state that it comes from. They go over into its own on the way. */ was?: Inks; /** It came in and has turned round: it goes back over the beats that it came. */ back?: number }
+export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: number; door?: Door; /** For a theme of light: the colours of the state that it comes from. They go over into its own on the way. */ was?: Inks; /** It came in and has turned round: it goes back over the beats that it came. */ back?: number; /** It leaves its loop here, in beats, and not at its home. */ since?: number }
 export interface Rules {
   seed: number; /** 0 holds, 100 changes at each phrase. */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** Seconds of a beat: a door is never faster than the eye. */ long: number;
@@ -73,6 +73,7 @@ export class Walk {
   next(want: Want = {}, soon: () => number = () => 1) {
     // taps faster than this do not make the film shake: the last one counts, a moment later
     if (this.total - this.turned < CALM / this.rules().long) { this.later = { want, soon }; return; } this.turned = this.total; this.later = null; const p = this.piece; if (want.scene !== undefined && p.kind !== 'out' && want.scene === p.visit.scene) { this.want = null; return; } this.want = want;
+    if (p.kind === 'loop' && this.theme.free && !want.visit) { const since = this.at; this.leave(); if (this.piece.kind === 'out') this.piece = { ...this.piece, since }; return; }
     if (p.kind === 'loop') { if (this.at > 0) { const left = this.u < .5 ? -this.at : p.beats - this.at; this.rate = left / soon(); } return; }
     if (p.kind === 'in' && !want.visit) { const beats = this.quick; this.piece = { ...p, kind: 'out', beats, ...(this.theme.light ? {} : { back: p.beats }) }; this.at = (1 - this.at / p.beats) * beats; this.queue = []; this.round = 0; } else this.rate = Math.max(this.rate, p.beats / this.quick);
   }

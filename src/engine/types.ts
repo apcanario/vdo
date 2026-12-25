@@ -17,6 +17,7 @@ export interface Ctx {
   ears: Ears;
   /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
   /** 0 to 1: how long a picture stays behind. */ trail: number;
+  /** Where in its loop, in beats, the scene stood when it left: more than 0 only in a theme that is `free`. */ since?: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
 }
 export interface Scene {
@@ -34,6 +35,7 @@ export interface Theme {
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
   /** A theme that draws with light: many small elements over the pictures before them. Then `shader` is empty, and a frame has one layer of numbers. */ light?: Light;
   /** A theme of bodies: the body of the vertex shader, where corner CORNER of body BODY stands. `shader` then colours a body, and a layer has as many bodies as its table has columns; they are drawn in that order. */ bodies?: string;
+  /** Its doors begin at any moment of a loop: Next need not wait for the home. */ free?: boolean;
   /** What it is, in a few words, for the control Theme and for a person who does not see the picture. */ does?: string; about?: string;
   /** It hears the middle of a sound too, and does this with it. */ middle?: string; high?: string;
 }
