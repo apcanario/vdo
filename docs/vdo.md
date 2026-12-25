@@ -74,7 +74,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 ## Liquid, the theme of ink on water
 - Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
 - Four scenes: Contour (lines of height round slow hills), Drops (ink and clear water in turn push the rings before them aside), Comb (lines that combs draw into waves), Eddies (a stream round a stone, with eddies that let go on one side and then on the other).
-- A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
+- A change is more acts on the same water: a few drops of clear water, each scene in places of its own, push the old picture out, and a pull bends their edges. The state grows meanwhile: a swirl of rings that an eddy winds up, or blots with a tail. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
 - Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
 - Each act costs time for every point: Drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).

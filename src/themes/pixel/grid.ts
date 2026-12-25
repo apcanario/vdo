@@ -20,7 +20,7 @@ export function paint(c: Ctx, g: Grid, f: (x: number, y: number) => number, x0 =
 
 export function frame(c: Ctx, g: Grid, cells: Cells, step: number, k: number): Frame {
   const { high, middle = 0, beat = 0, age = 9 } = c.ears, n = g.x * g.y, rows = Math.ceil(n / 512), table = new Float32Array(rows * 512), d = new Float32Array(SIZE * 4); table.set(cells);
-  d.set([0, g.x, g.y, g.n, floor(age * 1.5 * g.n), beat > .02 && age < 1.2 ? round(beat * k * .065 * g.n * (1 - age / 1.2)) : 0, round(middle * k * .062 * g.n), step, high * k * .055, 0, 0, 0, ...c.ink[0], 0, ...c.ink[1], 0, ...c.ink[2], 0]);
+  d.set([0, g.x, g.y, g.n, floor(age * 1.5 * g.n), beat > .02 && age < 1.2 ? round(beat * k * .065 * g.n * (1 - age / 1.2)) : 0, round(middle * k * .045 * g.n), step, high * k * .05, 0, 0, 0, ...c.ink[0], 0, ...c.ink[1], 0, ...c.ink[2], 0]);
   return { ground: c.ink[0], layers: [{ numbers: d, row: 0, cols: 64, rows, table }] };
 }
 
@@ -35,11 +35,16 @@ function state(c: Ctx, g: Grid, d: Door): Cells {
     else { const i = floor(x / big), j = floor(y / big), k = chance(8, i, j), n = k < .3 ? 1 : k < .7 ? 2 : 4, q = big / n, u = x % big % q, v = y % big % q, a = floor(x % big / q), h = floor(y % big / q); o[y * g.x + x] = u >= q - 1 || v >= q - 1 || (n > 1 && (a + h) & 1) ? 0 : i === 1 && j === 2 ? 2 : 1; }
   } return o;
 }
-export const STEPS = 40;
-/** The grid on its way from a scene to a state: strips a few cells wide, one up and the next one down, the middle ones first. */
+export const STEPS = 64;
+/** The grid on its way from a scene to a state: strips a few cells wide, one up and the next one down, half of it whole at any time. Which way they run and
+ *  where they begin is another thing at each visit. The bars come from the side, else nobody would see them move. */
 export function walk(c: Ctx, g: Grid, home: Cells, d: Door, e: number): Cells {
-  const t = floor(e * STEPS + 1e-6) / STEPS; if (t <= 0) return home; const end = state(c, g, d); if (t >= 1) return end; const o = new Uint8Array(home.length), w = max(2, round(g.n / 11));
-  for (let x = 0; x < g.x; x++) { const i = floor((x - g.x / 2) / w), late = abs(i + .5) * w / (g.x / 2) * .75 + .25 * chance(5, i + 99), q = clamp(t * 1.5 - late * .5), by = round(q * g.y), up = i & 1; for (let y = 0; y < g.y; y++) { const from = up ? y - by : y + by; o[y * g.x + x] = from >= 0 && from < g.y ? home[from * g.x + x] : end[(up ? from + g.y : from - g.y) * g.x + x]; } } return o;
+  const t = floor(e * STEPS + 1e-6) / STEPS; if (t <= 0) return home; const end = state(c, g, d); if (t >= 1) return end; const o = new Uint8Array(home.length);
+  const kind = floor(c.v[1] * 997), flat = d === 'lines' || (d === 'dots' && (kind & 1) > 0), first = (kind >> 1) % 3, across = flat ? g.y : g.x, along = flat ? g.x : g.y, w = max(3, round(g.n / 5)), parts = Math.ceil(across / w), run = flat ? 2.6 : 2.2;
+  for (let a = 0; a < across; a++) {
+    const i = floor(a / w), at = parts < 2 ? 0 : first === 0 ? abs(i * 2 - parts + 1) / (parts - 1) : first === 1 ? i / (parts - 1) : 1 - i / (parts - 1), q = clamp(t * run - at * (run - 1)), by = round(q * along), up = first ? kind >> 4 & 1 : i & 1;
+    for (let b = 0; b < along; b++) { const from = up ? b - by : b + by, old = from >= 0 && from < along, z = old ? from : up ? from + along : from - along; o[flat ? a * g.x + b : b * g.x + a] = (old ? home : end)[flat ? a * g.x + z : z * g.x + a]; }
+  } return o;
 }
 /** What is worked out once and asked for again in the next pictures. The key says all that it depends on. */
 const known = new Map<string, unknown>(); export function once<T>(key: string, make: () => T): T { let v = known.get(key) as T | undefined; if (v === undefined) { if (known.size > 60) known.clear(); known.set(key, v = make()); } return v; }

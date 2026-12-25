@@ -58,7 +58,8 @@ Repaired after the review: Strength that lost its effect at 0 or went to another
 
 The folder has six new scenes. They passed the tests of seams, flashes, sound, Keep, export, five minutes and speed. The theme is not in the list until a new reviewer is content. To add it: its line in `src/themes/index.ts`, and its name in `THEMES` in `tests/page/vdo.mjs` and `tests/page/life.mjs`.
 
-Done: 1 to 8 of the first review (Weave, the changes, the accent, flashing cells, Terrain, Life, Maze; Moon is gone). Open: what the second review finds.
+Second review: loud sound was static, changes were shreds, Life was noise, flat middles. Repaired: sound pushes wide slow bands by few cells and lights only cells of the form; a change is five wide strips, along or across, from another side at each visit; Life goes one generation a beat, about its axis, never more than half full; all scenes share three states. Dropped with a reason: no empty doors at all (the engine changes the colours there, a test wants some; they last under 0.1 s); states from the seed (a state must be the same picture for every scene).
+Open: what the third review finds.
 
 ## Done
 

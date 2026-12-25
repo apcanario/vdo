@@ -8,10 +8,10 @@ float luck(vec2 p,float s){uvec3 q=uvec3(ivec3(p,s)+4096);uint n=(q.x*1597334673
 vec3 cell(vec2 c){
   vec2 g=L[0].yz,m=c-g*.5+.5;vec4 w=L[1];
   if(w.y>0.){float r=length(m),k=(r-w.x)/3.;c-=round(m/max(r,1.)*w.y*exp(-k*k));}
-  if(w.z>0.)c.x+=round(w.z*sin(floor(c.y/3.)*2.4+w.w*1.7));
-  if(c.x<0.||c.y<0.||c.x>=g.x||c.y>=g.y)return L[3].rgb;
+  if(w.z>0.)c.x+=round(w.z*sin(floor(c.y/7.)*.9+w.w*.35));
+  c=clamp(c,vec2(0),g-1.);
   float i=c.y*g.x+c.x;int t=int(i)/4,at=t/2;ivec2 q=ivec2((at%64)*2+t%2,int(L[0].x)+at/64);float v=texelFetch(T,q,0)[int(i)%4];
-  if(L[2].x>0.&&luck(floor(c/2.),w.w)<L[2].x)v=v>.5?0.:2.;
+  if(L[2].x>0.&&v>.5&&luck(floor(c/2.),floor(w.w/2.))<L[2].x)v=v>1.5?1.:2.;
   return v>1.5?L[5].rgb:v>.5?L[4].rgb:L[3].rgb;
 }
 void main(){
