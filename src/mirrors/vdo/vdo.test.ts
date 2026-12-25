@@ -1,7 +1,7 @@
 // The state, and the ear.
 import { expect, test } from 'vitest';
 import { Follower, GAP, listenTo, SIZE, type Bands } from './ear.ts';
-import { close, score } from './out.ts';
+import { close, score, within } from './out.ts';
 import { read, start } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
@@ -21,3 +21,4 @@ test('the sound of a loop closes, and what is heard at its end leads into its be
   // the round after the last one would be the same: so the end leads into the beginning
   s.forEach((e, i) => { if (i > 1) expect(Math.abs(e.bass - on[180 + i].bass), `picture ${i}`).toBeLessThan(.03); });
 });
+test('a film in the shape of the screen has the shape of the picture on the page, and goes into an encoder', () => { for (const [w, h] of [[390, 561], [844, 1012], [821, 820], [1170, 2532], [300, 40], [7, 7]]) { const [W, H] = within(w, h); expect(W % 2 + H % 2).toBe(0); expect(Math.min(W, H)).toBeLessThanOrEqual(1080); expect(Math.max(W, H)).toBeLessThanOrEqual(1920); expect(Math.abs(W / H / (w / h) - 1), `${w} x ${h}`).toBeLessThan(.01); } expect(within(1080, 1920)).toEqual([1080, 1920]); });

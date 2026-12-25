@@ -98,8 +98,10 @@ async function recorder(paint: Paint, n: number, fps: number, seconds: number, s
   await done; void ctx?.close(); return new Blob(got, { type: type.split(';')[0] });
 }
 
-/** The shape of the film. "Screen" is what a screen of this device has when nothing is round the picture: upright or lying. */
-export const size = (s: St): [number, number] => shapeOf(s.work) ?? (innerWidth > innerHeight ? [1920, 1080] : [1080, 1920]);
+/** The size of the film. "Screen" is the picture as it stands on the page, with the same edges, as large as a film of 1080 x 1920 may be. */
+export const size = (s: St): [number, number] => shapeOf(s.work) ?? within(...host.place);
+/** The same shape, as large as it goes in 1080 x 1920 or 1920 x 1080. Whole pairs of pixels: an encoder asks for them. */
+export function within(w: number, h: number): [number, number] { const k = Math.min(1080 / Math.min(w, h), 1920 / Math.max(w, h)), even = (n: number) => Math.max(2, Math.round(n * k / 2) * 2); return [even(w), even(h)]; }
 export async function make(s: St, tell: Tell): Promise<Made[]> {
   if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false };
   try {

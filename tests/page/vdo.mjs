@@ -67,6 +67,10 @@ test.describe('vdo', () => {
     await h.choose('scene'); await page.keyboard.press('End'); await h.still(); await page.waitForFunction(() => film.stats.scene === 'sheet' && film.stats.kind === 'loop', null, { timeout: 9000 }); expect((await h.word()).said).toBe('Sheet'); await end();
   });
 
+  for (const size of [[390, 844], [1180, 820]]) test(`${size[0]}: a film in the shape of the screen has the edges of the picture on the page`, async ({ browser }) => {
+    const { page, end } = await open(browser, size), r = await page.evaluate(() => { const c = vdo.run.stage, [, w, h] = vdo.m.out.line(vdo.run.s).match(/ (\d+) x (\d+) /); return { page: c.width / c.height, film: w / h, line: w + ' x ' + h }; }); expect(Math.abs(r.film / r.page - 1), r.line).toBeLessThan(.01); await end();
+  });
+
   test('Keep has what is on the screen: after a new start the same picture stands there', async ({ browser }) => {
     const { page, h, main, next, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }); await main.tap(); await next.tap(); await page.waitForFunction(() => film.stats.step >= 1); await h.wait(900); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await look(page), at = await stats(page);
     await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('It is kept already'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled);

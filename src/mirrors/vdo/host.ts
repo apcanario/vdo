@@ -17,6 +17,7 @@ export class Host {
   /** For the tests. */ readonly parts = { Walk, Follower, rules, themeOf, visit };
   on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private glass: Glass | null = null; private stream: Stream | null = null;
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; private ear = new Follower(); private away = false;
+  /** Width and height of the picture on the page, for a film in its shape. */ place: [number, number] = [1080, 1920];
   private shown: { density: number; size: number; /** The colours of the last picture, and those from which it goes over to new ones. */ triple: Triple | null; was: Triple | null; fade: number } = { density: .5, size: .5, triple: null, was: null, fade: 1 };
 
   /** What the levels of the ear do to the picture. */
@@ -64,7 +65,7 @@ export class Host {
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, picture(t, s.work.from?.row[0] ?? { kind: 'loop', visit: visit(s), beats: 8 }, s.work.from ? s.work.from.at / s.work.from.row[0].beats : 0, { density: s.work.density / 100, size: s.work.size / 100, w, h, ears: SILENT }, inkOf(t, paletteAt(s.work)))); return null; }
-    if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
+    this.place = [w, h]; if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
     if (this.on && (this.stream ??= new Stream(address(), t.id)).ready) this.stream.flow(g, w, h, f); else ok = this.glassOf(s).copy(g, w, h, f);
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
