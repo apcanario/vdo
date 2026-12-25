@@ -13,7 +13,7 @@ export default mirror<Work, Desk, Seen>({
     { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
     { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size', 'trail'] }, { name: 'Format', controls: ['format'] }] },
     { name: 'Colour', tabs: [{ name: 'Colour', controls: ['palette', 'inks', 'wander'] }, { name: 'Ground', controls: ['ground'] }] },
-    { name: 'Effects', tabs: [{ name: 'One', controls: ['effect', 'strength', 'kick'] }, { name: 'All', controls: EFFECTS.map(e => `over-${e.id}`) }] },
+    { name: 'Effects', tabs: [{ name: 'Single', controls: ['effect', 'strength', 'kick'] }, { name: 'Mix', controls: EFFECTS.map(e => `over-${e.id}`) }] },
     { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'middle', 'high', 'hold'] }] },
   ],
   menu: [], second: { name: 'Next', run: s => host.onward(s) }, keep: { name: 'Kept' }, undo: true,

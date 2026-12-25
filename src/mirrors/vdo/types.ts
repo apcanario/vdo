@@ -17,7 +17,7 @@ export interface Work {
   /** 0 to 100. */ evolve: number; speed: number; density: number; size: number; /** How long the echo stays, in a theme that has one. */ trail: number;
   palette: string; /** The ground under it, by its id: 'own' is the one of the palette. */ ground: string; /** It was kept before there were more than the first palettes: it goes on among those. */ first: boolean; /** 1 or 2 colours on the paper. */ inks: 1 | 2; /** The walk goes to other colours too. */ wander: boolean; /** The scenes that may come. */ pool: string[];
   source: Source; react: number; bass: number; middle: number; high: number; /** How long a sound is seen. */ hold: number; format: Format;
-  /** The effects that lie over it, each 0 to 100. */ over: Record<Effect, number>; /** How much of the sound reaches them. */ kick: number;
+  /** The effect that Strength is for, or 'none'. It stays chosen at 0. */ effect: Effect | 'none'; /** The effects that lie over it, each 0 to 100. */ over: Record<Effect, number>; /** How much of the sound reaches them. */ kick: number;
 }
 export interface Desk { /** The scene stays, whatever Evolve says. */ held: boolean; frames: 30 | 60; sound: boolean; seconds: number; /** The film closes. */ closed: boolean;
   /** What was on when Next was tapped, by the `call` of the film then: Undo goes back to it. */ left: { call: number; visit: Visit }[] }
@@ -30,9 +30,10 @@ export interface Seen { scene: string; note: string }
 /** The theme on the ground of this film, with the palettes that it knows. */ export const themeOf = (w: Work) => wear(plainOf(w), w.ground, w.first);
 /** All palettes that can be chosen, on the ground of now. */ export const palettesOf = (w: Work) => palettesOn(plainOf(w), w.ground);
 const NONE = Object.fromEntries(EFFECTS.map(e => [e.id, 0])) as Record<Effect, number>;
-/** The effect that is seen the most, or null. */ export const lead = (w: Work): Effect | null => { let best: Effect | null = null; for (const e of EFFECTS) if (w.over[e.id] > (best ? w.over[best] : 0)) best = e.id; return best; };
-/** Only this one, as strong as the one before. */ export const alone = (w: Work, id: Effect | null): Work['over'] => { const was = lead(w); return id ? { ...NONE, [id]: was ? w.over[was] : 50 } : { ...NONE }; };
-export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 889, scene: 'one', call: 0, from: null, evolve: 85, speed: 60, density: 50, size: 50, trail: 60, palette: t.palettes[0].id, ground: 'own', first: false, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, middle: 80, high: 60, hold: 35, format: 'screen', over: { ...NONE }, kick: 60 }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true, left: [] } }; };
+/** The one that Strength is for. */ export const lead = (w: Work): Effect | null => w.effect === 'none' ? null : w.effect;
+/** Only this one, as strong as the one before. */ export const alone = (w: Work, id: Effect | null): Pick<Work, 'effect' | 'over'> => { const was = lead(w); return { effect: id ?? 'none', over: id ? { ...NONE, [id]: (was && w.over[was]) || 50 } : { ...NONE } }; };
+/** One among several. Strength goes to it when it has nothing else to be for. */ export const lay = (w: Work, id: Effect, v: number): Pick<Work, 'effect' | 'over'> => ({ effect: v > 0 && !(w.effect !== 'none' && w.over[w.effect]) ? id : w.effect, over: { ...w.over, [id]: v } });
+export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 889, scene: 'one', call: 0, from: null, evolve: 85, speed: 60, density: 50, size: 50, trail: 60, palette: t.palettes[0].id, ground: 'own', first: false, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, middle: 80, high: 60, hold: 35, format: 'screen', effect: 'none', over: { ...NONE }, kick: 60 }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true, left: [] } }; };
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, one = <T>(v: unknown, l: readonly T[], d: T): T => l.includes(v as T) ? v as T : d, num = (v: unknown, a: number, b: number, d: number) => typeof v === 'number' && v >= a && v <= b ? Math.round(v) : d;
 const slots = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every(i => Number.isInteger(i) && i >= 0);
 /** A visit that can be drawn. */
@@ -50,7 +51,7 @@ export function read(raw: unknown): St {
   return {
     work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids.includes(W.scene) ? W.scene : ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve: num(w.evolve, 0, 100, W.evolve), speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size), trail: num(w.trail, 0, 100, W.trail),
       palette: one(w.palette, t.palettes.map(p => p.id), t.palettes[0].id), ground: one(w.ground, GROUNDS.map(g => g.id), 'own'), first: typeof w.first === 'boolean' ? w.first : t.palettes.slice(0, FIRST).some(p => p.id === w.palette), inks: w.inks === 1 ? 1 : 2, wander: w.wander === true, pool: pool.length ? pool : ids, source: one(w.source, SOURCES, W.source), react: num(w.react, 0, 100, W.react), bass: num(w.bass, 0, 100, W.bass), middle: num(w.middle, 0, 100, W.middle), high: num(w.high, 0, 100, W.high), hold: num(w.hold, 0, 100, W.hold), format: one(w.format, FORMATS, W.format),
-      over: Object.fromEntries(EFFECTS.map(e => [e.id, num(thing(w.over)[e.id], 0, 100, 0)])) as Work['over'], kick: num(w.kick, 0, 100, W.kick) },
+      effect: one(w.effect, EFFECTS.map(e => e.id), 'none' as Effect | 'none'), over: Object.fromEntries(EFFECTS.map(e => [e.id, num(thing(w.over)[e.id], 0, 100, 0)])) as Work['over'], kick: num(w.kick, 0, 100, W.kick) },
     desk: { held: d.held === true, frames: d.frames === 60 ? 60 : 30, sound: d.sound !== false, seconds: one(d.seconds, LENGTHS, 15), closed: d.closed !== false, left: (Array.isArray(d.left) ? d.left as Desk['left'] : []).filter(l => Number.isInteger(thing(l).call) && seat(l.visit, t)).slice(-LEFT) },
   };
 }

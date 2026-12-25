@@ -14,14 +14,13 @@ vec3 see(vec2 q){return texture(P,q/size).rgb;}
 vec4 rnd(vec2 p,float cell){return texture(N,p/(cell*256.));}
 float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
 `;
-interface Part { /** Functions. */ more?: string; /** Moves q; `part` is how far red and blue are read beside it. */ move?: string; /** Another way to read the picture. */ read?: string; /** Changes c; p is the place on the screen. */ tone?: string }
+interface Part { /** Functions. */ more?: string; /** Moves q; `part` is how far red and blue are read beside it. */ move?: string; /** Another way to look at a point of the picture. */ raw?: string; /** Another way to make the colour of a place. */ read?: string; /** Changes c; p is the place on the screen. */ tone?: string }
 const PARTS: Record<string, Part> = {
   tape: {
     move: `float band;{vec4 t=O[5];float row=floor(p.y*240.),e=(p.y-t.y)/.085;band=exp(-e*e)*t.z*t.x;vec4 r=texture(N,vec2(row*.137+O[0].x,row*.0713+O[0].y));
       float foot=smoothstep(.030,.0,p.y)*t.x;q.x+=t.x*(t.w+(r.a-.5)*.0028)+band*(.022+(r.r-.5)*.13)+foot*(.05+.05*(r.a-.5));}`,
     // the light stays where it is, the colour is coarse and comes late
-    read: `{float k=O[5].x;vec3 a=(see(q-vec2(.0016*k,0))+see(q+vec2(.0016*k,0)))*.5,s=texture(S,q/size*vec2(.5,1.)).rgb;
-      float y=light(a);c=mix(a,y+(s-light(s))*1.22,k);}`,
+    raw: `{float k=O[5].x;vec3 a=(see(q-vec2(.0016*k,0))+see(q+vec2(.0016*k,0)))*.5,s=texture(S,clamp(q/size,0.,1.)*vec2(.5,1.)).rgb;float y=light(a);return mix(a,y+(s-light(s))*1.22,k);}`,
     tone: `{float k=O[5].x,lines=min(res.x,res.y)/200.;float row=floor(p.y*300.);vec4 r=texture(N,vec2(p.x*.09+O[0].y,row*.0391+O[0].x));c=mix(c,c*.90+vec3(.045,.04,.055),k);
       c*=1.-k*.15*smoothstep(1.7,3.2,lines)*(.5+.5*cos(TAU*p.y*200.));c+=k*(r.r-.5)*.16;vec4 d=rnd(p*vec2(.22,1.)+O[0].yx,1./330.);c=mix(c,vec3(.93),smoothstep(.62,.72,d.r)*min(1.,band*1.5));
       vec4 z=texture(N,vec2(row*.0171+O[0].x,O[0].y+row*.0533));float drop=step(1.-.010*k,z.a)*smoothstep(.05,.0,abs(p.x-z.g*size.x*1.6+.3*size.x)-.09*z.r);c=mix(c,vec3(.95),drop*.8*k);}`,
@@ -41,16 +40,16 @@ const PARTS: Record<string, Part> = {
   print: {
     more: `// a screen of dots, as wide as the share of the ink
       float dots(vec2 p,float a,float d){float c=cos(a),s=sin(a),n=104.;p=vec2(p.x*c-p.y*s,p.x*s+p.y*c)*n;vec2 e=fract(p)-.5;vec2 x=abs(e)*2.;x=1.-2.*x*x*(3.-2.*x);float v=.25*(x.x+x.y)+.5,w=clamp(n/min(res.x,res.y)*1.1,.10,.5);return clamp((d*(1.+w)-w*.5-(1.-v))/w+.5,0.,1.);}`,
-    read: `{float k=O[6].x,a=O[7].z;vec2 m=q-size*.5,t=vec2(-m.y,m.x)*a;vec3 s=vec3(see(q+part+O[6].zw+t).r,see(q-t*.5).g,see(q-part+O[7].xy-t).b),d=1.-s;
-      vec3 raster=vec3(dots(p,.26,d.r),dots(p,1.31,d.g),dots(p,.0,d.b));d=mix(d,raster,.62*k);
-      vec4 f=rnd(p+O[7].w,1./420.),b=rnd(p+O[0].zw,1./520.),g=rnd(p+O[0].zw*.7,1./90.);d*=1.-k*(.03+.15*smoothstep(.20,.85,g.b)*smoothstep(.42,.66,b.r)+.7*smoothstep(.75,.82,b.g));
+    read: `{float k=O[6].x,a=O[7].z;vec2 m=q-size*.5,t=vec2(-m.y,m.x)*a;vec3 s=vec3(raw(q+part+O[6].zw+t).r,raw(q-t*.5).g,raw(q-part+O[7].xy-t).b),d=1.-s;
+      vec3 raster=vec3(dots(p,.26,d.r),dots(p,1.31,d.g),dots(p,.0,d.b));float deep=1.-.85*smoothstep(.55,.95,min(d.r,min(d.g,d.b)));d=mix(d,raster,.55*k);
+      vec4 f=rnd(p+O[7].w,1./420.),b=rnd(p+O[0].zw,1./520.),g=rnd(p+O[0].zw*.7,1./90.);d*=1.-k*deep*(.03+.15*smoothstep(.20,.85,g.b)*smoothstep(.42,.66,b.r)+.7*smoothstep(.75,.82,b.g));
       vec3 paper=mix(vec3(1),vec3(.972,.952,.905)-.055*(f.r-.5)-.05*(rnd(p*vec2(.35,1.)+O[7].w,1./300.).g-.5),k);c=paper*(1.-d*mix(1.,.955,k));}`,
   },
-  glow: { tone: `{float k=O[1].z;vec3 m=max(vec3(0),texture(S,q/size*vec2(.5,1.)+vec2(.5,0.)).rgb-.10)*1.11;c=1.-(1.-c)*(1.-m*k*vec3(.92,.72,.62));}` },
+  glow: { tone: `{float k=O[1].z;vec3 m=max(vec3(0),texture(S,clamp(q/size,0.,1.)*vec2(.5,1.)+vec2(.5,0.)).rgb);c=1.-(1.-c)*(1.-m*k);}` },
   grain: { tone: `{float k=O[1].x,l=light(c);vec4 a=rnd(p+O[0].xy*3.7,1./560.),b=rnd(p.yx+O[0].yx*2.3,1./250.);vec3 g=vec3(a.r)*.8+vec3(a.r,a.g,b.r)*.2-.5;float s=.30*k*(.55+1.8*l*(1.-l));c+=(g+.55*(b.g-.5))*s;}` },
 };
-/** In this order they lie over each other: how the film was printed, then lit, then shown. */
-const ORDER = ['tape', 'glitch', 'film', 'print', 'glow', 'grain'] as const;
+/** In this order they lie over each other: how the picture was sent, printed and lit, then the film that shows it, so its gate stays black. */
+const ORDER = ['tape', 'glitch', 'print', 'glow', 'film', 'grain'] as const;
 export const laid = (on: string[]) => ORDER.filter(id => on.includes(id));
 /** Those that need the picture out of focus. */ export const SOFT = ['tape', 'glow'];
 export const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
@@ -59,10 +58,12 @@ export const HAZE = 128, BLUR = ['tape', 'glow'];
 export const haze = `${HEAD}uniform vec2 small;uniform bvec2 want;out vec4 o;vec2 size;
 vec3 soft(vec2 q,float r){float px=min(res.x,res.y),l=max(0.,log2(r*px)),d=exp2(l)/px*.55;return (textureLod(P,(q+vec2(d,d*.4))/size,l).rgb+textureLod(P,(q+vec2(-d*.4,d))/size,l).rgb+textureLod(P,(q+vec2(-d,-d*.4))/size,l).rgb+textureLod(P,(q+vec2(d*.4,-d))/size,l).rgb)*.25;}
 void main(){size=res/min(res.x,res.y);bool right=gl_FragCoord.x>small.x;vec2 q=clamp((gl_FragCoord.xy-vec2(right?small.x:0.,0))/small,0.,1.)*size;vec3 c=vec3(0);
-  if(right){if(want.y)c=soft(q,.030)*.45+soft(q,.075)*.35+soft(q,.17)*.20;}else if(want.x){float k=O[5].x,l=max(0.,log2(.010*min(res.x,res.y)))*k;for(int i=0;i<4;i++)c+=textureLod(P,(q-vec2(.004+float(i)*.0075,0)*k)/size,l).rgb*.25;}o=vec4(c,1);}`;
+  if(right){if(want.y){float paper=smoothstep(.15,.5,dot(textureLod(P,vec2(.5),16.).rgb,vec3(.299,.587,.114)));c=mix(soft(q,.030)*.62+soft(q,.075)*.55+soft(q,.17)*.45,soft(q,.018)*.55+soft(q,.045)*.45,paper);
+    // on a light picture only a warm rim beside what is light: a wide haze over dark forms is a faded print
+    c=max(vec3(0),c-mix(.04,.42,paper))*mix(vec3(1.05,.95,.92),vec3(1.25,.78,.58),paper);}}else if(want.x){float k=O[5].x,l=max(0.,log2(.010*min(res.x,res.y)))*k;for(int i=0;i<4;i++)c+=textureLod(P,(q-vec2(.004+float(i)*.0075,0)*k)/size,l).rgb*.25;}o=vec4(c,1);}`;
 export function whole(on: string[]): string {
-  const l = laid(on), of = (k: keyof Part) => l.map(id => PARTS[id][k] ?? '').join('\n'), plain = 'c=part==vec2(0)?see(q):vec3(see(q+part).r,see(q).g,see(q-part).b);', read = l.map(id => PARTS[id].read ?? '').join('') || plain;
-  return `${HEAD}${TOOLS}${of('more')}\nvoid main(){size=res/min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner)/min(res.x,res.y),q=p,part=vec2(0);vec3 c=vec3(0);\n${of('move')}\n${read}\n${of('tone')}\no=vec4(clamp(c,0.,1.),1);}`;
+  const l = laid(on), of = (k: keyof Part) => l.map(id => PARTS[id][k] ?? '').join('\n'), plain = 'c=raw(q);if(part!=vec2(0)){c.r=raw(q+part).r;c.b=raw(q-part).b;}', read = l.map(id => PARTS[id].read ?? '').join('') || plain;
+  return `${HEAD}${TOOLS}vec3 raw(vec2 q){${of('raw').trim() || 'return see(q);'}}\n${of('more')}\nvoid main(){size=res/min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner)/min(res.x,res.y),q=p,part=vec2(0);vec3 c=vec3(0);\n${of('move')}\n${read}\n${of('tone')}\no=vec4(clamp(c,0.,1.),1);}`;
 }
 
 /** Bokeh: discs on places of their own that drift. Each has a colour of the picture, and is seen as far as that is another one than the mean of all: over a full screen there is none. */
@@ -74,9 +75,9 @@ void main(){
   vec2 size=res/min(res.x,res.y);float i=float(gl_VertexID/6),near=pow(h(i,1.),1.7),r=mix(.030,.135,near)*O[30].y,cols=max(1.,round(sqrt(${DISCS}.*size.x/size.y))),rows=ceil(${DISCS}./cols);vec2 at=(vec2(mod(i,cols),floor(i/cols))+vec2(h(i,2.),h(i,3.))*1.3-.15)/vec2(cols,rows)*size;
   float a=O[30].x*(h(i,4.)<.6?1.:2.)*(h(i,5.)<.5?-1.:1.)+h(i,6.)*TAU;at+=vec2(cos(a),sin(a))*mix(.03,.10,near);
   // its colour: the strongest that it finds, near it and far from it. So on paper too it is a light, and no shadow
-  float px=min(res.x,res.y),l=log2(.045*px),sum=0.;vec3 m=textureLod(P,vec2(.5),16.).rgb,c=vec3(0);for(int n=0;n<7;n++){float t=float(n),far=n<3?.06:.55;vec2 g=clamp((at+(vec2(h(i,20.+t),h(i,30.+t))-.5)*2.*far)/size,.02,.98);vec3 s=textureLod(P,g,l).rgb;float hi=max(s.r,max(s.g,s.b)),lo=min(s.r,min(s.g,s.b)),f=((hi-lo)*1.6+hi*.18)*length(s-m);f=f*f*(n<3?1.8:1.)+1e-6;c+=s*f;sum+=f;}c/=sum;
+  float px=min(res.x,res.y),l=log2(.045*px),sum=0.;vec3 m=textureLod(P,vec2(.5),16.).rgb,c=vec3(0);for(int n=0;n<7;n++){float t=float(n),far=n<2?.10:.60;vec2 g=clamp((at+(vec2(h(i,20.+t),h(i,30.+t))-.5)*2.*far)/size,.02,.98);vec3 s=textureLod(P,g,l).rgb;float hi=max(s.r,max(s.g,s.b)),lo=min(s.r,min(s.g,s.b)),f=((hi-lo)*1.6+hi*.18)*length(s-m);f=f*f*f+1e-7;c+=s*f;sum+=f;}c/=sum;
   float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),up=smoothstep(.02,.16,length(c-m)),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
-  float k=O[1].w*O[30].w*up*breath*mix(1.,.50,near);ink=vec4(c*k*mix(.85,.80,paper),k*mix(.45,.80,paper));lean=vec3((at-size*.5)*.28,0);
+  float k=O[1].w*O[30].w*up*breath*mix(1.,.50,near);ink=vec4(c*k*mix(.90,.86,paper),k*mix(.45,.66,paper));lean=vec3((at-size*.5)*.28,0);
   int v=gl_VertexID%6;vec2 c2=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.);e=c2*1.04;gl_Position=vec4((at+c2*1.04*r)/size*2.-1.,0,k>.004?1:0);}`,
   frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;void main(){float d=max(length(e),length(e+lean.xy)-.06),w=max(fwidth(d),.035);float m=smoothstep(1.,1.-w*1.5,d);m*=.50+.50*smoothstep(.50,.93,d);if(m<=0.)discard;o=ink*m;}`,
 };

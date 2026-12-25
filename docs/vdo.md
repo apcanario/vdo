@@ -69,14 +69,14 @@ The control Theme puts on the first preset of the other theme; the last picture 
 
 ## Colours and grounds
 - A palette has three colours: ground, form, accent. Some are one colour in two strengths. The control Ground puts another ground under any of them.
-- A form stands at least 3 to 1 from a ground that was picked, an accent 2 to 1, and the two look unlike. A colour that does not read there gives its place to another one of the palette; only then its lightness changes, never its hue (`on` in `paint.ts`). `colours.test.ts` looks at every pair.
+- A form stands at least 3 to 1 from a ground that was picked, an accent 2 to 1, and the two look unlike. A colour that does not read there gives its place to another one of the palette; only then its lightness changes, never its hue; a yellow or orange that would turn to mud becomes white or black (`on` in `paint.ts`). `colours.test.ts` looks at every pair.
 - With "Own" a form may take the place of the ground, as before. A ground that was picked stays the ground (`firm` in the walk).
 - A theme of light on a light ground turns round: each element takes light away, as an ink does. It goes by the ground alone (`inked`), so while a ground goes over to another one the picture goes with it.
 - **The first eight palettes of a theme keep their places.** A kept film names its colours by their places. One from before the others came has `first`: it goes on among those eight, until a person picks a colour or a ground.
 
 ## Effects
 One last pass over the picture that a theme has drawn, on the canvas of its glass. A new theme gets them for nothing.
-- Order: small pieces first (discs of bokeh; dust and scratches), then one shader with only the parts that are on: tape, glitch, old film, print, glow, grain.
+- Order: small pieces first (discs of bokeh; dust and scratches), then one shader with only the parts that are on: tape, glitch, print, glow, old film, grain. The film comes after the glow, so its gate stays black.
 - Nothing on: no pass at all, so 0 is the picture itself.
 - How each stands is a pure function of seed, seconds of the film and sound (`over`). Keep stores the seconds. In a film that closes all rows of chance close too.
 - Lengths are in shorter sides of the picture, so fewer pixels or a film of 1080 look the same.
@@ -101,7 +101,8 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
 - Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at 390, every 31 ms at 1180: there the shader runs without a graphics chip.
-- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second.
+- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds. A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
+- With two effects at 390 a picture takes 17 to 45 ms on a server without a graphics chip, when each pixel is drawn. Not measured on a real phone.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 

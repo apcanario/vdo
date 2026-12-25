@@ -135,16 +135,16 @@ Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture h
 | Inks | - | Colour, Colour: Inks | steps |
 | New colours | - | Colour, Colour: New colours | switch |
 | Ground | Strip: Ground | Colour, Ground: Ground | steps |
-| Effect | Strip: Effect | Effects, One: Effect | steps |
-| Strength | - | Effects, One: Strength | range 0 to 100 |
-| Trigger | - | Effects, One: Trigger | range 0 to 100 |
-| Grain | - | Effects, All: Grain | range 0 to 100 |
-| Glitch | - | Effects, All: Glitch | range 0 to 100 |
-| Bokeh | - | Effects, All: Bokeh | range 0 to 100 |
-| Old film | - | Effects, All: Old film | range 0 to 100 |
-| Tape | - | Effects, All: Tape | range 0 to 100 |
-| Print | - | Effects, All: Print | range 0 to 100 |
-| Glow | - | Effects, All: Glow | range 0 to 100 |
+| Effect | Strip: Effect | Effects, Single: Effect | steps |
+| Strength | - | Effects, Single: Strength | range 0 to 100 |
+| Trigger | - | Effects, Single: Trigger | range 0 to 100 |
+| Grain | - | Effects, Mix: Grain | range 0 to 100 |
+| Glitch | - | Effects, Mix: Glitch | range 0 to 100 |
+| Bokeh | - | Effects, Mix: Bokeh | range 0 to 100 |
+| Old film | - | Effects, Mix: Old film | range 0 to 100 |
+| Tape | - | Effects, Mix: Tape | range 0 to 100 |
+| Print | - | Effects, Mix: Print | range 0 to 100 |
+| Glow | - | Effects, Mix: Glow | range 0 to 100 |
 | Sound | Strip: Sound | Sound, Source: Sound | steps |
 | Sound file | The act on the picture | Sound, Source: File | act |
 | React | - | Sound, React: React | range 0 to 100 |

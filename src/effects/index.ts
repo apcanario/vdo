@@ -5,7 +5,7 @@ import type { Ears, Over } from '../engine/types.ts';
 
 export const EFFECTS = [
   { id: 'grain', name: 'Grain', does: 'Fine grain, new in each picture' },
-  { id: 'glitch', name: 'Glitch', does: 'Now and then parts slip and the colours split. A beat sets it off' },
+  { id: 'glitch', name: 'Glitch', does: 'Now and then parts slip and the colours split, also with a beat' },
   { id: 'bokeh', name: 'Bokeh', does: 'Soft discs of light, in the colours that lie under them' },
   { id: 'film', name: 'Old film', does: 'Dust, scratches, a gate, and a picture that jumps' },
   { id: 'tape', name: 'Tape', does: 'Lines, colours that run, and a band that has lost its track' },
@@ -36,11 +36,11 @@ export function over(k: Strengths, c: Clock, ears: Ears, w: number, h: number): 
   at(0, luck(1, frame), luck(2, frame), luck(3, sheet), luck(4, sheet)); at(1, much('grain'), 0, much('glow'), much('bokeh'));
 
   if (much('glitch')) {
-    const g = much('glitch'), [slot, part] = place(1 / SLOT), sec = part * SLOT, from = .25 * luck(10, slot), long = .14 + .34 * g * luck(11, slot), own = luck(12, slot) < .3 + .5 * g && sec >= from && sec < from + long ? .55 + .45 * luck(13, slot) : 0, heard = beat > .12 && age < .10 + .22 * g ? .35 + .65 * beat : 0, hit = Math.max(own, heard), [step] = place(12);
-    at(2, g, g * (.0035 + .022 * hit + .007 * high), hit * g, luck(14, step));
+    const g = much('glitch'), [slot, part] = place(1 / SLOT), sec = part * SLOT, from = .25 * luck(10, slot), long = .14 + .34 * g * luck(11, slot), own = beat < .1 && luck(12, slot) < .3 + .5 * g && sec >= from && sec < from + long ? .55 + .45 * luck(13, slot) : 0, heard = beat > .12 && age < .10 + .22 * g ? .35 + .65 * beat : 0, hit = Math.max(own, heard), [step] = place(10);
+    at(2, g, g * (.0006 + .025 * hit + .007 * high), hit * g, luck(14, step));
     const parts = g < .04 ? 0 : hit ? 2 + Math.round((SLIPS - 2) * g * hit) : g > .45 && luck(15, sheet) < .35 ? 1 : 0;
-    for (let i = 0; i < parts; i++) { const q = 20 + i, wide = luck(q, step, 1) < .6, y = luck(q, step, 2) * H, hh = (wide ? .006 + .05 * luck(q, step, 3) ** 2 : .02 + .07 * luck(q, step, 3)) * (.5 + .5 * g), hw = wide ? W : .05 + .22 * luck(q, step, 4), kind = luck(q, step, 5);
-      at(14 + i * 2, wide ? W / 2 : luck(q, step, 6) * W, y, hw, hh); at(15 + i * 2, side(q, step, 7) * .23 * g ** .7 * (hit || .3), kind > .8 ? side(q, step, 8) * .2 * g : 0, kind < .5 ? 0 : kind < .78 ? 1 : 2, luck(q, step, 9) * W); }
+    for (let i = 0; i < parts; i++) { const q = 20 + i, wide = luck(q, step, 1) < .6, y = luck(q, step, 2) * H, hh = (wide ? .006 + .034 * luck(q, step, 3) ** 2 : .02 + .045 * luck(q, step, 3)) * (.5 + .5 * g), hw = wide ? W : .05 + .22 * luck(q, step, 4), kind = luck(q, step, 5);
+      at(14 + i * 2, wide ? W / 2 : luck(q, step, 6) * W, y, hw, hh); at(15 + i * 2, side(q, step, 7) * .15 * g ** .7 * (hit || .3), kind > .8 ? side(q, step, 8) * .2 * g : 0, kind < .5 ? 0 : kind < .78 ? 1 : 2, luck(q, step, 9) * W); }
   }
   if (much('film')) {
     const f = much('film'), [slot, part] = place(1 / 2.6), jump = luck(40, slot) < .55 * f && part * 2.6 < .13 ? (.05 + .10 * luck(41, slot)) * (luck(42, slot) < .5 ? -1 : 1) : 0, kicked = blow > .25 ? -.03 * blow : 0;
@@ -50,7 +50,7 @@ export function over(k: Strengths, c: Clock, ears: Ears, w: number, h: number): 
     for (let i = 0; i < DUST; i++) { const hair = i === 0, there = luck(60 + i, hair ? sheet : frame) < (hair ? .25 : .12 + .5 * f), z = hair ? sheet : frame; if (there) at(8 + i, luck(70 + i, z) * W, luck(80 + i, z) * H, (hair ? -1 : 1) * (hair ? .03 + .05 * luck(90, z) : .003 + .011 * luck(90 + i, z) ** 3) * (.6 + .4 * f), luck(100 + i, z) * TAU); }
   }
   if (much('tape')) { const [, p] = place(1 / 7.5), lost = clip(.55 + .6 * wander(110, .5)); at(5, much('tape'), p * (H + .5) - .25, clip(lost + blow), .0025 * wander(111, 1.4) + .010 * blow); }
-  if (much('print')) { const p = much('print'), far = p * (.0065 + .006 * blow), a = wander(120, .35) * 1.5 + side(121, sheet) * .25 + TAU * luck(122), b = a + 2.2 + .5 * wander(123, .3); at(6, p, 0, Math.cos(a) * far, Math.sin(a) * far); at(7, Math.cos(b) * far, Math.sin(b) * far, p * .0035 * wander(124, .3), luck(125)); }
+  if (much('print')) { const p = much('print'), far = p * (.0050 + .005 * blow), a = wander(120, .35) * 1.5 + side(121, sheet) * .25 + TAU * luck(122), b = a + 2.2 + .5 * wander(123, .3); at(6, p, 0, Math.cos(a) * far, Math.sin(a) * far); at(7, Math.cos(b) * far, Math.sin(b) * far, p * .0035 * wander(124, .3), luck(125)); }
   if (much('bokeh')) { const all = c.loop > 0 ? Math.max(1, Math.round(c.loop / 14)) / c.loop : 1 / 14; at(30, (c.t * all % 1) * TAU, 1 + .16 * high + .12 * blow, luck(130), clip(.8 + .5 * high)); }
   return { on: on.join(), numbers: n };
 }
