@@ -75,6 +75,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 - Four scenes: Contour (lines of height round slow hills), Drops (ink and clear water in turn push the rings before them aside), Comb (lines that combs draw into waves), Eddies (a stream round a stone, with eddies that let go on one side and then on the other).
 - A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
+- Slow drives over minutes hang on `Ctx.life` (`src/engine/life.ts`). Until the engine gives that clock, a scene stays at its first moment and only its loop runs. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
 - Each act costs time for every point: Drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
 
 ![Each scene without and with sound, and two changes](liquid.jpg)
