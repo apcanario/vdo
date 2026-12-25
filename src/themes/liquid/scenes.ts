@@ -31,14 +31,14 @@ const Contour = make({
 const Drops = make({
   id: 'drops', name: 'Drops', beats: 12, states: ['one', 'dots'],
   at(t, c, beats) {
-    const n = count(c, 12, 6, 12), every = beats / n, live = 19, now = floor(t / every), acts: Act[] = [], feed = push(c), L = lifeOf(c), full = energy(L), ink = 2 ** (.9 * wave(L, 73)), water = 2 ** (.45 * wave(L, 101)), hands = 2 * Math.ceil(n / 8) + 1;
+    const n = count(c, 12, 6, 12), every = beats / n, live = 19, now = floor(t / every), acts: Act[] = [], feed = push(c), L = lifeOf(c), full = energy(L), ink = 2 ** (.9 * wave(L, 73)), water = 2 ** (.45 * wave(L, 101)), hands = 2;
     for (let j = now - live + 1; j <= now; j++) {
       // so many drops fall on one place, then the hand moves on
-      const k = mod(j, n), hand = floor(k / 4), age = (t / every - j) * every, old = clamp((live - (t / every - j)) / 5), pool = k % 4 === 3 && luck(c, hand, 9) < .4, clear = k % 2 === 1 && !pool, r = (clear || pool ? mix(.12, .2, luck(c, k, 3)) : mix(.042, .13, luck(c, k, 3) ** 2)) * (clear ? water : ink) * scale(c, 1.2) * sqrt(every);
-      const x = (hand % 2 ? 1 : -1) * (.06 + .36 * luck(c, hand, 2)) * c.w + .2 * c.w * wave(L, 61 + hand * 13) + .03 * (luck(c, k, 4) - .5), y = (((hand * 2 + 1) % hands + luck(c, hand, 1) * .5 + .25) / hands - .5) * c.h * .92 + .16 * c.h * wave(L, 89 + hand * 17) + .03 * (luck(c, k, 5) - .5); acts.push({ do: 'drop', x, y, r: r * sqrt(soft(age / 3.4)) * sqrt(soft(old)) * (1 + .35 * feed * clamp(1 - (t / every - j) / 5)), tone: clear ? 0 : hand === floor(c.v[0] * 4) ? 2 : 1 as Tone });
+      const k = mod(j, n), hand = floor(k / 6), age = (t / every - j) * every, old = clamp((live - (t / every - j)) / 5), pool = k % 6 === 5 && luck(c, hand, 9) < .4, clear = k % 2 === 1 && !pool, r = min(.24, (clear || pool ? mix(.08, .15, luck(c, k, 3)) : mix(.07, .14, luck(c, k, 3))) * (clear ? water : ink) * scale(c, 1.2) * sqrt(every));
+      const x = (hand % 2 ? 1 : -1) * (.06 + .2 * luck(c, hand, 2)) * c.w + .13 * c.w * wave(L, 61 + hand * 13) + .03 * (luck(c, k, 4) - .5), y = ((hand % hands + luck(c, hand, 1) * .5 + .25) / hands - .5) * c.h * .9 + .12 * c.h * wave(L, 89 + hand * 17) + .03 * (luck(c, k, 5) - .5); acts.push({ do: 'drop', x, y, r: r * sqrt(soft(age / 3.4)) * sqrt(soft(old)) * (1 + .35 * feed * clamp(1 - (t / every - j) / 5)), tone: clear ? 0 : hand === floor(c.v[0] * 4) ? 2 : 1 as Tone });
     }
     // the whole water turns a little, there and back
-    const a = t / beats * TAU; acts.push({ do: 'eddy', x: .1, y: 0, ring: 0, wide: .5, turn: .5 * sin(a) + 2.2 * full * wave(L, 79) }, { do: 'comb', way: 1.2 + c.v[2] + L / 90, at: 0, apart: mix(1.1, .6, tide(L, 137, -.25)), sharp: 2, far: .1 * sin(a + 1) + .24 * full * wave(L, 107) }); return { acts };
+    const a = t / beats * TAU; acts.push({ do: 'eddy', x: .1, y: 0, ring: 0, wide: .5, turn: .5 * sin(a) + 2.2 * full * wave(L, 79) }, { do: 'comb', way: 1.2 + c.v[2] + L / 90, at: 0, apart: mix(1.1, .6, tide(L, 137, -.25)), sharp: 3, far: .1 * sin(a + 1) + .45 * full * wave(L, 53) }); return { acts };
   },
 });
 
@@ -48,9 +48,9 @@ const Comb = make({
   at(t, c, beats) {
     // the ink lies in lines, and each comb goes across them: the lines become feathers, and never a tangle
     const n = 4, every = beats / n, live = 3, now = floor(t / every), acts: Act[] = [], L = lifeOf(c), full = energy(L), way = (.5 + .35 * (c.v[2] - .5)) * Math.PI + among(L, [0, .7, -.5, 1.3, .3], 47, 21); for (let j = now - live + 1; j <= now; j++) {
-      const k = mod(j, n), age = t / every - j, fine = k === 2; acts.push({ do: 'comb', way: way + .16 * (luck(c, k, 5) - .5), at: luck(c, k, 1), apart: (fine ? .22 : mix(.4, .8, luck(c, k, 2))) * scale(c, .8) * among(L, [1, 1.5, .72, 1.2], 61, 25, 0, true), sharp: fine ? 1.6 : mix(2, 5, luck(c, k, 3)), far: (fine ? .1 : mix(.22, .4, luck(c, k, 4))) * (k % 2 ? 1 : -1) * soft(age / 1.7) * soft(live - age) * (1 + .4 * push(c)) * (.62 + 1.1 * full), both: k % 2 === 0 });
+      const k = mod(j, n), age = t / every - j, fine = k === 2, pin = k % 2 === 0; acts.push({ do: 'comb', way: way + .16 * (luck(c, k, 5) - .5), at: luck(c, k, 1), apart: (fine ? .36 : mix(.45, .8, luck(c, k, 2))) * scale(c, .8) * among(L, [1, 1.5, .72, 1.2], 61, 25, 0, true), sharp: pin ? -2.6 : mix(2, 4, luck(c, k, 3)), far: (fine ? .16 : mix(.22, .4, luck(c, k, 4))) * (k % 2 ? 1 : -1) * soft(age / 1.7) * soft(live - age) * (1 + .4 * push(c)) * (.62 + 1.1 * full), both: k % 2 === 0 });
     }
-    return { acts, lines: { many: 11 * 2 ** ((c.density - .5) * 1.6) * among(L, [1, .6, 1.5, .8], 71, 30, 0, true), way, place: c.v[3] + L / 37 }, inside: clamp(.2 * 2 ** (1.4 * wave(L, 83)), .14), outside: clamp(.84 - .4 * tide(L, 119, -.25) * Math.min(1, L / 30)), warp: .03, fine: 2.4, round: t / beats * TAU };
+    return { acts, lines: { many: 11 * 2 ** ((c.density - .5) * 1.6) * among(L, [1, .6, 1.5, .8], 71, 30, 0, true), way, place: c.v[3] + L / 37, gaps: true }, inside: clamp(.2 * 2 ** (1.4 * wave(L, 83)), .14), outside: clamp(.84 - .4 * tide(L, 119, -.25) * Math.min(1, L / 30)), warp: .012, fine: 2, round: t / beats * TAU };
   },
 });
 
@@ -58,12 +58,12 @@ const Comb = make({
 const Eddies = make({
   id: 'eddies', name: 'Eddies', beats: 8, states: ['one', 'dots'],
   at(t, c, beats) {
-    const n = 4, every = beats / n, now = t / every, acts: Act[] = [], up = c.h >= c.w, long = up ? c.h : c.w, side = c.v[0] < .5 ? 1 : -1, L = lifeOf(c), full = energy(L), stone = .115 * scale(c, 1.2) * 2 ** (.8 * wave(L, 97)), S = (-.3 + .07 * wave(L, 73)) * long, aside = .2 * (up ? c.w : c.h) * wave(L, 61), lean = among(L, [0, .5, -.35, .2, -.6], 67, 27), turn = (.5 + .8 * full) * (1 + .35 * push(c));
+    const n = 4, every = beats / n, now = t / every, acts: Act[] = [], up = c.h >= c.w, long = up ? c.h : c.w, side = c.v[0] < .5 ? 1 : -1, L = lifeOf(c), full = energy(L), stone = .115 * scale(c, 1.2) * 2 ** (.8 * wave(L, 97)), S = (-.3 + .07 * wave(L, 73)) * long, aside = .12 * (up ? c.w : c.h) * wave(L, 61), lean = among(L, [0, .5, -.35, .2, -.6], 67, 27) * .5, turn = (.5 + .8 * full) * (1 + .35 * push(c));
     /** The stream leans over minutes: all that lies in it turns with it. */ const at = (x: number, y: number) => ({ x: x * cos(lean) - y * sin(lean), y: x * sin(lean) + y * cos(lean) });
     // the eddy behind the stone grows, lets go on one side and then on the other, and drifts away
-    for (let j = floor(now) - 6; j <= floor(now); j++) { const age = now - j, s = mod(j, 2) ? 1 : -1, along = S + stone * .9 + (.06 * soft(age) + .135 * max(0, age - .6)) * long, off = s * (stone * .75 + .012 * age), grown = soft(age / 1.6) * soft((7 - age) / 2); acts.push({ do: 'eddy', ...at(up ? off * side + aside : along, up ? -along : off + aside), ring: 0, wide: stone * (.62 + .1 * age), turn: s * side * (up ? 1 : -1) * 3.1 * grown * turn }); }
-    acts.push({ do: 'drop', ...at(up ? aside : S, up ? -S : aside), r: stone, tone: 2 });
-    return { acts, lines: { many: 15 * 2 ** ((c.density - .5) * 1.6) * among(L, [1, 1.6, .65, 1.2], 79, 33, 0, true), way: (up ? 0 : Math.PI / 2) + lean, place: c.v[3] + L / 41 }, inside: clamp(.3 * 2 ** wave(L, 89), .22), outside: clamp(.72 - .4 * tide(L, 131, -.25) * Math.min(1, L / 30)), warp: .012, fine: 3, round: t / beats * TAU };
+    for (let j = floor(now) - 6; j <= floor(now); j++) { const age = now - j, s = mod(j, 2) ? 1 : -1, along = S + stone * .9 + (.06 * soft(age) + .135 * max(0, age - .6)) * long, off = s * (stone * .75 + .012 * age), grown = soft(age / 1.6) * soft((7 - age) / 2); acts.push({ do: 'eddy', ...at(up ? off * side + aside : along, up ? -along : off + aside), ring: 0, wide: stone * (.62 + .1 * age), turn: s * side * (up ? 1 : -1) * (mod(j, n) === 1 ? 4.6 : 2.9) * grown * turn }); }
+    acts.push({ do: 'drop', ...at(up ? aside : S, up ? -S : aside), r: stone, tone: 2 }, { do: 'drop', ...at(up ? aside : S, up ? -S : aside), r: stone * .9, tone: 0 });
+    return { acts, lines: { many: 15 * 2 ** ((c.density - .5) * 1.6) * among(L, [1, 1.6, .65, 1.2], 79, 33, 0, true), way: (up ? 0 : Math.PI / 2) + lean, place: c.v[3] + L / 41, gaps: true }, inside: clamp(.3 * 2 ** wave(L, 89), .22), outside: clamp(.72 - .4 * tide(L, 131, -.25) * Math.min(1, L / 30)), warp: .012, fine: 3, round: t / beats * TAU };
   },
 });
 export const SCENES: Scene[] = [Contour, Drops, Comb, Eddies];
