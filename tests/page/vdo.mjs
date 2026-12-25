@@ -12,6 +12,8 @@ test.describe('vdo', () => {
   };
   /** The picture as a number. */
   const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  /** The picture becomes another one than that. */
+  const moves = (page, was) => expect.poll(() => look(page), { message: 'it moves', timeout: 5000 }).not.toBe(was);
   const stats = page => page.evaluate(() => film.stats), work = (page, w) => page.evaluate(w => vdo.run.put(s => ({ ...s, work: { ...s.work, ...w } })), w);
 
   // the settings at which the seams are looked at, in three parts: a machine without a graphics chip takes long for each
@@ -62,7 +64,7 @@ test.describe('vdo', () => {
   });
 
   test('it plays when it opens; Play and Stop; a tap holds the scene; Next goes on without a cut', async ({ browser }) => {
-    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); expect(await page.evaluate(() => { vdo.go('vdo'); return document.querySelector('.sf-acts .main').textContent; }), 'the button is right from the first moment').toBe('Stop'); const a = await look(page); await h.wait(500); expect(await look(page), 'it moves').not.toBe(a);
+    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); expect(await page.evaluate(() => { vdo.go('vdo'); return document.querySelector('.sf-acts .main').textContent; }), 'the button is right from the first moment').toBe('Stop'); const a = await look(page); await moves(page, a);
     await main.tap(); await expect(main).toHaveText('Play'); await h.wait(150); const still = await look(page); await h.wait(400); expect(await look(page), 'it stands').toBe(still); await main.tap(); await expect(main).toHaveText('Stop');
     const from = await stats(page); await next.tap(); await page.waitForFunction(n => film.stats.step > n, from.step, { timeout: 4000 }); expect(await page.evaluate(() => vdo.run.undo.length), 'Next is no step of undo').toBe(0);
     await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The scene stays'); expect((await h.state()).desk.held).toBe(true); await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The film goes on'); await end();
@@ -77,7 +79,7 @@ test.describe('vdo', () => {
   test('Keep has what is on the screen: after a new start the same picture stands there', async ({ browser }) => {
     const { page, h, main, next, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }); await main.tap(); await next.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await page.waitForFunction(() => film.stats.step >= 1); await h.wait(900); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await look(page), at = await stats(page);
     await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('It is kept already'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled);
-    expect(await look(page), `${at.kind} ${at.scene}`).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
+    expect(await look(page), `${at.kind} ${at.scene}`).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await moves(page, a); await end();
   });
 
   test('the beat sounds and moves the picture; a file is asked for; no microphone is said in words', async ({ browser }) => {
@@ -101,7 +103,7 @@ test.describe('vdo', () => {
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
-    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
+    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await moves(page, a); await end();
   });
 
   for (const size of [[390, 844], [1180, 820]]) test(`@alone ${size[0]}: the finger comes first while the film and its sound run`, async ({ browser }) => {
