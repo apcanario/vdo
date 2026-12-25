@@ -1,7 +1,7 @@
 // The effects over the film, in pixels: nothing at 0, the same film each time, no more flashes than the film itself may have, and in time.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { hand, same, slow } from './hand.mjs';
+import { hand, same, SMALL, slow, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor'], ALL = ['grain', 'glitch', 'bokeh', 'film', 'tape', 'print', 'glow'];
 test.describe('effects', () => {
@@ -33,10 +33,10 @@ test.describe('effects', () => {
   });
 
   // each effect alone, and all of them, over the films in which the scenes change the fastest
-  for (const theme of THEMES) for (const [name, sets] of [['each alone', ALL.map(e => [e])], ['all together', [ALL, ALL, ALL, ALL]], ['none, on other grounds with a beat', [[], [], [], []]]]) test(`${theme}, flashes: at most two in a second of a large area, with the effects at 100, ${name}`, async ({ browser }) => {
+  for (const theme of THEMES) for (const [name, sets] of some([['each alone', ALL.map(e => [e])], ['all together', [ALL, ALL, ALL, ALL]], ['none, on other grounds with a beat', [[], [], [], []]]], [['all together', [null, ALL]], ['none, on other grounds with a beat', [[]]]])) test(`${theme}, flashes: at most two in a second of a large area, with the effects at 100, ${name}`, async ({ browser }) => {
     test.setTimeout(120000); const { page, end } = await open(browser, theme), r = await page.evaluate(async ([sets, more]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 20, W0 = w * fps, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), base = vdo.run.s, /** Swiss with Density and Size both at 100 is over the limit in Quarters and Lift, with no effect and since before them: backlog/09. */ corner = themeOf(base.work).light ? 1 : .5, whole = themeOf(base.work); let worst = 0, where = ''; const all = [];
-      for (const [nr, set] of sets.entries()) { const s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: whole.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, kick: 100, wander: true, inks: 1 + nr % 2, seed: 60 + nr + more, palette: whole.palettes[(nr * 5 + 1) % whole.palettes.length].id, ground: set.length ? nr % 4 === 2 ? 'white' : 'own' : ['white', 'butter', 'red', 'white'][nr] } }, sound = nr % 2 || !set.length, t = themeOf(s.work), W = new Walk(t, () => rules(s), { ...visit(s), scene: nr * 3 % t.scenes.length }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = [], list = []; vdo.run.put(() => s); film.stop();
+      for (const [nr, set] of sets.entries()) { if (!set) continue; const s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: whole.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, kick: 100, wander: true, inks: 1 + nr % 2, seed: 60 + nr + more, palette: whole.palettes[(nr * 5 + 1) % whole.palettes.length].id, ground: set.length ? nr % 4 === 2 ? 'white' : 'own' : ['white', 'butter', 'red', 'white'][nr] } }, sound = nr % 2 || !set.length, t = themeOf(s.work), W = new Walk(t, () => rules(s), { ...visit(s), scene: nr * 3 % t.scenes.length }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = [], list = []; vdo.run.put(() => s); film.stop();
         let now = { bass: 0, high: 0 }, top = 0; const look = { density: set.length ? nr % 3 / 2 : corner, size: set.length ? .5 + nr % 2 / 2 : corner, trail: nr % 2, over: Object.fromEntries(set.map(e => [e, 1])) }, roll = film.roll(w, h, W, look, () => now);
         for (let i = 0; i < S * fps; i++) { const beat = i / fps / (60 / 160); f.step(1 / fps, sound ? (beat % 1 < .3 ? [-8, -18, -14, -6] : [-70, -70, -70, -70]) : null, s.work.hold / 100); if (sound) now = film.ears(f.heard, s); list.push(roll.next(1 / fps)); said.push(`${W.piece.kind} ${t.scenes[W.scene].id} ${W.piece.door ?? ''}`); }
         const d = film.sheet(w, h, fps, list); for (let i = 0; i < S * fps; i++) { const X = i % fps * w, Y = Math.floor(i / fps) * h, sum = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((Y + y) * W0 + X + x) * 4, l = .2126 * lin[d[o]] + .7152 * lin[d[o + 1]] + .0722 * lin[d[o + 2]], q = 1 + +(x >= w / 2) + 2 * +(y >= h / 2); sum[0] += l; n[0]++; sum[q] += l; n[q]++; }
@@ -59,7 +59,7 @@ test.describe('effects', () => {
 
   for (const theme of THEMES) test(`@alone ${theme}, two effects at 390: the film stays in time, and the finger comes first`, async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser, theme); await h.choose('density'); const got = [];
-    for (const [a, b] of [['grain', 'film'], ['bokeh', 'glow'], ['glitch', 'tape'], ['print', 'grain']]) {
+    for (const [a, b] of some([['grain', 'film'], ['bokeh', 'glow'], ['glitch', 'tape'], ['print', 'grain']], [['bokeh', 'film']])) {
       await page.evaluate(([a, b]) => { vdo.run.put(s => ({ ...s, work: { ...s.work, over: { ...Object.fromEntries(Object.keys(s.work.over).map(k => [k, 0])), [a]: 80, [b]: 80 } } })); }, [a, b]); // the film looks for the sharpness that this machine can draw in time, and what is measured is the film after that
       await h.wait(3500);
       await page.evaluate(() => { const c = globalThis.cost = []; if (!globalThis.was) { const d = globalThis.was = vdo.run.m.work.draw; vdo.run.m.work.draw = q => { const t = performance.now(), r = d(q); globalThis.cost.push(performance.now() - t); return r; }; } globalThis.from = [performance.now(), film.stats.pictures]; const l = globalThis.frames = []; let was = performance.now(); const go = t => { if (globalThis.frames !== l) return; l.push(t - was); was = t; requestAnimationFrame(go); }; requestAnimationFrame(go); }); await h.swipe(60); await h.swipe(-60); await h.still(); await h.wait(2500);

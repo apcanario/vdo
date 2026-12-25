@@ -54,6 +54,10 @@ Repaired after the review: Strength that lost its effect at 0 or went to another
 6. On the strip Colour and Ground are words only; the dots are in Advanced.
 7. Effects on a real phone: not seen, neither their look nor their speed.
 
+### 10-whole-run-weekly · The whole run once a week on GitHub (S)
+
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
+
 ## Done
 
 ### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)

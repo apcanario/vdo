@@ -117,8 +117,15 @@ Phosphor, on the same machine:
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-## The page tests on GitHub
-Its machine has two cores and no graphics chip. A drawing of Phosphor takes 20 to 35 ms there, however small the picture is; here 2. So a test there asks for few pictures, and a long one is cut in parts, each with its own time. `npm run page` runs all; `page-1` to `page-6` and `page-alone-1`, `page-alone-2` are the same tests, shared out over several machines: Playwright cuts the list, so none is left out.
+## Which tests run where
+| | Where | What |
+|---|---|---|
+| the short run | GitHub, on each pull request (`npm run short` here) | for each theme each kind of question at least once: flashes, seams, strip, what is kept, the join of the export, the finger in time |
+| the whole run | the machine of who works on it, **before each pull request and each merge**: `npm run check` | every palette, door, scene and shape, and the film at 18 ms a picture |
+
+The numbers of the whole run go into the text of the pull request: how many tests, the most flashes in a second, the seams, the time of a picture. Without them nobody knows that it has run.
+GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there.
+How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
