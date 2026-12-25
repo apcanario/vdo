@@ -21,7 +21,7 @@ E passage(int i,int j){
   if(rnd(i+77,j+3)<.72)return e;float lean=bank(),f=fract(q-gone()/13.),z=f*13.+.10,big=pow(rnd(i+9,j+31),6.),g=wave(z,7.,.9),r=girth(gone()+z)*(.16+.74*sqrt(rnd(i+7,j+61))),l=(.16+.16*ARC+.22*BASS+.2*g)*(1.+z*.35);// they wind with the wall
   float side=L[3].x>.5?-1.:1.,screw=side*4./ROAD*TAU*.55,b=a+screw*(z+l);a+=screw*z;
   e.p=vec3(turn(tube(z)+vec2(cos(a),sin(a))*r,lean),z);e.q=vec3(turn(tube(z+l)+vec2(cos(b),sin(b))*r,lean),z+l);
-  e.w=(.0008+.0015*big)*THICK*smoothstep(0.,1.2,z);e.t=.5*step(.5,rnd(i+5,j+5));e.b=step(.72,rnd(i+77,j+3))*smoothstep(.0,.05,f)*pow(1.-f,1.2)*(.16+.45*big+.8*g)*seen(tube(z)+vec2(cos(a),sin(a))*r,z);return e;}
+  e.w=(.0008+.0015*big)*THICK*smoothstep(0.,1.2,z);e.t=.5*step(.5,rnd(i+5,j+5));e.b=step(.72,rnd(i+77,j+3))*smoothstep(.0,.05,f)*pow(1.-f,1.2)*(.16+.45*big+.8*g+.7*HIGH)*seen(tube(z)+vec2(cos(a),sin(a))*r,z);return e;}
 // small sharp lights: each comes at once, goes out softly, and comes again in another place
 E haze(int i,int j){
   E e;float lives=2.+floor(rnd(i+3,j)*5.),at=LOOP*lives+rnd(i,j+9),ph=fract(at);int life=int(mod(floor(at),lives));float few=rnd(i+life*101,j+40),lit=smoothstep(.90-.40*HIGH-.12*ARC,.93-.40*HIGH-.12*ARC,few),big=pow(rnd(i+life*7,j+3),5.),z=.7+1.3*rnd(i+life*13,j+77);

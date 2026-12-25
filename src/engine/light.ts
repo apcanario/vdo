@@ -48,7 +48,7 @@ const ECHO = (t: Theme, last: boolean) => `${HEAD(t)}uniform sampler2D T;uniform
 ${t.light!.echo}
 ${last ? 'uniform sampler2D O;uniform float wall;' : ''}${last || !t.light!.air ? '' : `uniform sampler2D N;\n${t.light!.air}`}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? '/* between two steps the echo moves on and does not fade: it fades at the step, where the new light comes in, so its light stays the same */vec3 c=texture(T,echo(p,part)*px/res+.5).rgb*between(part),s=.6/vec3(textureSize(O,0),1),g=wall>.5?(texture(O,at+s.xy).rgb+texture(O,at+vec2(-s.x*1.4,s.y*.4)).rgb+texture(O,at+vec2(s.x*.4,-s.y*1.4)).rgb)/3.:ground;o=vec4(1.-(1.-g)*(1.-min(c,1.)),1);'
+  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? '/* between two steps the echo moves on and does not fade: it fades at the step, where the new light comes in, so its light stays the same */vec3 c=wall>1.5?vec3(0):texture(T,echo(p,part)*px/res+.5).rgb*between(part),s=.6/vec3(textureSize(O,0),1),g=wall>.5?1.-(1.-ground)*(1.-(texture(O,at+s.xy).rgb+texture(O,at+vec2(-s.x*1.4,s.y*.4)).rgb+texture(O,at+vec2(s.x*.4,-s.y*1.4)).rgb)/3.):ground;o=vec4(1.-(1.-g)*(1.-min(c,1.)),1);'
   : 'vec2 q=echo(p,1.)*px/res+.5;vec3 c=(texture(T,q+grain*vec2(.8,.3)).rgb+texture(T,q+grain*vec2(-.3,.8)).rgb+texture(T,q+grain*vec2(-.8,-.3)).rgb+texture(T,q+grain*vec2(.3,-.8)).rgb)*.25;c=fade(c,1.);' + (t.light!.air ? '/* as much as goes out in a step comes in */vec3 a=air(p)*(1.-dot(fade(vec3(1),1.),vec3(.3333)));c=min(c+a,1.);' : '') + 'o=vec4(c,1);'}
 }`;
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
@@ -100,10 +100,10 @@ export class Light {
     gl.linkProgram(p); gl.useProgram(p); gl.uniform1i(gl.getUniformLocation(p, 'N'), 2); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, wide, high); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.deleteFramebuffer(f); gl.deleteProgram(p);
     gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], /* where the wall folds away it would else be read so small that a dark line stands there */ [gl.TEXTURE_MAX_LEVEL, 4]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); return t;
   }
-  /** A picture of its own for the skins, on this ground. */
-  private stand(gl: WebGL2RenderingContext, numbers: Float32Array, ground: Rgb, W: number, H: number, ink: number) {
+  /** A picture of its own for the skins, on black: it is light, and light only adds to a ground. */
+  private stand(gl: WebGL2RenderingContext, numbers: Float32Array, W: number, H: number, ink: number) {
     const w = Math.max(2, Math.round(W * COARSE)), h = Math.max(2, Math.round(H * COARSE)); if (!this.wall || this.wall.w !== w || this.wall.h !== h) { if (this.wall) { gl.deleteTexture(this.wall.t); gl.deleteFramebuffer(this.wall.f); } const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.shape(gl, gl.LINEAR); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this.wall = { t, f, w, h }; }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.wall.f); gl.viewport(0, 0, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); this.skins(gl, numbers, w, h, ink);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.wall.f); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); this.skins(gl, numbers, w, h, ink);
   }
   /** The skins, from the far to the near: each covers what is behind it. */
   private skins(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number, ink: number) { const s = this.theme.light!.skin!, { p, at } = this.tools!.skin!; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.N, 2); gl.uniform1i(at.M, 10); /* turned round on a light ground, the same light weighs more: the walls take less of it */ gl.uniform1f(at.calm, 1 - .65 * ink); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.nets![1]); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawElements(gl.TRIANGLES, s.layers * (s.rings - 1) * s.sides * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.nets![0]); }
@@ -124,9 +124,9 @@ export class Light {
     const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < x + w || c.height < y + h) { c.width = Math.max(c.width, x + w); c.height = Math.max(c.height, y + h); }
     // on a light ground the elements take light away: they are drawn on black, and that is turned round on the ground
     const ink = inked(f.ground), ground: Rgb = ink > 0 ? [0, 0, 0] : f.ground, now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
-    const skin = !!this.nets && this.theme.light!.skin!.on(now); if (skin) { this.made ??= this.make(gl); if (a) this.stand(gl, now, ground, w, h, ink); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, y, w, h);
-    if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform1i(at.O, 9); gl.uniform1f(at.wall, +skin); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (skin) this.skins(gl, now, w, h, ink); gl.disable(gl.SCISSOR_TEST); }
+    const skin = !!this.nets && this.theme.light!.skin!.on(now); if (skin) { this.made ??= this.make(gl); this.stand(gl, now, w, h, ink); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, y, w, h);
+    if (a || skin) { const { p, at } = this.tools!.last; gl.useProgram(p); if (a) gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform1i(at.O, 9); /* 2: there is no echo */ gl.uniform1f(at.wall, skin ? a ? 1 : 2 : 0); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, a ? t!.part : 0); gl.uniform3fv(at.ground, ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
     this.points(gl, now, w, h, null, x, y); if (ink > 0) this.turn(gl, f.ground, ink, w, h, x, y); if (f.over) (this.pass ??= new Pass(gl)).draw(w, h, f.over, x, y); return true;
   }
   sheet(w: number, h: number, cols: number, list: Frame[]) { return sheet(this, this.gl, w, h, cols, list); }
