@@ -86,6 +86,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Film | the work | yes |
 | Next | second act | yes |
 | Film | section | yes |
+| Theme | tab of Film | yes |
 | Evolve | tab of Film | yes |
 | Scenes | tab of Film | yes |
 | Presets | tab of Film | yes |
@@ -97,6 +98,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Sound | section | yes |
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
+| Theme | theme | yes |
+| Swiss, Phosphor | theme: steps |  |
+| Flat forms on a grid | theme: line under it |  |
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |
 | Preset | preset | yes |
@@ -115,6 +119,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Density | density | yes |
 | How many forms there are | density: line under it |  |
 | Size | size | yes |
+| Echo | trail | yes |
+| Only a theme of light has an echo | trail: when it is not there |  |
+| How long a picture stays behind the next one | trail: line under it |  |
 | Colour | palette | yes |
 | Red, Black, Blue, Yellow, Green, Rose, Night, Sky | palette: steps |  |
 | Inks | inks | yes |
@@ -130,6 +137,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | How much the sound moves the film | react: line under it |  |
 | Bass | bass | yes |
 | Low sounds make the forms larger | bass: line under it |  |
+| Middle | middle | yes |
+| Only a theme of light hears them | middle: when it is not there |  |
+| Voices and chords bend them | middle: line under it |  |
 | High | high | yes |
 | High sounds make them unlike each other | high: line under it |  |
 | Afterglow | hold | yes |

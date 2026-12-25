@@ -3,6 +3,7 @@ import type { State } from '../../contract.ts';
 import type { Place, Rules, Visit } from '../../engine/walk.ts';
 import type { Piece } from '../../engine/walk.ts';
 import type { Theme } from '../../engine/types.ts';
+import { MOST, type Behind } from '../../engine/past.ts';
 import { first } from '../../engine/walk.ts';
 import { chance } from '../../engine/chance.ts';
 import { THEMES } from '../../themes/index.ts';
@@ -11,9 +12,9 @@ export const SOURCES = ['none', 'beat', 'mic', 'file'] as const, LENGTHS = [8, 1
 export type Source = typeof SOURCES[number]; export type Format = typeof FORMATS[number];
 export interface Work {
   theme: string; /** The same seed gives the same walk. */ seed: number; /** The scene that it begins with. */ scene: string; /** One more each time a person asks for a scene. */ call: number; /** Where it begins, when it does not begin at the start of that scene: what was on the screen when it was kept. */ from: Place | null;
-  /** 0 to 100. */ evolve: number; speed: number; density: number; size: number;
+  /** 0 to 100. */ evolve: number; speed: number; density: number; size: number; /** How long the echo stays, in a theme that has one. */ trail: number;
   palette: string; /** 1 or 2 colours on the paper. */ inks: 1 | 2; /** The walk goes to other colours too. */ wander: boolean; /** The scenes that may come. */ pool: string[];
-  source: Source; react: number; bass: number; high: number; /** How long a sound is seen. */ hold: number; format: Format;
+  source: Source; react: number; bass: number; middle: number; high: number; /** How long a sound is seen. */ hold: number; format: Format;
 }
 export interface Desk { /** The scene stays, whatever Evolve says. */ held: boolean; frames: 30 | 60; sound: boolean; seconds: number; /** The film closes. */ closed: boolean;
   /** What was on when Next was tapped, by the `call` of the film then: Undo goes back to it. */ left: { call: number; visit: Visit }[] }
@@ -23,7 +24,7 @@ export type St = State<Work, Desk>;
 export interface Seen { scene: string; note: string }
 
 export const themeOf = (w: Work) => THEMES.find(t => t.id === w.theme) ?? THEMES[0];
-export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 889, scene: 'one', call: 0, from: null, evolve: 85, speed: 60, density: 50, size: 50, palette: t.palettes[0].id, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, high: 60, hold: 35, format: 'screen' }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true, left: [] } }; };
+export const start = (): St => { const t = THEMES[0]; return { work: { theme: t.id, seed: 889, scene: 'one', call: 0, from: null, evolve: 85, speed: 60, density: 50, size: 50, trail: 60, palette: t.palettes[0].id, inks: 2, wander: false, pool: t.scenes.map(s => s.id), source: 'none', react: 60, bass: 100, middle: 80, high: 60, hold: 35, format: 'screen' }, desk: { held: false, frames: 30, sound: true, seconds: 15, closed: true, left: [] } }; };
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, one = <T>(v: unknown, l: readonly T[], d: T): T => l.includes(v as T) ? v as T : d, num = (v: unknown, a: number, b: number, d: number) => typeof v === 'number' && v >= a && v <= b ? Math.round(v) : d;
 /** A visit that can be drawn. */
 function seat(raw: unknown, theme: Theme): raw is Visit { const v = thing(raw) as Partial<Visit>; return !!theme.scenes[v.scene!] && Array.isArray(v.inks) && v.inks.length === 3 && v.inks.every(i => Number.isInteger(i) && i >= 0) && Array.isArray(v.v) && v.v.length === 4 && v.v.every(n => typeof n === 'number' && Number.isFinite(n) && n >= 0); }
@@ -31,13 +32,15 @@ function seat(raw: unknown, theme: Theme): raw is Visit { const v = thing(raw) a
 function place(raw: unknown, theme: Theme): Place | null {
   const p = thing(raw), row = Array.isArray(p.row) ? p.row as Piece[] : [], n = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0, last = row.at(-1);
   const good = (q: Piece) => { const v = thing(q).visit, s = seat(v, theme) && theme.scenes[v.scene]; return !!s && n(q.beats) && q.beats > 0 && (q.kind === 'loop' || ((q.kind === 'in' || q.kind === 'out') && !!q.door && !!s.doors[q.door])); };
-  return last && last.kind === 'loop' && row.length < 9 && row.every(good) && n(p.at) && (p.at as number) <= row[0].beats && n(p.step) && n(p.round) ? { row, at: p.at as number, step: p.step as number, round: p.round as number } : null;
+  /** What stood behind it, when all of it can be drawn. */
+  const past = (): { past?: Behind } => { const b = thing(p.past) as Partial<Behind>, share = (v: unknown) => n(v) && (v as number) <= 1; return theme.light && Array.isArray(b.row) && b.row.every(good) && Array.isArray(b.of) && b.of.length === b.row.length && b.of.every(i => Number.isInteger(i) && i > 0) && Array.isArray(b.u) && b.u.length > 0 && b.u.length <= MOST && b.u.every(share) && b.of.reduce((x, i) => x + i, 0) === b.u.length && share(b.part) ? { past: { row: b.row, of: b.of, u: b.u, part: b.part! } } : {}; };
+  return last && last.kind === 'loop' && row.length < 9 && row.every(good) && n(p.at) && (p.at as number) <= row[0].beats && n(p.step) && n(p.round) ? { row, at: p.at as number, step: p.step as number, round: p.round as number, ...past() } : null;
 }
 export function read(raw: unknown): St {
   const S = start(), r = thing(raw), w = thing(r.work), d = thing(r.desk), W = S.work, theme = one(w.theme, THEMES.map(t => t.id), W.theme), t = THEMES.find(q => q.id === theme)!, ids = t.scenes.map(s => s.id), pool = Array.isArray(w.pool) ? ids.filter(i => (w.pool as unknown[]).includes(i)) : ids;
   return {
-    work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids.includes(W.scene) ? W.scene : ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve: num(w.evolve, 0, 100, W.evolve), speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size),
-      palette: one(w.palette, t.palettes.map(p => p.id), t.palettes[0].id), inks: w.inks === 1 ? 1 : 2, wander: w.wander === true, pool: pool.length ? pool : ids, source: one(w.source, SOURCES, W.source), react: num(w.react, 0, 100, W.react), bass: num(w.bass, 0, 100, W.bass), high: num(w.high, 0, 100, W.high), hold: num(w.hold, 0, 100, W.hold), format: one(w.format, FORMATS, W.format) },
+    work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids.includes(W.scene) ? W.scene : ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve: num(w.evolve, 0, 100, W.evolve), speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size), trail: num(w.trail, 0, 100, W.trail),
+      palette: one(w.palette, t.palettes.map(p => p.id), t.palettes[0].id), inks: w.inks === 1 ? 1 : 2, wander: w.wander === true, pool: pool.length ? pool : ids, source: one(w.source, SOURCES, W.source), react: num(w.react, 0, 100, W.react), bass: num(w.bass, 0, 100, W.bass), middle: num(w.middle, 0, 100, W.middle), high: num(w.high, 0, 100, W.high), hold: num(w.hold, 0, 100, W.hold), format: one(w.format, FORMATS, W.format) },
     desk: { held: d.held === true, frames: d.frames === 60 ? 60 : 30, sound: d.sound !== false, seconds: one(d.seconds, LENGTHS, 15), closed: d.closed !== false, left: (Array.isArray(d.left) ? d.left as Desk['left'] : []).filter(l => Number.isInteger(thing(l).call) && seat(l.visit, t)).slice(-LEFT) },
   };
 }
@@ -46,6 +49,8 @@ export const paletteAt = (w: Work) => Math.max(0, themeOf(w).palettes.findIndex(
 export const rules = (s: St): Rules => ({ seed: s.work.seed, evolve: s.desk.held ? 0 : s.work.evolve, pool: s.work.pool.map(id => sceneAt(s.work, id)), colours: s.work.inks + 1, palette: paletteAt(s.work), wander: s.work.wander, long: beatOf(s.work) });
 /** The scene that the film begins with, or goes to. */
 export const visit = (s: St): Visit => s.work.from?.row.at(-1)!.visit ?? ({ scene: sceneAt(s.work), inks: first(rules(s)), v: [0, 1, 2, 3].map(i => chance(s.work.seed, s.work.call, 7 + i)) });
+/** Another theme: it begins with its first preset. The sound, the format and what the ear does stay. */
+export function dress(s: St, theme: Theme): St { if (theme.id === s.work.theme) return s; const { id: _i, name: _n, ...p } = theme.presets[0]; return { ...s, work: { ...s.work, theme: theme.id, ...p, pool: [...p.pool], from: null, call: s.work.call + 1 } }; }
 /** The state after Next, when `on` was on the screen: one step of undo, and it knows what it has left. */
 export const onward = (s: St, on: Visit): St => ({ work: { ...s.work, call: s.work.call + 1 }, desk: { ...s.desk, left: [...s.desk.left.filter(l => l.call !== s.work.call), { call: s.work.call, visit: on }].slice(-LEFT) } });
 /** The visit that Undo goes back to, when what it takes back is a Next. */

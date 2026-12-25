@@ -4,7 +4,9 @@
 export type Rgb = [number, number, number];
 /** A layer as the shader takes it. `table`: 8 numbers for each cell of cols x rows; where it stands among the others is written into `numbers[row]`. */
 export interface Baked { numbers: Float32Array; row: number; cols: number; rows: number; table: Float32Array }
-export interface Frame { ground: Rgb; layers: Baked[] }
+export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail }
+/** The steps before a picture, oldest first: `count` rows of numbers in `list`. `step` is the number of the newest in the film `film`, `part` how much of the next step has gone by. */
+export interface Trail { film: number; step: number; part: number; count: number; list: Float32Array }
 /** The states that scenes share. 'full' is reached in two ways: `cover`, the forms cover all; `clear`, they shrink to nothing. */
 export type Door = 'cover' | 'clear' | 'one' | 'dots' | 'lines';
 /** What a scene knows when it draws. */
@@ -13,6 +15,8 @@ export interface Ctx {
   /** Width and height of the picture, the shorter one is 1. */ w: number; h: number;
   /** 0 to 1; .5 is as the scene was made. */ density: number; size: number;
   ears: Ears;
+  /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
+  /** 0 to 1: how long a picture stays behind. */ trail: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
 }
 export interface Scene {
@@ -24,10 +28,15 @@ export interface Scene {
 }
 export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
 /** A film to begin with. */
-export interface Preset { id: string; name: string; seed: number; scene: string; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; pool: string[] }
+export interface Preset { id: string; name: string; seed: number; scene: string; palette: string; inks: 1 | 2; evolve: number; speed: number; density: number; size: number; trail?: number; pool: string[] }
 export interface Theme {
   id: string; name: string; scenes: Scene[]; palettes: Palette[]; presets: Preset[];
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
+  /** A theme that draws with light: many small elements over the pictures before them. Then `shader` is empty, and a frame has one layer of numbers. */ light?: Light;
 }
-/** The sound at one moment, 0 to 1. */
-export interface Ears { bass: number; high: number }
+/** `elements`: how many, 16000 at most. `element`: GLSL, `void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign)`: where element ELEMENT begins and ends, before the eye
+ *  at 0 that looks along z; half its width; its light; more than 0: one more than the number of its sign, less than 0: a part of a line that goes on in the next one. `echo`: GLSL, `vec2 echo(vec2 p,float k)`, where in the last picture the light at p was, k steps ago, and
+ *  `vec3 fade(vec3 c,float k)`, what is left of it. `signs`: a table of 8 x 8 signs, one byte for each point. `last(numbers)`: after so many steps nothing is left that can be seen. */
+export interface Light { elements: number; element: string; echo: string; signs(): { size: number; data: Uint8Array<ArrayBuffer> }; last(numbers: Float32Array): number }
+/** The sound at one moment, 0 to 1. `beat`: how hard the last blow was, `age`: seconds since then. */
+export interface Ears { bass: number; high: number; middle?: number; beat?: number; age?: number }

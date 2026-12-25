@@ -7,19 +7,19 @@ import { read, shapeOf, start, themeOf, type Desk, type Seen, type Work } from '
 
 export default mirror<Work, Desk, Seen>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'src/engine', start, read, now: s => host.seen(s), controls,
-  strip: () => ['evolve', 'speed', 'density', 'size', 'palette', 'scene', 'preset', 'source'], first: 'evolve',
+  strip: s => ['theme', 'evolve', 'speed', 'density', 'size', ...(themeOf(s.work).light ? ['trail'] : []), 'palette', 'scene', 'preset', 'source'], first: 'evolve',
   sections: [
-    { name: 'Film', tabs: [{ name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
-    { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size'] }, { name: 'Format', controls: ['format'] }] },
+    { name: 'Film', tabs: [{ name: 'Theme', controls: ['theme'] }, { name: 'Evolve', controls: ['evolve', 'held', 'scene', 'walk'] }, { name: 'Scenes', controls: ['pool'] }, { name: 'Presets', controls: ['preset'] }] },
+    { name: 'Form', tabs: [{ name: 'Form', controls: ['speed', 'density', 'size', 'trail'] }, { name: 'Format', controls: ['format'] }] },
     { name: 'Colour', tabs: [{ name: 'Colour', controls: ['palette', 'inks', 'wander'] }] },
-    { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'high', 'hold'] }] },
+    { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'middle', 'high', 'hold'] }] },
   ],
   menu: [], second: { name: 'Next', run: s => host.onward(s) }, keep: { name: 'Kept' }, undo: true,
   meet: (_, hand) => host.meet(hand),
   sound: { playing: () => host.playing(), play: s => host.play(s), stop: () => host.stop(), follow: s => host.follow(s), leave: () => host.leave() },
   work: {
     at: 'page', name: 'Film', shape: s => shapeOf(s.work), draw: d => host.draw(d),
-    words: ({ work: w }) => `Forms that move and become others, in the theme ${themeOf(w).name}. Enter holds the scene, and lets it go on`,
+    words: ({ work: w }) => `${themeOf(w).light ? 'Light that moves' : 'Forms that move'} and become others, in the theme ${themeOf(w).name}. Enter holds the scene, and lets it go on`,
     tap: (_x, _y, hand) => {
       if (hand.s.work.source === 'file' && !host.sounds.file) { void host.choose(hand); return; }
       if (!host.playing()) { host.play(hand.s); hand.draw(); return; } hand.put(s => ({ ...s, desk: { ...s.desk, held: !s.desk.held } })); hand.say(hand.s.desk.held ? 'The scene stays' : 'The film goes on');

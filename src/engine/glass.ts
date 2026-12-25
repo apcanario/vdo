@@ -2,7 +2,7 @@
 // that plays comes from such a glass in a worker (stream.ts); the page has its own for a picture that stands, for Keep and for the export.
 import type { Frame, Theme } from './types.ts';
 
-type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+export type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec3 ground;uniform int count;uniform highp sampler2D T;uniform vec4 L[${t.size * t.layers}];out vec4 o;\n#define SIZE ${t.size}\n`;
 export class Glass {

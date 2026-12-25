@@ -111,7 +111,7 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 
 ### vdo
 
-On the strip, in this order: Evolve, Speed, Density, Size, Colour, Scene, Preset, Sound.
+On the strip, in this order: Theme, Evolve, Speed, Density, Size, Echo (only in a theme of light), Colour, Scene, Preset, Sound.
 Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
 
 | Today | Simple | Advanced | Kind |
@@ -119,6 +119,7 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Play | Main act | Main act | act |
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
+| Theme | Strip: Theme | Film, Theme: Theme | steps |
 | Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
 | Hold | The act on the picture | Film, Evolve: Hold | switch |
 | Scene | Strip: Scene | Film, Evolve: Scene | steps |
@@ -128,6 +129,7 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
 | Density | Strip: Density | Form, Form: Density | range 0 to 100 |
 | Size | Strip: Size | Form, Form: Size | range 0 to 100 |
+| Echo | - | Form, Form: Echo | range 0 to 100 |
 | Format | - | Form, Format: Format | steps |
 | Colour | Strip: Colour | Colour, Colour: Colour | steps |
 | Inks | - | Colour, Colour: Inks | steps |
@@ -136,6 +138,7 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Sound file | The act on the picture | Sound, Source: File | act |
 | React | - | Sound, React: React | range 0 to 100 |
 | Bass | - | Sound, React: Bass | range 0 to 100 |
+| Middle | - | Sound, React: Middle | range 0 to 100 |
 | High | - | Sound, React: High | range 0 to 100 |
 | Afterglow | - | Sound, React: Afterglow | range 0 to 100 |
 | Ending | Export | Export: Ending | switch |

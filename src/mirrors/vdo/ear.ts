@@ -18,10 +18,12 @@ export const GAP = .6;
  *  does not freeze it at its end. */
 export class Follower {
   ears: Record<Ear, number> = { bass: 0, middle: 0, high: 0, all: 0 }; private top = [-40, -40, -40, -40]; private low = [-60, -60, -60, -60]; /** A low tone is longer than the piece that is looked at: its level is the mean of a few. */ private deep = 0; private up: Partial<Record<Ear, boolean>> = {}; private since: Record<Ear, number> = { bass: 9, middle: 9, high: 9, all: 9 };
+  /** The last blow: how hard it was, and the seconds since it. A blow is where the bass begins to rise, so there are at most two in a second. */ struck = 0; age = 9;
+  get heard() { return { ...this.ears, beat: this.struck, age: this.age }; }
   /** dt: seconds. b: null when there is no sound. hold: 0 to 1, how long a sound is seen. */
   step(dt: number, b: Bands | null, hold: number) {
     // a level begins to rise at most twice in a second, whatever the sound does: a fast one makes the picture swell and not flicker
-    const fall = .12 + .9 * hold * hold, soft = (k: Ear, v: number, up = .035) => { const e = this.ears[k]; this.since[k] += dt; if (v <= e) this.up[k] = false; else if (!this.up[k]) { if (this.since[k] < GAP) return; this.up[k] = true; this.since[k] = 0; } this.ears[k] = e + (v - e) * (1 - Math.exp(-dt / (v > e ? up : fall))); };
+    const fall = .12 + .9 * hold * hold, soft = (k: Ear, v: number, up = .035) => { const e = this.ears[k]; this.since[k] += dt; if (v <= e) this.up[k] = false; else if (!this.up[k]) { if (this.since[k] < GAP) return; this.up[k] = true; this.since[k] = 0; if (k === 'bass') { this.age = 0; this.struck = 0; } } this.ears[k] = e + (v - e) * (1 - Math.exp(-dt / (v > e ? up : fall))); if (k === 'bass' && this.up[k]) this.struck = Math.max(this.struck, this.ears.bass); }; this.age = Math.min(9, this.age + dt);
     if (!b) { for (const k of Object.keys(this.ears) as Ear[]) soft(k, 0); return; }
     this.deep += (10 ** (b[0] / 10) - this.deep) * (1 - Math.exp(-dt / .045)); const v = ([10 * Math.log10(this.deep + 1e-9), b[1], b[2], b[3]] as Bands).map((x, i) => { const t = this.top[i] = Math.max(x, this.top[i] - dt * 2.2, -62), l = this.low[i] = Math.max(t - 24, Math.min(x, this.low[i] + dt * 3.5)); return x < -66 ? 0 : Math.max(0, Math.min(1, (x - l) / Math.max(10, t - l))) ** 1.5; });
     soft('bass', v[0]); soft('middle', v[1]); soft('high', v[2]); soft('all', v[3]);

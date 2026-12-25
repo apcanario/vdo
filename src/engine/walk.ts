@@ -1,6 +1,7 @@
 // The walk: which scene comes when, through which state, in which colours. It is a row of pieces, each a scene that loops, or a door on the way
 // out or in. With the same seed and the same settings the row is the same, however large the steps of time are.
 import { chance, pick } from './chance.ts';
+import type { Behind } from './past.ts';
 import type { Door, Scene, Theme } from './types.ts';
 
 /** Ground, form, accent. Each is a slot: 3 for each palette, counted from the one that is chosen, and the place in it. */
@@ -13,7 +14,7 @@ export interface Rules {
   /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean;
 }
 /** Where a walk stands, as plain data: this piece and those that are fixed after it. A walk can begin there again. */
-export interface Place { row: Piece[]; at: number; step: number; round: number }
+export interface Place { row: Piece[]; at: number; step: number; round: number; /** For a theme of light: what stands behind the picture. */ past?: Behind }
 /** Beats of a door: the more the film evolves, the shorter. */
 export const door = (evolve: number) => evolve >= 95 ? 2 : evolve >= 75 ? 3 : 4;
 /** Seconds of a door, at least, and of one that a person has asked for. */
