@@ -239,10 +239,18 @@ Phosphor, on the same machine:
 - Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
 - At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
 
-## The page tests on GitHub
-Its machine has two cores and no graphics chip. A drawing of Phosphor takes 20 to 35 ms there, however small the picture is; here 2. So a test there asks for few pictures, and a long one is cut in parts, each with its own time. `npm run page` runs all; `page-1` to `page-6` and `page-alone-1`, `page-alone-2` are the same tests, shared out over several machines: Playwright cuts the list, so none is left out.
+## Which tests run where
+| | Where | What |
+|---|---|---|
+| the short run | GitHub, on each pull request (`npm run short` here) | for each theme each kind of question at least once: flashes, seams, strip, what is kept, the join of the export, the finger in time |
+| the whole run | the machine of who works on it, **before each pull request and each merge**: `npm run check` | every palette, door, scene and shape, and the film at 18 ms a picture |
+
+The numbers of the whole run go into the text of the pull request: how many tests, the most flashes in a second, the seams, the time of a picture. Without them nobody knows that it has run.
+GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there.
+How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## Known, and left
+- **Two films flash 2.5 times in a second**, where the rule is two. The usual run does not have them; `SEED=1000` does (the test `flashes`): Swiss, Bulge on its way to the dots, with Next again and again (seed 1020, part 5); Brutalist, Blocks with a hard beat at Speed 100 (seed 1011, part 2). To be repaired in the scene; the limit stays.
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
 - High notes are not seen for a moment around the home of a loop, for the reason above.
 - When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
