@@ -38,6 +38,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 | Steps (`STEP`) | 78 px; up to 160 when words need it | a figure or a word at each step, no ticks |
 
 - The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
+- **One short number at a long tick**, never with a word beside it. A unit stands once, small, under the chosen one ("4½", under it "min"): `say` gives it after a space. No label touches the next one: `tests/page/strip.mjs` measures it at each value of every option.
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
 - The strip has one ground from side to side; at an end the figures stop, and it gives way under the finger.
@@ -111,31 +112,45 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 
 ### vdo
 
-On the strip, in this order: Evolve, Speed, Density, Size, Colour, Scene, Preset, Sound.
-Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
+On the strip, in this order: Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound.
+Sections in Advanced: Film, Form, Colour, Effects, Sound. A tap on the picture holds the scene and lets it go on; with the sound File and no file yet it asks for one.
 
 | Today | Simple | Advanced | Kind |
 |---|---|---|---|
 | Play | Main act | Main act | act |
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
+| Theme | Strip: Theme | Film, Theme: Theme | steps |
+| Scene | Strip: Scene | Film, Scene: Scene | steps |
+| Next scenes | - | Film, Scene: Next scenes | any mix |
+| Another film | - | Film, Scene: Another film | act |
 | Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
 | Hold | The act on the picture | Film, Evolve: Hold | switch |
-| Scene | Strip: Scene | Film, Evolve: Scene | steps |
-| Another film | - | Film, Evolve: Another film | act |
-| Scenes | - | Film, Scenes: Scenes | any mix |
-| Preset | Strip: Preset | Film, Presets: Preset | steps |
 | Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
 | Density | Strip: Density | Form, Form: Density | range 0 to 100 |
 | Size | Strip: Size | Form, Form: Size | range 0 to 100 |
+| Echo | - | Form, Form: Echo | range 0 to 100 |
 | Format | - | Form, Format: Format | steps |
 | Colour | Strip: Colour | Colour, Colour: Colour | steps |
+| Colour drift | - | Colour, Colour: Colour drift | range 0 to 100 |
 | Inks | - | Colour, Colour: Inks | steps |
 | New colours | - | Colour, Colour: New colours | switch |
+| Ground | Strip: Ground | Colour, Ground: Ground | steps |
+| Effect | Strip: Effect | Effects, Single: Effect | steps |
+| Strength | - | Effects, Single: Strength | range 0 to 100 |
+| Trigger | - | Effects, Single: Trigger | range 0 to 100 |
+| Grain | - | Effects, Mix: Grain | range 0 to 100 |
+| Glitch | - | Effects, Mix: Glitch | range 0 to 100 |
+| Bokeh | - | Effects, Mix: Bokeh | range 0 to 100 |
+| Old film | - | Effects, Mix: Old film | range 0 to 100 |
+| Tape | - | Effects, Mix: Tape | range 0 to 100 |
+| Print | - | Effects, Mix: Print | range 0 to 100 |
+| Glow | - | Effects, Mix: Glow | range 0 to 100 |
 | Sound | Strip: Sound | Sound, Source: Sound | steps |
 | Sound file | The act on the picture | Sound, Source: File | act |
 | React | - | Sound, React: React | range 0 to 100 |
 | Bass | - | Sound, React: Bass | range 0 to 100 |
+| Middle | - | Sound, React: Middle | range 0 to 100 |
 | High | - | Sound, React: High | range 0 to 100 |
 | Afterglow | - | Sound, React: Afterglow | range 0 to 100 |
 | Ending | Export | Export: Ending | switch |

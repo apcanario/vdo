@@ -9,9 +9,15 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/walk.ts` | the walk: which scene, through which state, in which colours |
 | `src/engine/film.ts` | the picture of a moment, and a film with an end or one that closes |
 | `src/engine/glass.ts` | the pipe to the shader: one hidden WebGL 2 canvas for all pictures |
+| `src/engine/light.ts`, `past.ts` | the pipe for a theme of light with an echo, and what stands behind a picture |
 | `src/engine/stream.ts` | the film from a worker, so the page never waits for a picture |
+| `src/engine/paint.ts` | how far colours stand apart, a palette on another ground, light that becomes ink |
+| `src/effects/` | the effects over a finished picture: `index.ts` (how each stands at a moment), `shader.ts` (what it looks like), `pass.ts` (how it gets onto the picture) |
+| `src/themes/grounds.ts` | the grounds, and a theme as a film wears it |
+| `src/engine/life.ts`, `tint.ts` | the slow drives of a scene, and the colours that move |
 | `src/engine/chance.ts` | chance that is the same for the same seed |
-| `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `presets.ts` |
+| `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `entries.ts` |
+| `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `entries.ts` |
 | `src/mirrors/vdo.ts` | vdo in the wrapper: strip, sections, what a tap does |
 | `src/mirrors/vdo/types.ts`, `controls.ts` | the state, and the controls |
 | `src/mirrors/vdo/host.ts` | the film while it runs |
@@ -19,10 +25,11 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/mirrors/vdo/out.ts`, `mp4.ts` | the export, and the writer of the file |
 
 ## A scene
-- It has a **loop** of 8 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
+- It has a **loop** of 8 to 16 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
-- Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
+- A scene stays for minutes (below). Next lets the loop run home the shorter way, also back. A door on the way out then leads to the new scene, one on the way in turns round.
 - One form has one colour. To change it, the form goes to nothing and comes again. The states stand once, at the top of `scenes.ts`.
+- In a door a sound moves the forms of Swiss less (`calm` in `scenes.ts`): a beat on top of the change would be a flash more. While a camera goes from so many across to so many, `going` takes the grid over; `grid` alone slips by half a cell when its fit changes (`slip.test.ts`).
 - In a full screen the colours that are not seen change. A form stands at least 2.4 to 1 from its ground.
 - A layer goes from one set of values, `a`, to another, `b`; each cell in its own time (`order`, `spread`). A form changes by its distance: a circle becomes a triangle.
 - `v` has four numbers that make each visit another one: direction, form, which cells have the accent.
@@ -33,16 +40,184 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 `node tools/contact.mjs` makes this picture again.
 
+## Phosphor, the theme of light
+- A picture is 4608 elements: short strokes, points or signs. The vertex shader says where each one stands in space (`order` in `shader.ts`). A scene is one order of all of them, so a scene becomes a state when each element goes to its new place. No table, no geometry from outside.
+- Thirteen scenes: Hoops, Hills, Ribbon, Sound bars, Star flight, Sign rain, Sphere, Galaxy, Knot, and four of space in `space.ts`: Tunnel (of smoke), Smoke (it glows from inside, with sparks), Constellations (figures of stars), Swarm (two flocks of light that pass through each other). Shared states: `one` (a ring), `dots`, `lines`, and `clear` (black). `cover` is not there: a full bright screen has no place on black.
+- What moves in a loop goes on through the door (`Ctx.flow`), so a change is no stop.
+- At home each scene is the same picture again, but often with other elements in the same places. What depends on the number of an element must be nothing there, or be the same for the element that comes to its place. The seam test finds it.
+- **Smoke** is no element. It is reckoned for each point of the echo (`air`) from a table of soft chance (`cloud.ts`): it is soft anyway, so 200 px are enough. Each step adds as much of it as the echo loses, so its light does not depend on Echo; with Echo 0 a very short echo is left for it alone. Each layer moves a whole number of tables in a loop, else the loop has a seam.
+- **What takes minutes** follows `Ctx.life`, the age of the scene in seconds (`src/engine/life.ts`): how full it is (`energy`), and slow drives, in the shader or in `slow` (`scenes.ts`). None of it is in a state. The colours move with Colour drift, as in every theme.
+- Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
+- The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
+- The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
+
+![Each scene without and with sound, and two changes](visualizer.jpg)
+
+`node tools/visualizer.mjs` makes this picture again.
+
+### The echo, and why a film is still the same film
+The last picture comes back a little larger, turned, weaker and in the other colour, and the new one is drawn over it. So a picture depends on those before it. That is solved like this:
+1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the last echo only moves on. It does not fade there: it would get its new light at the step alone, and the picture would beat 30 times in a second.
+2. It fades, so after 84 steps at most (2.8 s) nothing of a step can be seen. A picture is therefore a function of its last 84 steps and of nothing older.
+3. `Past` holds these steps, and each picture carries their numbers with it. Who draws it can begin with black and gets the same picture. A glass that has the step before draws only the new one.
+4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
+5. Keep stores where the last 84 steps stood. A film that closes goes round once unseen, so its own end stands behind its first picture; its step fits its length a whole number of times.
+Measured: drawn from black a point differs by at most 1 of 255. The same film again: 0.
+The echo is drawn with 200 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
+What Keep does not know: a slider that moved in the last 2.8 seconds, and the sound. The kept picture has the values of now and is silent, as in Swiss.
+
+## Brutalist, the theme of slabs
+- A picture is 48 flat slabs (`slab.ts`), drawn one over the other: the engine has a path for bodies (`Theme.bodies`). A slab stands in space, so slabs also build a hall or a tower. All colours are flat; hatching opens and closes to change a colour.
+- Ten scenes: Slabs, Blocks, Letters, Rubble, Hall, Towers, Dominoes, Cut disc, and in `more.ts` Sound bars and Waves. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
+- Weight: a thing that is let go gets faster, hits and recoils once (`slam`). In Dominoes and Rubble a slab moves only when it is touched. The letters of that scene are our own, made of the slabs.
+- There is no `cover`: a full dark screen read as a cut.
+
+![Each scene without and with sound, and two changes](brutalist.jpg)
+
+## Liquid, the theme of ink on water
+- Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
+- Seven scenes: Tunnel, Waves and Smoke in `more.ts`, Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
+- A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
+- `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
+- Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
+- Each act costs time for every point: Ink drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
+
+![Each scene without and with sound, and two changes](liquid.jpg)
+
+`node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
+
+## Similars
+Six scenes that have a relative in another theme, in `more.ts` of Swiss, Brutalist and Liquid. What each is, what happens in it in five minutes, and what was tried and left: `docs/similars.md`. `src/themes/similars.ts` has one switch that takes them out.
+
+## Pixel, not in the list yet
+`src/themes/pixel/` has six scenes on a coarse grid: Weave, Maze, Map, Life, Sort, Terrain. Each lives five minutes (`pixel-life.jpg`), and a change is strips of the grid that travel up and down in whole cells (`pixel.jpg`). It passes the tests of seams, flashes, sound, Keep, export, five minutes and speed when its line is in `src/themes/index.ts` and its name in `THEMES` in `tests/page/`. It waits for a reviewer (`backlog/10-pixel.md`).
+## The life of a scene
+A scene stays for minutes, so it has to change by itself and stay itself. How to give one its life:
+
+1. **What a scene gets** (`Ctx` in `src/engine/types.ts`; these names do not change):
+   - `life`: its age in seconds, at the pace of the start. It runs through the loop and through the doors without a stop. All that is slow hangs on it.
+   - `then`: the same age when this round of the loop began, or, in a door, when it stands at home. What must not change in the middle of a round hangs on it: which move comes, and which body goes to which place.
+   - `round`: which round of the loop it is. A round can do something else than the last one, if it begins and ends at the same home.
+   - The beat comes by itself: `ears.bass` has a soft blow on each beat, harder on the first of a bar. Do not add another one.
+2. **The drives** (`src/engine/life.ts`), all pure functions of `life`:
+
+   | Call | What it gives |
+   |---|---|
+   | `energy(life)` | the arc, 0 to 1: quiet, a first build and a breath, the long build, the peak at 3:25, the release at 4:35. Then an arc with other heights |
+   | `wave(life, period, at)` | from -1 to 1 and back in so many seconds |
+   | `tide(life, period, at)` | the same, 0 to 1 |
+   | `among(life, list, every, move, at, zoom)` | rests at each number of the list and goes on to the next; `zoom`: as a camera |
+   | `station(life, every, move, at)` | which station, and how far on the way to the next |
+   | `roam(life, every, move, at)` | something that goes to nothing and comes back at another place |
+   | `lot(c, n)` | a number of this visit |
+
+   Phosphor has the same in its shader: `LIFE`, `FULL` (the energy), `W(period, at)`, `among(vec3, vec3, every, move, at)`, `station(every, move, at)`.
+3. **The rules**
+   - A state (`one`, `dots`, `lines`, `cover`, `clear`) never hangs on `life`, `then` or `round`: there two scenes meet.
+   - The loop begins and ends at the same picture for the same `life`.
+   - Three drives or more, each with its own period between 13 and 230 seconds, none a multiple of another. A camera, a count, an order, a thickness; not one wobble for all.
+   - Never `life * something(life)`: when `something` moves after an hour, the scene spins. A turn is `life / period`, and what sways is `wave`.
+   - Look at it: `node tools/minutes.mjs <theme> <scene>` after a build. Is minute four still worth it?
+4. The test "five minutes" in `tests/page/life.mjs` looks at each scene.
+
+### What happens in five minutes
+`docs/five-minutes.jpg` has each scene in one row, 0:00 to 5:00 (`node tools/minutes.mjs` makes it again).
+
+| Swiss | |
+|---|---|
+| Dots | The grid goes from five across to ten and back, stands on its corner, dots stretch into bars, waves of size run through; at the peak they grow over all and open in the other colour |
+| Triangles | They turn in another order each round, by thirds and by halves; three across, then one and a half, then six; rows swell, the accent goes to others |
+| Tiles | The tiles turn into other patterns each round, part from each other, close, stand on their corner, get huge and small |
+| Dot waves | The wave turns, gets steep, becomes rings from a wandering middle; the screen gets coarse and fine |
+| Ball | The light goes round it, it comes near until it fills the picture, a small ball goes round it |
+| Stripes | They lean over by eighths, get few and many, even and wild; one in the accent moves |
+| Hidden disc | A second disc comes out of the first; they go round each other over lines that turn, get close and wide |
+| Rings | Whole rings break into short arcs that turn against each other, thin and heavy, round a middle that wanders |
+| Fine lines | The two patterns turn as one and against each other; bands of shadow run, a disc in the negative goes over them |
+| Half circles | The halves open, slide along the cut, one gets small; the circle gets larger than the picture; the point swells and goes round |
+| Bulge | The ball under the grid wanders, gets large, sinks; the grid leans, dots become lines |
+| Globe | Land drifts over a planet of dots, dots grow into stripes, it comes near as a horizon, a moon goes round it |
+| Funnel | The eye goes round the pit and over it; many thin rings, few heavy ones; at the peak it is larger than the picture |
+| Corridor | It gets narrow and wide, its end wanders and is a door in the accent, the steps get close and far |
+| Cubes | The walls sink and rise in other orders each round, open to gaps, turn by sixths, one cube fills the picture |
+| Waves | The waves get high and long, the lines many and few, the cloth leans over |
+
+| Phosphor | |
+|---|---|
+| Hoops | Its walls go from six sides to three, four, eight and round; it bends, winds, and ribs swell in it |
+| Hills | A flat sea, then hills, then a pass between mountains; the eye rises and leans |
+| Ribbon | The cloth waves, twists more and more, parts into three, stands upright |
+| Sound bars | The wall of columns closes into a ring and opens again; the levels rise over the minutes |
+| Star flight | Points fly past, gather in arms, then in a tube, then in a plain that tips |
+| Sign rain | A few columns, then many; they lie down as a floor, bend into a drum, come near |
+| Sphere | Smooth, then hills, then horns; the rings open like a gyroscope; the eye comes to its skin |
+| Galaxy | The disc tips from flat to upright, winds up, opens to a ring, waves stand in it |
+| Knot | It is tied into another knot every 47 seconds, swells, opens into three strands, and the eye goes in between them |
+| Tunnel | The tunnel of light gets wide and narrow, its middle wanders, its streaks gather in arms and let go |
+| Smoke | The smoke glows in one place and then in another, its veils get dense and thin, sparks come and go |
+| Constellations | Figures of stars find each other, stand, and come apart; others follow, never the same one twice |
+| Swarm | Two flocks go round each other, pass through each other, open to rings, wind up, come near |
+
+| Brutalist | |
+|---|---|
+| Slabs | The weight goes from slab to slab, the row lies down and stands up, lines open in the paint; the blows get harder |
+| Blocks | Another block is the heavy one each time; the wall tips over by quarters, gaps get wide, the eye comes close |
+| Letters | The letters get thin and fat, square and round, lie on their side, stand on their head |
+| Rubble | The hammer comes another way each round and gets heavier; the grid gets thin, leans, rolls as a sea |
+| Hall | It gets narrow and wide, winds, tips over by quarters, beams come down in it; at the peak the eye goes twice as fast |
+| Towers | Low roofs, then high towers; the view gets steep and flat, the roofs small and wide |
+| Dominoes | They fall to the other side each round; heights and weights change; the ground is above, then below |
+| Cut disc | The cuts lie down, go across, slide apart as saw, wave or chance; the circle swells |
+
+| Liquid | |
+|---|---|
+| Contour lines | Hills grow out of the plain, wander, meet in a ring and part; lines get many and few, hair-thin and heavy |
+
+### How it is measured
+`tests/page/life.mjs`, on made-up time, without sound, in fixed colours, at the same place of the loop.
+- **Each picture is new**: 21 pictures, 15 seconds apart. Each is cut into fields of 6 x 6 px; the mean difference between two pictures, divided by how strong they are, is at least 0.2 for every pair, not only for neighbours.
+- **Still that scene**: of each picture 21 numbers are taken that do not know where a thing is: how strong the edges are at five sizes, in how many ways they run, how straight they go on, how much is covered. The picture of the theme that is nearest in these numbers, without the neighbours in time, has to be one of the same scene: in more than half of the cases, or two and a half times what chance would give where a theme has many scenes.
+- **Nothing jumps**: pairs of pictures 1/30 second apart, at the join of all rounds and between.
+
 ## A new scene, a new theme
-A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
-A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has. Two things are open for a theme with depth or trails: `backlog/04-second-theme.md`.
+A scene: write it in `scenes.ts`, put it into `SCENES`, and give it its line in `entries.ts`: the colours, the pace, the form and the next scenes that it comes with when a person picks it. The page test then looks at each of its doors in pixels.
+A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.
+The control Theme puts on the first entry of the other theme; the last picture goes out over the new one in 0.7 s. That is the only place where two pictures lie over each other.
+
+## Theme and scene
+A person has two choices: a theme (how all is drawn), and in it a scene (what one sees). There is no third list.
+- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift, Evolve and Hold stay; Evolve is at 50 until a person moves it, so every scene has its minutes. It is one step of undo.
+- Next, and the walk by itself, go to one of those next scenes and change none of the values.
+- The id of a scene never changes, only its name: kept films know it by its id. `was` in an entry has the names of the list that there was before, so a state with one of them opens as this scene.
+
+## Colours and grounds
+- A palette has three colours: ground, form, accent. Some are one colour in two strengths. The control Ground puts another ground under any of them.
+- A form stands at least 3 to 1 from a ground that was picked, an accent 2 to 1, and the two look unlike. A colour that does not read there gives its place to another one of the palette; only then its lightness changes, never its hue; a yellow or orange that would turn to mud becomes white or black (`on` in `paint.ts`). `colours.test.ts` looks at every pair.
+- With "Own" a form may take the place of the ground, as before. A ground that was picked stays the ground (`firm` in the walk).
+- A theme of light on a light ground turns round: each element takes light away, as an ink does. It goes by the ground alone (`inked`), so while a ground goes over to another one the picture goes with it.
+- **The first eight palettes of a theme keep their places.** A kept film names its colours by their places. One from before the others came has `first`: it goes on among those eight, until a person picks a colour or a ground.
+
+## Effects
+One last pass over the picture that a theme has drawn, on the canvas of its glass. A new theme gets them for nothing.
+- Order: small pieces first (discs of bokeh; dust and scratches), then one shader with only the parts that are on: tape, glitch, print, glow, old film, grain. The film comes after the glow, so its gate stays black.
+- Nothing on: no pass at all, so 0 is the picture itself.
+- How each stands is a pure function of seed, seconds of the film and sound (`over`). Keep stores the seconds. In a film that closes all rows of chance close too.
+- Lengths are in shorter sides of the picture, so fewer pixels or a film of 1080 look the same.
+- A beat sets off glitch, a jump of the old film, a lost track of the tape and a slip of the inks; high notes split colours and light up bokeh. Trigger says how much.
+- The lamp of the old film moves by less than a tenth, slowly: the light of the whole picture never flickers. A glitch comes at most once in .75 s, or with a beat; its bands go left and right by turns, so the light stays spread as it was.
+- Tried and dropped: a vignette of its own. On flat paper it looked like dirt; the old film has one.
+A new effect: its line in `EFFECTS`, its numbers in `over`, its part in `PARTS`, its row in SPEC.md.
+
+![The palettes, the grounds, the effects](colours-fx.jpg)
+
+`node tools/effects.mjs` makes this picture again.
 
 ## Sound
 Bass makes the forms larger, high notes make them unlike each other. Sound only multiplies, so a shared state is the same picture for both scenes at any sound. A level begins to rise at most twice in a second.
 Sources: none, a small beat in the tempo of the film, the microphone (nothing of it is kept, and nothing of it comes out of the loudspeaker), a file.
 
 ## The export
-A loop that closes, or a film that goes on and ends. It begins with the scene on the screen, at its home. The walk of a loop goes back to its first scene, so its length is near the one that was asked for, not equal. Beat and file are computed; the microphone is recorded for the length of the film first.
+A loop that closes, or a film that goes on and ends. It begins with the picture that is on the screen. In a loop the scene lives on, turns round without a stop and comes back to the age that it had, while its rounds go on; so its end is its beginning, and its length is a whole number of rounds. When the film evolves fast, a long one goes to other scenes and comes home. In the middle of a change a loop begins as soon as the scene stands. Beat and file are computed; the microphone is recorded for the length of the film first.
 While it runs the film on the page stands, so the export has the whole machine.
 MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser films its own canvas (`MediaRecorder`).
 
@@ -51,12 +226,37 @@ Where a picture of the film takes longer than a frame, it is drawn with fewer pi
 
 ## Measured (Chromium on a server without a graphics chip, 25 December)
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
-- Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
+- Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film. At nine values of `SEED` (0 to 11000) 612 films of Swiss and Brutalist with a hard beat, with and without Next, have none over two.
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at both. Without a graphics chip the film at 1180 has about a third of the sharpness for that; at 390 it has all.
+- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds (`SEED` 0, 5000, 8000, 9000). A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
+- With two effects at 390 a new picture comes every 17 ms. Without a graphics chip the film has a quarter to two thirds of the sharpness for that. Not measured on a real phone.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 
+Phosphor, on the same machine:
+- Seams: 2112 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 70 % of the darker of the two.
+- Flashes, with the hardest settings, the beat, Next again and again, and colours that change: at most 2 in a second.
+- A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.8 s there: its shader is made then.
+- Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
+- Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
+
+- Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
+- At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
+
+## Which tests run where
+| | Where | What |
+|---|---|---|
+| the short run | GitHub, on each pull request (`npm run short` here) | for each theme one film or more for flashes, seams, what is kept and the finger in time; the strip, the wrapper and the rule pack |
+| the whole run | the machine of who works on it, **before each pull request and each merge**: `npm run check` | every palette, door, scene and shape, and the film at 18 ms a picture |
+
+The numbers of the whole run go into the text of the pull request: how many tests, the most flashes in a second, the seams, the time of a picture. Without them nobody knows that it has run.
+GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there. The whole run alone has: the export of Swiss, Brutalist and Liquid, Next through the scenes, five minutes of all themes but Brutalist, and most of Phosphor: drawn from nothing, the light on its way and at 60 pictures a second, jumps, the ends of the controls. The gate stops the page part at 600 s.
+How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
+
 ## Known, and left
+- Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
+- High notes are not seen for a moment around the home of a loop, for the reason above.
+- When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
 - The microphone, AAC, Safari, Firefox and a real phone were not seen.
 - An export of the microphone takes the length of the film first, then the time to draw it.
 - When a kept film is opened while another one plays, it comes on the next beats at the start of its scene. After a new start it stands exactly as it was kept.

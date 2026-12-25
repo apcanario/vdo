@@ -1,15 +1,23 @@
 # vdo
 
-Moving pictures that are generated, with or without sound. Circles grow until the screen is one colour, triangles open in it and turn, and so on, without a cut and without an end. A working name.
+Moving pictures that are generated, with or without sound. Circles grow until the screen is one colour, triangles open in it and turn, and so on, without a cut and without an end. Open it: https://apcanario.github.io/vdo/
+
+![Every scene over five minutes, one row for each](docs/five-minutes.jpg)
 
 - **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the film changes in the same frame.
 - **Advanced:** every control, in sections, one tap away.
-- **Evolve:** 0 holds the scene, 100 goes on after each loop. **Next** goes on now. A tap on the picture holds the scene.
-- **Sound:** a small beat of its own, a file, or the microphone. Without one the film has its own tempo.
+- **Theme and Scene:** four themes, 47 scenes. Each scene lives for minutes and changes all the time.
+- **Evolve:** how long a scene stays: 0 for good, 50 about four and a half minutes, 100 about 25 seconds. **Next** goes on now. A tap on the picture holds the scene.
+- **Sound:** a small beat of its own, a file, or the microphone. Nothing of it is sent or kept.
 - **Export:** a loop that closes, or a film, as MP4 with its sound.
-- It works with no network and no account.
+- It works with no network and no account. All that you keep stays in your browser.
 
-The theme of today is Swiss: dots, halftones, stripes, rings, quarter circles, triangles, lines that shimmer.
+| Theme | What it is |
+|---|---|
+| Swiss | flat forms on a grid: dots, triangles, tiles, stripes, cubes, a corridor, a swarm |
+| Phosphor | light on black with depth and an echo: a tunnel, a ribbon, a galaxy, smoke, constellations |
+| Brutalist | heavy slabs that push and hit: blocks, letters, towers, dominoes, walls that move as waves |
+| Liquid | ink on water, seen from above: contour lines, drops, combed ink, smoke, a stream |
 
 ## Work on it
 

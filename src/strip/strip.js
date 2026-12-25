@@ -99,8 +99,12 @@ export class Strip {
     const b = fit(two, Math.min(size, 24)); return b > a ? { l: two, z: b } : { l: one, z: a };
   }
   /** One size for all steps of an option, so that no word is louder than the next. */
-  sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
+  sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.figure(w, v)[0], z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
   said(w, v) { return w.say ? w.say(v) : String(v); }
+  /** On a scale of numbers only the figure is large. A unit after a space ("40 min") stands once, small, under the chosen one. */
+  figure(w, v) { const t = this.said(w, v), k = w.step ? -1 : t.indexOf(' '); return k < 0 ? [t, ''] : [t.slice(0, k), t.slice(k + 1)]; }
+  /** The room that a text of this size takes along the strip. */
+  long(t, z) { if (this.V) return z * .8; const g = this.g; g.font = `${WEIGHT} ${z}px ${FONT}`; return g.measureText(t).width; }
   text(t, x, y, z, room) { const g = this.g, q = this.lay(t, z, room); g.font = `${WEIGHT} ${q.z}px ${FONT}`; g.textAlign = 'center'; q.l.forEach((s, i) => g.fillText(s, x, y + q.z * 0.355 + (i - (q.l.length - 1) / 2) * q.z * 1.16)); }
   ruler(w, off) {
     if (!w) return; const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
@@ -117,8 +121,9 @@ export class Strip {
       else this.text(this.said(w, v), px, py, z, this.V ? this.R - 34 : u - 14);
     } else {
       // between two figures of the scale the value itself stands in the middle; a figure that comes near makes room for it
-      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), near = this.V ? z * 1.05 : z * 1.3; if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(this.said(w, v), this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
-      g.fillStyle = C.mark; this.text(this.said(w, now), this.V ? cc : mid, this.V ? mid : cc, z, 1e4);
+      const [top, unit] = this.figure(w, now), half = this.long(top, z) / 2;
+      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), t = this.figure(w, v)[0], near = Math.max(z * (this.V ? 1.05 : 1.3), half + this.long(t, z) / 2 + 8 + (this.V && unit ? 16 : 0)); if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(t, this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
+      g.fillStyle = C.mark; this.text(top, this.V ? cc : mid, this.V ? mid : cc, z, 1e4); if (unit) { g.fillStyle = C.soft; this.text(unit, this.V ? cc : mid, (this.V ? mid : cc) + z * .36 + 12, 13, 1e4); }
     }
     g.restore();
   }

@@ -7,17 +7,6 @@
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
-
-Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
-
-1. The theme on the page: `themeOf` and the state know more than one already; a control Theme is missing (hidden while there is one), and `Glass` has to change its shader with the theme.
-2. Trails need the picture before this one: two textures in `Glass` that change places, and a uniform for the older one. Such a picture is no pure function of the time any more: an export has to draw from the start of the scene on, and a loop closes only when a trail is shorter than one round. Clear the trail in the state "full".
-3. Its own shared states. "full" and "one" serve as they are; a tunnel and a field of points are likely the others.
-4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
-5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
-6. Flashes: the same test, with the same limit.
-
 ### 05-poster-as-source · A poster as the source of a film (S · blocked by 01-idea)
 
 A poster of another app as the picture that a film begins with. It was wished for as a later extra and left out on purpose. A poster would come as its forms, not as a picture, so that they can become others.
@@ -30,8 +19,8 @@ Not one of these was seen: time of a frame, Safari with WebGL 2 and float tables
 
 A reviewer who had never seen vdo used it by touch. Repaired after it: too many changes through an empty screen, Next and Scene that came late or came with a detour, a form that was cut into two colours, Inks that threw the scene away, scenes without the accent, a dull start, bodies that were cut at a large Size, a held film that did not say so. Open:
 
-1. Undo after Next does not bring the scene before it back. Next is no step of undo, as in a player.
-2. "Screen" as the format: the picture on the page has another shape than the file (upright or lying, whole screen). Show the frame that will be saved.
+1. Done: Next is one step of undo, and Undo brings the scene before it back.
+2. Done: "Screen" saves the picture as it stands on the page, with the same edges. Before, the file was cut in the shape of the device.
 3. Full is only in Advanced, and a bar with Close stays under it. The wrapper does so for each app.
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.
 5. Colour on the strip has only names, in Advanced only colours.
@@ -40,7 +29,68 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 8. On a tablet the word Sound stands below the edge of the words at the start; they slide.
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.
 
+### 08-after-the-second-review · What a fresh reviewer found in Phosphor, and is open (S · blocked by 04-second-theme)
+
+Repaired after the review: a scene of points that went dark on its way in, signs that could not be read, bodies that burned out at a high Density, a faint picture at a low one, flat states, Middle that did nothing with the beat, a small Meter on a phone, a palette that turned grey. Open:
+
+1. While the export panel is open the live film goes on: what is watched is not what is saved.
+2. "Screen" saves the picture as the page shows it. In Advanced on a phone that is nearly square.
+3. In the export, "With sound: On" stands there although no sound is chosen, and the size of the file is not said (about 26 MB for 19 s).
+4. The first change to Phosphor takes about a second on a machine without a graphics chip: the old picture stands still while the shader is made. To be seen on a real phone.
+5. On the strip of a phone the word Phosphor is cut at the edge beside Swiss.
+6. Hold during a change says "The scene stays" before the scene is there.
+7. Drift has no focus: streaks everywhere.
+8. Next in the first half of a loop runs Passage home backwards: for a second the flight goes in reverse.
+9. A change goes through a bare ring or a field of dots. A little smoke could stay in it.
+10. Chart: at Echo 100 the stars get tails. In colours without a hue its dust is grey.
+
+### 09-after-the-third-review · What a fresh reviewer found in the colours and effects, and is open (S)
+
+Repaired after the review: Strength that lost its effect at 0 or went to another one, a brown gate under Glow, Tape that took the split of Glitch away, a milky Glow, grey Bokeh, a starry Print, accents that turned to mud, colours shown as words in Advanced, unclear words. Open:
+
+0. Done: more than two flashes a second in Swiss with Density and Size at 100. The test `at the ends of Density, Size and Speed` in `tests/page/life.mjs` holds it, for each scene of each theme.
+1. A loop of 8 s can become 5 or 14 s. Only Advanced says why; Simple says it only in the name of the file.
+2. On a strong ground several palettes of Swiss look nearly alike: black and cream are what reads there.
+3. Phosphor on Orange: most palettes become dark brown or dark green. An ink on orange has little room.
+4. Old film with Glitch: scratches and dust split into colours too, as if the film had been sent as a video. Kept so.
+5. The view Kept shows a film that the panel under it does not change. The wrapper does so.
+6. On the strip Colour and Ground are words only; the dots are in Advanced.
+7. Effects on a real phone: not seen, neither their look nor their speed.
+
+### 10-pixel · The theme Pixel, after its review (M)
+
+The folder has six new scenes. They passed the tests of seams, flashes, sound, Keep, export, five minutes and speed. The theme is not in the list until a new reviewer is content. To add it: its line in `src/themes/index.ts`, and its name in `THEMES` in `tests/page/vdo.mjs` and `tests/page/life.mjs`.
+
+Done: 1 to 8 of the first review (Weave, the changes, the accent, flashing cells, Terrain, Life, Maze; Moon is gone). Open: what the second review finds.
+
+### 10-whole-run-weekly · The whole run once a week on GitHub (S)
+
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
+
+### 11-after-five-minutes · What a fresh reviewer found in the five minutes, and is open (M)
+
+Repaired after the review: Evolve that did not say a time on the strip, a beat that nobody saw in six scenes of Swiss, Next that answered late, empty moments in Dots, Topple, Hall, Whirl and Drift, letters that nobody could read in Type, one and the same way of the colours in each palette, an end that went back to the beginning. Open:
+
+1. Weak in the eye of the reviewer, although each picture differs: Corridor, Moire and Halftone (one idea, varied), Meter (a wall and a ring, by turns), Script (the camera does most of it), Press and Slice (the same layouts come again in another place).
+2. Ball, Halftone and Moire have no accent: a third colour would give them a point to look at.
+3. A change from One to Lift, asked for by hand, has only an empty screen as a way. A state that both share would be better.
+4. The longest export is 60 seconds, a scene lives for more than four minutes. A longer film needs a file that is written in parts: at 11 Mbit/s five minutes are 400 MB.
+5. Undo cannot take back a Keep. The wrapper does so.
+
 ## Done
+
+### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
+
+Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
+
+1. The theme on the page: `themeOf` and the state know more than one already; a control Theme is missing (hidden while there is one), and `Glass` has to change its shader with the theme.
+2. Trails need the picture before this one: two textures in `Glass` that change places, and a uniform for the older one. Such a picture is no pure function of the time any more: an export has to draw from the start of the scene on, and a loop closes only when a trail is shorter than one round. Clear the trail in the state "full".
+3. Its own shared states. "full" and "one" serve as they are; a tunnel and a field of points are likely the others.
+4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
+5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
+6. Flashes: the same test, with the same limit.
+
+Done: the theme Phosphor (`docs/vdo.md`). Point 4 was not needed: its two lights go over into each other, so three colours are enough and the walk stays as it is.
 
 ### 03-design · Choose the look (M · blocked by 01-idea)
 

@@ -2,7 +2,7 @@
 id: 04-second-theme
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [01-idea]
 touches: src/themes/, src/engine/
 needs_pedro:
@@ -21,3 +21,5 @@ Visualizer effects as a theme of its own, with its own names and its own look. W
 4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
 5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
 6. Flashes: the same test, with the same limit.
+
+Done: the theme Phosphor (`docs/vdo.md`). Point 4 was not needed: its two lights go over into each other, so three colours are enough and the walk stays as it is.
