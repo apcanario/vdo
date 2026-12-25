@@ -4,7 +4,7 @@ import type { Pen } from './glass.ts';
 import type { Frame, Theme, Trail } from './types.ts';
 
 /** Pixels of the shorter side of the echo, in every picture: so a film of 1080 has the same echo as the page. It is soft anyway, and it is drawn 30 times in a second. */
-export const SOFT = 232;
+export const SOFT = 200;
 /** Of a light no more than this may be left when a step is forgotten: less than what a screen can show. */ const LEFT = .003;
 const FULL = '#version 300 es\nout vec2 at;void main(){at=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(at*2.-1.,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec4 L[${t.size}];\n`;
@@ -13,7 +13,7 @@ const VERT = (t: Theme) => `${HEAD(t)}uniform float soft;out vec2 e;flat out vec
 ${t.light!.element}
 void main(){
   vec3 p,q,col;float wide,sign;element(p,q,wide,col,sign);float px=min(res.x,res.y),near=.06;gl_Position=vec4(2,2,2,1);e=vec2(0);k=vec4(0);ink=vec3(0);nr=0.;
-  if(max(col.r,max(col.g,col.b))<.004||(p.z<near&&q.z<near))return;
+  if(max(col.r,max(col.g,col.b))<(sign>.5?.025:.004)||(p.z<near&&q.z<near))return;
   if(p.z<near)p=mix(q,p,(q.z-near)/(q.z-p.z));if(q.z<near)q=mix(p,q,(p.z-near)/(p.z-q.z));
   vec2 a=p.xy/p.z*px,b=q.xy/q.z*px;float ra=wide/p.z*px,rb=wide/q.z*px,least=.62,most=px*.05;ink=col*min(1.,max(ra,rb)/least);ra=clamp(ra,least,most);rb=clamp(rb,least,most);
   if(sign>.5){nr=sign;ra=rb=max(ra,1.2);}
@@ -50,7 +50,7 @@ export class Light {
     const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
     const tool = (v: string, f: string, names: string[]): Tool => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, v)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) ?? 'program'); return { p, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])) }; };
     this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'soft']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']) }; if (gl.isContextLost()) return;
-    const s = t.light!.signs(); this.signs = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signs); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, s.size, s.size, 0, gl.RED, gl.UNSIGNED_BYTE, s.data); gl.generateMipmap(gl.TEXTURE_2D); this.shape(gl, gl.LINEAR_MIPMAP_LINEAR); gl.activeTexture(gl.TEXTURE0);
+    const s = t.light!.signs(); this.signs = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signs); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, s.size, s.size, 0, gl.RED, gl.UNSIGNED_BYTE, s.data); gl.generateMipmap(gl.TEXTURE_2D); this.shape(gl, gl.LINEAR_MIPMAP_NEAREST); gl.activeTexture(gl.TEXTURE0);
     // four corners for each element, by number: a copy of one shape for each (instances) costs a slow machine three times as much
     const n = t.light!.elements, l = new Uint16Array(n * 6); for (let i = 0; i < n; i++) l.set([0, 1, 2, 2, 1, 3].map(k => i * 4 + k), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l, gl.STATIC_DRAW);
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); this.soft = null; this.wide = this.high = 0; this.film = 0; this.gl = gl;
