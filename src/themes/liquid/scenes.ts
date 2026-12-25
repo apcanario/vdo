@@ -29,7 +29,7 @@ const Lava = make({
 const Drip = make({
   id: 'drip', name: 'Drip', beats: 8, states: ['dots', 'one'],
   at(a, c) {
-    const n = count(c, 3 * max(1, c.w * .8), 2, 8), drops: Drop[] = [], top = c.h * .3; for (let i = 0; i < n; i++) {
+    const n = count(c, 3 * max(1, c.w * .8), 2, 5), drops: Drop[] = [], top = c.h * .3; for (let i = 0; i < n; i++) {
       const x = ((i + .5) / n - .5) * c.w * .94 + (luck(c, i, 1) - .5) * .06, q = ((a / TAU + luck(c, i, 2)) % 1 + 1) % 1, r = mix(.075, .15, luck(c, i, 3)) * scale(c), hang = min(1, q / .55), fall = max(0, (q - .55) / .45), y = top - .02 - hang ** 2 * .24 - fall ** 2 * (c.h * .95), grow = clamp(q / .16);
       // the drop, the thread that holds it, and the hump that stays
       drops.push({ x, y, r: r * grow * (fall > .8 ? clamp((1 - fall) / .2) : 1), tall: 1 + .55 * hang * (1 - clamp(fall * 3)) + .35 * fall }, { x, y: mix(mix(top, y, .45), y, soft(clamp(fall * 2.4))), r: r * .55 * hang * (1 - .5 * clamp(fall * 2.4)), tall: 1 + 2.4 * hang * (1 - clamp(fall * 2.4)), hidden: true }, { x, y: top + .01, r: r * (1.15 - .4 * hang * (1 - fall)), tall: .8 });

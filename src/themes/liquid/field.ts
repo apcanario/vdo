@@ -27,8 +27,8 @@ export function frame(c: Ctx, f: Field): Frame {
 }
 /** What a sound does to every scene: bass makes the drops swell, the middle makes the current stronger, high notes make the skin shiver, and a blow is a wave from the middle. */
 export function loud(c: Ctx, f: Field, k: number): Field {
-  const { bass, high, middle = 0, beat = 0, age = 9 } = c.ears; if (bass + high + middle + beat < 1e-4) return f; const s = f.skin, a = k * beat * Math.exp(-age * 2.2);
-  return { drops: f.drops.map(d => ({ ...d, r: d.r * (1 + .32 * bass * k) })), skin: { ...s, warp: s.warp + k * middle * (.03 + s.warp * .5), shiver: s.shiver + .0055 * high * k, wave: age * 1.15, high: .08 * a, place: s.place + (s.fold > 0 ? .3 * bass * k : 0), depth: s.depth + .5 * bass * k * (s.line > .5 ? 0 : 1), inside: s.inside < 1 ? clamp(s.inside + .12 * bass * k, 0, .97) : 1, outside: s.outside > 0 && s.outside < 1 ? clamp(s.outside + .12 * bass * k, 0, .97) : s.outside } };
+  const { high, middle = 0, beat = 0, age = 9 } = c.ears, bass = c.ears.bass * (1 - Math.exp(-age * 9)); /* oil is slow to follow a blow */ if (bass + high + middle + beat < 1e-4) return f; const s = f.skin, a = k * beat * Math.min(1, age * 7) * Math.exp(-age * 2.2);
+  return { drops: f.drops.map(d => ({ ...d, r: d.r * (1 + .32 * bass * k) })), skin: { ...s, warp: s.warp + k * middle * (.03 + s.warp * .5), shiver: s.shiver + .0055 * high * k, wave: age * 1.15, high: .08 * a, place: s.place + (s.fold > 0 ? .3 * bass * k : 0), depth: s.depth + .5 * bass * k * (s.line > .5 ? 0 : 1), inside: s.inside < 1 ? clamp(s.inside + .07 * bass * k, 0, .97) : 1, outside: s.outside > 0 && s.outside < 1 ? clamp(s.outside + .07 * bass * k, 0, .97) : s.outside } };
 }
 
 // ---- the states. None of them is even: a large drop out of the middle, or drops of every size ----
@@ -36,20 +36,20 @@ const BODY = { depth: .5, rise: .3, gloss: .3 };
 function state(c: Ctx, d: Door): Field {
   const uneven = { ...BODY, warp: .035, fine: 3.1 };
   if (d === 'one') return { drops: [{ x: .05 * c.w, y: -.04 * c.h, r: Math.min(.46, .35 * scale(c)), tall: 1.1 }], skin: still(c, uneven) };
-  if (d === 'dots') { let n = count(c, 2.8, 2, 4); while (Math.round(c.w * n) * Math.round(c.h * n) > DROPS) n--; const a = Math.max(1, Math.round(c.w * n)), b = Math.max(1, Math.round(c.h * n)), p = c.w / a, q = c.h / b, drops: Drop[] = []; for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) drops.push({ x: (i - (a - 1) / 2 + (j % 2 ? .22 : -.22)) * p, y: (j - (b - 1) / 2 + .3 * (chance(2, i, j) - .5)) * q, r: Math.min(p, q) * Math.min(.42, .3 * scale(c)) * (.62 + .76 * chance(3, i, j)), tall: 1.12 }); return { drops, skin: still(c, uneven) }; }
+  if (d === 'dots') { let n = count(c, 2.8, 2, 4); while (Math.round(c.w * n) * Math.round(c.h * n) > 18) n--; const a = Math.max(1, Math.round(c.w * n)), b = Math.max(1, Math.round(c.h * n)), p = c.w / a, q = c.h / b, drops: Drop[] = []; for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) drops.push({ x: (i - (a - 1) / 2 + (j % 2 ? .22 : -.22)) * p, y: (j - (b - 1) / 2 + .3 * (chance(2, i, j) - .5)) * q, r: Math.min(p, q) * Math.min(.42, .3 * scale(c)) * (.62 + .76 * chance(3, i, j)), tall: 1.12 }); return { drops, skin: still(c, uneven) }; }
   return d === 'cover' ? { drops: [{ x: 0, y: 0, r: .56 * Math.hypot(c.w, c.h) }], skin: still(c) } : { drops: [], skin: still(c) };
 }
 /** How a scene flows into a state. `home`: the scene at this moment, `quiet`: at rest and with no sound, so nothing else changes which drop goes where. */
 export function flow(c: Ctx, home: Field, quiet: Field, d: Door, e: number): Field {
   const to = state(c, d), l = to.drops, free = new Set(l.keys()), n = quiet.drops.length, near = (q: Drop, k: Iterable<number>) => { let b = 0, m = Infinity; for (const i of k) { const x = Math.hypot(l[i].x - q.x, l[i].y - q.y); if (x < m - 1e-6) { m = x; b = i; } } return b; }, goal: Drop[] = [], from = home.drops.slice();
-  quiet.drops.forEach((q, i) => { if (free.size) { const k = near(q, free); free.delete(k); goal[i] = l[k]; } else goal[i] = l.length ? { ...l[near(q, l.keys())], r: 0 } : { ...q, r: 0 }; });
+  quiet.drops.forEach((q, i) => { if (free.size && !q.hidden) { const k = near(q, free); free.delete(k); goal[i] = l[k]; } else goal[i] = l.length ? { ...l[near(q, l.keys())], r: 0 } : { ...q, r: 0 }; });
   // a drop that is missing parts from the one that is next to its place
   for (const k of free) { if (from.length >= DROPS) break; let b = -1, m = Infinity; quiet.drops.forEach((q, i) => { const x = Math.hypot(l[k].x - q.x, l[k].y - q.y); if (x < m) { m = x; b = i; } }); from.push(b < 0 ? { ...l[k], r: 0 } : { ...home.drops[b], r: 0 }); goal.push(l[k]); }
   const far = Math.hypot(c.w, c.h) / 2, drops = from.map((q, i) => { const g = goal[i], late = clamp(Math.hypot(g.x, g.y) / far), t = soft(clamp(e * 1.4 - late * .4)); return { x: mix(q.x, g.x, t), y: mix(q.y, g.y, t), hidden: q.hidden, r: d === 'cover' || (q.r > 1 && g.r > 0) ? Math.max(q.r, 1e-3) ** (1 - t) * Math.max(g.r, 1e-3) ** t * (g.r > 0 ? 1 : 1 - t) : mix(q.r, g.r, t), tall: mix(q.tall ?? 1, g.tall ?? 1, t), hue: mix(q.hue ?? 0, g.hue ?? 0, t) }; }).filter((q, i) => i < n || q.r > 0);
   const a = home.skin, b = to.skin, t = soft(clamp(e)), skin = { ...a }; for (const k of Object.keys(b) as (keyof Skin)[]) skin[k] = mix(a[k], b[k], t);
-  skin.fold = a.fold * (1 - soft(part(e, .3, .95))); skin.wave = a.wave; skin.fine = a.warp > .02 ? a.fine : b.fine; skin.round = a.round * (1 - t);
-  // rings go out of the picture as they come into it, and never fade: where there are no bands any more, nothing is outside
-  if (a.outside > 0) { skin.outside = a.outside; skin.bands = a.bands * (1 - t); skin.at = mix(a.at, Math.round(a.at), t); skin.inside = mix(a.inside, 1, soft(part(e, .1, .8))); if (e >= 1) skin.outside = 0; } else { skin.bands = a.bands; skin.at = a.at; }
+  skin.fold = a.fold * (1 - soft(part(e, .3, .95))); skin.wave = a.wave; skin.round = a.round * (1 - t);
+  // where the bands are cannot be seen in a state, so they do not turn on the way; rings go outwards a little, and get thinner until they are gone
+  skin.line = a.line; skin.dx = a.dx; skin.dy = a.dy; skin.place = a.place; skin.at = a.at; skin.bands = a.bands * (a.outside > 0 ? 1 - .3 * t : 1);
   return { drops, skin };
 }
 export const turn = TAU;
