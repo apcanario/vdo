@@ -86,7 +86,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 `node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
 
 ## Pixel, not in the list yet
-`src/themes/pixel/` has seven scenes on a coarse grid. A reviewer found faults (`backlog/10-pixel.md`); its line in `src/themes/index.ts` is missing until they are repaired.
+`src/themes/pixel/` has six scenes on a coarse grid: Weave, Maze, Map, Life, Sort, Terrain. Each lives five minutes (`pixel-life.jpg`), and a change is strips of the grid that travel up and down in whole cells (`pixel.jpg`). It passes the tests of seams, flashes, sound, Keep, export, five minutes and speed when its line is in `src/themes/index.ts` and its name in `THEMES` in `tests/page/`. It waits for a reviewer (`backlog/10-pixel.md`).
 ## The life of a scene
 A scene stays for minutes, so it has to change by itself and stay itself. How to give one its life:
 
