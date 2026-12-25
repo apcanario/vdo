@@ -1,12 +1,12 @@
 // A film: the walk as a picture for each moment. The page plays one that never ends; an export has one with an end.
 import { colour, Walk, type Piece, type Rules, type Visit } from './walk.ts';
-import type { Ctx, Frame, Rgb, Theme } from './types.ts';
+import type { Ctx, Ears, Frame, Rgb, Theme } from './types.ts';
 
 export const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
-export interface Look { density: number; size: number; w: number; h: number }
+export interface Look { density: number; size: number; w: number; h: number; ears: Ears }
 /** The picture of a piece at u, 0 to 1. `ink`: the colour of a slot. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (slot: number) => Rgb): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], c: Ctx = { ink: p.visit.inks.map(ink) as Ctx['ink'], w: look.w / m, h: look.h / m, density: look.density, size: look.size, v: p.visit.v };
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], c: Ctx = { ink: p.visit.inks.map(ink) as Ctx['ink'], w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v };
   return p.kind === 'loop' ? s.loop(u, c) : s.doors[p.door!]!(p.kind === 'out' ? u : 1 - u, c);
 }
 export const inkOf = (theme: Theme, palette: number) => (slot: number) => rgb(colour(theme, palette, slot));

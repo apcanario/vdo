@@ -2,8 +2,9 @@
 
 /** Red, green, blue, 0 to 1. */
 export type Rgb = [number, number, number];
-/** One picture: numbers for the shader of the theme, `size` for each layer, and the ground. */
-export interface Frame { ground: Rgb; layers: Float32Array[] }
+/** A layer as the shader takes it. `table`: 8 numbers for each cell of cols x rows; where it stands among the others is written into `numbers[row]`. */
+export interface Baked { numbers: Float32Array; row: number; cols: number; rows: number; table: Float32Array }
+export interface Frame { ground: Rgb; layers: Baked[] }
 /** The states that scenes share. 'full' is reached in two ways: `cover`, the forms cover all; `clear`, they shrink to nothing. */
 export type Door = 'cover' | 'clear' | 'one' | 'dots' | 'lines';
 /** What a scene knows when it draws. */
@@ -11,6 +12,7 @@ export interface Ctx {
   /** Ground, form, accent. */ ink: [Rgb, Rgb, Rgb];
   /** Width and height of the picture, the shorter one is 1. */ w: number; h: number;
   /** 0 to 1; .5 is as the scene was made. */ density: number; size: number;
+  ears: Ears;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
 }
 export interface Scene {

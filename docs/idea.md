@@ -1,37 +1,37 @@
-# Suite: the idea
+# vdo: the idea
 
 ## 1. Idea in one sentence
-One wrapper and one look for a set of creative apps, with the engines of the real apps inside.
+Flat forms that move, become other forms and never end, on a phone, with or without music.
 
 ## 2. Problem, and who has it
-Six apps by one maker have six ways to work. A person who likes one has to learn the next one from the start, and a font made in one does not go into the poster of another by itself.
+A person who wants a moving picture for music or a screen has loops of others, or a program that takes days to learn.
 
 ## 3. Why now, why me
-The engines are ready and tested in their own apps. A trial page of the strip was played with and liked.
+The wrapper and its strip are there and were liked. A phone draws exact flat forms at full speed.
 
 ## 4. Smallest version worth shipping
-Three mirrors (rstr, rdr, fnt) on one strip, with a font that goes from fnt into rstr.
+One theme, Swiss, whose scenes evolve into each other; Evolve, Next, speed, density, size, colours; sound; a film out.
 
 ## 5. Out of scope
-The real apps: they stay as they are. No store, no account, no server.
+The other apps. An account, a server, a store.
 
 ## 6. Appetite
-One run of a few sessions.
+One session for the first theme.
 
 ## 7. Riskiest assumption, and the cheapest test of it
-That one strip is fun for apps as different as a poster and an instrument. The test: `dist/suite.html` in a hand.
+That a film without cuts stays interesting after some minutes. The test: `dist/vdo.html` in a hand.
 
 ## 8. Kill criterion
-The mirrors cost more to keep level with the real apps than they give.
+Nobody watches longer than one round of its scenes.
 
 ## 9. Locked
-Dark grey first, off-white as the light mode. Colour belongs to the work. The engines come from the real repos and are never written again.
+Colour belongs to the work, the wrapper is grey. No cut, ever. At most two flashes in a second.
 
 ## 10. Rejected
-A coloured strip: coloured things on it did not stand out.
+Cross-fades. Shadows, gloss and gradients that are not made of forms. Names or looks of the players of others.
 
 ## 11. Open questions
-The name. All words. Whether the repo becomes public.
+The name, all words, the presets. How it feels on a real phone.
 
 ## 12. Status
 go

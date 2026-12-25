@@ -19,7 +19,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Undo | undo | yes |
 | Keep | keep | yes |
 | Lock | lock | yes |
-| Locked | locked | yes |
+| Locked | locked |  |
 | Play | play | yes |
 | Stop | stop | yes |
 | … has stopped | stopped |  |
@@ -31,11 +31,11 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | App | app | yes |
 | Open … | open |  |
 | Stay here | here |  |
-| Later | later | yes |
-| Send to | sendTo | yes |
+| Later | later |  |
+| Send to | sendTo |  |
 | File | file | yes |
 | Share | share | yes |
-| Save | save | yes |
+| Save | save |  |
 | Save … files | saveAll |  |
 | Use in … | openIn |  |
 | Making | making |  |
@@ -59,8 +59,8 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Ready. Tap Share again | ready |  |
 | This browser does not share files. Use Save | noShare |  |
 | No file came? Hold the picture to save it | hold |  |
-| Settings | menu | yes |
-| Apps | apps | yes |
+| Settings | menu |  |
+| Apps | apps |  |
 | Mode | look | yes |
 | The page | every | yes |
 | Dark | dark | yes |
@@ -69,7 +69,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Right | right | yes |
 | Left | left | yes |
 | Only for … | only |  |
-| Start again | fresh | yes |
+| Start again | fresh |  |
 | A new start. Undo goes back | freshDone |  |
 | Lock: Shuffle keeps … | sets |  |
 | Nothing here for this one | nothing |  |
@@ -83,43 +83,43 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Word | Where | In SPEC.md |
 |---|---|---|
 | Pictures that move | what it does |  |
-| Film | the work |  |
+| Film | the work | yes |
 | Next | second act | yes |
-| Film | section |  |
-| Walk | tab of Film |  |
-| Scenes | tab of Film |  |
-| Presets | tab of Film |  |
+| Film | section | yes |
+| Walk | tab of Film | yes |
+| Scenes | tab of Film | yes |
+| Presets | tab of Film | yes |
 | Form | section | yes |
 | Form | tab of Form | yes |
 | Format | tab of Form | yes |
 | Colour | section | yes |
 | Colour | tab of Colour | yes |
 | Sound | section | yes |
-| Source | tab of Sound |  |
+| Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |
-| Preset | preset |  |
+| Preset | preset | yes |
 | Signal, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
 | Scene | scene | yes |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One | scene: steps |  |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, Waves, One | scene: steps |  |
 | It comes on the next beats, without a cut | scene: line under it |  |
 | Hold | held | yes |
-| Scenes | pool |  |
-| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One | pool: steps |  |
+| Scenes | pool | yes |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, Waves, One | pool: steps |  |
 | Those that may come | pool: line under it |  |
-| Walk | walk |  |
-| Another walk | walk: steps |  |
+| Walk | walk | yes |
+| Another walk | walk: steps | yes |
 | Number 7: the same number gives the same walk | walk: line under it |  |
 | Speed | speed | yes |
-| Density | density |  |
+| Density | density | yes |
 | How many forms there are | density: line under it |  |
 | Size | size | yes |
 | Colour | palette | yes |
 | Red, Black, Blue, Yellow, Green, Rose, Night, Sky | palette: steps |  |
-| Inks | inks |  |
+| Inks | inks | yes |
 | One, Two | inks: steps |  |
-| New colours | wander |  |
+| New colours | wander | yes |
 | The film goes on to other colours too | wander: line under it |  |
 | Sound | source | yes |
 | None, Beat, Mic, File | source: steps |  |

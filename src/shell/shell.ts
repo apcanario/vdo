@@ -93,7 +93,7 @@ export class Shell {
     if (why !== 'picture' && !s.busy) s.aria();
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'work' || why === 'desk') { this.byItself(); this.lend(this.m.hears?.(this.run.s) ?? null); }
-    if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
+    if (why === 'heard' || why === 'picture') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; if (this.note.textContent !== t || this.note.hidden === !!t) { this.note.textContent = t; this.note.hidden = !t; } } if (why === 'heard') { if (this.simple && !s.busy && s.word) this.refill(s.word); }
     if (why === 'work' || why === 'desk') this.retab();
     if (why === 'picture') { if (this.m.sound && !s.busy) this.repaintActs(); if (!s.busy) this.busyOut(); this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
     s.kick();

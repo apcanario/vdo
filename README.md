@@ -1,24 +1,15 @@
-# Suite
+# vdo
 
-One wrapper and one look for a set of creative apps, with the engines of the real apps inside. "Suite" is a working name.
+Moving pictures that are generated, with or without sound. Circles grow until the screen is one colour, triangles open in it and turn, and so on, without a cut and without an end. A working name.
 
-It is a test beside the apps, not in their place. The real apps stay as they are, in their own repos, and nothing goes from here into them.
+- **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the film changes in the same frame.
+- **Advanced:** every control, in sections, one tap away.
+- **Evolve:** 0 holds the scene, 100 goes on after each loop. **Next** goes on now. A tap on the picture holds the scene.
+- **Sound:** a small beat of its own, a file, or the microphone. Without one the film has its own tempo.
+- **Export:** a loop that closes, or a film, as MP4 with its sound.
+- It works with no network and no account.
 
-- **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the work changes in the same frame. Nothing opens over it.
-- **Advanced:** every option of the real app, in sections, one tap away.
-- On a tablet on its side the strip stands upright under one thumb, and the work stands beside it.
-- Dark grey, or light. It works with no network and no account.
-
-## What it does today
-
-| App | State |
-|---|---|
-| rstr, posters | the whole app: Simple, Advanced, export |
-| esc, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
-| rdr, rings that play | the whole app with its sound: Rings, Pad, Bloom (`docs/rdr.md`) |
-| fnt, your own typeface | the whole app: letter, word, page, the font file, and the way into rstr (`docs/fnt.md`) |
-| grv, groovebox | the whole app with its sound: Simple, Advanced, takes as WAV (`docs/grv.md`) |
-| video | the first version: a poster of rstr moves with the sound of rdr, grv or esc, and goes out as a film (`docs/video.md`) |
+The theme of today is Swiss: dots, halftones, stripes, rings, quarter circles, triangles, lines that shimmer.
 
 ## Work on it
 
@@ -26,8 +17,6 @@ It is a test beside the apps, not in their place. The real apps stay as they are
 npm ci
 npm run dev                         # the page while you work
 npm run check                       # types, tests, build, the page in Chromium
-npm run build                       # dist/, and dist/suite.html: all of it in one file
-node tools/apps.mjs take rstr       # a newer engine: the newest commit of main, or name one
-node tools/apps.mjs check           # nobody edited an engine by hand
+npm run build                       # dist/, and dist/vdo.html: all of it in one file
 ```
-How an app comes in: `docs/CONTRACT.md`. The strip: `docs/start/strip/SPEC.md`. The words, all drafts: `docs/words.md`.
+How it is made: `docs/vdo.md`. The strip and every control: `docs/start/strip/SPEC.md`. The words, all drafts: `docs/words.md`.

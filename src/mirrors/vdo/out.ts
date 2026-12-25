@@ -105,7 +105,7 @@ export async function make(s: St, tell: Tell): Promise<Made[]> {
   try {
     const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), f = plan(s), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, w, h }, ink = inkOf(t, paletteAt(s.work)), glass = host.glassOf(s);
     let cost = n * .03, took = 0; const whole = () => took + cost, snd = s.desk.sound ? await soundOf(s, f.beats, long, (d, of) => { took = of; tell(d, whole()); }) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed);
-    let walk = f.start(), at = 0; const paint: Paint = (g, i) => { if (i < at) { walk = f.start(); at = 0; } walk.go((i - at) / n * f.beats); at = i; if (!glass.copy(g, w, h, picture(t, walk.piece, walk.u, look, ink), host.ears(heard[i], s))) throw new Error(BLIND); };
+    let walk = f.start(), at = 0; const paint: Paint = (g, i) => { if (i < at) { walk = f.start(); at = 0; } walk.go((i - at) / n * f.beats); at = i; if (!glass.copy(g, w, h, picture(t, walk.piece, walk.u, { ...look, ears: host.ears(heard[i], s) }, ink))) throw new Error(BLIND); };
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step) : null) ?? (typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
     return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];

@@ -7,34 +7,26 @@
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 07-one-app · What still feels like five apps (M)
+### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
 
-From a fresh review by touch of all five, in the order of how much it hurts.
+Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
 
-1. The button beside the big one is another thing in each app: Lock, Your text, Full, Shuffle, Drop. Full is in Simple only in esc.
-2. The change of app is a strip in Simple and a sheet of tiles in Advanced.
-3. Export in grv offers Save when there is no take yet, and Record closes the panel and turns Export into Stop.
-4. rdr on a tablet: Pad and Bloom keep the panel on Melody, where nothing is for them.
-5. Bloom in rdr is dull to the eye: the lines fan out once and lie flat, and nothing says that it can be touched. Shuffle in Rings moves only the dots.
-6. Kept in Simple is a row of numbers with no pictures.
-7. rstr does not say that a tap on the poster changes its words. Lock is grey without a reason, and on a tablet it does not say what it locks before the tap.
-8. View stands first on the strip in esc, rdr and grv, and near the end in fnt.
-9. One word for several things: Pad in grv is a kind of layer, in esc and rdr a view; Jam, Song, Rings and Bloom are each a view and something else.
-10. Small: on a tablet the words of the strip go on below with no sign; a phone on its side cuts the values at the edges; the kept pictures of rdr and grv are hard to tell apart; a black poster has no edge on dark grey.
+1. The theme on the page: `themeOf` and the state know more than one already; a control Theme is missing (hidden while there is one), and `Glass` has to change its shader with the theme.
+2. Trails need the picture before this one: two textures in `Glass` that change places, and a uniform for the older one. Such a picture is no pure function of the time any more: an export has to draw from the start of the scene on, and a loop closes only when a trail is shorter than one round. Clear the trail in the state "full".
+3. Its own shared states. "full" and "one" serve as they are; a tunnel and a field of points are likely the others.
+4. Smooth colour: a row of colours in place of three. `Palette` then needs a second form.
+5. The time of a frame: a scene with depth is dearer for each pixel. Draw it at a share of the size where a phone is slow.
+6. Flashes: the same test, with the same limit.
+
+### 05-poster-as-source · A poster as the source of a film (S · blocked by 01-idea)
+
+A poster of another app as the picture that a film begins with. It was wished for as a later extra and left out on purpose. A poster would come as its forms, not as a picture, so that they can become others.
+
+### 06-real-phone · See and hear it on a real phone (S · blocked by 01-idea)
+
+Not one of these was seen: time of a frame, Safari with WebGL 2 and float tables, the microphone, AAC in the export, Share with a film, the loudness of the beat, the strip while the film runs.
 
 ## Done
-
-### 06-rstr-complete · rstr complete (M · blocked by 01-idea)
-
-rstr in Simple and Advanced by the table of SPEC.md, export, the way of a font from fnt, the tablet on its side.
-
-### 05-the-mirror-of-fnt · The mirror of fnt (M · blocked by 01-idea)
-
-The mirror of fnt on the contract: docs/CONTRACT.md, Add an app. It gives a font to rstr.
-
-### 04-the-mirror-of-rdr · The mirror of rdr (M · blocked by 01-idea)
-
-The mirror of rdr on the contract: docs/CONTRACT.md, Add an app.
 
 ### 03-design · Choose the look (M · blocked by 01-idea)
 

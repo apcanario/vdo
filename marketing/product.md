@@ -1,4 +1,4 @@
-# Suite — product facts for marketing
+# vdo — product facts for marketing
 
 Filled once, by the stage `system/pipeline/stages/market.md` of the vault. The first five are Pedro's own words; an agent never writes them. The other seven come from the record.
 
@@ -10,7 +10,7 @@ Filled once, by the stage `system/pipeline/stages/market.md` of the vault. The f
 5. **What it is not for:**
 
 ## From the record
-6. **Name:** Suite
+6. **Name:** vdo
 7. **Address:**
 8. **Targets:** web
 9. **Price:**

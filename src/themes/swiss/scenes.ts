@@ -3,12 +3,12 @@
 import type { Ctx, Frame, Rgb, Scene } from '../../engine/types.ts';
 import { layer, type Cell, type Layer, type Order } from './layer.ts';
 
-const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * (3 - 2 * t);
 /** A part of the loop, 0 to 1. */
 const part = (u: number, a: number, b: number) => clamp((u - a) / (b - a));
 /** From one size to another as a camera does it: the same share in the same time. */
 const zoom = (a: number, b: number, t: number) => a * (b / a) ** t;
-const frame = (ground: Rgb, ...layers: Layer[]): Frame => ({ ground, layers: layers.map(layer) });
+const frame = (c: Ctx, ground: Rgb, ...layers: Layer[]): Frame => ({ ground, layers: layers.map(l => layer(l, c)) });
 
 /** How many cells stand along the shorter side. Between two whole numbers it goes over quickly, so the grid nearly always fits. */
 const count = (c: Ctx, n: number) => { const x = Math.max(1, n * 2 ** ((c.density - .5) * 2.4)), i = Math.floor(x); return n > 14 ? x : i + soft(clamp((x - i - .3) / .4)); };
@@ -23,31 +23,31 @@ const big = (c: Ctx, r: number, most: number) => Math.min(most, r * 2 ** ((c.siz
 const DOTS = 5, LINES = 9, WIDE = 2.4;
 const dot = (c: Ctx): Cell => ({ r: big(c, .3, .5), bass: .35, high: .25 }), dots = (c: Ctx) => grid(c, count(c, DOTS));
 const radius = (c: Ctx) => big(c, .34, .47), only = (c: Ctx, pitch = WIDE): Cell => ({ r: radius(c) / pitch, bass: .22 });
-const line = (c: Ctx): Cell => ({ r: big(c, .25, .42), bass: .3 }), lines = (c: Ctx) => grid(c, count(c, LINES));
+const line = (c: Ctx): Cell => ({ r: big(c, .25, .42), bass: .16 }), lines = (c: Ctx) => grid(c, count(c, LINES));
 const NONE: Cell = { r: 0 }, ALL: Cell = { r: .76 };
 
 /** An order out of a number: from a corner, from the middle, along the diagonal, or by chance. */
 const order = (k: number): Order => k < .25 ? { point: [-.5, -.6] } : k < .5 ? { point: [0, 0] } : k < .75 ? { line: [1, 1] } : { line: [.3, -1] };
 /** Every door that goes by the cells alone: they grow over all, or to nothing. */
-const cover = (home: (c: Ctx) => Layer, to: Cell = ALL, spread = 1) => (u: number, c: Ctx) => frame(c.ink[0], { ...home(c), b: to, e: u, spread, order: order(c.v[2]) });
-const clear = (home: (c: Ctx) => Layer, spread = 1) => (u: number, c: Ctx) => { const l = home(c); return frame(c.ink[0], { ...l, b: { ...l.a, r: 0 }, e: u, spread, order: order(c.v[2]) }); };
+const cover = (home: (c: Ctx) => Layer, to: Cell = ALL, spread = 1) => (u: number, c: Ctx) => frame(c, c.ink[0], { ...home(c), b: to, e: u, spread, order: order(c.v[2]) });
+const clear = (home: (c: Ctx) => Layer, spread = 1) => (u: number, c: Ctx) => { const l = home(c); return frame(c, c.ink[0], { ...l, b: { ...l.a, r: 0 }, e: u, spread, order: order(c.v[2]) }); };
 /** A grid that becomes the grid of the dots while the camera goes. */
-const toDots = (home: (c: Ctx) => Layer, spread = .5) => (u: number, c: Ctx) => { const l = home(c), g = dots(c), t = soft(u); return frame(c.ink[0], { ...l, pitch: zoom(l.pitch, g.pitch, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: mix(l.x ?? 0, g.x, t), y: mix(l.y ?? 0, g.y, t), b: dot(c), e: u, spread, order: order(c.v[2]) }); };
+const toDots = (home: (c: Ctx) => Layer, spread = .5) => (u: number, c: Ctx) => { const l = home(c), g = dots(c), t = soft(u); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, g.pitch, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: mix(l.x ?? 0, g.x, t), y: mix(l.y ?? 0, g.y, t), b: dot(c), e: u, spread, order: order(c.v[2]) }); };
 
 // ---- Dots ----
 const dotsHome = (c: Ctx): Layer => ({ ...dots(c), a: dot(c), ink: c.ink[1] });
 const Dots: Scene = {
   id: 'dots', name: 'Dots', beats: 8, home: 'dots',
   loop(u, c) {
-    const [g, f] = c.ink, q = order(c.v[0]), home = dotsHome(c); if (u < .34) return frame(g, { ...home, b: ALL, e: part(u, .02, .34), spread: 1.4, order: q });
+    const [g, f] = c.ink, q = order(c.v[0]), home = dotsHome(c); if (u < .34) return frame(c, g, { ...home, b: ALL, e: part(u, .02, .34), spread: 1.4, order: q });
     // the screen is one colour: the grid in it can be another one
-    if (u < .68) return frame(f, { ...grid(c, count(c, c.v[1] < .5 ? 3 : 8)), a: NONE, b: ALL, e: part(u, .36, .68), spread: 1.4, order: order(c.v[1]), ink: g });
-    return frame(g, { ...home, a: NONE, b: dot(c), e: part(u, .7, .98), spread: 1.4, order: q });
+    if (u < .68) return frame(c, f, { ...grid(c, count(c, c.v[1] < .5 ? 3 : 8)), a: NONE, b: ALL, e: part(u, .36, .68), spread: 1.4, order: order(c.v[1]), ink: g });
+    return frame(c, g, { ...home, a: NONE, b: dot(c), e: part(u, .7, .98), spread: 1.4, order: q });
   },
   doors: {
-    dots: (_, c) => frame(c.ink[0], dotsHome(c)), cover: cover(dotsHome), clear: clear(dotsHome),
-    one: (u, c) => { const g = dots(c), t = soft(u), pitch = zoom(g.pitch, WIDE, t); return frame(c.ink[0], { pitch, x: mix(g.x, 0, t), y: mix(g.y, 0, t), a: { ...dot(c), r: zoom(dot(c).r!, radius(c) / WIDE, t), bass: mix(.35, .22, t), high: mix(.25, 0, t) }, ink: c.ink[1] }); },
-    lines: (u, c) => { const g = dots(c), l = lines(c), t = soft(part(u, .35, 1)); return frame(c.ink[0], { pitch: zoom(g.pitch, l.pitch, t), x: mix(g.x, l.x, t), y: g.y, a: dot(c), b: { ...line(c), long: .5 }, e: part(u, 0, .9), spread: .8, order: { line: [1, .6] }, ink: c.ink[1] }); },
+    dots: (_, c) => frame(c, c.ink[0], dotsHome(c)), cover: cover(dotsHome), clear: clear(dotsHome),
+    one: (u, c) => { const g = dots(c), t = soft(u), pitch = zoom(g.pitch, WIDE, t); return frame(c, c.ink[0], { pitch, x: mix(g.x, 0, t), y: mix(g.y, 0, t), a: { ...dot(c), r: zoom(dot(c).r!, radius(c) / WIDE, t), bass: mix(.35, .22, t), high: mix(.25, 0, t) }, ink: c.ink[1] }); },
+    lines: (u, c) => { const g = dots(c), l = lines(c), t = soft(part(u, .35, 1)); return frame(c, c.ink[0], { pitch: zoom(g.pitch, l.pitch, t), x: mix(g.x, l.x, t), y: g.y, a: dot(c), b: { ...line(c), long: .5 }, e: part(u, 0, .9), spread: .8, order: { line: [1, .6] }, ink: c.ink[1] }); },
   },
 };
 
@@ -55,7 +55,7 @@ const Dots: Scene = {
 const triHome = (c: Ctx): Layer => ({ ...grid(c, count(c, 3), .866), tall: .866, brick: .5, a: { r: big(c, .34, .371), form: 'triangle', bass: .12, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .16, seed: 1 + Math.floor(c.v[1] * 900) });
 const Triangles: Scene = {
   id: 'triangles', name: 'Triangles', beats: 8,
-  loop(u, c) { const l = triHome(c), second = u >= .5, e = second ? part(u, .53, .97) : part(u, .03, .47), t = Math.PI; return frame(c.ink[0], { ...l, a: { ...l.a, turn: second ? t : 0 }, b: { ...l.a, turn: second ? 2 * t : t }, e, spread: 1.2, order: second ? { line: [-1, .4] } : order(c.v[0]) }); },
+  loop(u, c) { const l = triHome(c), second = u >= .5, e = second ? part(u, .53, .97) : part(u, .03, .47), t = Math.PI; return frame(c, c.ink[0], { ...l, a: { ...l.a, turn: second ? t : 0 }, b: { ...l.a, turn: second ? 2 * t : t }, e, spread: 1.2, order: second ? { line: [-1, .4] } : order(c.v[0]) }); },
   doors: { cover: cover(triHome), clear: clear(triHome), dots: toDots(triHome) },
 };
 
@@ -63,49 +63,49 @@ const Triangles: Scene = {
 const quarterHome = (c: Ctx): Layer => ({ ...grid(c, count(c, 4)), a: { r: .5, form: c.v[0] < .6 ? 'quarter' : 'corner', stand: 'circles', bass: -.16, tone: 1 }, ink: c.ink[1], accent: c.ink[2], share: .14, seed: 1 + Math.floor(c.v[1] * 900) });
 const Quarters: Scene = {
   id: 'quarters', name: 'Quarters', beats: 8,
-  loop(u, c) { const l = quarterHome(c), row = ['circles', 'same', 'turns', 'circles'] as const, i = Math.min(2, Math.floor(u * 3)); return frame(c.ink[0], { ...l, a: { ...l.a, stand: row[i] }, b: { ...l.a, stand: row[i + 1] }, e: part(u * 3 - i, .05, .95), spread: 1.3, order: i === 1 ? { line: [1, -.5] } : i === 2 ? { point: [0, 0] } : { line: [.4, 1] } }); },
-  doors: { cover: (u, c) => { const l = quarterHome(c); return frame(c.ink[0], { ...l, b: { r: .51, form: 'square', stand: 'circles' }, e: u, spread: 1, order: order(c.v[2]) }); }, clear: clear(quarterHome), dots: toDots(quarterHome) },
+  loop(u, c) { const l = quarterHome(c), row = ['circles', 'same', 'turns', 'circles'] as const, i = Math.min(2, Math.floor(u * 3)); return frame(c, c.ink[0], { ...l, a: { ...l.a, stand: row[i] }, b: { ...l.a, stand: row[i + 1] }, e: part(u * 3 - i, .05, .95), spread: 1.3, order: i === 1 ? { line: [1, -.5] } : i === 2 ? { point: [0, 0] } : { line: [.4, 1] } }); },
+  doors: { cover: (u, c) => { const l = quarterHome(c); return frame(c, c.ink[0], { ...l, b: { r: .51, form: 'square', stand: 'circles' }, e: u, spread: 1, order: order(c.v[2]) }); }, clear: clear(quarterHome), dots: toDots(quarterHome) },
 };
 
 // ---- Halftone ----
 const LEAN = [Math.PI / 4, Math.PI / 4, 0, Math.PI / 6], ways: [number, number][] = [[0, 1], [1, 1], [1, 0], [.4, 1]];
 const halfHome = (c: Ctx, at = 0): Layer => { const i = Math.floor(c.v[0] * 4), [x, y] = ways[i], n = Math.hypot(x, y); return { pitch: 1 / count(c, 20), angle: LEAN[i], a: { r: .3, field: 1, bass: .25, high: .4 }, field: { kind: 'wave', x: x / n, y: y / n, at, long: (Math.abs(x) * c.w + Math.abs(y) * c.h) / n * 1.05, lo: big(c, .06, .2), hi: big(c, .66, .8) }, ink: c.ink[1] }; };
 const Halftone: Scene = {
-  id: 'halftone', name: 'Halftone', beats: 8, loop: (u, c) => frame(c.ink[0], halfHome(c, u)),
-  doors: { cover: cover(halfHome), clear: (u, c) => { const l = halfHome(c); return frame(c.ink[0], { ...l, b: NONE, e: u, spread: 1, order: order(c.v[2]) }); }, dots: toDots(halfHome, 0) },
+  id: 'halftone', name: 'Halftone', beats: 8, loop: (u, c) => frame(c, c.ink[0], halfHome(c, u)),
+  doors: { cover: cover(halfHome), clear: (u, c) => { const l = halfHome(c); return frame(c, c.ink[0], { ...l, b: NONE, e: u, spread: 1, order: order(c.v[2]) }); }, dots: toDots(halfHome, 0) },
 };
 
 // ---- Ball ----
 const ballHome = (c: Ctx, u = 0): Layer => { const w = u * TAU + 2.3; return { pitch: 1 / count(c, 26), angle: Math.PI / 4, a: { r: .3, field: 1, bass: .2, high: .4 }, field: { kind: 'ball', x: Math.cos(w) * .8, y: Math.sin(w) * .8, at: .62, long: radius(c) * 1.22, lo: .05, hi: .8 }, inside: { r: radius(c) * 1.2, bass: .22 }, ink: c.ink[1] }; };
 const Ball: Scene = {
-  id: 'ball', name: 'Ball', beats: 8, loop: (u, c) => frame(c.ink[0], ballHome(c, u)),
+  id: 'ball', name: 'Ball', beats: 8, loop: (u, c) => frame(c, c.ink[0], ballHome(c, u)),
   doors: {
-    one: (u, c) => { const l = ballHome(c); return frame(c.ink[0], { ...l, b: ALL, e: part(u, 0, .9), spread: .8, order: { point: [-.3, .3] }, inside: { r: radius(c) * mix(1.2, 1, soft(u)), bass: .22 } }); },
-    cover: (u, c) => { const l = ballHome(c); return frame(c.ink[0], { ...l, b: ALL, e: part(u, 0, .7), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(radius(c) * 1.2, 1.4, soft(part(u, .3, 1))), bass: .22 } }); },
-    clear: (u, c) => frame(c.ink[0], { ...ballHome(c), b: NONE, e: u, spread: .8, order: { point: [-.3, .3] } }),
+    one: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .9), spread: .8, order: { point: [-.3, .3] }, inside: { r: radius(c) * mix(1.2, 1, soft(u)), bass: .22 } }); },
+    cover: (u, c) => { const l = ballHome(c); return frame(c, c.ink[0], { ...l, b: ALL, e: part(u, 0, .7), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(radius(c) * 1.2, 1.4, soft(part(u, .3, 1))), bass: .22 } }); },
+    clear: (u, c) => frame(c, c.ink[0], { ...ballHome(c), b: NONE, e: u, spread: .8, order: { point: [-.3, .3] } }),
   },
 };
 
 // ---- Stripes ----
 const stripeHome = (c: Ctx, at = 0): Layer => { const angle = c.v[0] < .4 ? 0 : c.v[0] < .75 ? Math.PI / 2 : Math.PI / 4, x = Math.cos(angle), y = Math.sin(angle); return { ...lines(c), kind: 'bands', angle, a: { r: .25, field: 1, bass: .25 }, field: { kind: 'wave', x, y, at, long: Math.abs(x) * c.w + Math.abs(y) * c.h, lo: big(c, .04, .12), hi: big(c, .45, .49) }, ink: c.ink[1] }; };
 const Stripes: Scene = {
-  id: 'stripes', name: 'Stripes', beats: 8, loop: (u, c) => frame(c.ink[0], stripeHome(c, u)),
-  doors: { cover: cover(stripeHome, { r: .5 }), clear: (u, c) => frame(c.ink[0], { ...stripeHome(c), b: NONE, e: u, spread: 1, order: { line: [1, 1] } }), lines: (u, c) => { const l = stripeHome(c); return frame(c.ink[0], { ...l, angle: l.angle! * (1 - soft(u)), b: line(c), e: u }); } },
+  id: 'stripes', name: 'Stripes', beats: 8, loop: (u, c) => frame(c, c.ink[0], stripeHome(c, u)),
+  doors: { cover: cover(stripeHome, { r: .5 }), clear: (u, c) => frame(c, c.ink[0], { ...stripeHome(c), b: NONE, e: u, spread: 1, order: { line: [1, 1] } }), lines: (u, c) => { const l = stripeHome(c); return frame(c, c.ink[0], { ...l, angle: l.angle! * (1 - soft(u)), b: line(c), e: u }); } },
 };
 
 // ---- Disc ----
 const discHome = (c: Ctx, turn = 0): Layer[] => [{ ...lines(c), y: 0, kind: 'bands', angle: turn, a: line(c), ink: c.ink[1] }, { pitch: WIDE, alone: true, how: 'turn', a: only(c), ink: c.ink[1] }];
-const disc = (to: [Cell | null, Cell | null]) => (u: number, c: Ctx) => frame(c.ink[0], ...discHome(c).map((l, i) => ({ ...l, b: to[i] ?? l.a, e: u, spread: i ? 0 : .8, order: { point: [0, 0] } as Order })));
+const disc = (to: [Cell | null, Cell | null]) => (u: number, c: Ctx) => frame(c, c.ink[0], ...discHome(c).map((l, i) => ({ ...l, b: to[i] ?? l.a, e: u, spread: i ? 0 : .8, order: { point: [0, 0] } as Order })));
 const Disc: Scene = {
-  id: 'disc', name: 'Disc', beats: 8, loop: (u, c) => frame(c.ink[0], ...discHome(c, (soft(part(u, 0, .5)) + soft(part(u, .5, 1))) * Math.PI / 2)),
+  id: 'disc', name: 'Disc', beats: 8, loop: (u, c) => frame(c, c.ink[0], ...discHome(c, (soft(part(u, 0, .5)) + soft(part(u, .5, 1))) * Math.PI / 2)),
   doors: { one: disc([NONE, null]), lines: disc([null, NONE]), cover: disc([{ r: .5 }, NONE]), clear: disc([NONE, NONE]) },
 };
 
 // ---- Rings ----
 const ringHome = (c: Ctx, u = 0): Layer => ({ kind: 'rings', pitch: .62 / count(c, 7), x: -.16 * c.w, y: -.2 * c.h, a: { r: .3, field: 1, bass: .25, arc: 1.15 + c.v[1] * .9, tone: 1, turn: 0 }, b: { r: .3, field: 1, bass: .25, arc: 1.15 + c.v[1] * .9, tone: 1, turn: TAU }, e: u, spread: .7, order: { line: [1, 0] }, field: { kind: 'ramp', x: 1, y: 0, at: .5, long: 1, lo: big(c, .2, .3), hi: big(c, .4, .47) }, ink: c.ink[1], accent: c.ink[2], share: .2, seed: 1 + Math.floor(c.v[0] * 900) });
-const ringTo = (u: number, c: Ctx, b: Cell, more: Partial<Layer> = {}) => frame(c.ink[0], { ...ringHome(c), b, e: u, spread: .6, ...more });
+const ringTo = (u: number, c: Ctx, b: Cell, more: Partial<Layer> = {}) => frame(c, c.ink[0], { ...ringHome(c), b, e: u, spread: .6, ...more });
 const Rings: Scene = {
-  id: 'rings', name: 'Rings', beats: 8, loop: (u, c) => frame(c.ink[0], ringHome(c, u)),
+  id: 'rings', name: 'Rings', beats: 8, loop: (u, c) => frame(c, c.ink[0], ringHome(c, u)),
   doors: {
     cover: (u, c) => ringTo(u, c, { r: .5, arc: 3.2 }), clear: (u, c) => ringTo(u, c, { r: 0, arc: 0 }),
     one: (u, c) => { const l = ringHome(c), t = soft(u); return ringTo(u, c, { r: .5, arc: 3.2 }, { x: l.x! * (1 - t), y: l.y! * (1 - t), inside: { r: zoom(1.6, radius(c), t), bass: .22 } }); },
@@ -113,12 +113,19 @@ const Rings: Scene = {
 };
 
 // ---- Moire ----
-const crossed = (c: Ctx, angle: number, slide = 0): Layer[] => { const g = grid(c, count(c, 26)); return [-1, 1].map(k => ({ kind: 'bands' as const, pitch: g.pitch, x: g.x + slide * g.pitch * k, angle: angle * k, a: { r: big(c, .25, .36), bass: .3 }, how: k > 0 ? 'join' as const : 'over' as const, ink: c.ink[1] })); };
-const WIDTH = .05, lean = (u: number) => WIDTH + .11 * (.5 - .5 * Math.cos(TAU * u));
-const both = (to: Cell) => (u: number, c: Ctx) => frame(c.ink[0], ...crossed(c, WIDTH).map(l => ({ ...l, b: to, e: u, spread: 1, order: { line: [1, 0] } as Order })));
+const crossed = (c: Ctx, angle: number, slide = 0): Layer[] => { const g = grid(c, count(c, 26)); return [-1, 1].map(k => ({ kind: 'bands' as const, pitch: g.pitch, x: g.x + slide * g.pitch * k, angle: angle * k, a: { r: big(c, .22, .32), bass: .16 }, how: k > 0 ? 'join' as const : 'over' as const, ink: c.ink[1] })); };
+const WIDTH = .022, lean = (u: number) => WIDTH + .06 * (.5 - .5 * Math.cos(TAU * u));
+const both = (to: Cell) => (u: number, c: Ctx) => frame(c, c.ink[0], ...crossed(c, WIDTH).map(l => ({ ...l, b: to, e: u, spread: 1, order: { line: [1, 0] } as Order })));
 const Moire: Scene = {
-  id: 'moire', name: 'Moire', beats: 8, loop: (u, c) => frame(c.ink[0], ...crossed(c, lean(u), Math.round(u) === u ? 0 : u)),
-  doors: { cover: both({ r: .5 }), clear: both(NONE), lines: (u, c) => { const g = lines(c), t = soft(u); return frame(c.ink[0], ...crossed(c, WIDTH * (1 - t)).map(l => ({ ...l, pitch: zoom(l.pitch, g.pitch, t), x: mix(l.x!, g.x, t), b: line(c), e: u }))); } },
+  id: 'moire', name: 'Moire', beats: 8, loop: (u, c) => frame(c, c.ink[0], ...crossed(c, lean(u), Math.round(u) === u ? 0 : u)),
+  doors: { cover: both({ r: .5 }), clear: both(NONE), lines: (u, c) => { const g = lines(c), t = soft(u); return frame(c, c.ink[0], ...crossed(c, WIDTH * (1 - t)).map(l => ({ ...l, pitch: zoom(l.pitch, g.pitch, t), x: mix(l.x!, g.x, t), b: line(c), e: u }))); } },
+};
+
+// ---- Waves ----
+const waves = (c: Ctx, d: number, to?: Cell, e = 0, inside?: number): Layer[] => [-1, 1].map(k => ({ kind: 'rings' as const, pitch: 1 / count(c, 24), x: k * d * (c.v[0] < .5 ? .3 : 1), y: k * d * (c.v[0] < .5 ? 1 : .3), a: { r: big(c, .23, .32), bass: .16 }, b: to, e, spread: .8, how: k > 0 ? 'join' as const : 'over' as const, ink: c.ink[1], ...(inside ? { inside: { r: inside, bass: .22 } } : {}) }));
+const Waves: Scene = {
+  id: 'waves', name: 'Waves', beats: 8, loop: (u, c) => frame(c, c.ink[0], ...waves(c, .05 + .13 * (.5 - .5 * Math.cos(TAU * u)))),
+  doors: { cover: (u, c) => frame(c, c.ink[0], ...waves(c, .05, { r: .5 }, u)), clear: (u, c) => frame(c, c.ink[0], ...waves(c, .05, NONE, u)), one: (u, c) => frame(c, c.ink[0], ...waves(c, .05 * (1 - soft(u)), { r: .5 }, u, zoom(1.3, radius(c), soft(u)))) },
 };
 
 // ---- One ----
@@ -130,12 +137,12 @@ const halves = (c: Ctx, turn: number, apart: number, cell: Cell = {}, point = 1,
 const oneTurn = (c: Ctx) => c.v[0] < .5 ? 0 : Math.PI / 4;
 const One: Scene = {
   id: 'one', name: 'One', beats: 8,
-  loop: (u, c) => frame(c.ink[0], ...halves(c, oneTurn(c) + soft(part(u, .22, .78)) * Math.PI, .5 * (soft(part(u, .02, .3)) - soft(part(u, .7, .98))), {}, 1, Math.PI * soft(part(u, .1, .9)))),
+  loop: (u, c) => frame(c, c.ink[0], ...halves(c, oneTurn(c) + soft(part(u, .22, .78)) * Math.PI, .5 * (soft(part(u, .02, .3)) - soft(part(u, .7, .98))), {}, 1, Math.PI * soft(part(u, .1, .9)))),
   doors: {
-    one: (u, c) => frame(c.ink[0], ...halves(c, oneTurn(c), 0, {}, 1 - soft(u))),
-    cover: (u, c) => frame(c.ink[0], ...halves(c, oneTurn(c), 0, { r: zoom(radius(c), 1.5, soft(u)) / WIDE }, 1 - soft(part(u, 0, .4)))),
-    clear: (u, c) => frame(c.ink[0], ...halves(c, oneTurn(c), 0, { r: radius(c) * (1 - soft(u)) / WIDE }, 1 - soft(part(u, 0, .7)))),
+    one: (u, c) => frame(c, c.ink[0], ...halves(c, oneTurn(c), 0, {}, 1 - soft(u))),
+    cover: (u, c) => frame(c, c.ink[0], ...halves(c, oneTurn(c), 0, { r: zoom(radius(c), 1.5, soft(u)) / WIDE }, 1 - soft(part(u, 0, .4)))),
+    clear: (u, c) => frame(c, c.ink[0], ...halves(c, oneTurn(c), 0, { r: radius(c) * (1 - soft(u)) / WIDE }, 1 - soft(part(u, 0, .7)))),
   },
 };
 
-export const SCENES: Scene[] = [Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One];
+export const SCENES: Scene[] = [Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, Waves, One];

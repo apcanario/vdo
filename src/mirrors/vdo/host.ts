@@ -1,9 +1,9 @@
 // The film while it runs: time, the walk, the ear, and the values on their way to where a finger has put them.
 import type { Draw, Hand } from '../../contract.ts';
-import { picture, inkOf } from '../../engine/film.ts';
+import { inkOf, picture, type Look } from '../../engine/film.ts';
 import { Glass } from '../../engine/glass.ts';
 import type { Ears, Rgb } from '../../engine/types.ts';
-import { Walk, type Visit } from '../../engine/walk.ts';
+import { Walk, type Piece, type Visit } from '../../engine/walk.ts';
 import { Follower } from './ear.ts';
 import { Sounds } from './sound.ts';
 import { beatOf, paletteAt, rules, sceneAt, start, themeOf, visit, type Seen, type St } from './types.ts';
@@ -12,6 +12,7 @@ const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-red
 /** The fastest that the walk goes on after Next, in seconds. */ const SOON = .75;
 export const NONE = 'This browser cannot draw the film: it has no WebGL 2';
 export class Host {
+  /** For the tests. */ readonly parts = { Walk, Follower, rules, themeOf, visit };
   on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private glass: Glass | null = null;
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; private ear = new Follower(); private away = false;
   private shown = { density: .5, size: .5, palette: 0, was: 0, fade: 1 };
@@ -58,10 +59,12 @@ export class Host {
   private ink(s: St) { const q = this.shown, t = themeOf(s.work), a = inkOf(t, q.was), b = inkOf(t, q.palette), k = q.fade * q.fade * (3 - 2 * q.fade); return k >= 1 ? b : (slot: number): Rgb => { const x = a(slot), y = b(slot); return x.map((v, i) => v + (y[i] - v) * k) as Rgb; }; }
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work), glass = this.glassOf(s);
-    if (why === 'kept') { glass.copy(g, w, h, picture(t, { kind: 'loop', visit: visit(s), beats: 8 }, 0, { density: s.work.density / 100, size: s.work.size / 100, w, h }, inkOf(t, paletteAt(s.work))), SILENT); return null; }
-    this.place = [w, h]; if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), ok = glass.copy(g, w, h, picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h }, this.ink(s)), this.ears(this.ear.ears, s));
+    if (why === 'kept') { glass.copy(g, w, h, picture(t, { kind: 'loop', visit: visit(s), beats: 8 }, 0, { density: s.work.density / 100, size: s.work.size / 100, w, h, ears: SILENT }, inkOf(t, paletteAt(s.work)))); return null; }
+    this.place = [w, h]; if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), ok = glass.copy(g, w, h, picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)));
     return { scene: t.scenes[k.scene].id, note: ok ? s.work.source === 'none' ? '' : this.sounds.note : NONE };
   }
+  /** For the tests and the contact picture: one moment of a piece, on any canvas. */
+  still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, picture(themeOf(s.work), piece, u, { density: .5, size: .5, ears: SILENT, ...more, w, h }, inkOf(themeOf(s.work), paletteAt(s.work)))); }
   /** For the tests. */ get stats() { const k = this.walk; return { pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: { ...this.ear.ears }, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
 }
 export const host = new Host();

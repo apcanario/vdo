@@ -10,9 +10,9 @@
 
 The process is defined in the vault, `system/pipeline/`. This repo holds only what is special to it.
 
-# Suite — rules of this repo
+# vdo — rules of this repo
 
-One wrapper and one look for a set of creative apps, with the engines of the real apps inside.
+Moving pictures that are generated, with or without sound: one app, in a wrapper with one strip.
 
 The text above this heading belongs to the shared process (toolkit `template/`). The vault is the private repo with that process: a session that needs a stage file has it attached. Write this product's own rules below; an update keeps them.
 
@@ -32,12 +32,14 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 
 ## Product rules
 - The files that the template owns are named in `toolkit/template/README.md`. Do not edit them here.
-- The engines of the real apps are in `apps/`, as they came (`apps/lock.json`). Never edit one, never write one again. A newer one: `node tools/apps.mjs take <app>`. Nothing goes from here into the repo of an app.
-- `src/contract.ts` is the contract of a mirror (`docs/CONTRACT.md`). It does not change without a yes of the person who conducts the run.
-- The wrapper (`src/shell/`, `src/bench/`, `src/strip/`) has no word about any app.
-- The finger never waits: what takes longer than 8 ms runs on the bench. A test measures it.
+- `src/contract.ts` is the contract between vdo and the wrapper (`docs/CONTRACT.md`). It does not change without a yes of the owner.
+- The wrapper (`src/shell/`, `src/bench/`, `src/strip/`) has no word about vdo. The engine (`src/engine/`) has no word about a theme. A theme is a folder in `src/themes/`.
+- A film never cuts: two pictures that follow each other are never two scenes. Each door of a scene ends in a state that others share, and a test looks at it in pixels.
+- A film is a pure function of seed, time and sound. No `Math.random`, no clock in `src/engine/` and `src/themes/`.
+- At most two flashes a second of a large area, at every setting. A test measures it; its limit is never widened.
+- The finger never waits: the page works less than 8 ms for a frame. A test measures it.
 - Every row of `docs/start/strip/SPEC.md`, section 10, has a control. `npm test` names those that are missing.
-- All words are drafts until Pedro says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The name of the suite stands in `src/words.ts`.
-- `dist/suite.html` is one file under 8 MB that asks no host for anything.
+- All words are drafts until the owner says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The name stands in `src/words.ts`.
+- Names of scenes and presets are our own: none of another product or a film.
+- `dist/vdo.html` is one file under 8 MB that asks no host for anything.
 - The repo can become public: nothing private, no address of a session, no name of a model in any file.
-- `public/packs/` holds the fonts of rstr; `tools/fonts.py` makes them again after a new take of rstr.

@@ -16,7 +16,8 @@ export class Sounds {
     this.stop(); const ask = ++this.asks; this.note = ''; if (of === 'none') return; if (of === 'file' && !this.file) { this.note = 'Tap the picture to choose a sound file'; return; }
     const c = this.open(), out = this.out = c.createGain(); out.gain.value = .9; out.connect(this.node!);
     if (of === 'mic') {
-      try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); if (ask !== this.asks) { s.getTracks().forEach(t => t.stop()); return; } this.stream = s; c.createMediaStreamSource(s).connect(out); }
+      this.note = 'The browser asks: may this page hear the microphone?';
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); if (ask !== this.asks) { s.getTracks().forEach(t => t.stop()); return; } this.stream = s; this.note = ''; c.createMediaStreamSource(s).connect(out); }
       catch { if (ask === this.asks) this.note = 'The microphone is not open to this page. The film goes on by itself'; return; }
     } else { out.connect(c.destination); if (of === 'file') { const s = this.src = c.createBufferSource(); s.buffer = this.file!.buffer; s.loop = true; s.connect(out); s.start(0, this.turn % this.file!.buffer.duration); this.from = c.currentTime - this.turn; } else this.next = Math.ceil(pos - .02); }
     this.on = of;

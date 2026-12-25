@@ -1,34 +1,55 @@
-// A layer in words, and the numbers of it for the shader. Lengths are in shorter sides of the picture, the middle is 0, up is more; what
-// belongs to a cell is in cells.
-import type { Rgb } from '../../engine/types.ts';
+// A layer in words, and what the shader needs of it: a few numbers, and a table with how each cell stands at this moment. Lengths are in shorter
+// sides of the picture, the middle is 0, up is more; what belongs to a cell is in cells.
+import type { Baked, Ctx, Rgb } from '../../engine/types.ts';
 import { SIZE } from './shader.ts';
 
-export const FORM = { circle: 0, triangle: 1, square: 2, quarter: 3, corner: 4, half: 5, leaf: 6 } as const;
-/** How the cells of a lattice stand: all the same, in circles of four, by turns, by rows, by chance, in steps, in the other circles, by columns. */
-export const STAND = { same: 0, circles: 1, turns: 2, rows: 3, chance: 4, steps: 5, others: 6, columns: 7 } as const;
+const TAU = Math.PI * 2, FORM = { circle: 0, triangle: 1, square: 2, quarter: 3, corner: 4, half: 5 } as const;
+/** How far a form reaches from its middle, for a radius of 1. A tile that stands straight reaches as far as its side. */ const REACH = [1, 1.56, 1, 1, 1, 1];
+type Form = keyof typeof FORM;
+/** How the cells of a lattice stand: all the same, in circles of four, by turns, by rows. */
+export type Stand = 'same' | 'circles' | 'turns' | 'rows';
 /** What a cell is at one end of a change. */
 export interface Cell {
   /** Radius of a circle of this weight; a square of .5 fills its cell. For bands: half the width. */ r?: number;
-  turn?: number; /** 0 to 1, a hole in the middle. */ hole?: number; /** Made long upwards; from .5 on the cells of a column join. */ long?: number;
+  turn?: number; /** Made long upwards; from .5 on the cells of a column join. */ long?: number;
   /** How much the field decides the radius. */ field?: number; /** How much of the accent the chosen cells have. */ tone?: number;
   /** What bass and high notes add, as a share. */ bass?: number; high?: number;
-  form?: keyof typeof FORM; stand?: keyof typeof STAND; /** Rings: half the angle of an arc; none: whole. */ arc?: number;
+  form?: Form; stand?: Stand; /** Rings: half the angle of an arc; none: whole. */ arc?: number;
 }
-export type Order = { line: [number, number] } | { point: [number, number] } | 'chance';
+export type Order = { line: [number, number] } | { point: [number, number] };
 export interface Layer {
   kind?: 'cells' | 'bands' | 'rings'; pitch: number; /** Height of a row. */ tall?: number; /** Every other row stands aside by so much. */ brick?: number;
-  angle?: number; x?: number; y?: number; /** Only the cell in the middle. */ alone?: boolean; /** Rows go to the left and to the right by turns; rings go out. */ slide?: number;
+  angle?: number; x?: number; y?: number; /** Only the cell in the middle. */ alone?: boolean;
   /** Over what is there, or its negative, or together with it. */ how?: 'over' | 'turn' | 'join';
   a: Cell; b?: Cell; /** From a to b, 0 to 1. */ e?: number; /** 0: all cells together. */ spread?: number; order?: Order;
-  field?: { kind: 'wave' | 'ramp' | 'ball' | 'out'; x: number; y: number; at: number; long: number; lo: number; hi: number };
+  field?: { kind: 'wave' | 'ramp' | 'ball'; x: number; y: number; at: number; long: number; lo: number; hi: number };
   /** Only what is inside of a circle. */ inside?: { r: number; x?: number; y?: number; bass?: number };
   ink: Rgb; accent?: Rgb; /** The share of the cells that can have the accent. */ share?: number; /** Chance of the accent, and of where arcs stand. */ seed?: number;
 }
-const MODE = { cells: 0, bands: 1, rings: 2 }, HOW = { over: 0, turn: 1, join: 2 }, FIELD = { wave: 1, ramp: 2, ball: 3, out: 4 };
-const cell = (o: Float32Array, i: number, c: Cell, seed: number) => o.set([c.r ?? 0, c.turn ?? 0, c.hole ?? 0, c.long ?? 0, c.field ?? 0, c.tone ?? 0, c.bass ?? 0, c.high ?? 0, FORM[c.form ?? 'circle'], STAND[c.stand ?? 'same'], c.arc ?? 9, seed], i * 4);
-export function layer(l: Layer): Float32Array {
-  const o = new Float32Array(SIZE * 4), f = l.field, q = l.order ?? { line: [1, 0] as [number, number] }, by = q === 'chance' ? [2, 0, 0] : 'line' in q ? [0, ...q.line] : [1, ...q.point], m = l.inside, seed = l.seed ?? 1;
-  o.set([MODE[l.kind ?? 'cells'], l.pitch, l.tall ?? 1, l.brick ?? 0, l.angle ?? 0, l.x ?? 0, l.y ?? 0, l.alone ? 1 : 0, l.slide ?? 0, 0, HOW[l.how ?? 'over'], l.e ?? 0, l.spread ?? 0, ...by]);
-  if (f) o.set([FIELD[f.kind], f.x, f.y, f.at, f.long, f.lo, f.hi, 0], 16); if (m) o.set([m.r, m.x ?? 0, m.y ?? 0, m.bass ?? 0], 24);
-  cell(o, 7, l.a, seed); cell(o, 10, l.b ?? l.a, seed); o.set([...l.ink, seed, ...(l.accent ?? l.ink), l.share ?? 0], 52); return o;
+const MODE = { cells: 0, bands: 1, rings: 2 }, HOW = { over: 0, turn: 1, join: 2 };
+/** Chance for a cell. */
+const hash = (x: number, y: number, s: number) => { let n = Math.imul(Math.imul(x + 4096, 1597334673) ^ Math.imul(y + 4096, -482951495) ^ Math.imul(s, 4099), 1597334673); n ^= n >>> 15; n = Math.imul(n, -2048144777); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
+const mod = (a: number, n: number) => ((a % n) + n) % n, ease = (t: number) => t * t * (3 - 2 * t), mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Quarter turns. */
+const stands = (k: Stand, x: number, y: number) => { if (k === 'same') return 0; const a = mod(x, 2), b = mod(y, 2); return k === 'circles' ? (a ? (b ? 0 : 3) : b ? 1 : 2) : k === 'turns' ? mod(x + y, 2) * 2 : b * 2; };
+
+export function layer(l: Layer, c: Ctx): Baked {
+  const kind = l.kind ?? 'cells', a = l.a, b = l.b ?? a, { pitch, tall = 1, brick = 0, angle = 0, x: X = 0, y: Y = 0, spread = 0, e = 0, seed = 1, share = 0, field: f, inside: m } = l, cos = Math.cos(angle), sin = Math.sin(angle), W = c.w / 2, H = c.h / 2, cells = kind === 'cells';
+  // which cells can be seen
+  let i0 = 0, i1 = 0, j0 = 0, j1 = 0; if (!l.alone) { const far = Math.hypot(W + Math.abs(X), H + Math.abs(Y)); if (kind === 'rings') i1 = Math.ceil(far / pitch) + 1; else { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [p, q] of [[-W, -H], [W, -H], [-W, H], [W, H]]) { const u = (p - X) * cos + (q - Y) * sin, v = -(p - X) * sin + (q - Y) * cos; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } i0 = Math.floor(x0 / pitch) - 2; i1 = Math.ceil(x1 / pitch) + 2; if (cells) { j0 = Math.floor(y0 / pitch / tall) - 1; j1 = Math.ceil(y1 / pitch / tall) + 1; } } }
+  const cols = i1 - i0 + 1, rows = j1 - j0 + 1, table = new Float32Array(cols * rows * 8), order = l.order ?? { line: [1, 0] }, line = 'line' in order ? order.line : null, spot = 'point' in order ? order.point : [0, 0], span = line ? Math.abs(line[0]) * W + Math.abs(line[1]) * H + 1e-6 : Math.hypot(W + Math.abs(spot[0]), H + Math.abs(spot[1]));
+  const ka = FORM[a.form ?? 'circle'], kb = FORM[b.form ?? 'circle'], fat = (k: number) => k > 1 && k < 5 ? .5 : 0, n = f?.kind === 'ball' ? Math.hypot(f.x, f.y, f.at) : 1; let reach = 0, much = fat(ka) + fat(kb) > 0 || !cells;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const u = (i + brick * mod(j, 2)) * pitch, v = j * tall * pitch, x = kind === 'rings' ? u / .9 - .5 : u * cos - v * sin + X, y = kind === 'rings' ? 0 : u * sin + v * cos + Y;
+    // when this cell goes: 0 first, 1 last
+    const t = line ? (x * line[0] + y * line[1]) / span * .5 + .5 : Math.hypot(x - spot[0], y - spot[1]) / span, k = ease(Math.max(0, Math.min(1, e * (1 + spread) - spread * Math.max(0, Math.min(1, t)))));
+    let r = mix(a.r ?? 0, b.r ?? 0, k); const by = mix(a.field ?? 0, b.field ?? 0, k);
+    if (f && by > 0) { let q: number; if (f.kind === 'wave') q = .5 - .5 * Math.cos(TAU * ((x * f.x + y * f.y) / f.long - f.at)); else if (f.kind === 'ramp') q = Math.max(0, Math.min(1, (x * f.x + y * f.y) / f.long + f.at)); else { const p = (x - (m?.x ?? 0)) / f.long, s = (y - (m?.y ?? 0)) / f.long, z = Math.sqrt(Math.max(0, 1 - p * p - s * s)); q = 1 - Math.max(0, Math.min(1, (p * f.x + s * f.y + z * f.at) / n)); } r = mix(r, f.lo + (f.hi - f.lo) * q, by); }
+    r *= 1 + mix(a.bass ?? 0, b.bass ?? 0, k) * c.ears.bass + mix(a.high ?? 0, b.high ?? 0, k) * c.ears.high * hash(i, j, 5); if (kind === 'rings' && i === 0 && (a.arc ?? 9) < 3) r *= (b.arc ?? 9) < 3 ? 0 : k;
+    let turn = mix(a.turn ?? 0, b.turn ?? 0, k); if (kind === 'rings') turn = turn * (mod(i, 2) * 2 - 1) + hash(i, 0, seed) * TAU; else if (a.stand || b.stand) { const s = stands(a.stand ?? 'same', i, j), z = stands(b.stand ?? 'same', i, j); turn += mix(s, s + mod(z - s + 1.5, 4) - 1.5, k) * TAU / 4; }
+    const long = mix(a.long ?? 0, b.long ?? 0, k) * tall, tone = share > 0 && hash(i, j, seed) < share ? mix(a.tone ?? 0, b.tone ?? 0, k) : 0, o = ((j - j0) * cols + i - i0) * 8; if (long > 0 || tone > 0) much = true;
+    table[o] = r; table[o + 1] = cells ? Math.cos(turn) : mod(turn, TAU); table[o + 2] = Math.sin(turn); table[o + 3] = k; table[o + 4] = tone; table[o + 5] = kind === 'rings' ? mix(a.arc ?? 9, b.arc ?? 9, k) : long; table[o + 6] = mix(fat(ka), fat(kb), k); const lean = fat(ka) + fat(kb) > 0 ? Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)) : 1; reach = Math.max(reach, r * mix(REACH[ka], REACH[kb], k) * lean + long);
+  }
+  const d = new Float32Array(SIZE * 4); d.set([MODE[kind], pitch, tall, brick, cos, sin, X, Y, i0, j0, cols, rows, 0, HOW[l.how ?? 'over'], ka + kb * 8 + (much ? 64 : 0), reach > .501 ? reach + .02 : 0, m ? m.r * (1 + (m.bass ?? 0) * c.ears.bass) : 0, m?.x ?? 0, m?.y ?? 0, 0, ...l.ink, 0, ...(l.accent ?? l.ink), 0]);
+  return { numbers: d, row: 12, cols, rows, table };
 }
