@@ -55,9 +55,9 @@ const Smoke = make({
 
 export const MORE: Scene[] = [Tunnel, Waves, Smoke];
 export const MORE_ENTRIES: Entry[] = [
-  { scene: 'ink-tunnel', seed: 53, palette: 'magma', inks: 2, evolve: 50, speed: 38, density: 50, size: 50, pool: ['ink-tunnel', 'contour', 'surf', 'drops'] },
-  { scene: 'surf', seed: 66, palette: 'lagoon', inks: 2, evolve: 50, speed: 35, density: 50, size: 50, pool: ['surf', 'eddies', 'comb', 'ink-smoke'] },
-  { scene: 'ink-smoke', seed: 78, palette: 'petrol', inks: 2, evolve: 50, speed: 32, density: 50, size: 50, pool: ['ink-smoke', 'drops', 'contour', 'surf'] },
+  { scene: 'ink-tunnel', seed: 53, palette: 'magma', inks: 2, speed: 38, density: 50, size: 50, pool: ['ink-tunnel', 'contour', 'surf', 'drops'] },
+  { scene: 'surf', seed: 66, palette: 'lagoon', inks: 2, speed: 35, density: 50, size: 50, pool: ['surf', 'eddies', 'comb', 'ink-smoke'] },
+  { scene: 'ink-smoke', seed: 78, palette: 'petrol', inks: 2, speed: 32, density: 50, size: 50, pool: ['ink-smoke', 'drops', 'contour', 'surf'] },
 ];
 /** Their part of the shader. It says how much ink is at the point p, and which one: `ink`, `hue`.
  *  3, rings: where the eye is, how many, how far they have come | lobes: how deep, how many, how wound up, turned | a sway, turned; how wide a thin one is and a broad one | the eye: radius; half the way between the two that it can part into

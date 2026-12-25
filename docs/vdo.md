@@ -85,6 +85,9 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 `node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
 
+## Similars, not in the lists yet
+Six scenes that have a relative in another theme, in `more.ts` of Swiss, Brutalist and Liquid. One switch, off: `src/themes/similars.ts`. What each is, what was tried, and what to do when it goes on: `docs/similars.md`. A theme with the switch off has the shader and the numbers of before.
+
 ## Pixel, not in the list yet
 `src/themes/pixel/` has six scenes on a coarse grid: Weave, Maze, Map, Life, Sort, Terrain. Each lives five minutes (`pixel-life.jpg`), and a change is strips of the grid that travel up and down in whole cells (`pixel.jpg`). It passes the tests of seams, flashes, sound, Keep, export, five minutes and speed when its line is in `src/themes/index.ts` and its name in `THEMES` in `tests/page/`. It waits for a reviewer (`backlog/10-pixel.md`).
 ## The life of a scene
@@ -182,7 +185,7 @@ The control Theme puts on the first entry of the other theme; the last picture g
 
 ## Theme and scene
 A person has two choices: a theme (how all is drawn), and in it a scene (what one sees). There is no third list.
-- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Evolve, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift and Hold stay. It is one step of undo.
+- To pick a scene sets its entry whole (`pick` in `src/mirrors/vdo/types.ts`): colours, inks, New colours, Speed, Density, Size, Echo, the number of the film, and the scenes that it goes on to. Ground, effects, sound, format, Colour drift, Evolve and Hold stay; Evolve is at 50 until a person moves it, so every scene has its minutes. It is one step of undo.
 - Next, and the walk by itself, go to one of those next scenes and change none of the values.
 - The id of a scene never changes, only its name: kept films know it by its id. `was` in an entry has the names of the list that there was before, so a state with one of them opens as this scene.
 

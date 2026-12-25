@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Behind a switch that is off: six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
 - The theme Swiss: sixteen scenes, eight sets of colours. Seven of the scenes show a body or a space with flat forms alone.
 - The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
@@ -20,7 +21,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
-- Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
+- Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects, Evolve and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
 - The colours go over into related ones over the minutes. The control Colour drift says how far; 0 keeps them.
 - The export begins with the picture that is on the screen, and a loop closes there.

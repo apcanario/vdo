@@ -68,9 +68,9 @@ export const rules = (s: St): Rules => ({ seed: s.work.seed, evolve: s.desk.held
 export const visit = (s: St): Visit => s.work.from?.row.at(-1)!.visit ?? ({ scene: sceneAt(s.work), inks: first(rules(s)), v: [0, 1, 2, 3].map(i => chance(s.work.seed, s.work.call, 7 + i)), shift: 0 });
 /** What an entry sets: all of it, so nothing of the scene before is left. */
 const of = ({ was: _w, ...e }: Entry): Partial<Work> => ({ wander: false, first: false, ...e, pool: [...e.pool], from: null });
-/** Another theme: it begins with its first entry. The sound, the format and what the ear does stay. */
+/** Another theme: it begins with its first entry. Evolve, the sound, the format and what the ear does stay. */
 export function dress(s: St, theme: Theme): St { return theme.id === s.work.theme ? s : { ...s, work: { ...s.work, theme: theme.id, ground: 'own', ...of(theme.entries[0]), call: s.work.call + 1 } }; }
-/** A scene that a person picks comes with its colours, its pace, its form and the scenes that it goes on to. The ground, the effects, the sound, the format and Hold stay. */
+/** A scene that a person picks comes with its colours, its pace, its form and the scenes that it goes on to. The ground, the effects, the sound, the format, Evolve and Hold stay: Evolve is at its middle until the person moves it. */
 export function pick(s: St, id: string): St { const e = plainOf(s.work).entries.find(e => e.scene === id); return { ...s, work: { ...s.work, scene: id, from: null, ...(e ? of(e) : {}), call: s.work.call + 1 } }; }
 /** The state after Next, when `on` was on the screen: one step of undo, and it knows what it has left. */
 export const onward = (s: St, on: Visit): St => ({ work: { ...s.work, call: s.work.call + 1 }, desk: { ...s.desk, left: [...s.desk.left.filter(l => l.call !== s.work.call), { call: s.work.call, visit: on }].slice(-LEFT) } });

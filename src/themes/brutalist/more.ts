@@ -1,11 +1,11 @@
-// Scenes of Brutalist that have a relative in another theme: Sound bars of Phosphor, Rings and Waves of Swiss. Here each is made of weight: a column is
-// driven up and its cap falls after it, rings turn as a lock does, a wave is a row of walls that go up and down in steps. They wait behind the switch in ../similars.ts.
+// Scenes of Brutalist that have a relative in another theme: Sound bars of Phosphor and Waves of Swiss. Here each is made of weight: a column is
+// driven up and its cap falls after it, a wave is a row of walls that go up and down in steps. They wait behind the switch in ../similars.ts.
 import type { Entry, Scene } from '../../engine/types.ts';
 import { among, energy, tide, wave } from '../../engine/life.ts';
 import { eye, fresh, jolt, luck, make, skin } from './scenes.ts';
-import { accent, bare, clamp, count, from, hatched, mix, MOST, part, slab, slam, soft, weight, type Look, type Slab } from './slab.ts';
+import { accent, bare, clamp, count, from, hatched, mix, MOST, part, slab, slam, weight, type Look, type Slab } from './slab.ts';
 
-const TAU = Math.PI * 2, { cos, sin, min, max, floor, round, abs } = Math;
+const TAU = Math.PI * 2, { sin, min, max, floor, abs } = Math;
 
 // ---- Bars: heavy columns with a cap. A column drops, its cap stands in the air and falls on it ----
 const Bars = make({
@@ -25,25 +25,6 @@ const Bars = make({
   },
 });
 
-// ---- Lock: thick rings that lie loose in each other. They are thrown from wall to wall, each strikes the one round it, and they turn by jerks until their gates stand in one line ----
-const Lock = make({
-  id: 'lock', name: 'Rings', beats: 8, states: ['one', 'dots'], order: (_, i) => i / 19,
-  at(u, c) {
-    const b = u * 8, L = c.life, e = energy(L), n = count(c, 3, 2, 6), S = mix(.62, 1.02, e ** 1.3) * max(1, min(c.w, 1.25)) * (1 + .1 * c.ears.bass), core = mix(.1, .24, tide(L, 61, .3)) * weight(c, .9), wide = clamp(.56 * weight(c, .5) * mix(.7, 1.3, tide(L, 53)) * (1 + .2 * (c.ears.middle ?? 0)), .25, .8), gate = .13 * weight(c, .5) * mix(.5, 1.7, tide(L, 43, .6)), way = floor(luck(c, 1) * 4) * TAU / 4, slabs: Slab[] = [], step = (S - core * 1.1) / n, i = min(3, floor(b / 2)), hard = mix(.55, 1, energy(c.then));
-    // round, then square, then between: the corners of all rings go over together, the inner ones first
-    const round1 = (k: number) => among(L + (n - k) * 1.1, [1, 1, 0, .35, 0, 1, .5], 41, 7), corner = (r: number): Look['round'] => [r, r, r, r], red = floor(c.v[0] * (n + 1));
-    /** Which way they are thrown: at home as the ground leans, then three other ways. */ const lean = (m: number): [number, number] => { const w = TAU * L / 59 + (m % 4 ? way + (m % 4) * 2.2 + 1.6 * fresh(c, 9, m) : 0), k = m % 4 ? hard : .8; return [cos(w) * k, sin(w) * k]; }, A = lean(i), B = lean(i + 1);
-    let X = .13 * c.w * wave(L, 67), Y = .15 * c.h * wave(L, 83, .2), room = 0, was = 0;
-    /** The next body in it: it slides to the wall of the one before, as far as its corners let it. */ const thrown = (k: number, out: number, a: number) => { if (k) { const t = slam(part(b - i * 2, .05 + .16 * k, 1.05 + .16 * k), 2.2), square = 1 - round1(k), far = max(0, room - out * mix(1, abs(cos(a - was)) + abs(sin(a - was)), square)) * .94; X += mix(A[0], B[0], t) * far; Y += mix(A[1], B[1], t) * far; } };
-    for (let k = 0; k < n; k++) {
-      const out = S - k * step, th = step * wide, side = k % 2 ? 1 : -1, own = (l: number) => TAU * l / (61 + 11 * k) * side + luck(c, k, 2) * TAU, home = own(L), line = way - home + TAU * round((own(c.then) - way) / TAU), q = side * TAU / 4 * (1 + floor(fresh(c, k) * 2)), lag = .7 * k / n, t = slam(part(b, .1 + lag, 1.3 + lag)), s = slam(part(b, 2.1 + lag, 3.5 + lag)), z = slam(part(b, 5.7 + lag * .8, 7.1 + lag)), a = home + mix(mix(q * t, line, s), 0, z), C = cos(a), D = sin(a), look: Look = k === red ? accent(c, {}, {}) : k % 3 === 2 ? hatched(mix(.35, .8, tide(L, 37, luck(c, k, 3))), .1, 0) : {};
-      thrown(k, out, a); const inner = out - th; slabs.push({ ...slab(X, Y, out * 2, out * 2, look, a), round: corner(round1(k)) }, slab(X + C * out * .75, Y + D * out * .75, out * 1.6, gate, { tone: 0 }, a), { ...slab(X, Y, inner * 2, inner * 2, { tone: 0 }, a), round: corner(round1(k)) }); room = inner; was = a;
-    }
-    const hit = slam(part(b, 4.4, 5.3)) * (1 - soft(part(b, 5.5, 6.6))), r = min(core * (1 + .6 * hit) * (1 + .22 * c.ears.bass), room * .7), a = TAU * L / 47 + hit * TAU / 8; thrown(n, r, a); slabs.push({ ...slab(X, Y, r * 2, r * 2, bare(c) || red < n && luck(c, 5) < .6 ? {} : { tone: 2 }, a), round: corner(round1(n)) });
-    return { slabs, camera: { ...jolt(b, [.9, 2.95, 5, 7], .01, .016), turn: .1 * wave(L, 31), zoom: mix(1, 1.25, tide(L, 97)) } };
-  },
-});
-
 // ---- Swell: walls that stand one behind the other, as the waves on an old stage. The top of each is a wave in steps, and it goes on by jerks ----
 const Swell = make({
   id: 'swell', name: 'Waves', beats: 8, states: ['dots', 'lines'], order: (s, _, c) => part(-s.at[1], -c.h / 2, c.h / 2),
@@ -60,9 +41,8 @@ const Swell = make({
   },
 });
 
-export const MORE: Scene[] = [Bars, Lock, Swell];
+export const MORE: Scene[] = [Bars, Swell];
 export const MORE_ENTRIES: Entry[] = [
-  { scene: 'bars', seed: 82, palette: 'hazard', inks: 2, evolve: 50, speed: 58, density: 50, size: 50, pool: ['bars', 'press', 'topple', 'swell'] },
-  { scene: 'lock', seed: 91, palette: 'concrete', inks: 2, evolve: 50, speed: 50, density: 50, size: 50, pool: ['lock', 'slice', 'hall', 'type'] },
-  { scene: 'swell', seed: 98, palette: 'oxide', inks: 2, evolve: 50, speed: 52, density: 50, size: 50, pool: ['swell', 'towers', 'crush', 'bars'] },
+  { scene: 'bars', seed: 82, palette: 'hazard', inks: 2, speed: 58, density: 50, size: 50, pool: ['bars', 'press', 'topple', 'swell'] },
+  { scene: 'swell', seed: 98, palette: 'oxide', inks: 2, speed: 52, density: 50, size: 50, pool: ['swell', 'towers', 'crush', 'bars'] },
 ];

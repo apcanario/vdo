@@ -3,7 +3,7 @@ import { mirror } from '../contract.ts';
 import { EFFECTS } from '../effects/index.ts';
 import { controls } from './vdo/controls.ts';
 import { host } from './vdo/host.ts';
-import { busy, line, make } from './vdo/out.ts';
+import { busy, line, make, reel } from './vdo/out.ts';
 import { lead, read, shapeOf, start, themeOf, type Desk, type Seen, type Work } from './vdo/types.ts';
 
 export default mirror<Work, Desk, Seen>({
@@ -29,4 +29,4 @@ export default mirror<Work, Desk, Seen>({
   },
   out: { controls: ['closed', 'seconds', 'frames', 'with'], simple: ['closed', 'seconds', 'with'], make, line, busy },
 });
-Object.assign(globalThis, { film: host }); // for the tests: no other code reads it
+Object.assign(globalThis, { film: Object.assign(host, { reel }) }); // for the tests: no other code reads it
