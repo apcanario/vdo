@@ -48,9 +48,9 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 ## Measured (Chromium on a server without a graphics chip, 25 December)
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
 - Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
-- A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 16.7 ms at 390, every 23 ms at 1180: there the shader runs without a graphics chip.
+- A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at 390, every 31 ms at 1180: there the shader runs without a graphics chip.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
-- Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`), before the last repairs: the memory of the page 3.6 to 3.9 MB, of its processes 267 to 292 MB, 129 scenes.
+- Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 
 ## Known, and left
 - The microphone, AAC, Safari, Firefox and a real phone were not seen.
