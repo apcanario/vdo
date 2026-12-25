@@ -46,6 +46,11 @@ test.describe('effects', () => {
     await h.choose('effect'); await press('ArrowRight'); expect((await work()).over).toEqual(expect.objectContaining({ grain: 0, glitch: 100 })); await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.evaluate(() => { for (const [id, v] of [['over-film', 70], ['over-tape', 40]]) vdo.run.put(s => vdo.run.control(id).set(s, v, null)); }); expect((await work()).over).toEqual(expect.objectContaining({ glitch: 100, film: 70, tape: 40 })); const n = await page.evaluate(() => film.stats.pictures); await page.waitForFunction(n => film.stats.pictures > n + 10, n); await end();
   });
 
+  test('Keep has the effects at their moment: after a new start the same picture stands there', async ({ browser }) => {
+    const { page, h, end } = await open(browser, 'phosphor', { reducedMotion: 'reduce' }), main = page.locator('.sf-acts .main'), all = () => page.evaluate(() => { const c = vdo.run.stage; return Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 13 === 0)); }); await page.evaluate(() => vdo.run.put(s => ({ ...s, work: { ...s.work, ground: 'paper', over: { ...s.work.over, film: 90, grain: 80, bokeh: 60 } } }))); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 20); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await all();
+    await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled); const z = await all(); expect(z.length).toBe(a.length); expect(z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0)).toBeLessThanOrEqual(4); await end();
+  });
+
   for (const theme of THEMES) test(`@alone ${theme}, two effects at 390: the film stays in time, and the finger comes first`, async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser, theme); await h.choose('density'); const got = [];
     for (const [a, b] of [['grain', 'film'], ['bokeh', 'glow'], ['glitch', 'tape'], ['print', 'grain']]) {

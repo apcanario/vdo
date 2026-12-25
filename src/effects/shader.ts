@@ -9,7 +9,7 @@ precision highp float;precision highp int;
 uniform sampler2D P,N,S;uniform vec2 res,corner;uniform vec4 O[${SIZE}];
 `;
 /** N: chance. Red and green: grain that is mostly near the middle. Blue: slow hills. Alpha: any value as often as each other. */
-const TOOLS = /* glsl */`out vec4 o;flat in vec3 mean;vec2 size;
+const TOOLS = /* glsl */`out vec4 o;vec2 size;
 vec3 see(vec2 q){return texture(P,q/size).rgb;}
 vec4 rnd(vec2 p,float cell){return texture(N,p/(cell*256.));}
 float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
@@ -34,15 +34,9 @@ const PARTS: Record<string, Part> = {
   film: {
     more: `float gate(vec2 p,float k,float r){vec2 d=abs(p-size*.5)-size*.5+k+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}`,
     move: `float gap=0.;{float k=O[3].w;q=(q-size*.5)*(1.-.012*k)+size*.5+O[3].xy;float g=.014*k,y=q.y;if(y<0.){gap=smoothstep(-g,-g*.8,y);q.y=y+size.y+g;}else if(y>size.y){gap=smoothstep(size.y+g,size.y+g*.8,y);q.y=y-size.y-g;}if(abs(O[3].y)<.02)gap=0.;}`,
-    tone: `{float k=O[3].w,dark=step(.36,light(mean));vec3 mark=mix(vec3(.93,.90,.82),vec3(.07,.055,.045),dark);
-      float l=light(c);c=mix(c,mix(c,vec3(l)*vec3(1.06,.98,.84),.42)*vec3(.93,.91,.86)+vec3(.050,.040,.028),k);
-      vec4 b=rnd(p,1./110.);c*=O[3].z*(1.-.05*k*(b.b-.5));
-      for(int i=0;i<2;i++){vec2 s=i==0?O[4].xy:O[4].zw;if(s.y<=0.)continue;float x=p.x-s.x-.0022*sin(p.y*7.+s.x*40.),w=.0009+.0006*float(i);float a=smoothstep(w+.0010,w-.0002,abs(x))*smoothstep(.40,.62,texture(N,vec2(s.x*3.1+float(i)*.3,p.y*.075+O[0].z*.2)).b);c=mix(c,mark,a*s.y*.8);}
-      for(int i=0;i<${DUST};i++){vec4 d=O[8+i];if(d.z==0.)continue;vec2 e=p-d.xy;float c0=cos(d.w),s0=sin(d.w);if(dot(e,e)>d.z*d.z*4.2)continue;e=vec2(e.x*c0-e.y*s0,e.x*s0+e.y*c0);float a;
-        if(d.z<0.){float r=-d.z;a=smoothstep(.0021,.0008,abs(length(e+vec2(0,r))-r-.006*sin(e.x*90.)))*step(0.,e.y+r*.9)*step(abs(e.x),r*.9);}
-        else{float r=d.z*(.55+1.1*rnd(e+d.xy,1./260.).b);a=smoothstep(r,r*.7,length(e*vec2(1.,1.+.8*sin(d.w*5.))));}c=mix(c,mark,a*(.55+.35*k));}
+    tone: `{float k=O[3].w,l=light(c),b=rnd(p,1./95.).b-.5;c=mix(c,mix(c,vec3(l)*vec3(1.06,.98,.84),.42)*vec3(.93,.91,.86)+vec3(.050,.040,.028),k);c*=O[3].z*(1.-.05*k*b);
       c=mix(c,vec3(.035,.028,.022),gap);
-      float e=gate(p,.022*k,.075*k)+.0028*k*(rnd(p,1./60.).b-.5);c*=1.-.40*k*smoothstep(-.20,0.,e);c=mix(c,vec3(.022,.018,.015),smoothstep(-.0015,.0025*k+.0001,e)*min(1.,k*8.));}`,
+      float e=gate(p,.022*k,.075*k)+.0028*k*b;vec2 v=clamp(p/size,0.,1.);v*=1.-v;c*=1.-.46*k*(1.-smoothstep(0.,.62,pow(16.*v.x*v.y,.42)));c=mix(c,vec3(.022,.018,.015),smoothstep(-.0015,.0025*k+.0001,e)*min(1.,k*8.));}`,
   },
   print: {
     more: `// a screen of dots, as wide as the share of the ink
@@ -58,8 +52,8 @@ const PARTS: Record<string, Part> = {
 /** In this order they lie over each other: how the film was printed, then lit, then shown. */
 const ORDER = ['tape', 'glitch', 'film', 'print', 'glow', 'grain'] as const;
 export const laid = (on: string[]) => ORDER.filter(id => on.includes(id));
-/** Those that need the picture out of focus. */ export const SOFT = ['tape', 'film', 'glow', 'bokeh'];
-export const VERT = '#version 300 es\nprecision highp float;uniform sampler2D P;flat out vec3 mean;void main(){mean=textureLod(P,vec2(.5),16.).rgb;vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
+/** Those that need the picture out of focus. */ export const SOFT = ['tape', 'glow'];
+export const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
 /** The soft copies, made small first, since nobody sees how sharp they are. They stand beside each other: on the left the late colour of a tape, on the right the picture far out of focus. `HAZE` px on the shorter side. */
 export const HAZE = 128, BLUR = ['tape', 'glow'];
 export const haze = `${HEAD}uniform vec2 small;uniform bvec2 want;out vec4 o;vec2 size;
@@ -85,4 +79,19 @@ void main(){
   float k=O[1].w*O[30].w*up*breath*mix(1.,.50,near);ink=vec4(c*k*mix(.85,.80,paper),k*mix(.45,.80,paper));lean=vec3((at-size*.5)*.28,0);
   int v=gl_VertexID%6;vec2 c2=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.);e=c2*1.04;gl_Position=vec4((at+c2*1.04*r)/size*2.-1.,0,k>.004?1:0);}`,
   frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;void main(){float d=max(length(e),length(e+lean.xy)-.06),w=max(fwidth(d),.035);float m=smoothstep(1.,1.-w*1.5,d);m*=.50+.50*smoothstep(.50,.93,d);if(m<=0.)discard;o=ink*m;}`,
+};
+/** What lies on an old film: two scratches and the dust, each a small piece of its own, so the rest of the picture has no work with them. Dark on a light picture, light on a dark one. */
+export const MARKS = 2 + DUST;
+export const MARK = {
+  vert: `${HEAD}out vec2 e;flat out vec4 ink;flat out vec4 d;
+void main(){int i=gl_VertexID/6,v=gl_VertexID%6;vec2 size=res/min(res.x,res.y),c=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.),at;float k=O[3].w,a,dark=step(.46,dot(textureLod(P,vec2(.5),16.).rgb,vec3(.299,.587,.114)));
+  if(i<2){vec2 s=i==0?O[4].xy:O[4].zw;a=s.y*.8;e=vec2(c.x*.0055,(c.y*.5+.5)*size.y);at=vec2(s.x+e.x,e.y);d=vec4(s.x,float(i),0,0);}
+  else{d=O[8+i-2];a=abs(d.z)>0.?.55+.35*k:0.;float r=abs(d.z)*(d.z<0.?1.9:1.7);e=c*r;at=d.xy+e;}
+  ink=vec4(mix(vec3(.93,.90,.82),vec3(.07,.055,.045),dark),a);gl_Position=vec4(at/size*2.-1.,0,a>0.?1:0);}`,
+  frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec4 d;out vec4 o;
+void main(){float a;if(d.w==0.&&d.z==0.){float x=e.x-.0022*sin(e.y*7.+d.x*40.),w=.0009+.0006*d.y;a=smoothstep(w+.0010,w-.0002,abs(x))*smoothstep(.40,.62,texture(N,vec2(d.x*3.1+d.y*.3,e.y*.075+O[0].z*.2)).b);}
+  else{float c0=cos(d.w),s0=sin(d.w);vec2 q=vec2(e.x*c0-e.y*s0,e.x*s0+e.y*c0);
+    if(d.z<0.){float r=-d.z;a=smoothstep(.0021,.0008,abs(length(q+vec2(0,r))-r-.006*sin(q.x*90.)))*step(0.,q.y+r*.9)*step(abs(q.x),r*.9);}
+    else{float r=d.z*(.55+1.1*texture(N,(e+d.xy)*260./256.).b);a=smoothstep(r,r*.7,length(q*vec2(1.,1.+.9*abs(sin(d.w*5.)))));}}
+  a*=ink.a;o=vec4(ink.rgb*a,a);}`,
 };

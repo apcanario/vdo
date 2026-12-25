@@ -11,6 +11,9 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/glass.ts` | the pipe to the shader: one hidden WebGL 2 canvas for all pictures |
 | `src/engine/light.ts`, `past.ts` | the pipe for a theme of light with an echo, and what stands behind a picture |
 | `src/engine/stream.ts` | the film from a worker, so the page never waits for a picture |
+| `src/engine/paint.ts` | how far colours stand apart, a palette on another ground, light that becomes ink |
+| `src/effects/` | the effects over a finished picture: `index.ts` (how each stands at a moment), `shader.ts` (what it looks like), `pass.ts` (how it gets onto the picture) |
+| `src/themes/grounds.ts` | the grounds, and a theme as a film wears it |
 | `src/engine/chance.ts` | chance that is the same for the same seed |
 | `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `presets.ts` |
 | `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `presets.ts` |
@@ -64,6 +67,28 @@ A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets t
 A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.
 The control Theme puts on the first preset of the other theme; the last picture goes out over the new one in 0.7 s. That is the only place where two pictures lie over each other.
 
+## Colours and grounds
+- A palette has three colours: ground, form, accent. Some are one colour in two strengths. The control Ground puts another ground under any of them.
+- A form stands at least 3 to 1 from a ground that was picked, an accent 2 to 1, and the two look unlike. A colour that does not read there gives its place to another one of the palette; only then its lightness changes, never its hue (`on` in `paint.ts`). `colours.test.ts` looks at every pair.
+- With "Own" a form may take the place of the ground, as before. A ground that was picked stays the ground (`firm` in the walk).
+- A theme of light on a light ground turns round: each element takes light away, as an ink does. It goes by the ground alone (`inked`), so while a ground goes over to another one the picture goes with it.
+- **The first eight palettes of a theme keep their places.** A kept film names its colours by their places. One from before the others came has `first`: it goes on among those eight, until a person picks a colour or a ground.
+
+## Effects
+One last pass over the picture that a theme has drawn, on the canvas of its glass. A new theme gets them for nothing.
+- Order: small pieces first (discs of bokeh; dust and scratches), then one shader with only the parts that are on: tape, glitch, old film, print, glow, grain.
+- Nothing on: no pass at all, so 0 is the picture itself.
+- How each stands is a pure function of seed, seconds of the film and sound (`over`). Keep stores the seconds. In a film that closes all rows of chance close too.
+- Lengths are in shorter sides of the picture, so fewer pixels or a film of 1080 look the same.
+- A beat sets off glitch, a jump of the old film, a lost track of the tape and a slip of the inks; high notes split colours and light up bokeh. Trigger says how much.
+- The lamp of the old film moves by less than a tenth, slowly: the light of the whole picture never flickers. A glitch comes at most once in .9 s, or with a beat.
+- Tried and dropped: a vignette of its own. On flat paper it looked like dirt; the old film has one.
+A new effect: its line in `EFFECTS`, its numbers in `over`, its part in `PARTS`, its row in SPEC.md.
+
+![The palettes, the grounds, the effects](colours-fx.jpg)
+
+`node tools/effects.mjs` makes this picture again.
+
 ## Sound
 Bass makes the forms larger, high notes make them unlike each other. Sound only multiplies, so a shared state is the same picture for both scenes at any sound. A level begins to rise at most twice in a second.
 Sources: none, a small beat in the tempo of the film, the microphone (nothing of it is kept, and nothing of it comes out of the loudspeaker), a file.
@@ -76,6 +101,7 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
 - Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at 390, every 31 ms at 1180: there the shader runs without a graphics chip.
+- Flashes with each effect at 100 alone, and with all of them: at most 2 in a second.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 

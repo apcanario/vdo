@@ -1,7 +1,7 @@
 // The last pass: the picture that a theme has drawn is copied, and drawn again with the effects over it. It works on the canvas of any glass.
 import { chance } from '../engine/chance.ts';
 import type { Over } from '../engine/types.ts';
-import { BLUR, DISC, DISCS, HAZE, haze, laid, SOFT, VERT, whole } from './shader.ts';
+import { BLUR, DISC, DISCS, HAZE, haze, laid, MARK, MARKS, SOFT, VERT, whole } from './shader.ts';
 
 const WIDE = 256;
 /** Chance as a picture that can be laid beside itself. */
@@ -40,7 +40,11 @@ export class Pass {
   /** Over the picture of w x h px that stands at x, y of the canvas. The caller takes its own program again. */
   draw(w: number, h: number, f: Over, x = 0, y = 0) {
     const gl = this.gl, on = f.on.split(','), rest = laid(on), soft = (l: readonly string[]) => l.some(id => SOFT.includes(id)); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, y, w, h);
-    if (on.includes('bokeh')) { this.take(x, y, w, h, true); this.use(this.tool('bokeh', DISC.vert, DISC.frag), x, y, w, h, f); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, DISCS * 6); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); }
+    // small pieces first, each over what is there: they take their colours from a small copy of the picture
+    if (on.includes('bokeh') || on.includes('film')) {
+      this.take(x, y, w, h, true); gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, w, h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      for (const [id, s, n] of [['bokeh', DISC, DISCS], ['film', MARK, MARKS]] as const) if (on.includes(id)) { this.use(this.tool(`pieces of ${id}`, s.vert, s.frag), x, y, w, h, f); gl.drawArrays(gl.TRIANGLES, 0, n * 6); } gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
+    }
     if (rest.length) { this.take(x, y, w, h, soft(rest)); if (rest.some(id => BLUR.includes(id))) this.blur(rest, w, h, f); gl.viewport(x, y, w, h); this.use(this.tool(rest.join(), VERT, whole(rest)), x, y, w, h, f); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }
