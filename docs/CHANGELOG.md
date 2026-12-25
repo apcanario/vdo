@@ -28,6 +28,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- After an effect was on once, Tunnel, Smoke, Constellations and Swarm were drawn wrong until the page was opened again. A test turns each effect on and off and looks at each point.
 - At most two flashes a second in Swiss also with Density and Size at 100. The test looks at each scene of each theme at the ends of Density, Size and Speed.
 - Next is seen at once: the door that it opens leaves fast.
 - "Screen" as the format saves the picture with the edges that the page shows.
