@@ -12,7 +12,7 @@ const HASTE = .5;
 function inks(p: Piece, u: number, ink: (l: Inks) => Triple): Triple { const own = ink(p.visit.inks); if (!p.was) return own; const k = p.kind === 'in' ? u : 1 - u, e = k * k * (3 - 2 * k), was = ink(p.was); return own.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * e)) as Triple; }
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (l: Inks) => Triple): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], flow = p.kind === 'loop' ? u * s.beats : (p.kind === 'in' ? u - 1 : u) * p.beats, c: Ctx = { ink: inks(p, u, ink), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v, flow, trail: look.trail ?? 0 };
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.kind === 'in' ? u - 1 : u) * p.beats, c: Ctx = { ink: inks(p, u, ink), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v, flow, trail: look.trail ?? 0 };
   if (p.kind === 'loop') return s.loop(u, c); const to = p.kind === 'out' ? u : 1 - u; return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }
 export const inkOf = (theme: Theme, palette: number) => (l: Inks): Triple => l.map(slot => rgb(colour(theme, palette, slot))) as Triple;

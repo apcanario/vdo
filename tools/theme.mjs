@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 
-const CHANGES = { brutalist: [['crush', 'dots', 'break'], ['topple', 'lines', 'press']] };
+const CHANGES = { liquid: [['lava', 'one', 'marble'], ['drip', 'dots', 'mercury']], brutalist: [['crush', 'dots', 'break'], ['towers', 'lines', 'slice']] };
 const [id, how, file = `docs/${id}.jpg`, ...more] = process.argv.slice(2), site = await serve('dist'), browser = await chromium.launch(process.env.VERIFY_CHROMIUM ? { executablePath: process.env.VERIFY_CHROMIUM } : {}), page = await browser.newPage(); page.on('pageerror', e => console.log(e.message)); page.on('console', m => m.type() === 'error' && console.log(m.text())); await page.goto(site.origin); await page.waitForFunction(() => globalThis.film);
 const url = await page.evaluate(({ id, all, changes, only }) => {
   film.stop(); const c0 = vdo.run.control('theme'); vdo.run.put(s => c0.set(s, c0.steps(s).findIndex(t => t.id === id), null)); const t = film.parts.themeOf(vdo.run.s.work), list = only.length ? t.scenes.filter(s => only.includes(s.id)) : t.scenes, W = 260, H = 374, GAP = 12, HEAD = 34, COLS = all ? 9 : Math.max(8, t.scenes.length), at = id => t.scenes.findIndex(s => s.id === id), c = document.createElement('canvas'), g = c.getContext('2d'), one = document.createElement('canvas'); one.width = W; one.height = H; const q = one.getContext('2d');

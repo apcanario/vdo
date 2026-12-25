@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist'];
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
 test.describe('vdo', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = [390, 844], more = {}) => {
@@ -23,7 +23,7 @@ test.describe('vdo', () => {
       /** The share of the pixels that are another colour. */ const other = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; return n / (w * h); }; const bad = [], states = new Map(); let top = 0, seams = 0, most = 0;
       const see = (what, a, b) => { const d = other(a, b); seams++; top = Math.max(top, d); if (d > .004) bad.push(`${what}: ${(d * 100).toFixed(1)} %`); };
       for (const more of [{}, { density: .1 }, { density: .93, size: 1 }, { size: 0 }, { ears: { bass: 1, high: 1 } }, { size: .8, ears: { bass: .6, high: .3 } }]) for (const v of [[.1, .2, .1, .4], [.45, .6, .4, .9], [.8, .1, .6, .2], [.95, .9, .9, .6]]) t.scenes.forEach((s, i) => {
-        const home = at(i, 'loop', undefined, 0, v, more), k = JSON.stringify(more); see(`${s.id}: the loop, ${k}`, home, at(i, 'loop', undefined, 1, v, more));
+        const home = at(i, 'loop', undefined, 0, v, more), k = JSON.stringify(more); see(`${s.id}: the loop, ${k}`, home, at(i, 'loop', undefined, 1, v, more)); if (!t.light) see(`${s.id}: the last moment of the loop, ${k} ${v}`, home, at(i, 'loop', undefined, .99999, v, more));
         for (const d of Object.keys(s.doors)) { see(`${s.id} ${d}: at home, ${k} ${v}`, home, at(i, 'out', d, 0, v, more)); const q = at(i, 'out', d, 1, v, more), key = d + k, was = states.get(key); if (was) see(`${s.id} ${d}: the state, ${k} ${v}`, was, q); else states.set(key, q); }
       });
       // and inside: no step from picture to picture that is a cut, at 30 a second and the fastest tempo. Fine lines that turn change many pixels and no area: the means of 5 x 5 px are compared
@@ -131,8 +131,8 @@ test.describe('vdo', () => {
       const c = document.createElement('canvas'); c.width = c.height = 90; const g = c.getContext('2d'), at = async t => { v.currentTime = t; await new Promise(r => { v.onseeked = r; }); g.drawImage(v, 0, 0, 90, 90); return g.getImageData(0, 0, 90, 90).data; }, a = await at(.001), m = await at(v.duration / 2), z = await at(v.duration - .01), y = await at(v.duration - .01 - 1 / 30), b = await at(.001 + 1 / 30), d = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) n++; return n / 8100; };
       return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b)), middle: d(a, m) }; }, data);
     expect([got.w, got.h]).toEqual([1080, 1080]); expect(Math.abs(got.long - +said.match(/-(\d+)s\./)[1]), 'as long as it said').toBeLessThan(.6); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.1); console.log(`${theme}, the export: from the last picture to the first ${(got.close * 100).toFixed(1)} % change, beside them ${(got.beside * 100).toFixed(1)} %`);
-    // a flight of stars changes a fifth of its points from any picture to the next: there the join may not be more than the steps beside it
-    expect(got.close, 'the last picture is beside the first').toBeLessThan(theme !== 'phosphor' ? .06 : got.beside * 1.3 + .01); await end();
+    // a flight of stars, or a current, changes many of its points from any picture to the next: there the join may not be more than the steps beside it
+    expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {

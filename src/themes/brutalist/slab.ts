@@ -1,5 +1,6 @@
 // Slabs in words, the states that all scenes share, and how the slabs of a scene go over into a state. Every picture of the theme is the same
 // 48 slabs, so a scene becomes a state when each slab goes to its new place. Lengths are in shorter sides of the picture, the middle is 0.
+import { chance } from '../../engine/chance.ts';
 import type { Ctx, Door, Frame } from '../../engine/types.ts';
 import { SIZE } from './shader.ts';
 
@@ -16,20 +17,22 @@ export interface Look {
 export interface Slab extends Look { at: Vec; u: Vec; v: Vec }
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * (3 - 2 * t), part = (u: number, a: number, b: number) => clamp((u - a) / (b - a));
 /** A heavy thing that is let go: it gets faster, hits, and stands after one small recoil. */
-export const slam = (t: number) => { const h = .62; if (t <= 0) return 0; if (t >= 1) return 1; if (t < h) return (t / h) ** 3; const k = (t - h) / (1 - h); return 1 - .035 * Math.sin(k * Math.PI * 2) * (1 - k); };
+export const slam = (t: number, hard = 3) => { const h = .62; if (t <= 0) return 0; if (t >= 1) return 1; if (t < h) return (t / h) ** hard; const k = (t - h) / (1 - h); return 1 - .06 * Math.sin(k * Math.PI * 2) * (1 - k); };
 /** It is pushed: slow, then quick, then it stands. */
 export const shove = (t: number) => { t = clamp(t); return t < .5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4; };
 /** A flat slab: middle, width, height, turned. */
 export const slab = (x: number, y: number, w: number, h: number, look: Look = {}, turn = 0): Slab => { const c = Math.cos(turn), s = Math.sin(turn); return { at: [x, y, 1], u: [c * w / 2, s * w / 2, 0], v: [-s * h / 2, c * h / 2, 0], ...look }; };
 /** A flat slab from edge to edge. */
 export const from = (x0: number, y0: number, x1: number, y1: number, look: Look = {}): Slab => slab((x0 + x1) / 2, (y0 + y1) / 2, Math.max(0, x1 - x0), Math.max(0, y1 - y0), look);
-/** With one ink the accent is the ink: then it is hatched, so it is still another tone. */
-export const accent = (c: Ctx, look: Look = {}): Look => c.ink[2].join() === c.ink[1].join() ? { tone: 0, with: 1, hatch: .5, pitch: .045, lean: Math.PI / 4, ...look } : { tone: 2, ...look };
+/** With one ink the accent is the ink: then the slab is a heavy frame, so it is still another one. */
+export const accent = (c: Ctx, look: Look = {}, alone: Look = { wall: .45 }): Look => bare(c) ? alone : { tone: 2, ...look };
+/** One ink. */
+export const bare = (c: Ctx) => c.ink[2].join() === c.ink[1].join();
 export const hatched = (hatch = .5, pitch = .06, lean = Math.PI / 4, look: Look = {}): Look => ({ tone: 0, with: 1, hatch, pitch, lean, ...look });
 /** How many, from Density: .5 gives n. */
 export const count = (c: Ctx, n: number, least = 2, most = 48) => Math.max(least, Math.min(most, Math.round(n * 2 ** ((c.density - .5) * 2))));
 /** The weight of things, from Size: .5 gives 1. */
-export const weight = (c: Ctx, power = 1) => 2 ** ((c.size - .5) * power);
+export const weight = (c: Ctx, power = 1) => 2 ** ((c.size - .5) * power * 1.5);
 
 /** What the whole picture does: aside, turned, nearer. */
 export interface Camera { x?: number; y?: number; turn?: number; zoom?: number }
@@ -44,17 +47,20 @@ export function frame(c: Ctx, p: Picture): Frame {
 
 // ---- the states: where the slabs are. All of one colour, so no slab is over another one ----
 interface Place { x: number; y: number; w: number; h: number }
-const swell = (c: Ctx) => 1 + .14 * c.ears.bass;
+const swell = (c: Ctx) => 1 + .1 * c.ears.bass;
+/** Unequal parts of a length with a gap between them, the same ones for each scene. */
+const parts = (long: number, n: number, gap: number, nr: number): [number, number][] => { const w = Array.from({ length: n }, (_, i) => .35 + 1.5 * chance(nr, i, n) ** 1.5), all = w.reduce((a, v) => a + v, 0), room = long - gap * (n - 1); let x = -long / 2; return w.map(v => { const a = x; x += v / all * room + gap; return [a, x - gap]; }); };
 function places(c: Ctx, state: Door): Place[] {
-  const out: Place[] = [];
-  if (state === 'one') { const s = Math.min(.9, .62 * weight(c) * swell(c)); return [{ x: 0, y: 0, w: s, h: s }]; }
-  if (state === 'lines') { const n = count(c, 5 * c.w, 3, 18), p = c.w / n, w = p * Math.min(.86, .62 * weight(c, .8) * swell(c)); for (let i = 0; i < n; i++) out.push({ x: (i - (n - 1) / 2) * p, y: 0, w, h: c.h * 1.1 }); return out; }
-  if (state === 'dots') { let n = count(c, 4, 2, 6); while (n > 2 && Math.round(c.w * n) * Math.round(c.h * n) > MOST) n--; const a = Math.round(c.w * n), b = Math.round(c.h * n), p = c.w / a, q = c.h / b, s = Math.min(p, q) * Math.min(.86, .6 * weight(c, .8) * swell(c)); for (let j = b - 1; j >= 0; j--) for (let i = 0; i < a; i++) out.push({ x: (i - (a - 1) / 2) * p, y: (j - (b - 1) / 2) * q, w: s, h: s }); return out; }
-  // cover: slabs across the picture that lie over each other a little; clear: they have fallen out of it
-  const n = 6, h = c.h / n; for (let i = 0; i < n; i++) out.push(state === 'cover' ? { x: 0, y: (i - (n - 1) / 2) * h, w: c.w * 1.3, h: h * 1.35 } : { x: (i - (n - 1) / 2) * c.w / n, y: -c.h * .5 - c.h * .17, w: c.w / n * .8, h: c.h * .3 }); return out;
+  const out: Place[] = [], gap = .034 / weight(c, .8) / swell(c), long = c.w + .06, high = c.h + .06;
+  // one: a block that is too large for the picture. lines: bars of unequal weight. dots: a wall of unequal blocks
+  if (state === 'one') { const w = Math.min(1.04, .8 * weight(c, .5) * swell(c)) * c.w, h = Math.min(.92, .72 * weight(c, .5) * swell(c)) * c.h; return [{ x: c.w * .54 - w / 2, y: h / 2 - c.h * .54, w, h }]; }
+  if (state === 'lines') return parts(long, count(c, 4 * Math.max(1, c.w * .8), 2, 14), gap * 1.7, 11).map(([a, b]) => ({ x: (a + b) / 2, y: 0, w: b - a, h: c.h * 1.1 }));
+  if (state === 'dots') { const rows = count(c, 3.4 * Math.max(1, c.h * .8), 2, 7), cols = count(c, 3 * Math.max(1, c.w * .8), 2, 6); parts(high, rows, gap, 5).forEach(([y0, y1], j) => parts(long, Math.max(2, cols - j % 2), gap, 20 + j).forEach(([x0, x1]) => out.push({ x: (x0 + x1) / 2, y: -(y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }))); return out; }
+  // clear: they have fallen out of the picture
+  const n = 6; for (let i = 0; i < n; i++) out.push({ x: (i - (n - 1) / 2) * c.w / n, y: -c.h * .5 - c.h * .17, w: c.w / n * .8, h: c.h * .3 }); return out;
 }
 const dist = (a: Vec, x: number, y: number) => { const z = Math.max(.3, a[2]); return Math.hypot(a[0] / z - x, a[1] / z - y); };
-/** Which slab goes to which place: the nearest one that is free. Slabs that are left lie inside one that is there; what is missing is cut out of a neighbour: it begins as a line in it. */
+/** Which slab goes to which place: the nearest one that is free. Slabs that are left go into one that is there; what is missing is cut out of a neighbour: it begins as a line in it. */
 function targets(c: Ctx, home: Slab[], l: Place[]): { place: Place; inside: boolean }[] {
   const out: { place: Place; inside: boolean }[] = new Array(MOST), free = new Set(l.keys()), n = home.length, near = (s: Slab, k: Iterable<number>) => { let best = 0, d = Infinity; for (const i of k) { const q = dist(s.at, l[i].x, l[i].y); if (q < d - 1e-6) { d = q; best = i; } } return best; };
   // large ones first: they have the least time to go far
@@ -62,15 +68,15 @@ function targets(c: Ctx, home: Slab[], l: Place[]): { place: Place; inside: bool
   const rest = [...free]; for (let i = n; i < MOST; i++) { const k = rest.shift(); out[i] = k === undefined ? { place: l[i % l.length], inside: true } : { place: l[k], inside: false }; } return out;
 }
 const size = (s: Slab) => Math.hypot(...s.u) * Math.hypot(...s.v) / Math.max(.2, s.at[2]) ** 2, line = (a: Vec, b: Vec, t: number): Vec => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** How far a slab has come when the door stands at e: it leaves its home as from a blow, and comes to the state slowly. Played backwards it strikes its home. */
-const way = (e: number, late: number) => { const t = clamp(e * 1.55 - late * .55); return 1 - (1 - t) ** 3 * (1 + 1.2 * t); };
+/** How far a slab has come when the door stands at e: it leaves its home as from a blow, and goes through the state without a rest. Played backwards it strikes its home. */
+const way = (e: number, late: number) => { const t = clamp(e * 1.4 - late * .4); return 1 - (1 - t) ** 1.7 * (1 + .5 * t); };
 /** The slabs of a scene on their way into a state. `quiet`: the home as it is with no sound, so that a sound changes no way. */
 export function toState(c: Ctx, home: Slab[], quiet: Slab[], state: Door, e: number, order: (s: Slab, i: number) => number): Slab[] {
   const l = places(c, state), to = targets(c, quiet, l), bare = home.length;
   const all = home.slice(0, MOST); for (let i = bare; i < MOST; i++) { const p = to[i].place; let b = 0, d = Infinity; quiet.forEach((s, k) => { const q = dist(s.at, p.x, p.y); if (q < d) { d = q; b = k; } }); const s = home[b]; all.push({ at: [...s.at], u: s.u, v: [s.v[0] * 1e-6, s.v[1] * 1e-6, s.v[2] * 1e-6] }); }
   return all.map((s, i) => {
-    const { place: p, inside } = to[i], t = way(e, clamp(order(quiet[i] ?? s, i))); if (t <= 0) return s;
-    const k = inside ? .7 : 1, g: Slab = slab(p.x, p.y, p.w * k, p.h * k), far = (u: Vec, v: Vec) => dot(s.u, u) + dot(s.v, v), neg = (v: Vec): Vec => [-v[0], -v[1], -v[2]]; let u = g.u, v = g.v;
+    const { place: p, inside } = to[i]; if (inside && i >= bare) return s; const t = way(e, clamp(order(quiet[i] ?? s, i))); if (t <= 0) return s;
+    const k = inside ? 0 : 1, g: Slab = slab(p.x, p.y, p.w * k, p.h * k), far = (u: Vec, v: Vec) => dot(s.u, u) + dot(s.v, v), neg = (v: Vec): Vec => [-v[0], -v[1], -v[2]]; let u = g.u, v = g.v;
     for (const [a, b] of [[g.u, neg(g.v)], [neg(g.u), g.v], [neg(g.u), neg(g.v)], [g.v, g.u], [neg(g.v), g.u], [g.v, neg(g.u)], [neg(g.v), neg(g.u)]] as [Vec, Vec][]) if (far(a, b) > far(u, v) + 1e-6) { u = a; v = b; }
     // the colours: all to ink. What has no ink in it first loses its lines, then gets lines of ink, and they close
     const tone = s.tone ?? 1, other = s.with ?? 1, h = s.hatch ?? 0, disc = s.disc, q = clamp(t * 1.25); let paint: Look;
