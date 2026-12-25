@@ -14,7 +14,9 @@ test.describe('vdo', () => {
   /** Another theme, as the control does it. */
   const wear = (page, theme) => page.evaluate(theme => { const c = vdo.run.control('theme'); vdo.run.put(s => c.set(s, c.steps(s).findIndex(t => t.id === theme), null)); }, theme);
   /** The picture as a number. */
-  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 211) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  /** The picture becomes another one than that. */
+  const moves = (page, was) => expect.poll(() => look(page), { message: 'it moves', timeout: 5000 }).not.toBe(was);
   const stats = page => page.evaluate(() => film.stats), work = (page, w) => page.evaluate(w => vdo.run.put(s => ({ ...s, work: { ...s.work, ...w } })), w);
 
   for (const theme of THEMES) for (const [w, h] of [[90, 130], [140, 80]]) test(`${theme}, no cut: each door begins at the home of its scene and ends in the state that the others share, ${w} x ${h}`, async ({ browser }) => {
@@ -28,7 +30,7 @@ test.describe('vdo', () => {
       });
       // and inside: no step from picture to picture that is a cut, at 30 a second and the fastest tempo. Fine lines that turn change many pixels and no area: the means of 5 x 5 px are compared
       const areas = a => { const o = []; for (let y = 0; y + 5 <= h; y += 5) for (let x = 0; x + 5 <= w; x += 5) { let n = 0; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const q = ((y + j) * w + x + i) * 4; n += a[q] + a[q + 1] + a[q + 2]; } o.push(n / 19125); } return o; };
-      t.scenes.forEach((s, i) => { for (const [kind, d, beats] of [['loop', undefined, s.beats], ...Object.keys(s.doors).map(d => ['out', d, 4])]) { const n = Math.round(beats * 60 / 160 * 30); let was = null; for (let k = 0; k <= n; k++) { const q = at(i, kind, d, k / n, [.1, .6, .3, .8], {}), v = areas(q); if (was) { const x = v.reduce((n, a, i) => n + Math.abs(a - was[i]), 0) / v.length; most = Math.max(most, x); if (x > .2) bad.push(`${s.id} ${d ?? 'loop'}: ${(x * 100).toFixed(0)} % in one picture at ${(k / n).toFixed(2)}`); } was = v; } } });
+      if (inside) t.scenes.forEach((s, i) => { for (const [kind, d, beats] of [['loop', undefined, s.beats], ...Object.keys(s.doors).map(d => ['out', d, 4])]) { const n = Math.round(beats * 60 / 160 * 30), at = sheet(Array.from({ length: n + 1 }, (_, k) => [i, kind, d, k / n, [.1, .6, .3, .8], {}])); let was = null; for (let k = 0; k <= n; k++) { const v = areas(at(k)); if (was) { const x = v.reduce((n, a, i) => n + Math.abs(a - was[i]), 0) / v.length; most = Math.max(most, x); if (x > .2) bad.push(`${s.id} ${d ?? 'loop'}: ${(x * 100).toFixed(0)} % in one picture at ${(k / n).toFixed(2)}`); } was = v; } } });
       return { bad, top, seams, most };
     }, [w, h]); console.log(`${theme}: ${r.seams} seams: at most ${(r.top * 100).toFixed(2)} % of the pixels differ; inside a scene an area changes by at most ${(r.most * 100).toFixed(0)} % in the mean from one picture to the next`); expect(r.bad.slice(0, 30)).toEqual([]); await end();
   });
@@ -59,7 +61,7 @@ test.describe('vdo', () => {
   });
 
   test('it plays when it opens; Play and Stop; a tap holds the scene; Next goes on without a cut', async ({ browser }) => {
-    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); const a = await look(page); await h.wait(500); expect(await look(page), 'it moves').not.toBe(a);
+    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); expect(await page.evaluate(() => { vdo.go('vdo'); return document.querySelector('.sf-acts .main').textContent; }), 'the button is right from the first moment').toBe('Stop'); const a = await look(page); await moves(page, a);
     await main.tap(); await expect(main).toHaveText('Play'); await h.wait(150); const still = await look(page); await h.wait(400); expect(await look(page), 'it stands').toBe(still); await main.tap(); await expect(main).toHaveText('Stop');
     const from = await stats(page); await next.tap(); await page.waitForFunction(n => film.stats.step > n, from.step, { timeout: 4000 }); expect(await page.evaluate(() => vdo.run.undo.length), 'Next is one step of undo').toBe(1);
     await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The scene stays'); expect((await h.state()).desk.held).toBe(true); await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The film goes on'); await end();
@@ -138,7 +140,7 @@ test.describe('vdo', () => {
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
-    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
+    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await moves(page, a); await end();
   });
 
   for (const theme of THEMES) for (const size of [[390, 844], [1180, 820]]) test(`@alone ${theme} ${size[0]}: the finger comes first while the film and its sound run`, async ({ browser }) => {

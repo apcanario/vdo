@@ -95,12 +95,16 @@ Sources: none, a small beat in the tempo of the film, the microphone (nothing of
 
 ## The export
 A loop that closes, or a film that goes on and ends. It begins with the scene on the screen, at its home. The walk of a loop goes back to its first scene, so its length is near the one that was asked for, not equal. Beat and file are computed; the microphone is recorded for the length of the film first.
+While it runs the film on the page stands, so the export has the whole machine.
 MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser films its own canvas (`MediaRecorder`).
+
+## Sharp or fluid
+Where a picture of the film takes longer than a frame, it is drawn with fewer pixels until it does not, and with more again when there is time (`Pace` in `src/engine/stream.ts`). A picture that stands, a kept one and the export always have all pixels.
 
 ## Measured (Chromium on a server without a graphics chip, 25 December)
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
 - Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
-- A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at 390, every 31 ms at 1180: there the shader runs without a graphics chip.
+- A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at both. Without a graphics chip the film at 1180 has about a third of the sharpness for that; at 390 it has all.
 - Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds. A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
 - With two effects at 390 a picture takes 17 to 45 ms on a server without a graphics chip, when each pixel is drawn. Not measured on a real phone.
 - A full screen of one colour lasts at most 0.4 s, and is seen for half a percent of the time, at the tempo of the start.

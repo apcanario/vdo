@@ -39,12 +39,12 @@ void main(){
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
 interface Soft { t: WebGLTexture; f: WebGLFramebuffer }
 export class Light {
-  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool; flat: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private high = 0; private signs: WebGLTexture | null = null;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool; flat: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private over = false; private high = 0; private signs: WebGLTexture | null = null;
   /** What stands in the first of the two textures: the step `step` of the film `film`. */ private film = 0; private step = 0;
   /** Steps that were drawn. For the tests. */ steps = 0;
   constructor(theme: Theme) {
     this.theme = theme; this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
-    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => this.open()); this.open();
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => { if (!this.over) this.open(); }); this.open();
   }
   get ready() { return !!this.gl; }
   private open() {
@@ -87,5 +87,9 @@ export class Light {
     else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
     this.points(gl, now, w, h); if (ink > 0) this.turn(gl, f.ground, ink, w, h); if (f.over) (this.pass ??= new Pass(gl)).draw(w, h, f.over); return true;
   }
+  /** It is not needed any more. */
+  end() { this.over = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
+  /** The canvas has just this size: copying a large one for a small picture costs as much as a large picture. */
+  fit(w: number, h: number) { if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } }
   copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }
 }

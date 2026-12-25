@@ -11,7 +11,7 @@ const float TAU=6.2831853;
 vec3 blend(vec3 a,vec3 b,float t){return sqrt(mix(a*a,b*b,t));}
 float cover(float s,float w,float m){return clamp((mix(-m,1.+m,w)-s)/(2.*m)+.5,0.,1.);}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-res*.5)/px,seat=p;vec4 a=L[0],c=L[1],b=L[2],l=L[3],k=L[4],r=L[5];
+  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px,seat=p;vec4 a=L[0],c=L[1],b=L[2],l=L[3],k=L[4],r=L[5];
   float R=length(p),wave=(R-r.x)*7.;p-=p/max(R,.05)*r.y*exp(-wave*wave)*wave;
   float s=c.x,f=c.y;p+=s*vec2(sin(p.y*f+c.z),sin(p.x*f*1.13-c.z+1.7));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f-c.z+4.),sin(p.x*f+c.z*2.+.6));s*=.56;f*=1.83;p+=s*vec2(sin(p.y*f+c.z*2.+2.),sin(p.x*f-c.z+5.));
   p+=c.w*vec2(sin(p.y*41.+c.z*9.),sin(p.x*37.-c.z*8.));

@@ -8,6 +8,8 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 #app .sf-out { background: var(--strip-key); padding: 0 12px; }
 /* a recording runs: the button has the point, and one tap ends it */
 #app .sf-out { min-width: 72px; } .sf-out.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; background: var(--strip-accent); clip-path: circle(50%); }
+/* the longer word has the wider half: a wide font on a tablet cuts nothing */
+#app .sf-switch button { flex: 1 1 auto; padding: 0 4px; }
 #app .sf-top > [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); }
 .sf-acts button:active, .chips button:active { transform: translateY(1px); }
 

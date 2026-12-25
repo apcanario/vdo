@@ -25,3 +25,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - The other apps, their engines, fonts, recordings, tests and records.
+
+### Fixed
+- With a wide font the word Advanced was cut on a tablet.
+- An export is not slowed down any more by the film on the page, which stands while it runs.
+- On a slow device the film stays fluid: it is drawn with fewer pixels, and sharp again when it stands.

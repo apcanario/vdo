@@ -40,6 +40,9 @@ export class Host {
   /** Where the film is, for an export that begins there: its scene as it is now. */
   get now(): Visit { return this.walkOf(this.s).piece.visit; }
 
+  private quiet = false; private still_: HTMLCanvasElement | null = null;
+  /** An export begins, or has ended. */
+  hush(on: boolean) { this.quiet = on; this.still_ = null; this.last = 0; this.hand?.draw(); }
   meet(hand: Hand<St, Seen>) {
     this.hand = hand; this.s = hand.s; this.set(this.s);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.away) { this.away = false; this.begin(); } });
@@ -85,9 +88,12 @@ export class Host {
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, this.alone(s, s.work.from ?? { row: [{ kind: 'loop', visit: visit(s), beats: 8 }], at: 0, step: 0, round: 0 }, { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, ears: SILENT }, strengths(s))); return null; }
-    this.place = [w, h]; if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, this.look(), this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
-    if (this.on && (this.stream ??= new Stream(address())).ready) this.stream.flow(g, w, h, f, t.id); else ok = this.glassOf(s).copy(g, w, h, f);
+    // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
+    if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
+    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, this.look(), this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) this.stream.flow(g, w, h, f, t.id); else ok = this.glassOf(s).copy(g, w, h, f);
     if (this.old) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
+    if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
   /** For the tests and the contact picture: one moment of a piece, on any canvas. */
@@ -95,6 +101,6 @@ export class Host {
   /** For the tests: a film picture by picture, as an export draws it. `tell` says what is heard. Gives what draws the next one, so many seconds later. */
   roll(w: number, h: number, walk: Walk, more: Partial<Look> & { over?: Strengths }, tell: () => Ears) { const s = this.s, t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work)), long = beatOf(s.work), of = (p: Piece, u: number) => picture(t, p, u, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell() }, ink), past = t.light ? new Past(t, walk.place, long, m => of(m.piece, m.u).layers[0].numbers) : null; let time = 0;
     return Object.assign((g: CanvasRenderingContext2D, seconds: number, x = 0, y = 0) => { time += seconds; if (past) past.go(walk, seconds, long); else walk.go(seconds / long); const f = of(walk.piece, walk.u); if (past) f.trail = past.trail(); f.over = this.over(s, more.over ?? {}, time, 0, tell(), w, h); g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, f); }, { /** The same picture, drawn from nothing: from what Keep would store. */ alone: (g: CanvasRenderingContext2D) => { const p: Place = JSON.parse(JSON.stringify({ ...walk.place, time, past: past?.behind })); return this.glassOf(s).copy(g, w, h, this.alone(s, p, { density: .5, size: .5, trail: .6, ...more, w, h, ears: tell() }, more.over)); } }); }
-  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: this.ear.heard, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
+  /** For the tests. */ get stats() { const k = this.walk; return { pictures: this.stream?.count ?? 0, sharp: this.stream?.pace.scale ?? 1, pos: this.pos, step: k?.step ?? 0, kind: k?.piece.kind, scene: k ? themeOf(this.s.work).scenes[k.scene].id : '', door: k?.piece.door, u: k?.u ?? 0, ears: this.ear.heard, on: this.sounds.on, audio: this.sounds.ctx?.state ?? '' }; }
 }
 export const host = new Host();

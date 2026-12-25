@@ -15,7 +15,7 @@ vec3 cell(vec2 c){
   return v>1.5?L[5].rgb:v>.5?L[4].rgb:L[3].rgb;
 }
 void main(){
-  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-res*.5)/px*L[0].w+L[0].yz*.5-.5,i=floor(p),f=clamp((p-i-.5)*px/L[0].w+.5,0.,1.);
+  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px*L[0].w+L[0].yz*.5-.5,i=floor(p),f=clamp((p-i-.5)*px/L[0].w+.5,0.,1.);
   vec3 a=cell(i);if(f.x<=0.&&f.y<=0.){o=vec4(a,1);return;}
   o=vec4(mix(mix(a,cell(i+vec2(1,0)),f.x),mix(cell(i+vec2(0,1)),cell(i+1.),f.x),f.y),1);
 }`;
