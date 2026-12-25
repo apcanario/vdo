@@ -5,7 +5,7 @@
 import { AIR, BOTH, SPACE } from './space.ts';
 export const SIZE = 10, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
-export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20 } as const;
+export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
    7: the echo: larger, turned, moved  8: a pulse of its own, its age, how often the scene has gone round  9: the arc of the scene, three slow drives */
@@ -91,6 +91,8 @@ E order(int kind,int i,int j){
   else if(kind==18)ALONG(cable)
   else if(kind==19)e=passage(i,j);
   else if(kind==20)e=haze(i,j);
+  else if(kind==21)e=chart(i,j);
+  else if(kind==22)e=swarm(i,j);
   else if(kind==13){
     int n=i%32,d=i/32;float x=(float(n)-15.5)/16.,far=d==1?1.:0.,l=(J+.5)/R,h=level(d==1?-x*.8:x,far),up=(J+.5)/R*.66*LARGE*max(1.,L[4].y*2.);
     vec3 p=vec3(x*max(L[4].x,.5)*1.62*(1.+far*.55),d==2?-up*.95-.03:up,1.5-.35*x*x+far*.75);float half_=max(L[4].x,.5)*.075*(1.+far*.55),lit=smoothstep(0.,.02,h-l),top=bump((l-h)/.016);

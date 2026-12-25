@@ -33,5 +33,7 @@ export const SCENES: Scene[] = ([
   { id: 'cable', name: 'Cable', beats: 16, echo: [1.024, .014, 0, 0], states: ['one', 'lines'] },
   { id: 'passage', name: 'Passage', beats: 12, echo: [1.034, .012, 0, 0], states: ['one', 'lines'], air: true },
   { id: 'haze', name: 'Haze', beats: 12, echo: [1.006, .002, 0, .0015], states: ['dots', 'one'], air: true },
+  { id: 'chart', name: 'Chart', beats: 12, echo: [1.004, .001, 0, 0], states: ['dots', 'lines'], air: true },
+  { id: 'swarm', name: 'Swarm', beats: 12, echo: [1.012, .010, 0, 0], states: ['one', 'dots'], air: true },
 ] as Made[]).map(make);
 
