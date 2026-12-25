@@ -10,8 +10,7 @@ export interface Look { density: number; size: number; trail?: number; w: number
 const HASTE = .5;
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: (l: Inks) => Triple): Frame {
-  const flow = (p.kind === 'in' ? u - 1 : u) * p.beats;
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], c: Ctx = { ink: ink(p.visit.inks), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v, flow, trail: look.trail ?? 0 };
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], flow = p.kind === 'loop' ? u * s.beats : (p.kind === 'in' ? u - 1 : u) * p.beats, c: Ctx = { ink: ink(p.visit.inks), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: look.ears, v: p.visit.v, flow, trail: look.trail ?? 0 };
   if (p.kind === 'loop') return s.loop(u, c); const to = p.kind === 'out' ? u : 1 - u; return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }
 export const inkOf = (theme: Theme, palette: number) => (l: Inks): Triple => l.map(slot => rgb(colour(theme, palette, slot))) as Triple;

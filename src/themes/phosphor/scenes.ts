@@ -25,6 +25,6 @@ export const SCENES: Scene[] = ([
   { id: 'script', name: 'Script', beats: 16, echo: [1.010, 0, 0, .002], states: ['dots', 'lines'] },
   { id: 'orb', name: 'Orb', beats: 8, echo: [1.030, .016, 0, 0], states: ['one', 'dots'] },
   { id: 'whirl', name: 'Whirl', beats: 8, echo: [1.014, .020, 0, 0], states: ['one', 'dots'] },
-  { id: 'cable', name: 'Cable', beats: 8, echo: [1.024, .014, 0, 0], states: ['one', 'lines'] },
+  { id: 'cable', name: 'Cable', beats: 16, echo: [1.024, .014, 0, 0], states: ['one', 'lines'] },
 ] as Made[]).map(make);
 

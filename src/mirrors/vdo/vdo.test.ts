@@ -2,7 +2,8 @@
 import { expect, test } from 'vitest';
 import { Follower, GAP, listenTo, SIZE, type Bands } from './ear.ts';
 import { close, score, within } from './out.ts';
-import { onward, read, start, undone } from './types.ts';
+import { THEMES } from '../../themes/index.ts';
+import { dress, onward, read, start, undone } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
   const s = start(), odd = { ...s, work: { ...s.work, speed: 33, palette: 'blue', scene: 'rings', pool: ['rings', 'one'], inks: 1 as const }, desk: { ...s.desk, held: true } }; expect(read(JSON.parse(JSON.stringify(odd)))).toEqual(odd);
@@ -26,3 +27,9 @@ test('Next is a step that Undo can take back: the state knows what was on the sc
   const s = start(), on = { scene: 4, inks: [0, 2, 1] as [number, number, number], v: [.1, .2, .3, .4] }, n = onward(s, on), stored = read(JSON.parse(JSON.stringify(n))); expect(stored).toEqual(n); expect(undone(n, { ...n, work: s.work })).toEqual(on); expect(undone(stored, { ...stored, work: s.work })).toEqual(on);
   expect(undone(n, { ...n, work: { ...s.work, scene: 'ball' } }), 'another change is no Next').toBe(null); expect(undone(s, n)).toBe(null); let many = s; for (let i = 0; i < 200; i++) many = onward(many, on); expect(many.desk.left.length).toBeLessThanOrEqual(60); expect(read({ desk: { left: [3, { call: 1, visit: { ...on, scene: 99 } }] } }).desk.left).toEqual([]);
 });
+test('each theme can be put on, stored and read again; the sound and the format stay', () => { for (const t of THEMES) for (const u of THEMES) { const s = dress({ ...start(), work: { ...start().work, source: 'beat', format: '4:5' } }, t), n = dress(s, u); expect(n.work.theme).toBe(u.id); expect(read(JSON.parse(JSON.stringify(n)))).toEqual(n); expect([n.work.source, n.work.format]).toEqual(['beat', '4:5']); if (t === u) expect(n).toBe(s); } });
+test('a stored place with what stands behind it is read whole, or without it', () => {
+  const s = dress(start(), THEMES.find(t => t.light)!), row = [{ kind: 'loop' as const, visit: { scene: 2, inks: [0, 1, 2] as [number, number, number], v: [0, .5, .5, 1] }, beats: 8 }], past = { row, of: [3], u: [.1, .2, .3], part: .5 }, from = { row, at: 3.5, step: 4, round: 1, past }; expect(read({ ...s, work: { ...s.work, from } }).work.from).toEqual(from);
+  for (const no of [{ ...past, of: [2] }, { ...past, u: [.1, .2, 7] }, { ...past, row: [{ ...row[0], beats: 0 }] }, { ...past, part: 4 }, 5]) expect(read({ ...s, work: { ...s.work, from: { ...from, past: no } } }).work.from).toEqual({ row, at: 3.5, step: 4, round: 1 });
+});
+test('a blow is heard once, with its age; a tone in the middle is no bass', () => { const f = new Follower(); let blows = 0, was = 9; for (let i = 0; i < 240; i++) { f.step(1 / 60, i % 60 < 12 ? [-10, -40, -40, -9] : [-70, -70, -70, -70], .3); if (f.heard.age < was) blows++; was = f.heard.age; expect(f.heard.beat).toBeLessThanOrEqual(1); } expect(blows).toBe(4); const m = new Follower(); for (let i = 0; i < 60; i++) m.step(1 / 60, listenTo(tone(600), 0, 48000), .3); expect(m.heard.middle).toBeGreaterThan(m.heard.bass + .2); });

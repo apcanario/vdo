@@ -4,7 +4,7 @@ import type { Pen } from './glass.ts';
 import type { Frame, Theme, Trail } from './types.ts';
 
 /** Pixels of the shorter side of the echo, in every picture: so a film of 1080 has the same echo as the page. It is soft anyway, and it is drawn 30 times in a second. */
-export const SOFT = 270;
+export const SOFT = 232;
 const FULL = '#version 300 es\nout vec2 at;void main(){at=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(at*2.-1.,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec4 L[${t.size}];\n`;
 const VERT = (t: Theme) => `${HEAD(t)}uniform float soft;out vec2 e;flat out vec4 k;flat out vec3 ink;flat out float nr;
@@ -16,7 +16,7 @@ void main(){
   if(p.z<near)p=mix(q,p,(q.z-near)/(q.z-p.z));if(q.z<near)q=mix(p,q,(p.z-near)/(p.z-q.z));
   vec2 a=p.xy/p.z*px,b=q.xy/q.z*px;float ra=wide/p.z*px,rb=wide/q.z*px,least=.62,most=px*.05;ink=col*min(1.,max(ra,rb)/least);ra=clamp(ra,least,most);rb=clamp(rb,least,most);
   if(sign>.5){nr=sign;ra=rb=max(ra,1.2);}
-  vec2 d=b-a;float l=length(d);d=l>1e-3?d/l:vec2(1,0);float r=max(ra,rb),g=sign>.5?r:r+1.+min(r*1.2,px*.012),cap=sign<0.?.5:g;vec2 c=vec2(gl_VertexID%2,gl_VertexID%4/2)*2.-1.;
+  vec2 d=b-a;float l=length(d);d=l>1e-3?d/l:vec2(1,0);float r=max(ra,rb),g=sign>.5?r:r+1.+min(r*1.2,px*.010),cap=sign<0.?.5:g;vec2 c=vec2(gl_VertexID%2,gl_VertexID%4/2)*2.-1.;
   vec2 w=c.x<0.?a:b;if(min(a.x,b.x)-g>res.x*.5||max(a.x,b.x)+g<-res.x*.5||min(a.y,b.y)-g>res.y*.5||max(a.y,b.y)+g<-res.y*.5)return;
   if(sign>.5){d=vec2(1,0);w=a;cap=g;}if(sign<0.)nr=-1.;w+=d*c.x*cap+vec2(-d.y,d.x)*c.y*g;e=vec2(c.x<0.?-cap:l+cap,c.y*g);if(sign>.5)e=c;k=vec4(l,ra,rb,g);gl_Position=vec4(w/res*2.,0,1);
 }`;
