@@ -14,7 +14,9 @@ test.describe('vdo', () => {
   /** Another theme, as the control does it. */
   const wear = (page, theme) => page.evaluate(theme => { const c = vdo.run.control('theme'); vdo.run.put(s => c.set(s, c.steps(s).findIndex(t => t.id === theme), null)); }, theme);
   /** The picture as a number. */
-  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 211) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  const look = page => page.evaluate(() => { const c = vdo.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = Math.imul(h ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return h; });
+  /** The picture becomes another one than that. */
+  const moves = (page, was) => expect.poll(() => look(page), { message: 'it moves', timeout: 5000 }).not.toBe(was);
   const stats = page => page.evaluate(() => film.stats), work = (page, w) => page.evaluate(w => vdo.run.put(s => ({ ...s, work: { ...s.work, ...w } })), w);
 
   for (const theme of THEMES) for (const [w, h] of [[90, 130], [140, 80]]) test(`${theme}, no cut: each door begins at the home of its scene and ends in the state that the others share, ${w} x ${h}`, async ({ browser }) => {
@@ -41,11 +43,12 @@ test.describe('vdo', () => {
       return { top: top / 20, share: n / sum, where }; }); console.log(`${theme}: a full screen lasts at most ${r.top.toFixed(2)} s (${r.where}), ${(r.share * 100).toFixed(1)} % of the time`); expect(r.top).toBeLessThan(.6); await end();
   });
 
-  for (const theme of THEMES) for (const [name, sound, hurry] of [['the hardest settings', false, false], ['and a hard beat', true, false], ['and Next again and again', true, true]]) test(`${theme}, flashes: at most two in a second of a large area, at ${name}`, async ({ browser }) => {
-    test.setTimeout(120000); const { page, end } = await open(browser); await wear(page, theme); const r = await page.evaluate(async ([sound, hurry, more]) => {
+  // each palette has its film, in three parts of the list: a machine without a graphics chip takes long for each
+  for (const theme of THEMES) for (const part of [0, 1, 2]) for (const [name, sound, hurry] of [['the hardest settings', false, false], ['and a hard beat', true, false], ['and Next again and again', true, true]]) test(`${theme}, flashes: at most two in a second of a large area, at ${name}, part ${part + 1} of 3`, async ({ browser }) => {
+    test.setTimeout(120000); const { page, end } = await open(browser); await wear(page, theme); const r = await page.evaluate(async ([sound, hurry, more, part]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 20, c = document.createElement('canvas'); c.width = w * fps; c.height = h * S; const g = c.getContext('2d', { willReadFrequently: true }), lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); let worst = 0, where = '';
       const base = vdo.run.s, t = themeOf(base.work), list = [...t.palettes.map((p, i) => ({ palette: p.id, seed: 10 + i, density: 50, size: 50 })), { palette: 'black', seed: 77, density: 100, size: 100 }, { palette: 'black', seed: 78, density: 0, size: 100 }, { palette: 'night', seed: 79, density: 0, size: 0 }];
-      for (const l of list) l.seed += more; for (const [nr, more] of list.entries()) { const inks = nr < t.palettes.length ? 2 : 1; const at = nr % t.scenes.length, s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: t.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, wander: !!t.light, inks, ...more } }, W = new Walk(t, () => rules(s), { ...visit(s), scene: at }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = []; const db = v => v ? [-8, -18, -14, -6] : [-70, -70, -70, -70];
+      for (const l of list) l.seed += more; for (const [nr, more] of list.entries()) { if (nr % 3 !== part) continue; const inks = nr < t.palettes.length ? 2 : 1; const at = nr % t.scenes.length, s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: t.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, wander: !!t.light, inks, ...more } }, W = new Walk(t, () => rules(s), { ...visit(s), scene: at }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = []; const db = v => v ? [-8, -18, -14, -6] : [-70, -70, -70, -70];
         vdo.run.put(() => s); film.stop(); let now = { bass: 0, high: 0 }; const look = { density: s.work.density / 100, size: s.work.size / 100, trail: nr % 2 }, roll = film.roll(w, h, W, look, () => now); for (let i = 0; i < S * fps; i++) { const long = 60 / 160, beat = i / fps / long; if (hurry && i % 9 === 0) W.next({}, () => film.soon(W, beat, long)); f.step(1 / fps, sound ? db(beat % 1 < .3) : null, s.work.hold / 100);
           if (sound) now = film.ears(f.heard, s); roll(g, 1 / fps, i % fps * w, Math.floor(i / fps) * h); said.push(`${W.piece.kind} ${t.scenes[W.scene].id} ${W.piece.door ?? ''}`); }
         const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < S * fps; i++) { const X = i % fps * w, Y = Math.floor(i / fps) * h, sum = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((Y + y) * c.width + X + x) * 4, l = .2126 * lin[d[o]] + .7152 * lin[d[o + 1]] + .0722 * lin[d[o + 2]], q = 1 + +(x >= w / 2) + 2 * +(y >= h / 2); sum[0] += l; n[0]++; sum[q] += l; n[q]++; }
@@ -53,12 +56,12 @@ test.describe('vdo', () => {
           areas.forEach((a, k) => { const v = sum[k] / n[k]; a.last ??= v; const step = v - a.last; if (Math.abs(step) >= .1) { const dir = Math.sign(step); if (dir !== a.dir) { a.dir = dir; a.turns.push(i / fps); } a.last = v; } else if (Math.sign(step) === a.dir) a.last = v; while (a.turns.length && a.turns[0] < i / fps - 1) a.turns.shift(); const flashes = a.turns.length / 2; if (flashes > worst) { worst = flashes; where = `${JSON.stringify(more)} inks ${inks}, ${(i / fps).toFixed(1)} s, area ${k}, ${said[i]}`; } }); }
         await new Promise(r => setTimeout(r)); }
       return { worst, where };
-    }, [sound, hurry, +(process.env.SEED ?? 0)]); // SEED=1000: other films than those of each run
-    console.log(`${theme}, flashes, ${name}: at most ${r.worst} in a second (${r.where})`); expect(r.worst).toBeLessThanOrEqual(2); await end();
+    }, [sound, hurry, +(process.env.SEED ?? 0), part]); // SEED=1000: other films than those of each run
+    console.log(`${theme}, flashes, ${name}, part ${part + 1}: at most ${r.worst} in a second (${r.where})`); expect(r.worst).toBeLessThanOrEqual(2); await end();
   });
 
   test('it plays when it opens; Play and Stop; a tap holds the scene; Next goes on without a cut', async ({ browser }) => {
-    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); const a = await look(page); await h.wait(500); expect(await look(page), 'it moves').not.toBe(a);
+    const { page, h, main, next, end } = await open(browser); await expect(main).toHaveText('Stop'); expect(await page.evaluate(() => { vdo.go('vdo'); return document.querySelector('.sf-acts .main').textContent; }), 'the button is right from the first moment').toBe('Stop'); const a = await look(page); await moves(page, a);
     await main.tap(); await expect(main).toHaveText('Play'); await h.wait(150); const still = await look(page); await h.wait(400); expect(await look(page), 'it stands').toBe(still); await main.tap(); await expect(main).toHaveText('Stop');
     const from = await stats(page); await next.tap(); await page.waitForFunction(n => film.stats.step > n, from.step, { timeout: 4000 }); expect(await page.evaluate(() => vdo.run.undo.length), 'Next is one step of undo').toBe(1);
     await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The scene stays'); expect((await h.state()).desk.held).toBe(true); await page.locator('.stage canvas').tap(); await expect(page.locator('.toast')).toHaveText('The film goes on'); await end();
@@ -126,17 +129,18 @@ test.describe('vdo', () => {
     test.setTimeout(150000); const { page, main, end } = await open(browser); await wear(page, theme); await work(page, { source: 'beat', format: '1:1', evolve: 100, speed: 100 }); await page.evaluate(() => vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 8 } }))); const out = page.locator('.sf-out');
     await out.tap(); await main.tap(); await expect(out).toHaveText('Cancel'); await out.tap(); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await expect(out).toHaveText('Export');
     await out.tap(); const said = await page.evaluate(() => vdo.m.out.line(vdo.run.s)); expect(said).toContain('1080 x 1080 · the end is the beginning · with sound'); const come = page.waitForEvent('download', { timeout: 110000 }); await main.tap(); const file = await (await come).path(), data = readFileSync(file).toString('base64');
-    const got = await page.evaluate(async data => {
+    const got = await page.evaluate(async ([data, steps]) => {
       const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'video/mp4' })), v = document.createElement('video'); v.muted = true; v.src = u; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); const s = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await (await fetch(u)).arrayBuffer()); let top = 0; for (const x of s.getChannelData(0)) top = Math.max(top, Math.abs(x));
       const c = document.createElement('canvas'); c.width = c.height = 90; const g = c.getContext('2d'), at = async t => { v.currentTime = t; await new Promise(r => { v.onseeked = r; }); g.drawImage(v, 0, 0, 90, 90); return g.getImageData(0, 0, 90, 90).data; }, a = await at(.001), m = await at(v.duration / 2), z = await at(v.duration - .01), y = await at(v.duration - .01 - 1 / 30), b = await at(.001 + 1 / 30), d = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) n++; return n / 8100; };
-      return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b)), middle: d(a, m) }; }, data);
+      /* a film in steps stands between them: there the largest step of the last and the first moments counts */ let step = 0; if (steps) for (const [from, way] of [[.001, 1], [v.duration - .01, -1]]) { let was = await at(from); for (let k = 1; k < 9; k++) { const q = await at(from + way * k / 30); step = Math.max(step, d(was, q)); was = q; } }
+      return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b), step), middle: d(a, m) }; }, [data, theme === 'pixel']);
     expect([got.w, got.h]).toEqual([1080, 1080]); expect(Math.abs(got.long - +said.match(/-(\d+)s\./)[1]), 'as long as it said').toBeLessThan(.6); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.1); console.log(`${theme}, the export: from the last picture to the first ${(got.close * 100).toFixed(1)} % change, beside them ${(got.beside * 100).toFixed(1)} %`);
-    // a flight of stars, or a current, changes many of its points from any picture to the next: there the join may not be more than the steps beside it
-    expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
+    // a flight of stars, a current, a grid that goes in steps: each changes many points from any picture to the next. There the join may not be more than the steps beside it
+    expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist', 'liquid'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
-    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await h.wait(700); expect(await look(page)).not.toBe(a); await end();
+    const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await expect(main).toHaveText('Play'); await h.wait(600); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => film.stats.pictures > 0); await moves(page, a); await end();
   });
 
   for (const theme of THEMES) for (const size of [[390, 844], [1180, 820]]) test(`@alone ${theme} ${size[0]}: the finger comes first while the film and its sound run`, async ({ browser }) => {

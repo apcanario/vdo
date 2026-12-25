@@ -35,12 +35,12 @@ const NONE: Cell = { r: 0 }, ALL: Cell = { r: .76 };
 const order = (k: number): Order => k < .25 ? { point: [-.5, -.6] } : k < .5 ? { point: [0, 0] } : k < .75 ? { line: [1, 1] } : { line: [.3, -1] };
 /** Every door that goes by the cells alone: they grow over all, or to nothing. */
 const cover = (home: (c: Ctx) => Layer, to: Cell = ALL, spread = 1) => (u: number, c: Ctx) => frame(c, c.ink[0], { ...home(c), b: to, e: u, spread, order: order(c.v[2]) });
-const clear = (home: (c: Ctx) => Layer, spread = 1) => (u: number, c: Ctx) => { const l = home(c); return frame(c, c.ink[0], { ...l, b: { ...l.a, r: 0 }, e: u, spread, order: order(c.v[2]) }); };
+const clear = (home: (c: Ctx) => Layer, spread = 1) => (u: number, c: Ctx) => { const l = home(c); return frame(c, c.ink[0], { ...l, b: { ...l.a, r: 0, field: 0 }, e: u, spread, order: order(c.v[2]) }); };
 /** A grid that becomes the grid of the dots while the camera goes. */
 const toDots = (home: (c: Ctx) => Layer, spread = .5) => (u: number, c: Ctx) => { const l = home(c), g = dots(c), t = soft(u); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, g.pitch, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: mix(l.x ?? 0, g.x, t), y: mix(l.y ?? 0, g.y, t), b: dot(c), e: u, spread, order: order(c.v[2]) }); };
 
 /** A grid that the camera goes into until one form is left, which is the large circle. */
-const toOne = (home: (c: Ctx) => Layer) => (u: number, c: Ctx) => { const l = home(c), t = soft(u), b = only(c), r = zoom(l.a.r!, b.r!, t); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, WIDE, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: (l.x ?? 0) * (1 - t), y: (l.y ?? 0) * (1 - t), a: { ...l.a, r }, b: { ...b, r }, e: u }); };
+const toOne = (home: (c: Ctx) => Layer) => (u: number, c: Ctx) => { const l = home(c), t = soft(u), b = only(c), r = zoom(l.a.r!, b.r!, t); return frame(c, c.ink[0], { ...l, pitch: zoom(l.pitch, WIDE, t), tall: mix(l.tall ?? 1, 1, t), brick: mix(l.brick ?? 0, 0, t), angle: mix(l.angle ?? 0, 0, t), x: (l.x ?? 0) * (1 - t), y: (l.y ?? 0) * (1 - t), a: { ...l.a, r }, b: { ...b, r }, e: u, /* what is far from the middle goes first: else forms rush over the picture */ inside: { r: zoom(Math.hypot(c.w, c.h) * .52, radius(c) * 1.35, soft(part(u, 0, .6))) } }); };
 /** What fills the picture becomes solid while a circle closes round it. */
 const closing = (home: (c: Ctx) => Layer, to: Cell) => (u: number, c: Ctx) => { const l = home(c); return frame(c, c.ink[0], { ...l, b: to, e: part(u, 0, .85), spread: .5, order: { point: [0, 0] }, inside: { r: zoom(Math.hypot(c.w, c.h) / 2, radius(c), soft(u)), bass: .22 * soft(u) } }); };
 
@@ -57,7 +57,7 @@ const fresh = (c: Ctx, n: number) => lot(c, c.round, n);
 // ---- Dots ----
 const dotsHome = (c: Ctx): Layer => {
   const L = c.life, e = energy(L), w = TAU * L / 73 + c.v[0] * TAU, g = grid(c, count(c, zooms(c, [5, 3, 7, 4, 10, 6], 43, 11))), long = among(L, [0, 0, .28, 0, .5, 0, .14], 37, 10);
-  return { ...g, x: g.x + .5 * wave(L, 91) * g.pitch, angle: turns(c, [0, 0, 1, 1, 0, -1, 0], 53, 12), a: { ...dot(c), long, field: clamp(e * 1.5 - .3), tone: 1 }, field: { kind: 'wave', x: cos(w), y: sin(w), at: L / 7.3, long: mix(1.5, .75, tide(L, 67)), lo: big(c, mix(.24, .07, e), .3), hi: big(c, mix(.34, .43, e), .49), and: { kind: 'rings', x: .3 * wave(L, 41), y: .4 * wave(L, 59), at: L / 6.1, long: .8 }, much: soft(clamp(tide(L, 109, .4) * 2 - .5)) }, ink: c.ink[1], accent: c.ink[2], ...accents(c, [0, .05, .12, .04, .2], 31) };
+  return { ...g, x: g.x + .5 * wave(L, 91) * g.pitch, angle: turns(c, [0, 0, 1, 1, 0, -1, 0], 53, 12), a: { ...dot(c), long, field: clamp(e * 1.5 + .15), tone: 1 }, field: { kind: 'wave', x: cos(w), y: sin(w), at: L / 7.3, long: mix(1.9, .75, tide(L, 67)), lo: big(c, mix(.16, .07, e), .3), hi: big(c, mix(.34, .43, e), .49), and: { kind: 'rings', x: .3 * wave(L, 41), y: .4 * wave(L, 59), at: L / 6.1, long: .8 }, much: soft(clamp(tide(L, 109, .4) * 2 - .5)) }, ink: c.ink[1], accent: c.ink[2], ...accents(c, [0, .05, .12, .04, .2], 31) };
 };
 /** One dot beside the middle is a large one in the accent, while the colours change round it. e: 0 to 1 it comes, 1 to 2 it goes. */
 const spot = (c: Ctx, l: Layer, e: number): Layer => { const i = fresh(c, 1) < .5 ? -1 : 1, j = Math.floor(fresh(c, 2) * 3) - 1, C = cos(l.angle ?? 0), S = sin(l.angle ?? 0), X = i * l.pitch, Y = j * l.pitch; return { pitch: l.pitch, alone: true, x: l.x! + X * C - Y * S, y: l.y! + X * S + Y * C, a: { r: .9 * soft(e < 1 ? e : 2 - e) }, ink: c.ink[2] }; };
@@ -133,8 +133,8 @@ const Stripes: Scene = {
 // ---- Disc ----
 const discHome = (c: Ctx, turn = 0, k = 1): Layer[] => {
   // two discs go round each other, now one in the other, now apart: where they lie over each other the lines are as they were
-  const L = c.life, e = energy(L), n = count(c, zooms(c, [7, 4, 11, 5, 16, 8], 45, 12)), g = grid(c, n), w = TAU * L / 37, apart = .34 * soft(clamp(tide(L, 59, .7) * 1.7 - .3)) * k, two = soft(clamp(tide(L, 83, .66) * 2.2 - .5)) * k, R = radius(c) * mix(1, mix(.72, 1.35, e), k), at = (s: number) => ({ x: s * apart * cos(w) * c.w, y: s * apart * sin(w) * c.h });
-  return [{ pitch: g.pitch, x: g.x * k, kind: 'bands', angle: (TAU * L / 113 + .5 * wave(L, 41)) * k + turn, a: { ...line(c), r: line(c).r! * mix(1, mix(1.25, .7, tide(L, 53)), k) }, ink: c.ink[1] }, { pitch: WIDE, alone: true, how: 'turn', ...at(1), a: { ...only(c), r: R / WIDE }, ink: c.ink[1] }, { pitch: WIDE, alone: true, how: 'turn', ...at(-1), a: { ...only(c), r: R * two * mix(.45, .95, tide(L, 47, .2)) / WIDE }, ink: c.ink[1] }];
+  const L = c.life, e = energy(L), n = count(c, zooms(c, [7, 4, 11, 5, 16, 8], 45, 12)), g = grid(c, n), w = TAU * L / 37, apart = .34 * soft(clamp(tide(L, 59, .7) * 1.7 - .3)) * k, half = Math.round(2 * c.then / 113), two = soft(clamp(tide(L, 83, .66) * 2.2 - .5)) * k, R = radius(c) * mix(1, mix(.72, 1.35, e), k), at = (s: number) => ({ x: s * apart * cos(w) * c.w, y: s * apart * sin(w) * c.h });
+  return [{ pitch: g.pitch, x: g.x * k, kind: 'bands', angle: (TAU * L / 113 + .5 * wave(L, 41) - half * Math.PI) * k + turn, a: { ...line(c), r: line(c).r! * mix(1, mix(1.25, .7, tide(L, 53)), k) }, ink: c.ink[1] }, { pitch: WIDE, alone: true, how: 'turn', ...at(1), a: { ...only(c), r: R / WIDE }, ink: c.ink[1] }, { pitch: WIDE, alone: true, how: 'turn', ...at(-1), a: { ...only(c), r: R * two * mix(.45, .95, tide(L, 47, .2)) / WIDE }, ink: c.ink[1] }];
 };
 /** The lines go to `lines`, or to all or nothing; the disc to the large circle, or away. */
 const disc = (to: Cell | null, one: boolean) => (u: number, c: Ctx) => { const t = soft(u), h = discHome(c, 0), z = discHome(c, 0, 0), g = lines(c), a = h[0], q = to ? 1 : 1 - t; return frame(c, c.ink[0], { ...a, pitch: to ? a.pitch : zoom(a.pitch, g.pitch, t), x: to ? a.x : mix(a.x!, g.x, t), angle: a.angle! * q, b: to ?? line(c), e: u, spread: to ? .8 : 0, order: { point: [0, 0] } }, ...[1, 2].map(i => ({ ...h[i], x: h[i].x! * (1 - t), y: h[i].y! * (1 - t), a: { ...h[i].a, r: mix(h[i].a.r!, i === 1 && one ? z[1].a.r! : 0, t) } }))); };
@@ -144,13 +144,13 @@ const Disc: Scene = {
 };
 
 // ---- Rings ----
-const ringHome = (c: Ctx, u = 0): Layer => {
-  const L = c.life, e = energy(L), base = TAU * L / 59 + .8 * wave(L, 29), arc = mix(.35, 2.5, among(L, [.35, .8, .1, .55, 1, .2], 41, 12)), cell: Cell = { r: .3, field: 1, bass: .25, arc, tone: 1 }, spin = energy(c.then) > .4 ? c.round % 2 ? TAU : -TAU : 0, w = TAU * L / 103 + 3.8;
-  return { kind: 'rings', pitch: .62 / count(c, zooms(c, [7, 5, 10, 4, 13, 6], 53, 13)), x: .26 * cos(w) * c.w * tide(L, 71, .2), y: .26 * sin(w) * c.h * tide(L, 71, .2), a: { ...cell, turn: base }, b: { ...cell, turn: base + spin }, e: u, spread: .7, order: { line: [1, 0] }, field: { kind: 'ramp', x: 1, y: 0, at: .5 + .5 * wave(L, 37), long: 1, lo: big(c, mix(.22, .1, e), .3), hi: big(c, mix(.32, .45, e), .47) }, ink: c.ink[1], accent: c.ink[2], lot: 1 + Math.floor(c.v[0] * 900), ...accents(c, [.2, .1, .35, .2, .5], 35) };
+const ringHome = (c: Ctx): Layer => {
+  const L = c.life, e = energy(L), base = TAU * L / 37 + 1.2 * wave(L, 29), arc = mix(.35, 2.5, among(L, [.35, .8, .1, .55, 1, .2], 41, 12)), cell: Cell = { r: .3, field: 1, bass: .25, arc, tone: 1 }, w = TAU * L / 103 + 3.8;
+  return { kind: 'rings', pitch: .62 / count(c, zooms(c, [7, 5, 10, 4, 13, 6], 53, 13)), x: .26 * cos(w) * c.w * tide(L, 71, .2), y: .26 * sin(w) * c.h * tide(L, 71, .2), a: { ...cell, turn: base }, field: { kind: 'ramp', x: 1, y: 0, at: .5 + .5 * wave(L, 37), long: 1, lo: big(c, mix(.22, .1, e), .3), hi: big(c, mix(.32, .45, e), .47) }, ink: c.ink[1], accent: c.ink[2], lot: 1 + Math.floor(c.v[0] * 900), ...accents(c, [.2, .1, .35, .2, .5], 35) };
 };
-const ringTo = (u: number, c: Ctx, b: Cell, more: Partial<Layer> = {}) => frame(c, c.ink[0], { ...ringHome(c), b, e: u, spread: .6, ...more });
+const ringTo = (u: number, c: Ctx, b: Cell, more: Partial<Layer> = {}) => frame(c, c.ink[0], { ...ringHome(c), b: { ...b, turn: ringHome(c).a.turn }, e: u, spread: .6, ...more });
 const Rings: Scene = {
-  id: 'rings', name: 'Rings', beats: 8, loop: (u, c) => frame(c, c.ink[0], ringHome(c, u)),
+  id: 'rings', name: 'Rings', beats: 8, loop: (_, c) => frame(c, c.ink[0], ringHome(c)),
   doors: {
     cover: (u, c) => ringTo(u, c, { r: .5, arc: 3.2 }), clear: (u, c) => ringTo(u, c, { r: 0, arc: 0 }),
     one: (u, c) => { const l = ringHome(c), t = soft(u); return ringTo(u, c, { r: .5, arc: 3.2 }, { x: l.x! * (1 - t), y: l.y! * (1 - t), inside: { r: zoom(1.6, radius(c), t), bass: .22 } }); },
@@ -160,7 +160,7 @@ const Rings: Scene = {
 // ---- Moire ----
 const crossed = (c: Ctx, k = 1, slide = 0): Layer[] => {
   const L = c.life, e = energy(L), g = grid(c, count(c, zooms(c, [26, 18, 36, 14, 30, 22], 49, 13))), lean = .012 + .17 * tide(L, 61, .75) * mix(.35, 1, e), whole = turns(c, [0, 1, 1, 2, 3], 57, 16) + .2 * wave(L, 43), R = radius(c) * soft(clamp(tide(L, 73, .7) * 2 - .5)) * k;
-  return [...[-1, 1].map(s => ({ kind: 'bands' as const, pitch: g.pitch * (s > 0 ? 1 + .05 * wave(L, 39) * k : 1), x: g.x + (slide * (c.round % 2 ? 1 : -1)) * g.pitch * s, angle: (lean * s + whole) * k, a: { r: big(c, .22 + .06 * wave(L, 53), .34), bass: .16 }, how: s > 0 ? 'join' as const : 'over' as const, ink: c.ink[1] })), { pitch: WIDE, alone: true, how: 'turn', x: .3 * c.w * wave(L, 33), y: .32 * c.h * wave(L, 47, .3), a: { r: R / WIDE, bass: .22 }, ink: c.ink[1] }];
+  return [...[-1, 1].map(s => { const pitch = g.pitch * (s > 0 ? 1 + .05 * wave(L, 39) * k : 1), angle = (lean * s + whole) * k, on = slide * (c.round % 2 ? 1 : -1) * pitch * s; return { kind: 'bands' as const, pitch, x: g.x + on * cos(angle), y: on * sin(angle), angle, a: { r: big(c, .22 + .06 * wave(L, 53), .34), bass: .16 }, how: s > 0 ? 'join' as const : 'over' as const, ink: c.ink[1] }; }), { pitch: WIDE, alone: true, how: 'turn', x: .3 * c.w * wave(L, 33), y: .32 * c.h * wave(L, 47, .3), a: { r: R / WIDE, bass: .22 }, ink: c.ink[1] }];
 };
 const both = (to: Cell) => (u: number, c: Ctx) => { const l = crossed(c), d = l[2]; return frame(c, c.ink[0], ...l.slice(0, 2).map(l => ({ ...l, b: to, e: u, spread: 1, order: { line: [1, 0] } as Order })), { ...d, a: { ...d.a, r: d.a.r! * (1 - soft(part(u, 0, .8))) } }); };
 const Moire: Scene = {
@@ -171,9 +171,9 @@ const Moire: Scene = {
 // ---- One ----
 /** The circle cut in two. k: how much of its life is in it; 0 is the whole circle. */
 const halves = (c: Ctx, k: number, turn = 0, open = 0, point = 1, to?: number): Layer[] => {
-  const L = c.life, e = energy(L), base = radius(c), wide = mix(base, base * mix(.62, 1.75, e ** 1.5), k), R = to ? zoom(wide, to, 1 - k) : wide, a = (c.v[0] < .5 ? 0 : Math.PI / 4) + (TAU * L / 97 + .7 * wave(L, 41)) + turn, slide = 1.05 * soft(clamp(tide(L, 63, .6) * 2 - .75)) * (L % 126 < 63 ? 1 : -1) * k * R, d = (open + .3 * clamp(wave(L, 47, .1))) * k * R, small = 1 - .62 * soft(clamp(tide(L, 89, .5) * 2.2 - .9)) * k, w = TAU * L / 19 + turn, far = mix(1.02, 1.35, tide(L, 29)), P = mix(.14, .42, tide(L, 53, .5)) * point;
-  return [...[1, -1].map(s => ({ pitch: WIDE, alone: true, how: s > 0 ? 'over' as const : 'join' as const, x: (cos(a) * d - sin(a) * slide * .5) * s, y: (sin(a) * d + cos(a) * slide * .5) * s, a: { ...only(c), r: R * (s > 0 ? 1 : small) / WIDE, form: 'half' as const, turn: a + (s > 0 ? 0 : Math.PI) }, ink: c.ink[1] })),
-    { pitch: WIDE, alone: true, x: cos(w) * Math.min(R, .36) * far, y: sin(w) * Math.min(R * 1.3, .5) * far, a: { r: Math.min(R, .4) * P / WIDE, bass: .5 }, ink: c.ink[2] }];
+  const L = c.life, e = energy(L), base = radius(c), wide = mix(base, base * mix(.66, 1.6, e ** 1.5) * (1 + .26 * wave(L, 41, .05)), k), R = to ? zoom(wide, to, 1 - k) : wide, a = (c.v[0] < .5 ? 0 : Math.PI / 4) + (TAU * L / 97 + .7 * wave(L, 41)) + turn, slide = 1.05 * soft(clamp(tide(L, 63, .6) * 2 - .75)) * (L % 126 < 63 ? 1 : -1) * k * R, d = (open + .5 * tide(L, 47, .1) ** 1.5) * k * R, X = .15 * wave(L, 43, .2) * k * c.w, Y = .18 * wave(L, 59, .1) * k * c.h, small = 1 - .62 * soft(clamp(tide(L, 89, .5) * 2.2 - .9)) * k, w = TAU * L / 19 + turn, far = mix(1.02, 1.35, tide(L, 29)), P = mix(.14, .42, tide(L, 53, .5)) * point;
+  return [...[1, -1].map(s => ({ pitch: WIDE, alone: true, how: s > 0 ? 'over' as const : 'join' as const, x: X + (cos(a) * d - sin(a) * slide * .5) * s, y: Y + (sin(a) * d + cos(a) * slide * .5) * s, a: { ...only(c), r: R * (s > 0 ? 1 : small) / WIDE, form: 'half' as const, turn: a + (s > 0 ? 0 : Math.PI) }, ink: c.ink[1] })),
+    { pitch: WIDE, alone: true, x: X * .5 + cos(w) * Math.min(R, .36) * far, y: Y * .5 + sin(w) * Math.min(R * 1.3, .5) * far, a: { r: Math.min(R, .4) * P / WIDE, bass: .5 }, ink: c.ink[2] }];
 };
 const One: Scene = {
   id: 'one', name: 'One', beats: 8,
@@ -207,7 +207,7 @@ const DAY = 34;
 const globe = (c: Ctx) => {
   const L = c.life, e = energy(L), near = e ** 1.6, r = body(c) * mix(.72, 1.9, near) * (1 + .1 * wave(L, 59, c.v[2])), spin = L / DAY, back = c.v[3] < .5 ? 1 : -1, first = c.v[0] < .5 ? 0 : 2;
   const n = among(L, [16, 12, 24, 16, 28, 20], DAY * 2, 13, 13 / 2 / (DAY * 2) + first, true) * 2 ** ((c.density - .5) * 1.6), pitch = TAU * r / n, stripe = among(L, [0, 0, .5, 0, .5, 0, .16], 41, 12, first), land = clamp(.25 + 1.1 * tide(L, 97, .8));
-  return { r, x: .1 * wave(L, 83) * (1 + near), y: -.62 * (r - body(c)) * clamp(near * 1.6) + .05 * wave(L, 71, .3), n, e, L, layer: { pitch, x: (spin - Math.round(spin)) * back * TAU * r, y: pitch / 2, a: { r: big(c, .33, .44), long: stripe, field: land, bass: .3, high: .2, tone: 1 }, field: { kind: 'land', x: L / 17, y: L / 23 + c.v[2] * 9, at: L / 13, long: n, lo: big(c, mix(.2, .1, e), .3), hi: big(c, .4, .47) }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0, j: 0, every: 1 }, space: { kind: 'ball', r, tilt: -.2 + .75 * wave(L, 137, c.v[2]), roll: 1.1 * wave(L, 211, c.v[0]) } } as Layer };
+  return { r, x: .15 * wave(L, 61, .1) * (1 + near), y: -.62 * (r - body(c)) * clamp(near * 1.6) + (.03 + .2 * (1 - near)) * (c.h - .8) * wave(L, 113, .6), n, e, L, layer: { pitch, x: (spin - Math.round(spin)) * back * TAU * r, y: pitch / 2, a: { r: big(c, .33, .44), long: stripe, field: land, bass: .3, high: .2, tone: 1 }, field: { kind: 'land', x: L / 17, y: L / 23 + c.v[2] * 9, at: L / 13, long: n, lo: big(c, mix(.2, .1, e), .3), hi: big(c, .4, .47) }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0, j: 0, every: 1 }, space: { kind: 'ball', r, tilt: -.2 + .75 * wave(L, 137, c.v[2]), roll: 1.1 * wave(L, 211, c.v[0]) } } as Layer };
 };
 /** The moon: before the planet or behind it. `k`: how much of all this is there. */
 const globeFrame = (c: Ctx, g: ReturnType<typeof globe>, more: Partial<Layer>, k: number, inside = { r: g.r, x: g.x, y: g.y }, last?: Layer) => {
@@ -233,7 +233,7 @@ const Cone: Scene = {
   id: 'cone', name: 'Cone', beats: 8, loop: (u, c) => frame(c, c.ink[0], cone(c, 1, u)),
   doors: {
     one: (u, c) => { const t = soft(u), l = cone(c, 1 - t), at = l.space!.kind === 'cone' ? [l.space!.x, l.space!.y] : [0, 0], q = zoom(1, radius(c) / l.inside!.r, t); return frame(c, c.ink[0], { ...l, pitch: l.pitch * q, x: l.inside!.x! - at[0] * l.inside!.r * q, y: l.inside!.y! - at[1] * l.inside!.r * q, b: { r: .5 }, e: part(u, .1, 1), inside: { ...l.inside!, r: l.inside!.r * q, bass: .22 * t } } as Layer); },
-    cover: (u, c) => { const t = soft(u), l = cone(c, 1 - t), at = l.space!.kind === 'cone' ? [l.space!.x, l.space!.y] : [0, 0], q = zoom(1, 1.8 / l.inside!.r, t); return frame(c, c.ink[0], { ...l, pitch: l.pitch * q, x: l.inside!.x! - at[0] * l.inside!.r * q, y: l.inside!.y! - at[1] * l.inside!.r * q, b: { r: .5 }, e: u, inside: { ...l.inside!, r: l.inside!.r * q } } as Layer); },
+    cover: (u, c) => { const t = soft(u), l = cone(c, 1 - t), at = l.space!.kind === 'cone' ? [l.space!.x, l.space!.y] : [0, 0], q = zoom(1, 1.8 / l.inside!.r, soft(part(u, .25, 1))); return frame(c, c.ink[0], { ...l, pitch: l.pitch * q, x: l.inside!.x! - at[0] * l.inside!.r * q, y: l.inside!.y! - at[1] * l.inside!.r * q, b: { r: .5 }, e: part(u, 0, .6), inside: { ...l.inside!, r: l.inside!.r * q } } as Layer); },
     clear: (u, c) => frame(c, c.ink[0], { ...cone(c), b: { r: 0, tone: 1 }, e: u, spread: .4 }),
   },
 };

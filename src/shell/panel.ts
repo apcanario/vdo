@@ -77,8 +77,8 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
   sync();
   return { sync, paint() { strips.forEach(s => s.paint()); sync(); }, destroy() { gone = true; rows.forEach(r => r.end?.()); rows.clear(); } };
 }
-/** Few steps that change the work a little stand as buttons; a list whose work is made ahead stands on a strip, to swipe through it. */
-function buttons(run: Run, c: Control): boolean { if (c.kind !== 'steps' || c.ahead) return false; const l = c.steps(run.s, run.n); return l.length <= BUTTONS; }
+/** Few steps that change the work a little stand as buttons; colours too, however many: a person picks them by the eye; a list whose work is made ahead stands on a strip, to swipe through it. */
+function buttons(run: Run, c: Control): boolean { if (c.kind !== 'steps' || c.ahead) return false; const l = c.steps(run.s, run.n); return l.length <= BUTTONS || l.every(q => q.colours); }
 /** What decides the shape of a row. The values are not in it. */
 function signature(run: Run, c: Control): string {
   const s = run.s, n = run.n, there = run.there(c); if (!there) return `off ${typeof c.why === 'function' ? c.why(s, n) : c.why}`;

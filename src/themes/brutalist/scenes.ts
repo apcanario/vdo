@@ -95,7 +95,7 @@ const Type = make({
       const nr = j * cols + i, B = letter(word[(nr + first) % 4], x1 - x0, y1 - y0, (few ? .31 : much === 4 ? .22 : .17) * weight(c, .7) * fat); for (const s of B) slabs.push({ ...slab((x0 + x1) / 2 + s.x, -(y0 + y1) / 2 + s.y, s.w, s.h, nr === red && !bare(c) ? { tone: 2 } : skin(c, nr, .6), s.turn ?? 0), ...(s.round ? { round: s.round.map(v => v * bent) as Look['round'], wall: s.wall, open: s.open } : {}) });
     }); });
     // thin or fat, square or round, near or far; the word lies on its side and stands on its head
-    return { slabs, camera: eye(c, [0, 0, 1, 1, 2, 1], 43, [.6, 1.3], { lean: .09, drift: .5 }).on({ ...jolt(b, [1.2, 3.2, 5.2, 7.2], .01, .01), ...(few ? { x: pose(21) * room * c.w * (much === 1 ? 1.6 : 1), y: pose(22) * room * c.h * (much === 1 ? 1.6 : 1), zoom: 1 + .34 * (pose(23) + .5) * (much === 1 ? 1 : .5) } : {}) }) };
+    return { slabs, camera: eye(c, [0, 0, 1, 2, 2, 3, 1], 31, [.6, 1.3], { lean: .13, drift: .6 }).on({ ...jolt(b, [1.2, 3.2, 5.2, 7.2], .01, .01), ...(few ? { x: pose(21) * room * c.w * (much === 1 ? 1.6 : 1), y: pose(22) * room * c.h * (much === 1 ? 1.6 : 1), zoom: 1 + .34 * (pose(23) + .5) * (much === 1 ? 1 : .5) } : {}) }) };
   },
 });
 
@@ -103,12 +103,12 @@ const Type = make({
 const Break = make({
   id: 'break', name: 'Break', beats: 8, states: ['dots'], order: (s, i, c) => 1 - far(s, c),
   at(u, c) {
-    const b = u * 8; let n = count(c, 4, 3, 6); while (round(c.w * n) * round(c.h * n) > 46) n--; const A = round(c.w * n), B = round(c.h * n), p = c.w / A, q = c.h / B, L = c.life, e = energy(L), side = min(p, q) * min(.97, .9 * weight(c, .2)) * mix(.62, 1.05, tide(L, 53, .3)) * (1 - .2 * (c.ears.middle ?? 0)), S = min(.72, .52 * weight(c, .7) * mix(.62, 1.05, energy(c.then))) * (1 + .05 * c.ears.bass), flip = fresh(c, 1) < .5 ? 1 : -1, tilt = fresh(c, 2) < .5, l = (k: number) => fresh(c, 40 + k) - .5, thin = mix(1, .22, soft(clamp(tide(L, 71, .62) * 2 - .9))), lean = 1.4 * soft(clamp(tide(L, 89, .4) * 2 - .7)), roll = .5 * e * wave(L, 41);
+    const b = u * 8; let n = count(c, 4, 3, 6); while (round(c.w * n) * round(c.h * n) > 46) n--; const A = round(c.w * n), B = round(c.h * n), p = c.w / A, q = c.h / B, L = c.life, e = energy(L), side = min(p, q) * min(.97, .9 * weight(c, .2)) * mix(.62, 1.05, tide(L, 53, .3)) * (1 - .2 * (c.ears.middle ?? 0)), S = min(.72, .52 * weight(c, .7) * mix(.62, 1.05, energy(c.then))) * (1 + .05 * c.ears.bass), flip = fresh(c, 1) < .5 ? 1 : -1, tilt = fresh(c, 2) < .5, l = (k: number) => fresh(c, 40 + k) - .5, thin = mix(1, .22, soft(clamp(tide(L, 71, .62) * 2 - .9))), lean = 1.4 * soft(clamp(tide(L, 89, .4) * 2 - .7)), roll = .5 * e * wave(L, 41), sx = .3 * p * wave(L, 73, .2), sy = .3 * q * wave(L, 57);
     // it comes from one side, goes to two other places, and leaves. Its way is another one in each round. Between, the grid lives: blocks get thin, lean, and roll as a sea
-    const stops: [number, number][] = [[-1, l(1) * .5], [-.12 + l(2) * .2, l(1) * .5], [.12 + l(3) * .3, -l(1) * .7 + l(4) * .2], [l(5) * .5, l(6) * .5], [1, l(6) * .5]].map(([x, y]) => { const e = abs(x) === 1 ? (tilt ? c.h : c.w) / 2 + S * 1.27 + side : 0, k = e ? x * e * flip : x * (tilt ? c.h : c.w) * flip, m = y * (tilt ? c.w : c.h); return tilt ? [m, -k] : [k, m]; });
+    const stops: [number, number][] = [[-1, l(1) * .5], [-.12 + l(2) * .2, l(1) * .5], [.12 + l(3) * .3, -l(1) * .7 + l(4) * .2], [l(5) * .5, l(6) * .5], [1, l(6) * .5]].map(([x, y]) => { const e = abs(x) === 1 ? (tilt ? c.h : c.w) / 2 + S * 1.27 + side + .4 * max(p, q) : 0, k = e ? x * e * flip : x * (tilt ? c.h : c.w) * flip, m = y * (tilt ? c.w : c.h); return tilt ? [m, -k] : [k, m]; });
     let i = 0; const at = [0, 2.5, 4.3, 5.9, 9]; while (i < 3 && b >= at[i + 1]) i++; const t = slam(part(b, at[i], at[i] + [2.45, 1.75, 1.6, 2.1][i]), 1.4), x = mix(stops[i][0], stops[i + 1][0], t), y = mix(stops[i][1], stops[i + 1][1], t), R = S / 2 + side * .56, spin = [0, .1 + l(7) * .2, -.1 + l(8) * .2, .28 * flip, 0], turn = mix(spin[i], spin[i + 1], t), slabs: Slab[] = [], press = .6;
     // a block stands until it is touched, by the hammer or by a block that is pushed
-    for (let j = 0; j < B; j++) for (let k = 0; k < A; k++) { const X = (k - (A - 1) / 2) * p, Y = (j - (B - 1) / 2) * q, dx = X - x, dy = Y - y, d = (abs(dx) ** 5 + abs(dy) ** 5) ** .2 + 1e-6, to = max(d, (R + press * d) * (1 - exp(-d * 9 / R))), m = (to - d) / R, h = luck(c, j, k); slabs.push(slab(X + dx / d * (to - d), Y + dy / d * (to - d), side * (luck(c, 9, j) < .5 ? thin : 1), side * (luck(c, 9, j) < .5 ? 1 : thin), skin(c, k + j * 7, .3), min(1, m) * (h - .5) * 1.5 + roll * sin(TAU * (L / 13 + (k + j) * .13)) + lean * (h < .5 ? 1 : -1))); }
+    for (let j = 0; j < B; j++) for (let k = 0; k < A; k++) { const X = (k - (A - 1) / 2) * p + sx * (j % 2 ? 1 : -1), Y = (j - (B - 1) / 2) * q + sy * (k % 2 ? 1 : -1), dx = X - x, dy = Y - y, d = (abs(dx) ** 5 + abs(dy) ** 5) ** .2 + 1e-6, to = max(d, (R + press * d) * (1 - exp(-d * 9 / R))), m = (to - d) / R, h = luck(c, j, k); slabs.push(slab(X + dx / d * (to - d), Y + dy / d * (to - d), side * (luck(c, 9, j) < .5 ? thin : 1), side * (luck(c, 9, j) < .5 ? 1 : thin), skin(c, k + j * 7, .3), min(1, m) * (h - .5) * 1.5 + roll * sin(TAU * (L / 13 + (k + j) * .13)) + lean * (h < .5 ? 1 : -1))); }
     slabs.push(slab(x, y, S + .05, S + .05, { tone: 0 }, turn), slab(x, y, S, S, bare(c) ? {} : { tone: 2 }, turn)); return { slabs, camera: eye(c, [0], 45, [1.16, 1.36], { lean: .11 }).on(jolt(b, [1.52, 3.58, 5.3, 7.2], .02 * flip, -.012)) };
   },
 });
@@ -116,7 +116,7 @@ const Break = make({
 // ---- Hall: slabs with a hole in them, one behind the other. The eye goes through, step by step; the hall gets narrow and wide, winds, tips over, and beams come down in it ----
 const DEEP = 8, STEP = 1.5;
 const Hall = make({
-  id: 'hall', name: 'Hall', beats: 12, states: ['dots', 'one'], order: (s, i) => 1 - floor(i / 6) / (DEEP - 1),
+  id: 'hall', name: 'Hall', beats: 12, states: ['dots', 'one'], order: (s, i) => .55 - .55 * floor(i / 6) / (DEEP - 1),
   at(u, c) {
     const L = c.life, e = energy(L), steps = energy(c.then) > .62 ? 6 : 3, b = u * steps, i = min(steps - 1, floor(b)), go = i + slam(part(b - i, .32, .95)), slabs: Slab[] = [], T = 3, tight = weight(c, -.5), x = .1 * wave(L, 19), y = .05 * wave(L, 13);
     const form = among(L, [1, .58, 1.22, .8, 1.3, .66], 43, 11, floor(c.v[3] * 3), true), wind = (.1 + .42 * e * e) * wave(L, 73, c.v[2]), bend = .05 + .09 * e, tip = among(L, [0, 0, 1, 1, 2, 2, 3], 37, 3.2) * Math.PI / 2 * (c.v[2] < .5 ? 1 : -1), dense = mix(1.62, STEP, c.density) * mix(1.08, .93, tide(L, 89, .2)), hatch = mix(.18, .82, tide(L, 61, .6)), pitch = among(L, [.16, .07, .26, .1], 51, 9, 0, true), beams = clamp(tide(L, 79, .72) * 1.5 - .35) * (.4 + .6 * e);
@@ -136,7 +136,7 @@ const Hall = make({
 const Towers = make({
   id: 'towers', name: 'Towers', beats: 8, states: ['lines', 'dots'], order: (s, _, c) => part(s.at[0], -c.w / 2, c.w / 2),
   at(u, c) {
-    const b = u * 8, n = count(c, 3, 2, 3), p = max(1, c.w * .7) * (n < 3 ? .84 : .62) * weight(c, .45) * (c.density > .8 ? .8 : 1), L = c.life, e = energy(L), P = p * mix(.8, 1.5, tide(L, 67, .7)), steep = mix(.3, .78, tide(L, 89, .3)), roof = mix(.5, .93, tide(L, 43)), lines = mix(.2, .8, tide(L, 53, .2)), a: Vec = [cos(steep) * P / 2, sin(steep) * P / 2, 0], d: Vec = [-a[0], a[1], 0], slabs: Slab[] = [], i = min(3, floor(b / 2)), high = c.h * mix(.3, .85, e) * (1 + .16 * c.ears.bass), g = 1.012;
+    const b = u * 8, n = count(c, 3, 2, 3), p = max(1, c.w * .7) * (n < 3 ? .84 : .62) * weight(c, .45) * (c.density > .8 ? .8 : 1), L = c.life, e = energy(L), P = p * mix(.8, 1.5, tide(L, 67, .7)), steep = mix(.3, .78, tide(L, 89, .3)), roof = mix(.5, .93, tide(L, 43)), lines = mix(.2, .8, tide(L, 53, .2)), a: Vec = [cos(steep) * P / 2, sin(steep) * P / 2, 0], d: Vec = [-a[0], a[1], 0], slabs: Slab[] = [], i = min(3, floor(b / 2)), high = c.h * mix(.3, .85, e) * (n < 3 ? .7 : 1) * (1 + .16 * c.ears.bass), g = 1.012;
     // each move is one of every other tower
     const tall = (k: number, x: number, y: number) => { const v = (luck(c, x, y) + .5 * (floor((k + (x + y) % 2) / 2) % 2)) % 1; const own = (v + (k % 4 ? .37 * floor(fresh(c, x, y) * 3) : 0)) % 1; return (own > .66 ? 1 : own > .36 ? .5 : 0) + .3 * wave(L, 27 + 4 * x + 6 * y, luck(c, x, y, 5)); };
     for (let y = n - 1; y >= 0; y--) for (let x = n - 1; x >= 0; x--) {

@@ -4,7 +4,9 @@
 export type Rgb = [number, number, number];
 /** A layer as the shader takes it. `table`: 8 numbers for each cell of cols x rows; where it stands among the others is written into `numbers[row]`. */
 export interface Baked { numbers: Float32Array; row: number; cols: number; rows: number; table: Float32Array }
-export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail }
+export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail; /** What lies over the picture, whatever has drawn it. Nothing: the picture itself. */ over?: Over }
+/** Effects over a finished picture (src/effects/): which are on, and how they stand at this moment. */
+export interface Over { on: string; numbers: Float32Array }
 /** The steps before a picture, oldest first: `count` rows of numbers in `list`. `step` is the number of the newest in the film `film`, `part` how much of the next step has gone by. */
 export interface Trail { film: number; step: number; part: number; count: number; list: Float32Array }
 /** The states that scenes share. 'full' is reached in two ways: `cover`, the forms cover all; `clear`, they shrink to nothing. */
@@ -17,6 +19,7 @@ export interface Ctx {
   ears: Ears;
   /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
   /** 0 to 1: how long a picture stays behind. */ trail: number;
+  /** Where in its loop, in beats, the scene stood when it left: more than 0 only in a theme that is `free`. */ since?: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
   /** The age of the scene in seconds, at the pace of the start: what goes slowly hangs on it, in the loop and in the doors, and never in a state (life.ts). */ life: number;
   /** How old it was when this round of the loop began, or is when this door stands at home, and which round it is: what happens once in a round hangs on these. */ then: number; round: number;
@@ -36,6 +39,7 @@ export interface Theme {
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
   /** A theme that draws with light: many small elements over the pictures before them. Then `shader` is empty, and a frame has one layer of numbers. */ light?: Light;
   /** A theme of bodies: the body of the vertex shader, where corner CORNER of body BODY stands. `shader` then colours a body, and a layer has as many bodies as its table has columns; they are drawn in that order. */ bodies?: string;
+  /** Its doors begin at any moment of a loop: Next need not wait for the home. */ free?: boolean;
   /** What it is, in a few words, for the control Theme and for a person who does not see the picture. */ does?: string; about?: string;
   /** It hears the middle of a sound too, and does this with it. */ middle?: string; high?: string;
 }

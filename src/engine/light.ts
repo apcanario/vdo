@@ -1,7 +1,9 @@
 // The pipe for a theme that draws with light. Two small textures change places: the last picture comes back a little larger, turned and faded,
 // the elements of this step are drawn on it. The picture itself is that echo, and the elements of this moment over it in full size.
+import { Pass } from '../effects/pass.ts';
+import { inked } from './paint.ts';
 import type { Pen } from './glass.ts';
-import type { Frame, Theme, Trail } from './types.ts';
+import type { Frame, Rgb, Theme, Trail } from './types.ts';
 
 /** Pixels of the shorter side of the echo, in every picture: so a film of 1080 has the same echo as the page. It is soft anyway, and it is drawn 30 times in a second. */
 export const SOFT = 200;
@@ -37,23 +39,23 @@ void main(){
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
 interface Soft { t: WebGLTexture; f: WebGLFramebuffer }
 export class Light {
-  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private high = 0; private signs: WebGLTexture | null = null;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas; private pass: Pass | null = null; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private tools: { points: Tool; step: Tool; last: Tool; flat: Tool } | null = null; private soft: [Soft, Soft] | null = null; private wide = 0; private over = false; private high = 0; private signs: WebGLTexture | null = null;
   /** What stands in the first of the two textures: the step `step` of the film `film`. */ private film = 0; private step = 0;
   /** Steps that were drawn. For the tests. */ steps = 0;
   constructor(theme: Theme) {
     this.theme = theme; this.canvas = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); this.canvas.width = this.canvas.height = 1;
-    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => this.open()); this.open();
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.gl = null; }); this.canvas.addEventListener('webglcontextrestored', () => { if (!this.over) this.open(); }); this.open();
   }
   get ready() { return !!this.gl; }
   private open() {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null; if (!gl) return; const t = this.theme;
     const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
     const tool = (v: string, f: string, names: string[]): Tool => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, v)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) ?? 'program'); return { p, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])) }; };
-    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'soft']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']) }; if (gl.isContextLost()) return;
+    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'soft']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']), flat: tool(FULL, '#version 300 es\nprecision highp float;uniform vec3 ground;out vec4 o;void main(){o=vec4(ground,1);}', ['ground']) }; if (gl.isContextLost()) return;
     const s = t.light!.signs(); this.signs = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signs); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, s.size, s.size, 0, gl.RED, gl.UNSIGNED_BYTE, s.data); gl.generateMipmap(gl.TEXTURE_2D); this.shape(gl, gl.LINEAR_MIPMAP_NEAREST); gl.activeTexture(gl.TEXTURE0);
     // four corners for each element, by number: a copy of one shape for each (instances) costs a slow machine three times as much
     const n = t.light!.elements, l = new Uint16Array(n * 6); for (let i = 0; i < n; i++) l.set([0, 1, 2, 2, 1, 3].map(k => i * 4 + k), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l, gl.STATIC_DRAW);
-    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); this.soft = null; this.wide = this.high = 0; this.film = 0; this.gl = gl;
+    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); this.soft = null; this.wide = this.high = 0; this.film = 0; this.pass = null; this.gl = gl;
   }
   private shape(gl: WebGL2RenderingContext, small: number) { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
   /** Two textures of half floats: with bytes a faint light never goes out. Where a phone cannot draw on those, bytes, and `fade` takes a little more off. */
@@ -62,7 +64,7 @@ export class Light {
     const one = (): Soft => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); if (fine) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.shape(gl, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
     this.wide = w; this.high = h; this.film = 0; return this.soft = [one(), one()];
   }
-  private points(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number) { const { p, at } = this.tools!.points; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.S, 1); gl.enable(gl.BLEND); gl.drawElements(gl.TRIANGLES, this.theme.light!.elements * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); }
+  private points(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number) { const { p, at } = this.tools!.points; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.S, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawElements(gl.TRIANGLES, this.theme.light!.elements * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); }
   /** The two textures stand at the newest step of the trail. */
   private follow(gl: WebGL2RenderingContext, t: Trail, w: number, h: number) {
     let [a, b] = this.room(gl, w, h); const n = this.theme.size * 4, row = (i: number) => t.list.subarray(i * n, (i + 1) * n), gone = t.step - this.step; let last = 0; for (let left = 1; last < t.count && left > LEFT; last++) left *= this.theme.light!.left(row(t.count - 1 - last)); let from = t.count - gone; gl.viewport(0, 0, w, h);
@@ -70,13 +72,24 @@ export class Light {
     const { p, at } = this.tools!.step; for (let i = from; i < t.count; i++) { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform2f(at.grain, 1 / w, 1 / h); gl.uniform4fv(at.L, row(i)); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); this.points(gl, row(i), w, h); [a, b] = [b, a]; this.steps++; }
     this.soft = [a, b]; this.film = t.film; this.step = t.step; return a;
   }
+  /** ground + (1 - ink - ground) x what stands there: at 0 light over the ground, at 1 the ground without that light. What is taken away and what is added are two goes, each with its colours. */
+  private turn(gl: WebGL2RenderingContext, g: Rgb, ink: number, w: number, h: number) {
+    const k = g.map(v => 1 - ink - v), less = k.map(v => v < 0); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.enable(gl.BLEND); gl.useProgram(this.tools!.flat.p); gl.uniform3fv(this.tools!.flat.at.ground, g); gl.blendColor(Math.abs(k[0]), Math.abs(k[1]), Math.abs(k[2]), 1); gl.blendFunc(gl.ONE, gl.CONSTANT_COLOR);
+    for (const sign of [false, true]) { if (!less.includes(sign)) continue; gl.colorMask(less[0] === sign, less[1] === sign, less[2] === sign, false); gl.blendEquation(sign ? gl.FUNC_SUBTRACT : gl.FUNC_ADD); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.colorMask(true, true, true, true); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
+  }
   draw(w: number, h: number, f: Frame): boolean {
     const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
-    const now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
+    // on a light ground the elements take light away: they are drawn on black, and that is turned round on the ground
+    const ink = inked(f.ground), ground: Rgb = ink > 0 ? [0, 0, 0] : f.ground, now = f.layers[0].numbers, t = f.trail, k = Math.min(1, SOFT / Math.min(w, h)); let a: Soft | null = null; if (t && t.count && this.theme.light!.left(now) > 0) a = this.follow(gl, t, Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
-    if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, f.ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...f.ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
-    this.points(gl, now, w, h); return true;
+    if (a) { const { p, at } = this.tools!.last; gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform1f(at.part, t!.part); gl.uniform3fv(at.ground, ground); gl.uniform4fv(at.L, now); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    else { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); }
+    this.points(gl, now, w, h); if (ink > 0) this.turn(gl, f.ground, ink, w, h); if (f.over) (this.pass ??= new Pass(gl)).draw(w, h, f.over); return true;
   }
+  /** It is not needed any more. */
+  end() { this.over = true; this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.gl = null; }
+  /** The canvas has just this size: copying a large one for a small picture costs as much as a large picture. */
+  fit(w: number, h: number) { if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } }
   copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }
 }

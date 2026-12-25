@@ -8,6 +8,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
 - The theme Swiss: sixteen scenes, eight sets of colours, nine presets. Seven of the scenes show a body or a space with flat forms alone.
 - The theme Phosphor: nine scenes of light on black with depth and an echo, eight sets of colours, nine presets. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
+- 16 more palettes for Swiss (24) and 14 for Phosphor (22), and Ground: 19 grounds, light, strong and dark, under any palette. On a light ground the light of Phosphor becomes ink.
+- Effects over any theme: grain, glitch, bokeh, old film, tape, print, glow. One on the strip with its strength, several over each other in Advanced; beats and high notes set them off.
 - Keep stores what is on the screen (`now` in the contract).
 - Evolve, Next, Hold, Scene, Speed, Density, Size, Colour, Inks; the walk can go on to new colours.
 - Sound from a small beat of its own, a file or the microphone. Bass is the size, high notes the detail; at most two swells in a second.
@@ -23,3 +25,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - The other apps, their engines, fonts, recordings, tests and records.
+
+### Fixed
+- With a wide font the word Advanced was cut on a tablet.
+- An export is not slowed down any more by the film on the page, which stands while it runs.
+- On a slow device the film stays fluid: it is drawn with fewer pixels, and sharp again when it stands.

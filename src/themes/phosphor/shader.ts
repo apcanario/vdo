@@ -58,7 +58,7 @@ vec3 dunes(float i,int j,out float t,out float b){
   float n=float(j-(j+1)/8),f=fract((n-FLOW*2.625)/42.),z=.40+f*f*2.2+f*2.6,x=(i/(C-1.)-.5)*(.8+z*2.1)*max(1.,L[4].x*1.5),d=length(vec2(x,z-.4)),g=wave(d,2.6,.32);
   // from a flat sea to a pass between mountains: the valley wanders and closes, the ground swells in long waves, the eye rises over it
   float open=.5+.5*W(61.,.65),wall=mix(1.,smoothstep(.05,1.3,abs(x+(.35+.3*W(37.,0.))*sin(z*.8+LIFE*.05+L[3].z*TAU))),open),h=hills(x,n/42.)*(.10+1.15*wall)*(mix(.30,1.05,FULL)+.12*W(29.,.3)+.6*BASS)+(.03+.16*FULL)*sin(z*2.1-LIFE*.55+x*1.4*W(47.,0.))+.05*MID*sin(x*14.+LOOP*TAU*4.)+.15*g;
-  t=h*.62+f*.15;b=smoothstep(0.,.05,f)*pow(1.-f,.9)*(.42+1.25*h)+.9*g;float up=W(83.,.55);vec3 q=vec3(x,(h*tall-(.46+.20*up)*tall)*LARGE+z*(.10+.10*up)*tall-.04,z);q.xy=turn(q.xy,.20*W(53.,L[3].x)*(.3+FULL));q.x+=.35*W(97.,0.)*z*.4;return q;}
+  t=h*.62+f*.15;b=smoothstep(0.,.05,f)*pow(1.-f,.9)*(.42+1.25*h)*mix(1.7,1.,FULL)+.9*g;float up=W(83.,.55);vec3 q=vec3(x,(h*tall-(.46+.20*up)*tall)*LARGE+z*(.10+.10*up)*tall-.04,z);q.xy=turn(q.xy,.20*W(53.,L[3].x)*(.3+FULL));q.x+=.35*W(97.,0.)*z*.4;return q;}
 
 // a cloth of light that waves, twists more and more, parts into two and three, and turns to stand upright
 vec3 ribbon(float i,int j,out float t,out float b){
@@ -125,7 +125,7 @@ E order(int kind,int i,int j){
   else if(kind==17){
     int arms=L[3].x<.5?4:3,m=j%arms,n=j/arms;float open=mix(.75,1.75,.5+.5*W(67.,.1)),bar=smoothstep(.35,.95,.5+.5*W(79.,.6))*(.82-.6*FULL),a0=rnd(i,n),r=.03+.62*pow(rnd(i+40,n),1.05),off=(a0+rnd(i+71,n+3)+rnd(i+17,n+9)-1.5)*(.95-.5*r),a=TAU*float(m)/float(arms)-log(r+.06)*(1.7+.9*L[3].y)*open+off*mix(.45,1.15,.5+.5*W(41.,.7))+LIFE*.16*(1.+.8*bump(r*3.)),g=wave(r,.6,.075);r=mix(r,.42+.16*(r-.3)+.05*sin(a*2.+LIFE*.4),bar);r*=LARGE*mix(.8,1.65,FULL*FULL)*(1.+.14*BASS);
     // the disc tips from flat to upright, its arms wind up and open, a ring comes out of it, and at the peak a wave stands in it
-    float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.80+.68*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.z+=1.05;
+    float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.80+.68*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.xy+=vec2(.14*W(59.,.3)*L[4].x,.22*W(101.,.7)*L[4].y);p.z+=1.05;
     float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0025+.0065*big)*THICK;e.t=r*.85+.05*a0;e.b=.48+.85*exp(-r*4.5)+.5*big+1.1*glint(i,n)+1.3*g;}
   return e;}
 void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){

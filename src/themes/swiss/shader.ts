@@ -65,7 +65,7 @@ vec2 deep(vec2 p,vec2 c,vec4 n,float r,float end){
 }
 ${[0, 1, 2].map(i => ONE(i, i * SIZE)).join('')}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-res*.5)/px;vec3 g=ground,col=ground,ink=vec3(0);float m=0.;
+  float px=min(res.x,res.y);vec2 p=(gl_FragCoord.xy-corner-res*.5)/px;vec3 g=ground,col=ground,ink=vec3(0);float m=0.;
   ${[0, 1, 2].map(i => `if(count>${i})lay${i}(p,px,g,ink,col,m);`).join('\n  ')}
   o=vec4(col,1);
 }`;

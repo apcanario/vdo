@@ -2,24 +2,27 @@
 import { tint } from './tint.ts';
 import { colour, lifeOf, Walk, type Inks, type Piece, type Place, type Rules, type Visit } from './walk.ts';
 import { energy, kick } from './life.ts';
+import { inked, lamp, rgbOf } from './paint.ts';
 import type { Ctx, Ears, Frame, Rgb, Theme } from './types.ts';
 
-export const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
+export const rgb = rgbOf;
 /** Ground, form, accent. */
 export type Triple = [Rgb, Rgb, Rgb];
 export interface Look { density: number; size: number; trail?: number; w: number; h: number; ears: Ears; /** The clock of the film (`Walk.t`). */ t?: number }
 /** A full screen is a moment and no pause: a door that ends there gets faster towards it, and one that begins there starts fast. */
-const HASTE = .36;
+const HASTE = .42;
 /** The colours of slots, at a time of the film. */
 export type Ink = (l: Inks, t: number) => Triple;
 /** The colours of a piece: its own, or on the way to them. */
 function inks(p: Piece, u: number, t: number, ink: Ink): Triple { const own = ink(p.visit.inks, t); if (!p.was) return own; const k = p.kind === 'in' ? u : 1 - u, e = k * k * (3 - 2 * k), was = ink(p.was, t); return own.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * e)) as Triple; }
 /** Each scene has the beat in it, also with no sound: as a soft bass, more of it the fuller the scene is. A real sound takes its place; a state has none of it. */
-const pulse = (e: Ears, flow: number, life: number, to: number): Ears => { const own = kick(flow) * (.16 + .3 * energy(life)) * (1 - to) ** 2 * (1 - .75 * Math.min(1, (e.beat ?? 0) * 2)); return own < 1e-4 ? e : { ...e, bass: e.bass + (1 - e.bass) * own }; };
+const pulse = (e: Ears, flow: number, life: number, to: number): Ears => { const own = kick(flow) * (.16 + .3 * energy(life)) * (1 - to) ** 2 * (1 - Math.min(1, (e.beat ?? 0) * 3)); return own < 1e-4 ? e : { ...e, bass: e.bass + (1 - e.bass) * own }; };
+/** Light that swells over a large part of the picture is a flash. In a theme of light the sound moves it less where a swell weighs more: when many elements are large, and on a light ground (`ink`). At the values of the start nothing changes, but for that ground. */
+function calmer(q: Look, ink: number): Ears { const full = Math.max(0, Math.min(1, (q.density + q.size - 1.3) / .7)), k = 1 - .25 * ink - .45 * full - .3 * ink * full; return k === 1 ? q.ears : { ...q.ears, bass: q.ears.bass * k, high: q.ears.high * k, ...(q.ears.beat ? { beat: q.ears.beat * k } : {}), ...(q.ears.middle ? { middle: q.ears.middle * k } : {}) }; }
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: Ink): Frame {
-  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], t = look.t ?? 0, flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.kind === 'in' ? u - 1 : u) * p.beats, life = lifeOf(p.visit, t), to = p.kind === 'loop' ? 0 : p.kind === 'out' ? u : 1 - u;
-  const c: Ctx = { ink: inks(p, u, t, ink), w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: pulse(look.ears, flow, life, to), v: p.visit.v, flow, trail: look.trail ?? 0, life, then: p.clock === undefined ? life : lifeOf(p.visit, p.clock), round: p.turn ?? 0 };
+  const m = Math.min(look.w, look.h), s = theme.scenes[p.visit.scene], t = look.t ?? 0, flow = p.kind === 'loop' ? u * s.beats : p.back ? -u * p.back : (p.since ?? 0) + (p.kind === 'in' ? u - 1 : u) * p.beats, life = lifeOf(p.visit, t), to = p.kind === 'loop' ? 0 : p.kind === 'out' ? u : 1 - u, own = inks(p, u, t, ink), ears = pulse(look.ears, flow, life, to);
+  const c: Ctx = { ink: theme.light ? [own[0], lamp(own[1], own[0]), lamp(own[2], own[0])] : own, w: look.w / m, h: look.h / m, density: look.density, size: look.size, ears: theme.light ? calmer({ ...look, ears }, inked(own[0])) : ears, v: p.visit.v, flow, trail: look.trail ?? 0, life, then: p.clock === undefined ? life : lifeOf(p.visit, p.clock), round: p.turn ?? 0, since: p.since ?? 0 };
   if (p.kind === 'loop') return s.loop(u, c); return s.doors[p.door!]!(p.door === 'cover' || p.door === 'clear' ? 1 - (1 - to) ** HASTE : to, c);
 }
 /** `far`: how far the colours go over the minutes, 0 to 1 (tint.ts). */
@@ -31,7 +34,7 @@ export function film(theme: Theme, rules: Rules, from: Visit | Place, beats: num
   if (!closed) return { beats, start: () => new Walk(theme, () => rules, from) };
   // a closed one begins in a scene and not in a change: there it begins as soon as the scene stands
   const place: Place = 'row' in from ? from : { row: [{ kind: 'loop', visit: from, beats: theme.scenes[from.scene].beats }], at: 0, step: 0, round: 0 }, loop = place.row.at(-1)!, visit = loop.visit, one = loop.beats, at = place.row.length > 1 ? 0 : place.at, seat: Place = { ...place, row: [loop], at, step: 0, round: 0, stood: 0 }; delete seat.past;
-  const start = (after: number, evolve: number, whole = 0) => { const steady: Rules = { ...rules, evolve, wander: false }, w = new Walk(theme, () => steady, seat); w.home = { after, visit, ...(whole ? { whole, t: w.t } : {}) }; return w; };
+  const start = (after: number, evolve: number, whole = 0) => { const steady: Rules = { ...rules, evolve, wander: false }, w = new Walk(theme, () => steady, seat); w.home = { after, visit, ...(whole ? { whole, t: w.t, first: w.piece } : {}) }; return w; };
   /** The length when it goes home after so many beats, and if it has been to other scenes. A walk that has not left its first scene by then ends there. */
   const long = (after: number, evolve: number): [number, boolean] => { const w = start(after, evolve); for (let n = 0; n < LONG; n++) { w.go(1); if (Math.abs(w.at - at) < 1e-6 && w.piece.kind === 'loop' && w.piece.visit === visit && (w.step > 0 ? w.total >= after : w.total >= after - 1e-6)) return [w.total, w.step > 0]; } return [Infinity, false]; };
   // the nearest length wins. A scene stays for minutes, so a short film has one; it may go to others when its own Evolve does
