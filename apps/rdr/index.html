@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rdr</title>
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="rdr: rings that play themselves. A self-playing instrument of melody rings, blooming chords, effects and a soft thump.">
+<!-- The parts lean on this core.js: with an old one from a cache a quick stroke would take the next tap away. So it has a new address. Older browsers do not read this. It may go in any later change. -->
+<script type="importmap">{"imports":{"./lib/core.js":"./lib/core.js?3"}}</script>
+<!-- Colours and the font stack: tokens.css, built from design/tokens.json (npm run tokens). -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lib/instruments/radar.css">
+<link rel="stylesheet" href="lib/instruments/bloom.css">
+<link rel="stylesheet" href="lib/instruments/strip.css">
+<style>
+/* Space Mono is bundled (fonts/, SIL Open Font License) so the app needs no network, in the browser or the APK. */
+@font-face{font-family:"Space Mono";font-weight:400;font-display:swap;src:url(fonts/space-mono-400.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(fonts/space-mono-700.woff2) format("woff2")}
+/* plan: one dark world. Space Mono throughout, square corners, 1px rules, pastel layer colours.
+   Three layouts from one page, chosen by arrange() in the script and set as a class on <main>:
+   phone  the radar fixed on top, one panel of controls scrolling beneath it
+   port   tablet upright: the phone layout, wider, with the sliders in two columns so nothing scrolls
+   land   tablet on its side: three equal columns, a panel of controls under each thumb, the radar between them */
+:root{color-scheme:dark}
+*{box-sizing:border-box;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);overflow:hidden}
+body{font:400 12px/1.4 var(--mono);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+main{height:100%;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+.stage{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;order:1;position:relative}
+#view{position:absolute;top:8px;right:8px;z-index:1;flex:none;min-height:36px!important;padding:0 10px;font-size:10px;background:var(--bg)}
+#colL{display:contents}#colR{display:none}#trL{order:2}#tabsL{order:3}#panel{order:4}
+canvas{display:block;width:100%;border:1px solid var(--rule);touch-action:none}
+#cv{aspect-ratio:1;max-height:46vh}#strip{height:28px}
+.row{display:flex;gap:8px}
+button,select{font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:transparent;border:1px solid var(--rule);min-height:44px;padding:0 8px;min-width:0;flex:1;cursor:pointer}
+select{color:var(--tx);text-transform:none;letter-spacing:0;appearance:none;-webkit-appearance:none;padding:0 10px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M0 0h9L4.5 6z' fill='%238d8d99'/%3E%3C/svg%3E") no-repeat right 10px center}
+button.on,.tabs button[aria-selected=true],#play{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,var(--bg))}
+button:disabled,input:disabled{opacity:.35;cursor:default}
+button:active{background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:1px solid var(--tx);outline-offset:2px}
+#play{flex:2;font-weight:700}
+.tabs button{padding:0 2px;font-size:11px;letter-spacing:.06em}
+.tabs button::after{content:attr(data-full)}
+.panel{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px 0 28px}
+.panel::-webkit-scrollbar{display:none}
+.card,.grp{display:flex;flex-direction:column;gap:2px}
+.card .row{margin:8px 0 4px}
+.sub{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);padding:12px 0 2px}
+.sub::after{content:"";flex:1;height:1px;background:var(--rule)}
+.sl{display:grid;grid-template-columns:104px 1fr 76px;align-items:center;gap:12px;min-height:38px}
+.sl label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.sl output{font-size:11px;color:var(--tx);text-align:right;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--mut)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-5px;background:var(--c);border:0}
+input[type=range]::-moz-range-track{height:1px;background:var(--mut)}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--c);border:0}
+/* tablet upright */
+main.port{max-width:none}
+main.port .card{display:block;columns:2;column-gap:28px}main.port .card>.row{column-span:all}main.port .grp{break-inside:avoid}
+main.port .sl,main.land .sl{grid-template-columns:112px 1fr 76px;min-height:44px}
+main.port .sl label,main.land .sl label{font-size:11.5px}main.port .sl output,main.land .sl output{font-size:12px}
+main.port button,main.land button{min-height:52px}main.port .tabs button{font-size:12px}
+/* tablet on its side */
+main.land{max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+main.land #colL,main.land #colR{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+main.land .stage,main.land #trL,main.land #tabsL,main.land #panel{order:0}main.land .stage{min-height:0}main.land #cv{aspect-ratio:auto;max-height:none;flex:1;min-height:0}
+main.land .panel{padding-bottom:0}main.land #trL button,main.land #trR button{min-height:60px}
+main.land .tabs button::after{content:attr(data-short)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="plate.css">
+</head>
+<body>
+<main>
+<div class="col" id="colL">
+  <div class="panel" id="panel">
+    <div class="card" id="t_melody"></div>
+    <div class="card" id="t_harmony" hidden>
+      <div class="row"><select id="root" aria-label="Root"></select><select id="scale" aria-label="Scale"></select></div>
+      <div class="row"><select id="prog" aria-label="Chord progression"></select></div>
+    </div>
+    <div class="card" id="t_bloom" hidden>
+      <div class="row"><select id="bprog" aria-label="Bloom progression"></select></div>
+    </div>
+    <div class="card" id="t_sound" hidden></div>
+    <div class="card" id="t_fx" hidden></div>
+    <div class="card" id="t_drum" hidden>
+      <div class="row"><button id="dSync"></button><button id="dOwn"></button></div>
+    </div>
+  </div>
+  <div class="row" id="trL"><button id="play">Play</button><button id="dice" style="--c:var(--purple)">Dice</button><button id="reset">Reset</button></div>
+  <div class="row tabs" id="tabsL" role="tablist" data-part="tabs">
+    <button role="tab" data-el="tab" aria-controls="panel" data-tab="melody" data-full="Melody" data-short="Mel" aria-label="Melody" style="--c:var(--red)"></button>
+    <button role="tab" data-el="tab" aria-controls="panel" data-tab="harmony" data-full="Harmony" data-short="Har" aria-label="Harmony" style="--c:var(--orange)"></button>
+    <button role="tab" data-el="tab" aria-controls="panel" data-tab="sound" data-full="Sound" data-short="Snd" aria-label="Sound" style="--c:var(--yellow)"></button>
+    <button role="tab" data-el="tab" aria-controls="panel" data-tab="fx" data-full="FX" data-short="FX" aria-label="FX" style="--c:var(--green)"></button>
+    <button role="tab" data-el="tab" aria-controls="panel" data-tab="drum" data-full="Drum" data-short="Drm" aria-label="Drum" style="--c:var(--blue)"></button>
+  </div>
+</div>
+<div class="stage">
+  <button id="view" aria-label="Switch between the radar, the touch pad and the bloom side">Pad</button>
+  <canvas id="cv" aria-label="Radar: concentric rings with one to three dots each, and eight trigger points on the rim"></canvas>
+  <canvas id="strip" aria-label="The eight pad voices and the bass note; left is low, right is high"></canvas>
+</div>
+<div class="col" id="colR">
+  <div class="panel" id="panelR"></div>
+  <div class="row" id="trR"></div>
+  <div class="row tabs" id="tabsR" role="tablist" data-part="tabs"></div>
+</div>
+</main>
+<!-- Each module that main.js needs, so that the browser asks for all of them at one time and not level by level. Here and not in the head: there they come before the first paint on a slow line. tests/page.test.mjs holds the list. --><link rel="modulepreload" href="engine.js"><link rel="modulepreload" href="harmony.js"><link rel="modulepreload" href="bloom.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="saw.js"><link rel="modulepreload" href="clock.js"><link rel="modulepreload" href="screen.js"><link rel="modulepreload" href="plate.js"><link rel="modulepreload" href="pulse.js"><link rel="modulepreload" href="lib/core.js?3"><link rel="modulepreload" href="lib/tabs.js"><link rel="modulepreload" href="lib/instruments/radar.js"><link rel="modulepreload" href="lib/instruments/bloom.js"><link rel="modulepreload" href="lib/instruments/touch-pad.js"><link rel="modulepreload" href="lib/instruments/strip.js"><link rel="modulepreload" href="lib/instruments/frames.js"><link rel="modulepreload" href="engines/clock.js"><link rel="modulepreload" href="engines/haptics.js"><link rel="modulepreload" href="engines/pitch.js"><link rel="modulepreload" href="engines/sound-start.js"><link rel="modulepreload" href="engines/stage.js"><link rel="modulepreload" href="engines/wake-lock.js"><script type="module" src="main.js"></script>
+</body>
+</html>

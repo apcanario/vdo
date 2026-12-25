@@ -1,0 +1,15 @@
+# Written by copier. Do not edit: `copier update` reads it (toolkit template/README.md).
+_commit: v0.27.0-609-g870d1453
+_src_path: gh:apcanario/toolkit
+description: One wrapper and one look for a set of creative apps, with the engines
+    of the real apps inside.
+engines:
+- file-out
+- storage
+kind: app
+look: none
+name: suite
+own_slices: true
+targets:
+- web
+title: Suite

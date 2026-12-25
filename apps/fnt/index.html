@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>fnt</title>
+  <meta name="description" content="Make a whole Latin typeface with sliders, and export it as font files">
+  <meta name="theme-color" content="#0a0a0c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/lib/lib.css">
+  <link rel="stylesheet" href="/src/tokens.css">
+  <link rel="stylesheet" href="/src/app.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<header><div class="wrap"><textarea id="say" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your text" placeholder="The quick brown fox jumps over the lazy dog">The quick brown fox jumps over the lazy dog</textarea><p id="lack" role="status"></p></div></header>
+<main class="wrap">
+
+  <section>
+    <h2>Test 1 to 6 <small id="version"></small></h2><div class="chips" id="tests"></div><div class="mine"><div id="mine"></div><p id="nomine">Move a slider and your own setting comes here.</p><button id="drop" hidden>Delete</button></div>
+  </section>
+
+  <section>
+    <h2>Sliders</h2><div class="sl" id="sliders"></div><div class="sl" id="forms"></div>
+      <details id="fold"><summary>More sliders</summary><div class="sl" id="more"></div></details>
+  </section>
+
+  <section class="far">
+      <h2>As a page</h2><p class="note">Tap the title or the text to write your own.</p>
+<div class="show dark"><h3 contenteditable="plaintext-only" data-t="0" data-hint="Title" spellcheck="false">Rivers and Paper</h3><p contenteditable="plaintext-only" data-t="1" data-hint="Text" spellcheck="false">A page needs a voice of its own. This one speaks through its letters: how thick they are, how wide, and how much white they leave. Read it slowly, then read it again at arm’s length. If one letter stops you, it is wrong.</p></div>
+<div class="show light"><h3 contenteditable="plaintext-only" data-t="0" data-hint="Title" spellcheck="false"></h3><p contenteditable="plaintext-only" data-t="1" data-hint="Text" spellcheck="false"></p></div><p id="lack2" role="status"></p>
+  </section>
+
+  <section class="far">
+    <h2>Which letters are wrong?</h2><p class="note" id="which"></p><div class="ten" id="ten"></div>
+  </section>
+
+  <section class="far">
+    <h2>Your result</h2><p id="line" tabindex="0"></p><div class="row"><button id="copy" class="main">Copy</button><span id="copied" role="status"></span></div>
+  </section>
+
+  <section class="far">
+    <h2>Take the font</h2><p class="note">One font file with this setting, for a computer or an app. It holds a to z, A to Z, 0 to 9, letters with accents, and signs such as &amp; % @ €. Not in it yet: º ª Ÿ, and signs such as + = * °.</p><div class="row"><button id="save">Save TTF</button><span id="saved" role="status"></span></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,80 @@
+/* The strip and its frame. Dark is the start, on every device; light by data-theme="light".
+   Matte greys near each other, white for what is read, flat, every corner square. The accent is one small point on what is on. The colour belongs to the work. */
+.strip, .strip-frame {
+  --strip-page: #161618; --strip-hand: #1f1f22; --strip-key: #2c2c31; --strip-line: #45454c;
+  --strip-plane: #2c2c31; --strip-shut: #1a1a1d; --strip-mark: #f2f2f0; --strip-soft: #a9a9b0; --strip-ink: #f2f2f0; --strip-accent: #ff6b6b;
+  --strip-main: #f2f2f0; --strip-on-main: #161618; color-scheme: dark;
+}
+:root[data-theme=light] .strip-frame:not([data-theme=dark]), :root[data-theme=light] .strip-frame:not([data-theme=dark]) .strip, .strip-frame[data-theme=light], .strip-frame[data-theme=light] .strip {
+  --strip-page: #e4e3df; --strip-hand: #d9d8d3; --strip-key: #f6f5f1; --strip-line: #85858c;
+  --strip-plane: #f6f5f1; --strip-shut: #cfcec9; --strip-mark: #1a1a1d; --strip-soft: #5c5c63; --strip-ink: #1a1a1d; --strip-accent: #c9342f;
+  --strip-main: #1a1a1d; --strip-on-main: #f6f5f1; color-scheme: light;
+}
+.strip-frame[data-theme=dark] { color-scheme: dark; }
+
+/* the strip alone: it fills the box that it stands in */
+.strip { position: relative; height: 152px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.strip-words, .strip-ruler { position: absolute; cursor: grab; }
+.strip-words { overflow: hidden; }
+.strip-ruler:active, .strip-words:active { cursor: grabbing; }
+.strip-words button { position: absolute; margin: 0; padding: 0; border: 0; background: none; color: transparent; font: 17px system-ui, sans-serif; overflow: hidden; pointer-events: none; }
+.strip-ruler:focus { outline: none; }
+.strip-ruler:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
+.strip-words button:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -4px; }
+
+/* the frame */
+.strip-frame { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; background: var(--strip-page); color: var(--strip-ink); font: 15px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.strip-frame *, .strip-frame { box-sizing: border-box; }
+.strip-frame button { min-width: 44px; min-height: 44px; margin: 0; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.strip-frame .strip-words button { min-width: 0; min-height: 0; padding: 0; color: transparent; }
+.strip-frame button:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
+.strip-frame button:disabled { opacity: .5; cursor: default; }
+.sf-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 10px; }
+.sf-name { font-size: 18px; padding: 0 8px; }
+.sf-switch { display: flex; flex: 1; max-width: 210px; margin: 0 auto; background: var(--strip-hand); }
+.sf-switch button { flex: 1; padding: 0 8px; font-size: 14px; }
+.sf-switch [aria-checked=true] { background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
+.sf-switch [aria-checked=true]:focus-visible, .sf-acts .main:focus-visible { outline-color: var(--strip-on-main); }
+.sf-work { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; }
+.sf-hand { flex: none; display: flex; flex-direction: column; max-height: 74%; min-height: 0; background: var(--strip-hand); }
+.sf-low { display: flex; flex-direction: column; min-height: 0; background: var(--strip-page); }
+.sf-low .strip { flex: none; }
+.sf-acts { flex: none; display: flex; padding-bottom: env(safe-area-inset-bottom); }
+.sf-acts button { flex: 1; min-height: 56px; font-size: 14px; }
+.sf-acts .main { flex: 2.2; background: var(--strip-main); color: var(--strip-on-main); font-size: 19px; font-weight: 700; }
+.sf-acts [aria-pressed=true]:not(.main) { background: var(--strip-key); }
+.sf-sections { flex: none; display: flex; background: var(--strip-hand); border-top: 1px solid var(--strip-line); }
+.sf-sections button { position: relative; flex: 1 1 auto; min-height: 48px; padding: 0 2px; font-size: 13px; white-space: nowrap; }
+.sf-sections [aria-expanded=true] { background: var(--strip-key); color: var(--strip-ink); }
+.sf-panel { display: flex; flex-direction: column; min-height: 0; background: var(--strip-hand); border-top: 1px solid var(--strip-line); }
+.sf-head { flex: none; display: flex; align-items: center; padding: 0 6px 0 8px; min-height: 44px; }
+.sf-head h2 { margin: 0 6px; flex: 1; font-size: 16px; }
+.sf-tabs { flex: 1; min-width: 0; display: flex; }
+.sf-tabs button { flex: 1 0 auto; padding: 0 6px; font-size: 14px; position: relative; }
+.sf-tabs button, .sf-sections button { color: var(--strip-soft); }
+.sf-tabs [aria-selected=true] { color: var(--strip-ink); }
+/* what is open has a fine white line; the point in the accent stands only over a chosen value */
+.sf-tabs [aria-selected=true]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: var(--strip-ink); }
+.sf-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 10px; }
+
+/* the tablet on its side: the work at one side, the strip upright under the thumb */
+.strip-frame[data-side=right], .strip-frame[data-side=left] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 336px; grid-template-areas: "work top" "work hand"; }
+.strip-frame[data-side=left] { grid-template-columns: 336px minmax(0, 1fr); grid-template-areas: "top work" "hand work"; }
+[data-side=right] .sf-top, [data-side=left] .sf-top { grid-area: top; background: var(--strip-hand); }
+[data-side=right] .sf-work, [data-side=left] .sf-work { grid-area: work; }
+[data-side=right] .sf-hand, [data-side=left] .sf-hand { grid-area: hand; max-height: none; }
+[data-side=right] .sf-low, [data-side=left] .sf-low { flex: 1; }
+[data-side=right] .strip, [data-side=left] .strip { flex: 1; height: auto; min-height: 0; }
+[data-side=right] .sf-acts, [data-side=left] .sf-acts { flex-wrap: wrap; }
+[data-side=right] .sf-acts .main, [data-side=left] .sf-acts .main { order: -1; flex: 1 0 100%; min-height: 74px; }
+[data-side=right][data-mode=advanced] .sf-low, [data-side=left][data-mode=advanced] .sf-low { flex-direction: row; }
+[data-side=left][data-mode=advanced] .sf-low { flex-direction: row-reverse; }
+[data-side=right] .sf-panel, [data-side=left] .sf-panel { flex: 1; min-width: 0; border: 0; justify-content: flex-start; }
+[data-side=right] .sf-tabs, [data-side=left] .sf-tabs { flex-wrap: wrap; }
+[data-side=right] .sf-sections, [data-side=left] .sf-sections { flex-direction: column; justify-content: flex-start; width: 92px; margin-left: auto; border: 0; }
+[data-side=left] .sf-sections { margin: 0 auto 0 0; }
+[data-side=right] .sf-sections button, [data-side=left] .sf-sections button { flex: 0 1 48px; min-height: 44px; font-size: 14px; }
+@media (max-height: 700px) { .strip-frame[data-side=no] .strip { height: 140px; } }
+/* a phone on its side: the strip stands beside the work, and what lies under it is low */
+@media (max-height: 500px) { [data-side=right] .sf-acts .main, [data-side=left] .sf-acts .main { min-height: 48px; } [data-side=right] .sf-acts button, [data-side=left] .sf-acts button { min-height: 44px; } [data-side=right] .sf-sections, [data-side=left] .sf-sections { overflow-y: auto; } [data-side=right] .sf-sections button, [data-side=left] .sf-sections button { flex: none; } }

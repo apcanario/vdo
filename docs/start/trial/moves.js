@@ -1,0 +1,7 @@
+/* node moves.js : fewest taps from one advanced card to another, for all pairs inside each app (a count by rule from the model, not a measurement: way 1 = section + tab; way 2 = setting + name of the deeper card; way 3 = close + part + tab) */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const r=await Promise.all(['A','B','C'].map(async w=>{const p=await b.newPage({viewport:{width:390,height:844}});await p.goto('file://'+__dirname+'/try.html#'+w+'-rdr');return [w,await p.evaluate(()=>{let sum=0,n=0,by={};for(const id in P.apps){P.go(id);const a=P.app,L=a.cards.filter(c=>!c.when);let s=0,m=0;
+ const place=c=>P.way==='A'?[c.a]:P.way==='B'?(a.sel&&c.b===a.sel.setting?[c.b,c.a]:[c.b]):Object.values(a.parts).flat().map(q=>q[0]).filter(q=>inPart(c,q));
+ for(const x of L)for(const y of L){if(x===y)continue;const px=place(x),py=place(y);let t;if(P.way==='A')t=(px[0]===py[0]?0:1);else if(P.way==='B')t=(px[0]===py[0]?0:2)+(py[1]&&(px[0]!==py[0]?py[1]!==a.sel.names[0]:px[1]!==py[1])?1:0);else t=px.some(q=>py.includes(q))?0:2;
+  /* a tab tap, unless the card is the first of its place */
+  const first=P.way==='B'&&py[1]?L.find(c=>c.b===y.b&&c.a===y.a):L.find(c=>place(c).includes(py[0]));if(P.way==='B'?px[0]===py[0]:(t===0||first!==y))t++;s+=t;m++;}
+ by[id]=+(s/m).toFixed(2);sum+=s;n+=m;}return [+(sum/n).toFixed(2),by];})];}));for(const x of r)console.log(JSON.stringify(x));await b.close();})()

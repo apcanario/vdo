@@ -1,0 +1,21 @@
+// A hand on the page: real touches, so the strip gets what a thumb gives.
+export async function hand(page) {
+  const cdp = await page.context().newCDPSession(page), t = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const upright = () => page.evaluate(() => suite.f.strip.V), wait = n => page.waitForTimeout(n);
+  const h = {
+    t, wait, upright,
+    /** Along the strip: a positive number is towards more. `slow`: the finger rests before it lifts, so nothing runs on. Gives where the strip was under the finger. */
+    async swipe(d, slow = true, where = '.strip-ruler') { const r = await page.locator(where).first().boundingBox(), v = await upright(), x = r.x + r.width / 2, y = r.y + r.height / 2; await t('touchStart', x, y); for (let i = 1; i <= 8; i++) { await t('touchMove', v ? x : x - d * i / 8, v ? y + d * i / 8 : y); await wait(8); } if (slow) await wait(40); const at = await page.evaluate(() => suite.f.strip.word.p); if (slow) await wait(110); await t('touchEnd'); return at; },
+    choose: async k => { await page.evaluate(k => suite.f.strip.choose(k), k); await h.still(); },
+    /** The strip rests and the picture of now is there. */
+    still: () => page.waitForFunction(() => !suite.f.strip.busy, null, { timeout: 5000 }),
+    drawn: () => page.waitForFunction(() => !suite.f.strip.busy && suite.run.settled, null, { timeout: 8000 }),
+    state: () => page.evaluate(() => JSON.parse(JSON.stringify(suite.run.s))),
+    word: () => page.evaluate(() => { const s = suite.f.strip, w = s.word; return { k: w.k, name: w.name, v: w.get(), said: s.val(w) }; }),
+    /** One colour of the picture is not enough: how many are there. */
+    colours: () => page.evaluate(() => { const c = suite.run.stage, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); return s.size; }),
+  };
+  return h;
+}
+/** The same start each time: the seeds of a first design come from Math.random. */
+export const same = page => page.addInitScript(() => { let n = 20261225; Math.random = () => { n = Math.imul(n ^ n >>> 15, n | 1); n ^= n + Math.imul(n ^ n >>> 7, n | 61); return ((n ^ n >>> 14) >>> 0) / 4294967296; }; });

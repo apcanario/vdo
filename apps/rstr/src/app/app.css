@@ -1,0 +1,238 @@
+/* The app's own stylesheet (spec 10.1): dark and quiet, no hue anywhere, so the poster is the only colour on screen. */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #0a0a0c; color: #f1efe9; font-family: 'DM Sans', sans-serif; overflow: hidden; }
+button, input, textarea { font: inherit; color: inherit; background: none; border: 0; outline: 0; }
+button { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; border-radius: 10px; }
+button:disabled, button[aria-disabled="true"] { color: #f1efe945; cursor: default; }
+svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.fit { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; }
+
+.app { position: relative; height: 100dvh; display: flex; flex-direction: column; gap: 6px; padding: 6px 12px 0; }
+header { display: flex; align-items: center; gap: 6px; height: 48px; flex: none; }
+.wm { font-weight: 700; letter-spacing: 0.06em; font-size: 16px; margin-right: auto; white-space: nowrap; }
+.wm b { font-weight: 700; color: #f1efe970; }
+.seedchip { height: 48px; padding: 0 12px; background: #141417; font-size: 13px; letter-spacing: 0.08em; color: #f1efe9b0; min-width: 104px; font-variant-numeric: tabular-nums; }
+.kept { height: 48px; padding: 0 10px; background: #141417; color: #f1efe9b0; font-size: 13px; font-weight: 500; }
+.kept svg { width: 20px; height: 20px; }
+.adv { height: 48px; width: 88px; padding: 0 8px; background: #141417; font-size: 13px; font-weight: 500; color: #f1efe9b0; }
+.adv[aria-pressed="true"] { color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe990; }
+
+.stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #141417; border-radius: 14px; padding: 8px; }
+.stage canvas { max-width: 100%; max-height: 100%; display: block; box-shadow: 0 6px 30px #0009; }
+.stage.noted { padding-top: 40px; }
+.note { position: absolute; left: 10px; right: 10px; top: 4px; max-height: 32px; padding: 0 6px; color: #f1efe9cc; font-size: 12px; line-height: 16px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center; }
+
+/* segmented rows: the chosen one is a lighter plate with a thin light edge, never a colour */
+.seg { display: flex; flex: none; gap: 3px; background: #141417; border-radius: 12px; padding: 0; min-width: 0; }
+.seg button { flex: 1 1 0; min-width: 48px; height: 48px; padding: 0 4px; font-size: 14px; font-weight: 500; color: #f1efe9a0; }
+/* the treatment Auto draws (review R15 M7): a dashed edge, not the plate of a choice */
+.seg button.drawn { outline: 1.5px dashed #f1efe970; outline-offset: -5px; }
+.seg button.on { background: #2a2a30; color: #f1efe9; font-weight: 700; box-shadow: inset 0 0 0 1.5px #f1efe970; }
+/* not yet available (Finish and Marks until R7): visibly out of reach, not just another unchosen option */
+.seg button:disabled { color: #f1efe930; font-weight: 400; }
+
+.locks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; }
+.lock { height: 48px; flex-direction: column; align-items: stretch; gap: 1px; padding: 0 8px; background: #141417; color: #f1efe9a0; min-width: 0; }
+.lock .top { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 500; }
+.lock .top svg { width: 14px; height: 14px; }
+.lock .val { font-size: 11px; color: #f1efe970; text-align: left; }
+.lock.on { background: #2a2a30; color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe990; }
+.lock.on .val { color: #f1efe9b0; }
+
+.panel { flex: none; height: clamp(114px, 17dvh, 168px); display: flex; gap: 6px; padding: 6px; background: #141417; border-radius: 14px; }
+/* tall screens: four 48 px rows on one page (the query matches TALL in App.tsx) */
+@media (min-height: 760px) { .panel { height: clamp(222px, 26dvh, 240px); } }
+.page { flex: 1; min-width: 0; display: flex; }
+.page > * { flex: 1; min-width: 0; }
+.chips { display: flex; flex-direction: column; gap: 6px; width: 48px; flex: none; }
+.chip { flex: 1; width: 48px; font-size: 13px; font-weight: 500; color: #f1efe970; background: #0e0e10; }
+/* three pages or more: one stepper chip showing 1/3 (review R6 E2) */
+.chip.step { font-size: 12px; }
+.chip.on { color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe970; }
+.rows { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.rows > .seg { background: #0e0e10; height: auto; }
+.rows > .seg button, .captioned .seg button { height: 100%; }
+.captioned { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.captioned .cap { width: 52px; flex: none; }
+.captioned .seg { flex: 1; height: 100%; background: #0e0e10; }
+.cap { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #f1efe990; }
+.rerolls button { flex-direction: column; gap: 2px; font-size: 12px; }
+.rerolls svg { width: 18px; height: 18px; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+/* review R38 M8: a style tile alone on its page (Tiles, the fifth) spans the row, so its blurb is not cut */
+.tiles > .tile:only-child { grid-column: 1 / -1; }
+/* R38: Tiles' Focus pad, the photo whole with the focus marked: a tap or a drag sets it (src/lib/instruments/touch-pad.css has the rest) */
+.focuspad { flex: 1; display: flex; min-width: 48px; min-height: 48px; height: 100%; background: #0e0e10; border-radius: 10px; cursor: pointer; }
+.focuspad > [data-el="surface"] { flex: 1; border-radius: 10px; }
+.focuspad canvas { width: 100%; height: 100%; display: block; }
+.tile { justify-content: flex-start; gap: 8px; padding: 4px 8px 4px 4px; background: #0e0e10; min-width: 0; color: #f1efe9a0; }
+.tile.on { background: #2a2a30; color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe990; }
+.thumb { align-self: stretch; width: 30%; max-width: 64px; flex: none; display: flex; align-items: center; justify-content: center; }
+.thumb canvas { display: block; max-width: 100%; max-height: 100%; border-radius: 2px; }
+.words { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; gap: 1px; }
+.words .name { font-size: 15px; font-weight: 700; text-align: left; }
+.words .blurb { font-size: 12px; color: #f1efe980; text-align: left; }
+
+.slot { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.slot .cap { width: 62px; flex: none; }
+.field { flex: 1; min-width: 0; height: 100%; min-height: 48px; padding: 0 10px; border-radius: 10px; background: #0a0a0c; font-size: 15px; color: #f1efe9; resize: none; white-space: pre; overflow: hidden; line-height: 44px; }
+.field:focus { box-shadow: inset 0 0 0 1.5px #f1efe970; }
+.switch { width: 52px; height: 100%; min-height: 48px; flex: none; }
+.switch i { display: block; width: 40px; height: 24px; border-radius: 12px; background: #2a2a30; position: relative; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #f1efe970; transition: left 0.12s; }
+.switch.on i { background: #f1efe9; }
+.switch.on i::after { left: 19px; background: #0a0a0c; }
+/* text layers (R17): the level button steps through the six levels; up and remove are 48 px icon buttons */
+.layer .lvl { width: 48px; height: 100%; min-height: 48px; flex: none; padding: 0 4px; border-radius: 10px; background: #0e0e10; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f1efe9b0; }
+.layer .icon { width: 48px; height: 100%; min-height: 48px; flex: none; background: #0e0e10; border-radius: 10px; color: #f1efe9a0; }
+.layer .icon svg { width: 20px; height: 20px; }
+.layer .icon.up svg { transform: rotate(90deg); }
+.layer .icon.down svg { transform: rotate(-90deg); }
+.layer .icon.wide { flex: 1; min-width: 0; gap: 6px; font-size: 14px; font-weight: 500; }
+.layer .icon:disabled, .layer .icon[aria-disabled="true"] { color: #f1efe930; }
+/* a layer the design cannot fit (spec 8.6): its level button filled with a dot (no text added, review bundle 6 M7),
+   its field gets an edge */
+.layer.flagged .lvl { position: relative; background: #f1efe9; color: #0a0a0c; }
+.layer.flagged .lvl::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #0a0a0c; }
+.layer.flagged .field { box-shadow: inset 0 0 0 1.5px #f1efe9; }
+/* a layer that is off (its switch is under More): its words dimmed */
+.layer.off .field { color: #f1efe955; }
+.field::placeholder { color: #f1efe940; }
+
+.actions { display: flex; gap: 6px; flex: none; height: 56px; }
+.act { width: 56px; height: 56px; background: #141417; color: #f1efe9; flex: none; }
+.act.done { box-shadow: inset 0 0 0 1.5px #f1efe990; }
+.shuffle { flex: 1; min-width: 0; height: 56px; border-radius: 14px; background: #f1efe9; color: #0a0a0c; font-weight: 700; font-size: 16px; letter-spacing: 0.16em; text-transform: uppercase; padding: 0 12px; }
+
+.tabs { display: flex; flex: none; margin: 0 -12px; padding: 0 12px env(safe-area-inset-bottom); border-top: 1px solid #1c1c20; }
+.tabs button { flex: 1; height: 56px; flex-direction: column; gap: 2px; border-radius: 0; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #f1efe970; }
+/* seven tabs (Advanced): no tracking and 3 px each side, so no label runs into the next (review R14 M1) */
+.tabs:has(> :nth-child(7)) button { letter-spacing: 0; padding: 0 3px; min-width: 0; }
+/* under 380 px every one of the seven sets at the size the longest (GRAPHIC) fits, so all read at one size */
+@media (max-width: 379px) { .tabs:has(> :nth-child(7)) button { font-size: 9.5px; } }
+.tabs button svg { width: 20px; height: 20px; }
+.tabs button.on { color: #f1efe9; }
+
+.scrim { position: absolute; inset: 0; background: #000000a0; }
+/* a native modal dialog (Sheet.tsx): the second line takes back the browser's own look of one, and .scrim stays the scrim */
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 6px 12px calc(12px + env(safe-area-inset-bottom)); background: #141417; border-radius: 18px 18px 0 0; max-height: 78%; }
+.sheet { top: auto; width: auto; height: auto; max-width: none; border: 0; outline: 0; overflow: visible; color: inherit; }
+.sheet::backdrop { background: none; }
+.sheethead { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sheethead .title { font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+/* the bin of Kept stands beside Close */
+.sheethead .act:not(:last-child) { margin-left: auto; }
+.sheethead .act { background: none; width: 48px; height: 48px; }
+.sheethead .act.on { background: #2a2a30; box-shadow: inset 0 0 0 1.5px #f1efe990; }
+.sheet .seg { background: #0e0e10; }
+.go { display: flex; gap: 6px; margin-top: 4px; }
+.primary { flex: 1; min-width: 0; height: 56px; border-radius: 14px; background: #f1efe9; color: #0a0a0c; font-weight: 700; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; padding: 0 12px; }
+.primary:disabled { background: #f1efe970; color: #0a0a0c; }
+.go .act { background: #0e0e10; }
+.keptgrid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 6px; height: min(46dvh, 330px); }
+.cell { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; background: #0e0e10; border-radius: 10px; min-height: 48px; padding: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.cell canvas { max-width: 100%; max-height: 100%; display: block; }
+.empty { height: min(46dvh, 330px); display: flex; align-items: center; justify-content: center; color: #f1efe980; font-size: 14px; }
+.pager { display: flex; align-items: center; gap: 6px; }
+.pager .act { background: #0e0e10; }
+.hint { flex: 1; text-align: center; font-size: 12px; color: #f1efe980; }
+
+/* Postmodern's Paper edge switch (Advanced, R6): a caption, a short note of what it does, the switch */
+.edge .cap { width: 80px; }
+.edge .hint { flex: 1; min-width: 0; font-size: 12px; color: #f1efe980; text-align: left; }
+
+/* Advanced (R10): steppers for long lists, ranges with an Auto, the design's colours, switches in rows */
+.stepper .step { width: 48px; height: 100%; flex: none; background: #0e0e10; color: #f1efe9b0; }
+.stepper .value { flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 500; }
+.ranged .range { flex: 1; min-width: 0; height: 48px; accent-color: #f1efe9; background: none; }
+.ranged .value { align-self: center; width: 40px; flex: none; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.value.unset { color: #f1efe980; }
+.ranged .auto { width: 52px; height: 100%; flex: none; background: #0e0e10; font-size: 12px; color: #f1efe9a0; }
+.ranged .auto.on { background: #2a2a30; color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe970; }
+.swatches { display: flex; gap: 6px; min-width: 0; }
+.swatch { position: relative; flex: 0 0 calc((100% - 24px) / 5); min-width: 48px; min-height: 48px; border-radius: 10px; display: flex; align-items: flex-end; justify-content: center; padding: 3px; box-shadow: inset 0 0 0 1px #f1efe930; overflow: hidden; }
+.swatch.on { box-shadow: inset 0 0 0 2px #f1efe9; }
+.swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.swatch .name { position: relative; pointer-events: none; max-width: 100%; padding: 1px 4px; border-radius: 5px; background: #0a0a0cd0; color: #f1efe9; font-size: 12px; font-weight: 500; }
+.reset { width: 64px; height: 100%; flex: none; background: #0e0e10; font-size: 13px; font-weight: 500; }
+.captioned .hint { flex: 1; min-width: 0; text-align: left; }
+.hint.warn { color: #f1efe9; font-weight: 700; }
+.captioned .rerolls.one { flex: none; width: 72px; }
+/* the export sheet (spec 10.1, R16): one row per choice, caption left; then what the file will be */
+.sheet .captioned { height: 48px; }
+.sheet .captioned .cap { width: 64px; }
+.expinfo { display: flex; flex-direction: column; gap: 3px; min-height: 18px; }
+.expinfo .hint { text-align: left; flex: none; font-size: 12px; line-height: 16px; }
+/* a row's edit controls (R17): in Advanced four icons share the row with the level, so Remove is an icon there */
+.layer.editing .lvl { width: 48px; }
+
+/* the stage's expand button (R28): 48 px on the stage's bottom right corner, both modes */
+.stage canvas { cursor: zoom-in; }
+.expand { position: absolute; right: 6px; bottom: 6px; width: 48px; height: 48px; border-radius: 24px; background: #0a0a0cb8; color: #f1efe9; box-shadow: inset 0 0 0 1px #f1efe930; }
+.expand svg { width: 22px; height: 22px; }
+
+/* the full-size preview (R28, refs/ui-p2-3-preview.jpg): the design alone on black; the one place a finger moves the picture */
+.preview { position: fixed; inset: 0; background: #000; overflow: hidden; touch-action: none; }
+/* a native modal dialog, as .sheet: this takes back the browser's own look of one */
+.preview { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; outline: 0; color: inherit; }
+.preview::backdrop { background: none; }
+.pvbox { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pvbox canvas { position: absolute; display: block; max-width: none; max-height: none; pointer-events: none; }
+.pvzoom { position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top)); min-width: 48px; height: 48px; padding: 0 12px; border-radius: 24px; background: #141417d0; color: #f1efe9; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+.pvclose { position: absolute; right: 14px; top: calc(10px + env(safe-area-inset-top)); width: 56px; height: 56px; border-radius: 28px; background: #141417d0; color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe960; }
+.pvclose svg { width: 26px; height: 26px; }
+.pvhint { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 28px); padding: 10px 18px; border-radius: 22px; background: #141417d0; color: #f1efe9c0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* R30 (spec 10.1, 10.2): an icon on every segmented option, over its label so five options keep their words at 360
+   wide; a wide row (format, Light/Dark, energy) sets them side by side */
+.seg button { flex-direction: column; gap: 1px; font-size: 12px; }
+.seg button svg { width: 18px; height: 18px; }
+.seg.wide button { flex-direction: row; gap: 6px; font-size: 14px; }
+.seg.wide button svg { width: 20px; height: 20px; }
+/* the photo slots of Tiles are the choice, and Add beside them is not: one row for the eye */
+.seg .slots { display: contents; }
+/* the Mood tab: six live tiles, three to a row, each tile standing, thumb over name, at every height (review R30 M1: beside
+   the thumb at 360 x 640 "Geometric" was cut to "Geome…"; under it the six names fit whole at one size, 12 px on a
+   short screen, 14 px on a tall one); on a tall screen the energy row is under them */
+.tiles.moods { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(48px, 1fr)); }
+.tiles.moods .tile { min-height: 48px; flex-direction: column; align-items: stretch; gap: 2px; padding: 3px 4px 2px; }
+.tiles.moods .thumb { width: auto; max-width: none; flex: 1; min-height: 0; }
+.tiles.moods .words { flex: none; align-items: center; }
+.tiles.moods .words .name { text-align: center; font-size: 12px; line-height: 14px; }
+.mood-page { grid-template-rows: minmax(0, 1fr) 48px; }
+@media (min-height: 760px) {
+  .tiles.moods .tile { gap: 4px; padding: 6px 6px 4px; }
+  .tiles.moods .words .name { font-size: 14px; line-height: normal; }
+}
+/* the Colour tab: five proposed palettes as chips, each its colours in bands over its name */
+.offers { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 6px; min-width: 0; }
+.offer { flex-direction: column; align-items: stretch; gap: 3px; padding: 4px; background: #0e0e10; color: #f1efe9a0; min-width: 0; min-height: 48px; }
+.offer.on { background: #2a2a30; color: #f1efe9; box-shadow: inset 0 0 0 1.5px #f1efe990; }
+.offer .bands { flex: 1; min-height: 12px; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px #f1efe920; }
+.offer .bands i { flex: 1; display: block; }
+.offer .name { font-size: 12px; text-align: center; }
+.colour-page { grid-template-rows: minmax(0, 1fr) 48px; }
+[data-row="colour-actions"] > .seg { flex: 1; height: 100%; background: #0e0e10; }
+[data-row="colour-actions"] > .seg button { height: 100%; }
+.newpal { flex: 1; min-width: 0; height: 100%; background: #f1efe9; color: #0a0a0c; font-size: 14px; font-weight: 700; padding: 0 8px; }
+.newpal svg { width: 20px; height: 20px; }
+/* the Logo page (spec 10.3, R31): the logo's small copy on checks, the By colour source swatch, colour swatches as icons */
+.seg button.logothumb { position: relative; background: repeating-conic-gradient(#2a2a30 0 25%, #1c1c20 0 50%) 0 0 / 12px 12px; }
+.seg button.logothumb canvas { width: 96px; max-width: 100%; height: 48px; }
+.seg button.logothumb svg { position: absolute; right: 4px; bottom: 4px; width: 14px; height: 14px; }
+.captioned .logofrom { width: 52px; height: 48px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 12px; background: #141417; }
+.captioned .logofrom svg { width: 22px; height: 22px; }
+.captioned .logofrom .cap { width: auto; }
+svg.dot circle { stroke: #f1efe970; stroke-width: 1.5px; }
+.captioned .seg.sizes { flex: none; width: 156px; }
+/* a person's own fonts (spec 6.1): the name over its weights, then the bin */
+.said { flex: 1; min-width: 0; display: flex; }
+.seg.own { flex: 1; min-width: 0; height: 100%; background: #0e0e10; }
+.seg.own button { height: 100%; font-size: 14px; }
+.seg.own .weights { font-size: 11px; font-weight: 400; color: #f1efe990; }
+
+/* the mark of the focus (item 141): a light line round the control that the keys are on, never after a tap. A text field has its own */
+.app :focus-visible:not(.field, .swatch input), .focuspad[data-focus], .swatch:has(:focus-visible) { outline: 2px solid #f1efe9; outline-offset: 2px; }
+/* at the edge of the screen it is inside */
+.app .tabs button:focus-visible:not(.field, .swatch input) { outline-offset: -4px; border-radius: 10px; }

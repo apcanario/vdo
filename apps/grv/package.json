@@ -1,0 +1,43 @@
+{
+  "name": "groovebox",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "gate": "python3 .agent/gate.py run --base origin/main",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --mode single --outDir dist-single",
+    "build:android": "npm run build && python3 tools/offline_check.py dist && cap sync android",
+    "apk:debug": "npm run build:android && cd android && ./gradlew assembleDebug",
+    "icon": "python3 tools/make_icon.py",
+    "media:cards": "python3 \"${TOOLKIT:?set it to a clone of apcanario/toolkit}/media/card.py\" --config media.toml",
+    "preview": "vite preview",
+    "tokens": "node tools/tokens.mjs design/tokens.json src/tokens.css --write",
+    "check": "node tools/tokens.mjs design/tokens.json src/tokens.css && node tests/taken.mjs src/engines src/lib && tsc --noEmit && vitest run && python3 tools/test_smoke_parts.py && python3 tools/test_offline_check.py && python3 tools/test_make_icon.py && python3 tools/test_release_check.py && python3 tools/test_kickcheck.py && python3 tools/test_perform_mm.py && vite build && python3 tools/offline_check.py dist",
+    "smoke": "vite build && python3 tools/smoke.py dist",
+    "test": "vitest run",
+    "front": "node tests/front/front.mjs",
+    "record-test": "vite build && python3 tools/record_long.py dist 10",
+    "leads": "LEAD_PATTERNS=1 vitest run src/music/leadStyles.test.ts -t \"clearly different\" --silent=false",
+    "lead-audit": "LEAD_AUDIT=1 vitest run src/music/leadAudit.test.ts --silent=false",
+    "melody-audit": "MELODY_AUDIT=1 vitest run src/music/melodyAudit.test.ts --silent=false",
+    "knobs": "KNOBS=1 vitest run src/music/knobLines.test.ts",
+    "table": "MELODY_TABLE=${MELODY_TABLE:-1} vitest run src/music/melodyTable.test.ts"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "preact": "^10.29.8",
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "playwright-core": "1.63.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.1"
+  }
+}

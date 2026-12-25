@@ -1,0 +1,1 @@
+{ "name": "@breezystack/lamejs", "version": "0.0.0", "private": true, "type": "module", "main": "index.js", "description": "Not the encoder: a stand-in. See index.js" }

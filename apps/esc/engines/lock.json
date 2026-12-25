@@ -1,0 +1,15 @@
+{
+  "repo": "apcanario/toolkit",
+  "path": "engines",
+  "commit": "10a90682a304d4afcc79332aa9f5776b09f9de2b",
+  "files": {
+    "clock.js": "b52419c7fafb7b5c0d0628482747c6914a87e2aecb12d232ca9a1a1d47880c5e",
+    "haptics.js": "f0d308dad61acef71c73e0e8c0f610dbe96ace8c6523c80c297fa45efbfc2181",
+    "pitch.js": "81aa3d2c3ecb39f1fc419c9de654366453246097162fd9eac4ca9f4b3526a6b6",
+    "random.js": "3c8560b0b21916527965d204ef01eb06a7a7620f3c9eb3ad3dd9522603cb106d",
+    "sound-start.js": "bf8dadfa00c56a12170d766f52c8dbcfd6a5a5363a2be9d8383044f2147c8990",
+    "stage.js": "c40ccb17906028f42e4b193807f97d9c2efbdb6c05b23338d48de9b14d58efbb",
+    "wake-lock.js": "2e69d591c8a58254f78cafac5f52a55d521d2f8f4500793bfe0f1169fa11f9fa",
+    "wake-lock-native.js": "b5e7979d0632fd5edfe615a78817858bf40779839c0f5ed080839086afd8e2a0"
+  }
+}

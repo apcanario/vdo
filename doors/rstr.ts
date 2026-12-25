@@ -1,0 +1,26 @@
+// What the suite uses of the engine of rstr. The files are in apps/rstr/, as they are in its repo.
+export { paint, render, scene, choosePairing } from '../apps/rstr/src/engine';
+export { FORMATS, FORMAT_LIST, SIZE_LABEL, SIZE_LIST, exportDims, sizesOf } from '../apps/rstr/src/engine/formats';
+export { exportName, makeExport, workingSizes, KIND_LABEL } from '../apps/rstr/src/engine/export';
+export { defaultSpec, migrate, seedCode, leadsOf, FACETS, LEVELS, LEVEL_SLOT, MAX_LAYERS, STYLE_ORDER, DIALECTS_OF, newSeed, newSeeds } from '../apps/rstr/src/engine/spec';
+export { chipsFor, offersFor, moodLayout } from '../apps/rstr/src/engine/mood';
+export { advancedOf, changes, designSig, TRIED } from '../apps/rstr/src/engine/advanced';
+export { apply, read, human, pairingPicker, setColour, editedForm, treatControls, treatmentControl, withOwnFont } from '../apps/rstr/src/engine/controls';
+export { choosePalette } from '../apps/rstr/src/engine/layout';
+export { treatmentsFor, treatOffered, TREATMENT_LABEL } from '../apps/rstr/src/engine/treat';
+export { STYLES } from '../apps/rstr/src/engine/styles';
+export { varietyKey } from '../apps/rstr/src/engine/proof';
+export { photosOf, photoOf, drawnPhotoIdsOf, releasePhotos, PHOTO_MAX } from '../apps/rstr/src/engine/photo';
+export { firstMap, logoOf } from '../apps/rstr/src/engine/logo';
+export { releaseLogos } from '../apps/rstr/src/engine/logodraw';
+export { missingOf, missingWords } from '../apps/rstr/src/own/missing';
+export { RECIPES, ENERGY_LIST } from '../apps/rstr/src/data/moods';
+export { pickerList, plainName, shelvesIn, SHELF_LABEL } from '../apps/rstr/src/data/palettes/library';
+export { WHITE_ID, BLACK_ID } from '../apps/rstr/src/data/palettes/system';
+export { defaultPairing, facesOf, pairingOf } from '../apps/rstr/src/data/pairings';
+export { ownFamilies, ownFamily, ownId, ownName, setOwnFaces, shortName } from '../apps/rstr/src/data/own';
+export { available, coreFailures, ensure, isLoaded, loadCoreFonts, setFontBase } from '../apps/rstr/src/fonts';
+export { addFonts, removeFont, syncOwnFonts } from '../apps/rstr/src/ownfonts';
+export { addPhoto, ensurePhoto } from '../apps/rstr/src/photos';
+export { addLogo, ensureLogo } from '../apps/rstr/src/logos';
+export * as state from '../apps/rstr/src/app/state';

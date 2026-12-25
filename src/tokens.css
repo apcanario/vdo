@@ -1,0 +1,11 @@
+/* The look of the wrapper: greys, white, one accent. The colours stand in src/strip/strip.css (docs/start/strip/SPEC.md, section 5): the strip and
+   the wrapper are one surface. Here are only the sizes. */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text: 15px;
+  --text-small: 13px;
+  --text-head: 16px;
+  --touch: 44px;
+  --gap: 8px;
+  --label: 104px;
+}

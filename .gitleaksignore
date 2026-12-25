@@ -1,0 +1,4 @@
+# False alarms, both checked: they are the sha256 of apps/rstr/src/api.ts and of apps/fnt/src/tokens.css in the first shape of apps/lock.json.
+# The rule reads "api" or "token" and a long value beside it as a key. The lock has another shape since then.
+b0843033a69b6a9eb9bdf07c1e6f1cd083891080:apps/lock.json:generic-api-key:35
+b0843033a69b6a9eb9bdf07c1e6f1cd083891080:apps/lock.json:generic-api-key:437

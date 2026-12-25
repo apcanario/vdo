@@ -1,0 +1,24 @@
+# The start of a look (toolkit design/README.md, 1a). Change it; it is yours.
+name = "Suite"
+idea = "One huge grey strip under the thumb. Colour belongs to the work."
+
+[colours]
+ground = "#e4e3df"
+surface = "#f6f5f1"
+text = "#1a1a1d"
+accent = "#c9342f"
+
+[type]
+base = 17
+ratio = 1.25
+display = { family = "system-ui" }
+title = { family = "system-ui" }
+body = { family = "system-ui" }
+label = { family = "system-ui" }
+
+[shape]
+density = "regular"
+radius = 10
+line = "hairline"
+shadow = "soft"
+card = "raised"

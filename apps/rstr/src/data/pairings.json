@@ -1,0 +1,3086 @@
+{
+ "_doc": "Font pairings (spec 6), from docs/design/pairings.md. The first pairing of each style is its default and uses core fonts only. Roles drawn today: display, text, label, serif, mono, pixel, heavy. Roles that are data until their dialects (R25, R27): labels, narrow, wide (Swiss), plain, plainBold (Brutalist). sources: alias families at a fixed width of a real family. weights: every weight each display family offers (from its @fontsource metadata, 27-28 Nov 2026); the Swiss title weight control (type.weight) offers them. Read by src/data/pairings.ts and tools/fetch_fonts.py. japanese (spec 8.11, R32): the four Japanese voices, each a Google Fonts family and the weights the app sets it in (a face asks for the nearest); each pairing names its voice in `jp`.",
+ "sources": {
+  "Archivo Expanded": {
+   "family": "Archivo",
+   "wdth": 125
+  },
+  "Archivo ExtraCondensed": {
+   "family": "Archivo",
+   "wdth": 62
+  },
+  "Mona Sans Condensed": {
+   "family": "Mona Sans",
+   "wdth": 75
+  },
+  "Mona Sans Expanded": {
+   "family": "Mona Sans",
+   "wdth": 125
+  },
+  "Hubot Sans Condensed": {
+   "family": "Hubot Sans",
+   "wdth": 75
+  },
+  "Hubot Sans Expanded": {
+   "family": "Hubot Sans",
+   "wdth": 125
+  }
+ },
+ "weights": {
+  "Abril Fatface": [
+   400
+  ],
+  "Albert Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Alfa Slab One": [
+   400
+  ],
+  "Anton": [
+   400
+  ],
+  "Antonio": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Anybody": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Archivo": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Archivo Black": [
+   400
+  ],
+  "Archivo Expanded": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Archivo ExtraCondensed": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Archivo Narrow": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "Arimo": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "Audiowide": [
+   400
+  ],
+  "Barlow": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Barlow Condensed": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Be Vietnam Pro": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Bebas Neue": [
+   400
+  ],
+  "Big Shoulders Display": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Big Shoulders Stencil": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Bowlby One": [
+   400
+  ],
+  "Bricolage Grotesque": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "Chivo": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Climate Crisis": [
+   400
+  ],
+  "Comfortaa": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Cormorant Garamond": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "DM Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Darker Grotesque": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Dela Gothic One": [
+   400
+  ],
+  "Doto": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Eczar": [
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "Familjen Grotesk": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "Fjalla One": [
+   400
+  ],
+  "Geist": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Golos Text": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Hanken Grotesk": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Host Grotesk": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "Hubot Sans": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "IBM Plex Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Instrument Sans": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "Inter": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Inter Tight": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Josefin Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Jost": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Krona One": [
+   400
+  ],
+  "Kumbh Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "League Gothic": [
+   400
+  ],
+  "League Spartan": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Libre Franklin": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Mona Sans": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Monoton": [
+   400
+  ],
+  "Onest": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Orbitron": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Oswald": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Outfit": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Playfair Display": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Poppins": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Public Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Radio Canada Big": [
+   400,
+   500,
+   600,
+   700
+  ],
+  "Reddit Sans": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Rethink Sans": [
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "Rubik": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Rubik Mono One": [
+   400
+  ],
+  "Saira Extra Condensed": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Saira Stencil One": [
+   400
+  ],
+  "Schibsted Grotesk": [
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Sofia Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Sofia Sans Extra Condensed": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Space Grotesk": [
+   300,
+   400,
+   500,
+   600,
+   700
+  ],
+  "Space Mono": [
+   400,
+   700
+  ],
+  "Staatliches": [
+   400
+  ],
+  "Stardos Stencil": [
+   400,
+   700
+  ],
+  "Syncopate": [
+   400,
+   700
+  ],
+  "Syne": [
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "Tinos": [
+   400,
+   700
+  ],
+  "Ultra": [
+   400
+  ],
+  "Unbounded": [
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ],
+  "Work Sans": [
+   100,
+   200,
+   300,
+   400,
+   500,
+   600,
+   700,
+   800,
+   900
+  ]
+ },
+ "japanese": {
+  "voices": {
+   "gothic": {
+    "family": "Noto Sans JP",
+    "weights": [
+     400,
+     700,
+     900
+    ]
+   },
+   "heavy": {
+    "family": "Dela Gothic One",
+    "weights": [
+     400
+    ]
+   },
+   "mincho": {
+    "family": "Shippori Mincho",
+    "weights": [
+     400,
+     800
+    ]
+   },
+   "rounded": {
+    "family": "M PLUS Rounded 1c",
+    "weights": [
+     400,
+     800
+    ]
+   }
+  }
+ },
+ "pairings": {
+  "swiss": [
+   {
+    "id": "sw-inter-tight",
+    "name": "Inter Tight",
+    "display": {
+     "family": "Inter Tight",
+     "weight": 800
+    },
+    "text": {
+     "family": "Inter Tight",
+     "weight": 400
+    },
+    "label": {
+     "family": "Inter Tight",
+     "weight": 700
+    },
+    "mono": {
+     "family": "Inter Tight",
+     "weight": 500
+    },
+    "from": "Spike, approved look",
+    "notes": "Default. Core fonts only.",
+    "labels": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-inter",
+    "name": "Inter",
+    "display": {
+     "family": "Inter",
+     "weight": 800
+    },
+    "text": {
+     "family": "Inter",
+     "weight": 400
+    },
+    "label": {
+     "family": "Inter",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Inter",
+     "weight": 400
+    },
+    "from": "Pedro",
+    "labels": {
+     "family": "Inter",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-dm-sans",
+    "name": "DM Sans",
+    "display": {
+     "family": "DM Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "DM Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "DM Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Sans",
+     "weight": 400
+    },
+    "from": "Pedro",
+    "labels": {
+     "family": "DM Sans",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-archivo",
+    "name": "Archivo",
+    "display": {
+     "family": "Archivo",
+     "weight": 800
+    },
+    "text": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "label": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "from": "Pedro",
+    "labels": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Archivo ExtraCondensed",
+     "weight": 800
+    },
+    "wide": {
+     "family": "Archivo Expanded",
+     "weight": 800
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-archivo-narrow",
+    "name": "Archivo Narrow",
+    "display": {
+     "family": "Archivo Narrow",
+     "weight": 700
+    },
+    "text": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "label": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "from": "Pedro",
+    "labels": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-instrument",
+    "name": "Instrument Sans",
+    "display": {
+     "family": "Instrument Sans",
+     "weight": 700
+    },
+    "text": {
+     "family": "Instrument Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Instrument Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Instrument Sans",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Instrument Sans",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-geist",
+    "name": "Geist",
+    "display": {
+     "family": "Geist",
+     "weight": 800
+    },
+    "text": {
+     "family": "Geist",
+     "weight": 400
+    },
+    "label": {
+     "family": "Geist",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Geist Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Geist Mono",
+     "weight": 400
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-hanken",
+    "name": "Hanken Grotesk",
+    "display": {
+     "family": "Hanken Grotesk",
+     "weight": 800
+    },
+    "text": {
+     "family": "Hanken Grotesk",
+     "weight": 400
+    },
+    "label": {
+     "family": "Hanken Grotesk",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Hanken Grotesk",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Hanken Grotesk",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-schibsted",
+    "name": "Schibsted Grotesk",
+    "display": {
+     "family": "Schibsted Grotesk",
+     "weight": 800
+    },
+    "text": {
+     "family": "Schibsted Grotesk",
+     "weight": 400
+    },
+    "label": {
+     "family": "Schibsted Grotesk",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Schibsted Grotesk",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Schibsted Grotesk",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-work",
+    "name": "Work Sans",
+    "display": {
+     "family": "Work Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Work Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Work Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Work Sans",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Work Sans",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-plex",
+    "name": "IBM Plex Sans",
+    "display": {
+     "family": "IBM Plex Sans",
+     "weight": 700
+    },
+    "text": {
+     "family": "IBM Plex Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "IBM Plex Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-space",
+    "name": "Space Grotesk",
+    "display": {
+     "family": "Space Grotesk",
+     "weight": 700
+    },
+    "text": {
+     "family": "Space Grotesk",
+     "weight": 400
+    },
+    "label": {
+     "family": "Space Grotesk",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "labels": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-inter-alegreya",
+    "name": "Inter / Alegreya",
+    "display": {
+     "family": "Inter",
+     "weight": 800
+    },
+    "text": {
+     "family": "Inter",
+     "weight": 500
+    },
+    "label": {
+     "family": "Inter",
+     "weight": 500
+    },
+    "serif": {
+     "family": "Alegreya",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Inter",
+     "weight": 500
+    },
+    "from": "Pedro",
+    "notes": "The serif sets the subtitle only.",
+    "labels": {
+     "family": "Inter",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-franklin-baskerville",
+    "name": "Franklin / Baskerville",
+    "display": {
+     "family": "Libre Franklin",
+     "weight": 800
+    },
+    "text": {
+     "family": "Libre Franklin",
+     "weight": 500
+    },
+    "label": {
+     "family": "Libre Franklin",
+     "weight": 500
+    },
+    "serif": {
+     "family": "Libre Baskerville",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Libre Franklin",
+     "weight": 500
+    },
+    "from": "Typewolf",
+    "notes": "The serif sets the subtitle only.",
+    "labels": {
+     "family": "Libre Franklin",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-work-taviraj",
+    "name": "Work Sans / Taviraj",
+    "display": {
+     "family": "Work Sans",
+     "weight": 700
+    },
+    "text": {
+     "family": "Work Sans",
+     "weight": 500
+    },
+    "label": {
+     "family": "Work Sans",
+     "weight": 500
+    },
+    "serif": {
+     "family": "Taviraj",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Work Sans",
+     "weight": 500
+    },
+    "from": "Typewolf",
+    "notes": "The serif sets the subtitle only.",
+    "labels": {
+     "family": "Work Sans",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-archivo-instrument",
+    "name": "Archivo / Instrument Serif",
+    "display": {
+     "family": "Archivo",
+     "weight": 800
+    },
+    "text": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "label": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "serif": {
+     "family": "Instrument Serif",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "from": "Plan",
+    "notes": "The serif sets the subtitle only.",
+    "labels": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-chivo",
+    "name": "Chivo",
+    "display": {
+     "family": "Chivo",
+     "weight": 900
+    },
+    "text": {
+     "family": "Chivo",
+     "weight": 400
+    },
+    "label": {
+     "family": "Chivo",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Chivo Mono",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Chivo Mono",
+     "weight": 400
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "A grotesque with a real black weight.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-host",
+    "name": "Host Grotesk",
+    "display": {
+     "family": "Host Grotesk",
+     "weight": 800
+    },
+    "text": {
+     "family": "Host Grotesk",
+     "weight": 400
+    },
+    "label": {
+     "family": "Host Grotesk",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Host Grotesk",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Host Grotesk",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-public",
+    "name": "Public Sans",
+    "display": {
+     "family": "Public Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Public Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Public Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Public Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Public Sans",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Franklin model.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-albert",
+    "name": "Albert Sans",
+    "display": {
+     "family": "Albert Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Albert Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Albert Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Albert Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Albert Sans",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-onest",
+    "name": "Onest",
+    "display": {
+     "family": "Onest",
+     "weight": 800
+    },
+    "text": {
+     "family": "Onest",
+     "weight": 400
+    },
+    "label": {
+     "family": "Onest",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Onest",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Onest",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-golos",
+    "name": "Golos Text",
+    "display": {
+     "family": "Golos Text",
+     "weight": 800
+    },
+    "text": {
+     "family": "Golos Text",
+     "weight": 400
+    },
+    "label": {
+     "family": "Golos Text",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Golos Text",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Golos Text",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-radio-canada",
+    "name": "Radio Canada Big",
+    "display": {
+     "family": "Radio Canada Big",
+     "weight": 700
+    },
+    "text": {
+     "family": "Radio Canada Big",
+     "weight": 400
+    },
+    "label": {
+     "family": "Radio Canada Big",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Radio Canada Big",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Radio Canada Big",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "700 is its heaviest.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-be-vietnam",
+    "name": "Be Vietnam Pro",
+    "display": {
+     "family": "Be Vietnam Pro",
+     "weight": 800
+    },
+    "text": {
+     "family": "Be Vietnam Pro",
+     "weight": 400
+    },
+    "label": {
+     "family": "Be Vietnam Pro",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Be Vietnam Pro",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Be Vietnam Pro",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-rethink",
+    "name": "Rethink Sans",
+    "display": {
+     "family": "Rethink Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Rethink Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Rethink Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Rethink Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Rethink Sans",
+     "weight": 500
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-reddit",
+    "name": "Reddit Sans",
+    "display": {
+     "family": "Reddit Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Reddit Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Reddit Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Reddit Mono",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Reddit Mono",
+     "weight": 400
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-barlow",
+    "name": "Barlow",
+    "display": {
+     "family": "Barlow",
+     "weight": 800
+    },
+    "text": {
+     "family": "Barlow",
+     "weight": 400
+    },
+    "label": {
+     "family": "Barlow",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Barlow",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Barlow",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Barlow Condensed",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Two widths as two families.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-sofia",
+    "name": "Sofia Sans",
+    "display": {
+     "family": "Sofia Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Sofia Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Sofia Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Sofia Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Sofia Sans",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Sofia Sans Extra Condensed",
+     "weight": 800
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-mona",
+    "name": "Mona Sans",
+    "display": {
+     "family": "Mona Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Mona Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Mona Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Mona Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Mona Sans",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Mona Sans Condensed",
+     "weight": 800
+    },
+    "wide": {
+     "family": "Mona Sans Expanded",
+     "weight": 800
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "One family, a width axis (75 and 125, alias families).",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-hubot",
+    "name": "Hubot Sans",
+    "display": {
+     "family": "Hubot Sans",
+     "weight": 800
+    },
+    "text": {
+     "family": "Hubot Sans",
+     "weight": 400
+    },
+    "label": {
+     "family": "Hubot Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Hubot Sans",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Hubot Sans",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Hubot Sans Condensed",
+     "weight": 800
+    },
+    "wide": {
+     "family": "Hubot Sans Expanded",
+     "weight": 800
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Width 75 and 125, alias families.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-archivo-widths",
+    "name": "Archivo widths",
+    "display": {
+     "family": "Archivo",
+     "weight": 800
+    },
+    "text": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "label": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Archivo",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Archivo",
+     "weight": 500
+    },
+    "narrow": {
+     "family": "Archivo ExtraCondensed",
+     "weight": 800
+    },
+    "wide": {
+     "family": "Archivo Expanded",
+     "weight": 800
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Width 62 and 125, alias families.",
+    "jp": "gothic"
+   },
+   {
+    "id": "sw-arimo",
+    "name": "Arimo",
+    "display": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "text": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "label": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "labels": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "The free metric stand-in for Arial.",
+    "jp": "gothic"
+   }
+  ],
+  "pomo": [
+   {
+    "id": "pm-bricolage",
+    "name": "Bricolage / Instrument",
+    "display": {
+     "family": "Bricolage Grotesque",
+     "weight": 800
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Instrument Serif",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "from": "Spike, approved look",
+    "notes": "Default. Core fonts only.",
+    "jp": "rounded"
+   },
+   {
+    "id": "pm-rubik-trirong",
+    "name": "Rubik / Trirong",
+    "display": {
+     "family": "Rubik",
+     "weight": 800
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Trirong",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "from": "Typewolf",
+    "jp": "rounded"
+   },
+   {
+    "id": "pm-syne-fraunces",
+    "name": "Syne / Fraunces",
+    "display": {
+     "family": "Syne",
+     "weight": 800
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Fraunces",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "pm-unbounded-young",
+    "name": "Unbounded / Young Serif",
+    "display": {
+     "family": "Unbounded",
+     "weight": 700
+    },
+    "text": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Young Serif",
+     "weight": 400
+    },
+    "mono": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "rounded"
+   },
+   {
+    "id": "pm-familjen-gloock",
+    "name": "Familjen / Gloock",
+    "display": {
+     "family": "Familjen Grotesk",
+     "weight": 700
+    },
+    "text": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Gloock",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "pm-eczar-gentium",
+    "name": "Eczar / Gentium",
+    "display": {
+     "family": "Eczar",
+     "weight": 800
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Gentium Book Plus",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "from": "Typewolf",
+    "notes": "Two serifs; Typewolf's Gentium Basic is now Gentium Book Plus.",
+    "jp": "mincho"
+   },
+   {
+    "id": "pm-darker-playfair",
+    "name": "Darker / Playfair",
+    "display": {
+     "family": "Darker Grotesque",
+     "weight": 900
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Playfair Display",
+     "weight": 400,
+     "italic": true
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "pm-rubikmono-cormorant",
+    "name": "Rubik Mono / Cormorant",
+    "display": {
+     "family": "Rubik Mono One",
+     "weight": 400
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "serif": {
+     "family": "Cormorant Garamond",
+     "weight": 500,
+     "italic": true
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "heavy": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "heavy"
+   }
+  ],
+  "brutal": [
+   {
+    "id": "br-anton",
+    "name": "Anton",
+    "display": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "Spike, shown",
+    "notes": "Default. Core fonts only.",
+    "plain": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-archivo-black",
+    "name": "Archivo Black",
+    "display": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "Spike, shown",
+    "notes": "Core fonts only.",
+    "plain": {
+     "family": "Instrument Serif",
+     "weight": 400
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-bebas",
+    "name": "Bebas Neue",
+    "display": {
+     "family": "Bebas Neue",
+     "weight": 400
+    },
+    "text": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-big-shoulders",
+    "name": "Big Shoulders",
+    "display": {
+     "family": "Big Shoulders Display",
+     "weight": 900
+    },
+    "text": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-oswald",
+    "name": "Oswald",
+    "display": {
+     "family": "Oswald",
+     "weight": 700
+    },
+    "text": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-alfa",
+    "name": "Alfa Slab",
+    "display": {
+     "family": "Alfa Slab One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-dela",
+    "name": "Dela Gothic",
+    "display": {
+     "family": "Dela Gothic One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-bowlby",
+    "name": "Bowlby",
+    "display": {
+     "family": "Bowlby One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "from": "Plan",
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-archivo-wide",
+    "name": "Archivo Wide",
+    "display": {
+     "family": "Archivo Expanded",
+     "weight": 900
+    },
+    "text": {
+     "family": "Archivo Narrow",
+     "weight": 500
+    },
+    "mono": {
+     "family": "Archivo Narrow",
+     "weight": 500
+    },
+    "from": "Pedro",
+    "notes": "Archivo at width 125 (an alias family; see sources). Archivo Narrow in place of a mono.",
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "jp": "heavy"
+   },
+   {
+    "id": "br-anybody",
+    "name": "Anybody",
+    "display": {
+     "family": "Anybody",
+     "weight": 900
+    },
+    "text": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Width axis: drawn at its normal width until a type part reads a width.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-climate",
+    "name": "Climate Crisis",
+    "display": {
+     "family": "Climate Crisis",
+     "weight": 400
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Very heavy.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-rubik-mono",
+    "name": "Rubik Mono One",
+    "display": {
+     "family": "Rubik Mono One",
+     "weight": 400
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-sofia-xc",
+    "name": "Sofia Sans Extra Condensed",
+    "display": {
+     "family": "Sofia Sans Extra Condensed",
+     "weight": 900
+    },
+    "text": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-saira-xc",
+    "name": "Saira Extra Condensed",
+    "display": {
+     "family": "Saira Extra Condensed",
+     "weight": 900
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-barlow-c",
+    "name": "Barlow Condensed",
+    "display": {
+     "family": "Barlow Condensed",
+     "weight": 900
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-fjalla",
+    "name": "Fjalla One",
+    "display": {
+     "family": "Fjalla One",
+     "weight": 400
+    },
+    "text": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "IBM Plex Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-chivo",
+    "name": "Chivo",
+    "display": {
+     "family": "Chivo",
+     "weight": 900
+    },
+    "text": {
+     "family": "Chivo Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Chivo Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-unbounded",
+    "name": "Unbounded",
+    "display": {
+     "family": "Unbounded",
+     "weight": 900
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Unbounded 900 is fetched (the core set has 800); mono and plain are core (DM Mono 400 only, so no plain bold: DM Mono 500 is not core).",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-stencil",
+    "name": "Big Shoulders Stencil",
+    "display": {
+     "family": "Big Shoulders Stencil",
+     "weight": 900
+    },
+    "text": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "JetBrains Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Stencil.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-saira-stencil",
+    "name": "Saira Stencil One",
+    "display": {
+     "family": "Saira Stencil One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Stencil.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-stardos",
+    "name": "Stardos Stencil",
+    "display": {
+     "family": "Stardos Stencil",
+     "weight": 700
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Stencil serif.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-ultra",
+    "name": "Ultra",
+    "display": {
+     "family": "Ultra",
+     "weight": 400
+    },
+    "text": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Courier Prime",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Heavy slab (Apache-2.0).",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-abril",
+    "name": "Abril Fatface",
+    "display": {
+     "family": "Abril Fatface",
+     "weight": 400
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Heavy didone.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-space-mono",
+    "name": "Space Mono",
+    "display": {
+     "family": "Space Mono",
+     "weight": 700
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "A mono as the display.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-tinos",
+    "name": "Tinos",
+    "display": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "text": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Tinos",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Tinos",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "The default serif, stretched.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-arimo",
+    "name": "Arimo",
+    "display": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "text": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "mono": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Arimo",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Arimo",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "The default sans, stretched.",
+    "jp": "heavy"
+   },
+   {
+    "id": "br-doto",
+    "name": "Doto",
+    "display": {
+     "family": "Doto",
+     "weight": 900
+    },
+    "text": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "plain": {
+     "family": "Cousine",
+     "weight": 400
+    },
+    "plainBold": {
+     "family": "Cousine",
+     "weight": 700
+    },
+    "from": "Plan, 27 Nov 2026 (R21)",
+    "notes": "Dot matrix.",
+    "jp": "heavy"
+   }
+  ],
+  "vapor": [
+   {
+    "id": "vp-unbounded",
+    "name": "Unbounded",
+    "display": {
+     "family": "Unbounded",
+     "weight": 800
+    },
+    "text": {
+     "family": "Inter Tight",
+     "weight": 500
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "Silkscreen",
+     "weight": 400
+    },
+    "from": "Spike, shown",
+    "notes": "Default. Core fonts only.",
+    "jp": "heavy"
+   },
+   {
+    "id": "vp-krona",
+    "name": "Krona One",
+    "display": {
+     "family": "Krona One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Space Grotesk",
+     "weight": 500
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "VT323",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "vp-audiowide",
+    "name": "Audiowide",
+    "display": {
+     "family": "Audiowide",
+     "weight": 400
+    },
+    "text": {
+     "family": "Michroma",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "Pixelify Sans",
+     "weight": 500
+    },
+    "from": "Plan",
+    "jp": "rounded"
+   },
+   {
+    "id": "vp-syncopate",
+    "name": "Syncopate",
+    "display": {
+     "family": "Syncopate",
+     "weight": 700
+    },
+    "text": {
+     "family": "Syncopate",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "Press Start 2P",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "vp-orbitron",
+    "name": "Orbitron",
+    "display": {
+     "family": "Orbitron",
+     "weight": 900
+    },
+    "text": {
+     "family": "Space Mono",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "VT323",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "gothic"
+   },
+   {
+    "id": "vp-monoton",
+    "name": "Monoton",
+    "display": {
+     "family": "Monoton",
+     "weight": 400
+    },
+    "text": {
+     "family": "Michroma",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "Silkscreen",
+     "weight": 400
+    },
+    "from": "Plan",
+    "jp": "rounded"
+   },
+   {
+    "id": "vp-playfair",
+    "name": "Playfair",
+    "display": {
+     "family": "Playfair Display",
+     "weight": 900,
+     "italic": true
+    },
+    "text": {
+     "family": "Cormorant Garamond",
+     "weight": 500
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "DotGothic16",
+     "weight": 400
+    },
+    "from": "Plan",
+    "notes": "The serif vapor look.",
+    "jp": "mincho"
+   },
+   {
+    "id": "vp-cormorant-proza",
+    "name": "Cormorant / Proza",
+    "display": {
+     "family": "Cormorant Garamond",
+     "weight": 700,
+     "italic": true
+    },
+    "text": {
+     "family": "Proza Libre",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "pixel": {
+     "family": "VT323",
+     "weight": 400
+    },
+    "from": "Typewolf",
+    "jp": "mincho"
+   }
+  ],
+  "tiles": [
+   {
+    "id": "ti-anton",
+    "name": "Anton + Instrument Serif",
+    "display": {
+     "family": "Anton",
+     "weight": 400
+    },
+    "text": {
+     "family": "Instrument Serif",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "Spec 8.12 default",
+    "notes": "Default. Core fonts only.",
+    "jp": "heavy"
+   },
+   {
+    "id": "ti-league",
+    "name": "League Gothic + Newsreader",
+    "display": {
+     "family": "League Gothic",
+     "weight": 400
+    },
+    "text": {
+     "family": "Newsreader",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "The sketch's serif (refs/tiles-sketch.html).",
+    "jp": "mincho"
+   },
+   {
+    "id": "ti-bebas",
+    "name": "Bebas Neue + Source Serif 4",
+    "display": {
+     "family": "Bebas Neue",
+     "weight": 400
+    },
+    "text": {
+     "family": "Source Serif 4",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "gothic"
+   },
+   {
+    "id": "ti-oswald",
+    "name": "Oswald + Lora",
+    "display": {
+     "family": "Oswald",
+     "weight": 700
+    },
+    "text": {
+     "family": "Lora",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "gothic"
+   },
+   {
+    "id": "ti-antonio",
+    "name": "Antonio + Literata",
+    "display": {
+     "family": "Antonio",
+     "weight": 700
+    },
+    "text": {
+     "family": "Literata",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "gothic"
+   },
+   {
+    "id": "ti-barlow",
+    "name": "Barlow Condensed + Fraunces",
+    "display": {
+     "family": "Barlow Condensed",
+     "weight": 800
+    },
+    "text": {
+     "family": "Fraunces",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "heavy"
+   },
+   {
+    "id": "ti-sofia",
+    "name": "Sofia Sans Extra Condensed + EB Garamond",
+    "display": {
+     "family": "Sofia Sans Extra Condensed",
+     "weight": 900
+    },
+    "text": {
+     "family": "EB Garamond",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "heavy"
+   },
+   {
+    "id": "ti-fjalla",
+    "name": "Fjalla One + Libre Caslon Text",
+    "display": {
+     "family": "Fjalla One",
+     "weight": 400
+    },
+    "text": {
+     "family": "Libre Caslon Text",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "mincho"
+   },
+   {
+    "id": "ti-shoulders",
+    "name": "Big Shoulders Display + Newsreader",
+    "display": {
+     "family": "Big Shoulders Display",
+     "weight": 900
+    },
+    "text": {
+     "family": "Newsreader",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "",
+    "jp": "heavy"
+   },
+   {
+    "id": "ti-archivo",
+    "name": "Archivo ExtraCondensed + Source Serif 4",
+    "display": {
+     "family": "Archivo ExtraCondensed",
+     "weight": 900
+    },
+    "text": {
+     "family": "Source Serif 4",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R38 (spec 8.12 candidates)",
+    "notes": "Archivo at its narrowest width (wdth 62, the alias of sources).",
+    "jp": "heavy"
+   }
+  ],
+  "bauhaus": [
+   {
+    "id": "bh-archivo-black",
+    "name": "Archivo Black + Inter Tight",
+    "display": {
+     "family": "Archivo Black",
+     "weight": 400
+    },
+    "text": {
+     "family": "Inter Tight",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "labels": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "Spec 8.13 default",
+    "notes": "Default. Core fonts only. Labels in DM Mono.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-jost",
+    "name": "Jost",
+    "display": {
+     "family": "Jost",
+     "weight": 900
+    },
+    "text": {
+     "family": "Jost",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Its makers describe it as inspired by 1920s German sans serifs (bauhaus.md 4).",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-josefin",
+    "name": "Josefin Sans",
+    "display": {
+     "family": "Josefin Sans",
+     "weight": 700
+    },
+    "text": {
+     "family": "Josefin Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Geometric; its heaviest is 700.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-spartan",
+    "name": "League Spartan",
+    "display": {
+     "family": "League Spartan",
+     "weight": 900
+    },
+    "text": {
+     "family": "League Spartan",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Geometric.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-outfit",
+    "name": "Outfit",
+    "display": {
+     "family": "Outfit",
+     "weight": 900
+    },
+    "text": {
+     "family": "Outfit",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Geometric.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-poppins",
+    "name": "Poppins",
+    "display": {
+     "family": "Poppins",
+     "weight": 900
+    },
+    "text": {
+     "family": "Poppins",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Geometric.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-kumbh",
+    "name": "Kumbh Sans",
+    "display": {
+     "family": "Kumbh Sans",
+     "weight": 900
+    },
+    "text": {
+     "family": "Kumbh Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Geometric.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-franklin",
+    "name": "Libre Franklin",
+    "display": {
+     "family": "Libre Franklin",
+     "weight": 900
+    },
+    "text": {
+     "family": "Libre Franklin",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "A grotesque, as the workshop used (bauhaus.md 1).",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-work",
+    "name": "Work Sans",
+    "display": {
+     "family": "Work Sans",
+     "weight": 900
+    },
+    "text": {
+     "family": "Work Sans",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "A grotesque.",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-comfortaa",
+    "name": "Comfortaa + Jost",
+    "display": {
+     "family": "Comfortaa",
+     "weight": 700
+    },
+    "text": {
+     "family": "Jost",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "Round, one-storey forms; the nearest free thing to a single-alphabet face (bauhaus.md 4).",
+    "jp": "gothic"
+   },
+   {
+    "id": "bh-staatliches",
+    "name": "Staatliches + Jost",
+    "display": {
+     "family": "Staatliches",
+     "weight": 400
+    },
+    "text": {
+     "family": "Jost",
+     "weight": 400
+    },
+    "mono": {
+     "family": "DM Mono",
+     "weight": 400
+    },
+    "from": "R33 (spec 8.13 candidates)",
+    "notes": "After Bayer's title lettering of 1923 (bauhaus.md 4). Capitals only: a Dessau title shows capitals.",
+    "jp": "gothic"
+   }
+  ]
+ }
+}
