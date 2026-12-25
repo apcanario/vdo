@@ -1,0 +1,18 @@
+// docs/<theme>.jpg: each scene of a theme at one moment without a sound and with a loud one, and the steps of two changes. After `npm run build`:
+//   node tools/theme.mjs <theme>              writes docs/<theme>.jpg
+//   node tools/theme.mjs <theme> all <file>   six moments of each loop, to look at while a theme is made
+import { writeFileSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+import { serve } from 'toolkit/verify';
+
+const CHANGES = { brutalist: [['crush', 'dots', 'break'], ['topple', 'lines', 'press']] };
+const [id, how, file = `docs/${id}.jpg`, ...more] = process.argv.slice(2), site = await serve('dist'), browser = await chromium.launch(process.env.VERIFY_CHROMIUM ? { executablePath: process.env.VERIFY_CHROMIUM } : {}), page = await browser.newPage(); page.on('pageerror', e => console.log(e.message)); page.on('console', m => m.type() === 'error' && console.log(m.text())); await page.goto(site.origin); await page.waitForFunction(() => globalThis.film);
+const url = await page.evaluate(({ id, all, changes, only }) => {
+  film.stop(); const c0 = vdo.run.control('theme'); vdo.run.put(s => c0.set(s, c0.steps(s).findIndex(t => t.id === id), null)); const t = film.parts.themeOf(vdo.run.s.work), list = only.length ? t.scenes.filter(s => only.includes(s.id)) : t.scenes, W = 260, H = 374, GAP = 12, HEAD = 34, COLS = all ? 9 : Math.max(8, t.scenes.length), at = id => t.scenes.findIndex(s => s.id === id), c = document.createElement('canvas'), g = c.getContext('2d'), one = document.createElement('canvas'); one.width = W; one.height = H; const q = one.getContext('2d');
+  const V = [.1, .62, .3, .8], U = [.7, .2, .8, .3], LOUD = { bass: .9, middle: .8, high: .9, beat: 1, age: .06 }, pal = i => t.palettes[i % t.palettes.length].id, rows = all ? list.length : 2 + changes.length; c.width = COLS * (W + GAP) + GAP; c.height = rows * (H + HEAD + GAP) + GAP; g.fillStyle = '#161618'; g.fillRect(0, 0, c.width, c.height);
+  const words = (w, x, y) => { g.fillStyle = '#f2f2f0'; g.font = '600 20px system-ui, sans-serif'; g.fillText(w, x, y); }, put = (i, y, piece, u, palette, more = {}) => { vdo.run.put(s => ({ ...s, work: { ...s.work, palette } })); film.still(q, W, H, piece, u, more); g.drawImage(one, GAP + i * (W + GAP), y); }, visit = (id, v, inks = [0, 1, 2]) => ({ scene: at(id), inks, v });
+  let y = GAP; if (all) list.forEach((s, i) => { words(s.name, GAP, y + 22); for (let k = 0; k < COLS; k++) put(k, y + HEAD, { kind: 'loop', beats: s.beats, visit: visit(s.id, i % 2 ? U : V) }, k / COLS, pal(i)); y += H + HEAD + GAP; });
+  else { for (const [what, v, more, u] of [['', V, {}, .3], [' with a loud sound', U, { ears: LOUD }, .42]]) { t.scenes.forEach((s, i) => { words(s.name + what, GAP + i * (W + GAP), y + 22); put(i, y + HEAD, { kind: 'loop', beats: s.beats, visit: visit(s.id, v, i % 3 === 2 && t.id !== 'liquid' ? [0, 1, 2] : [0, 1, 2]) }, u, pal(i + (what ? 1 : 0)), more); }); y += H + HEAD + GAP; }
+    for (const [n, [a, door, b]] of changes.entries()) { words(`${t.scenes[at(a)].name} becomes ${t.scenes[at(b)].name}`, GAP, y + 22); [0, .25, .5, 1].forEach((u, i) => put(i, y + HEAD, { kind: 'out', door, beats: 4, visit: visit(a, U) }, u, pal(n))); [.4, .65, .82, 1].forEach((u, i) => put(4 + i, y + HEAD, { kind: 'in', door, beats: 4, visit: visit(b, V) }, u, pal(n))); y += H + HEAD + GAP; } }
+  return c.toDataURL('image/jpeg', .84); }, { id, all: how === 'all', changes: CHANGES[id] ?? [], only: more });
+const data = Buffer.from(url.split(',')[1], 'base64'); if (data.length > 2e6 && how !== 'all') throw new Error(`${data.length} bytes: more than 2 MB`); writeFileSync(file, data); console.log(`${file}: ${(data.length / 1024).toFixed(0)} KB`); await browser.close(); site.close();

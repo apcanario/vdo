@@ -19,7 +19,7 @@ export default mirror<Work, Desk, Seen>({
   sound: { playing: () => host.playing(), play: s => host.play(s), stop: () => host.stop(), follow: s => host.follow(s), leave: () => host.leave() },
   work: {
     at: 'page', name: 'Film', shape: s => shapeOf(s.work), draw: d => host.draw(d),
-    words: ({ work: w }) => `${themeOf(w).light ? 'Light that moves and becomes others' : 'Forms that move and become others'}, in the theme ${themeOf(w).name}. Enter holds the scene, and lets it go on`,
+    words: ({ work: w }) => `${themeOf(w).about ?? (themeOf(w).light ? 'Light that moves and becomes others' : 'Forms that move and become others')}, in the theme ${themeOf(w).name}. Enter holds the scene, and lets it go on`,
     tap: (_x, _y, hand) => {
       if (hand.s.work.source === 'file' && !host.sounds.file) { void host.choose(hand); return; }
       if (!host.playing()) { host.play(hand.s); hand.draw(); return; } hand.put(s => ({ ...s, desk: { ...s.desk, held: !s.desk.held } })); hand.say(hand.s.desk.held ? 'The scene stays' : 'The film goes on');

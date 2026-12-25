@@ -99,7 +99,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Theme | theme | yes |
-| Swiss, Phosphor | theme: steps |  |
+| Swiss, Phosphor, Brutalist | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Evolve | evolve | yes |
 | How soon a scene becomes another one | evolve: line under it |  |
@@ -138,7 +138,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Bass | bass | yes |
 | Low sounds make the forms larger | bass: line under it |  |
 | Middle | middle | yes |
-| Only a theme of light hears them | middle: when it is not there |  |
+| This theme does not hear them | middle: when it is not there |  |
 | Voices and chords bend them | middle: line under it |  |
 | High | high | yes |
 | High sounds make them unlike each other | high: line under it |  |

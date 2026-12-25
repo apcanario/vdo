@@ -33,6 +33,9 @@ export interface Theme {
   id: string; name: string; scenes: Scene[]; palettes: Palette[]; presets: Preset[];
   /** The body of the fragment shader. */ shader: string; /** vec4 for each layer. */ size: number; /** The most layers. */ layers: number;
   /** A theme that draws with light: many small elements over the pictures before them. Then `shader` is empty, and a frame has one layer of numbers. */ light?: Light;
+  /** A theme of bodies: the body of the vertex shader, where corner CORNER of body BODY stands. `shader` then colours a body, and a layer has as many bodies as its table has columns; they are drawn in that order. */ bodies?: string;
+  /** What it is, in a few words, for the control Theme and for a person who does not see the picture. */ does?: string; about?: string;
+  /** It hears the middle of a sound too, and does this with it. */ middle?: string; high?: string;
 }
 /** `elements`: how many, 16000 at most. `element`: GLSL, `void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign)`: where element ELEMENT begins and ends, before the eye
  *  at 0 that looks along z; half its width; its light; more than 0: one more than the number of its sign, less than 0: a part of a line that goes on in the next one. `echo`: GLSL, `vec2 echo(vec2 p,float k)`, where in the last picture the light at p was, k steps ago, and

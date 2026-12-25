@@ -4,7 +4,10 @@ import type { Frame, Theme } from './types.ts';
 
 export type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
-const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec3 ground;uniform int count;uniform highp sampler2D T;uniform vec4 L[${t.size * t.layers}];out vec4 o;\n#define SIZE ${t.size}\n`;
+const GIVEN = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec3 ground;uniform int count;uniform highp sampler2D T;uniform vec4 L[${t.size * t.layers}];\n#define SIZE ${t.size}\n`;
+const HEAD = (t: Theme) => `${GIVEN(t)}out vec4 o;\n`;
+/** A theme of bodies: two triangles for each, one after the other, the last one over those before it. */
+const BODY = (t: Theme) => `${GIVEN(t)}#define BODY (gl_VertexID/6)\nconst vec2 AT[6]=vec2[6](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(-1,1),vec2(1,-1),vec2(1,1));\n#define CORNER AT[gl_VertexID%6]\n${t.bodies}`;
 export class Glass {
   readonly canvas: HTMLCanvasElement | OffscreenCanvas; private gl: WebGL2RenderingContext | null = null; private theme: Theme; private at: Record<string, WebGLUniformLocation | null> = {}; private data: Float32Array; private table = new Float32Array(0); private wide = 0; private high = 0;
   constructor(theme: Theme) {
@@ -15,9 +18,9 @@ export class Glass {
   /** False: this browser cannot draw it, or not now. */ get ready() { return !!this.gl; }
   private open() {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null; if (!gl) return;
-    const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; }, p = gl.createProgram();
-    gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, HEAD(this.theme) + this.theme.shader)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { if (gl.isContextLost()) return; throw new Error(gl.getProgramInfoLog(p) ?? 'program'); }
-    gl.useProgram(p); for (const n of ['res', 'ground', 'count', 'L']) this.at[n] = gl.getUniformLocation(p, n); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); this.wide = this.high = 0; this.gl = gl;
+    const t = this.theme, make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; }, p = gl.createProgram();
+    gl.attachShader(p, make(gl.VERTEX_SHADER, t.bodies ? BODY(t) : VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, HEAD(this.theme) + this.theme.shader)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { if (gl.isContextLost()) return; throw new Error(gl.getProgramInfoLog(p) ?? 'program'); }
+    gl.useProgram(p); for (const n of ['res', 'ground', 'count', 'L']) this.at[n] = gl.getUniformLocation(p, n); gl.disable(gl.DEPTH_TEST); if (t.bodies) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); this.wide = this.high = 0; this.gl = gl;
   }
   /** The tables of all layers, one under the other in one texture. */
   private tables(gl: WebGL2RenderingContext, f: Frame) {
@@ -29,7 +32,8 @@ export class Glass {
   draw(w: number, h: number, f: Frame): boolean {
     const gl = this.gl, c = this.canvas; if (!gl || gl.isContextLost()) return false; if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
     gl.viewport(0, 0, w, h); gl.uniform2f(this.at.res, w, h); gl.uniform3fv(this.at.ground, f.ground); this.tables(gl, f); gl.uniform1i(this.at.count, f.layers.length);
-    f.layers.forEach((l, i) => this.data.set(l.numbers, i * this.theme.size * 4)); gl.uniform4fv(this.at.L, this.data); gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
+    f.layers.forEach((l, i) => this.data.set(l.numbers, i * this.theme.size * 4)); gl.uniform4fv(this.at.L, this.data);
+    if (this.theme.bodies) { gl.clearColor(...f.ground, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 6 * f.layers[0].cols); } else gl.drawArrays(gl.TRIANGLES, 0, 3); return true;
   }
   /** The picture on another canvas, at once. */
   copy(g: Pen, w: number, h: number, f: Frame): boolean { const ok = this.draw(w, h, f); if (ok) g.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, w, h); return ok; }

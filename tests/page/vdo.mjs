@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor'];
+const THEMES = ['swiss', 'phosphor', 'brutalist'];
 test.describe('vdo', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = [390, 844], more = {}) => {
@@ -45,7 +45,7 @@ test.describe('vdo', () => {
     test.setTimeout(120000); const { page, end } = await open(browser); await wear(page, theme); const r = await page.evaluate(async ([sound, hurry, more]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 20, c = document.createElement('canvas'); c.width = w * fps; c.height = h * S; const g = c.getContext('2d', { willReadFrequently: true }), lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); let worst = 0, where = '';
       const base = vdo.run.s, t = themeOf(base.work), list = [...t.palettes.map((p, i) => ({ palette: p.id, seed: 10 + i, density: 50, size: 50 })), { palette: 'black', seed: 77, density: 100, size: 100 }, { palette: 'black', seed: 78, density: 0, size: 100 }, { palette: 'night', seed: 79, density: 0, size: 0 }];
-      for (const l of list) l.seed += more; for (const [nr, more] of list.entries()) { const inks = nr < 8 ? 2 : 1; const at = nr % t.scenes.length, s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: t.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, wander: !!t.light, inks, ...more } }, W = new Walk(t, () => rules(s), { ...visit(s), scene: at }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = []; const db = v => v ? [-8, -18, -14, -6] : [-70, -70, -70, -70];
+      for (const l of list) l.seed += more; for (const [nr, more] of list.entries()) { const inks = nr < t.palettes.length ? 2 : 1; const at = nr % t.scenes.length, s = { ...base, desk: { ...base.desk, held: false }, work: { ...base.work, pool: t.scenes.map(q => q.id), evolve: 100, speed: 100, react: 100, bass: 100, middle: 100, high: 100, wander: !!t.light, inks, ...more } }, W = new Walk(t, () => rules(s), { ...visit(s), scene: at }), f = new Follower(), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })), said = []; const db = v => v ? [-8, -18, -14, -6] : [-70, -70, -70, -70];
         vdo.run.put(() => s); film.stop(); let now = { bass: 0, high: 0 }; const look = { density: s.work.density / 100, size: s.work.size / 100, trail: nr % 2 }, roll = film.roll(w, h, W, look, () => now); for (let i = 0; i < S * fps; i++) { const long = 60 / 160, beat = i / fps / long; if (hurry && i % 9 === 0) W.next({}, () => film.soon(W, beat, long)); f.step(1 / fps, sound ? db(beat % 1 < .3) : null, s.work.hold / 100);
           if (sound) now = film.ears(f.heard, s); roll(g, 1 / fps, i % fps * w, Math.floor(i / fps) * h); said.push(`${W.piece.kind} ${t.scenes[W.scene].id} ${W.piece.door ?? ''}`); }
         const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < S * fps; i++) { const X = i % fps * w, Y = Math.floor(i / fps) * h, sum = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((Y + y) * c.width + X + x) * 4, l = .2126 * lin[d[o]] + .7152 * lin[d[o + 1]] + .0722 * lin[d[o + 2]], q = 1 + +(x >= w / 2) + 2 * +(y >= h / 2); sum[0] += l; n[0]++; sum[q] += l; n[q]++; }
@@ -111,7 +111,7 @@ test.describe('vdo', () => {
   for (const theme of THEMES) test(`${theme}: Keep has what is on the screen, after a new start the same picture stands there`, async ({ browser }) => {
     const { page, h, main, next, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), all = () => page.evaluate(() => { const c = vdo.run.stage; return Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 13 === 0)); }); await wear(page, theme); await main.tap(); await next.tap(); await page.waitForFunction(() => film.stats.step >= 1); await h.wait(900); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await all(), at = await stats(page);
     await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('It is kept already'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled);
-    const z = await all(), far = z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0); expect(z.length).toBe(a.length); expect(far, `${at.kind} ${at.scene}: of 255`).toBeLessThanOrEqual(theme === 'swiss' ? 0 : 2); const still = await look(page); await main.tap(); await h.wait(500); expect(await look(page)).not.toBe(still); await end();
+    const z = await all(), far = z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0); expect(z.length).toBe(a.length); expect(far, `${at.kind} ${at.scene}: of 255`).toBeLessThanOrEqual(theme === 'phosphor' ? 2 : 0); const still = await look(page); await main.tap(); await h.wait(500); expect(await look(page)).not.toBe(still); await end();
   });
 
   test('the beat sounds and moves the picture; a file is asked for; no microphone is said in words', async ({ browser }) => {
@@ -132,7 +132,7 @@ test.describe('vdo', () => {
       return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b)), middle: d(a, m) }; }, data);
     expect([got.w, got.h]).toEqual([1080, 1080]); expect(Math.abs(got.long - +said.match(/-(\d+)s\./)[1]), 'as long as it said').toBeLessThan(.6); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.1); console.log(`${theme}, the export: from the last picture to the first ${(got.close * 100).toFixed(1)} % change, beside them ${(got.beside * 100).toFixed(1)} %`);
     // a flight of stars changes a fifth of its points from any picture to the next: there the join may not be more than the steps beside it
-    expect(got.close, 'the last picture is beside the first').toBeLessThan(theme === 'swiss' ? .06 : got.beside * 1.3 + .01); await end();
+    expect(got.close, 'the last picture is beside the first').toBeLessThan(theme !== 'phosphor' ? .06 : got.beside * 1.3 + .01); await end();
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
