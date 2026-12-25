@@ -62,6 +62,28 @@ Measured: drawn from black a point differs by at most 1 of 255. The same film ag
 The echo is drawn with 200 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
 What Keep does not know: a slider that moved in the last 2.8 seconds, and the sound. The kept picture has the values of now and is silent, as in Swiss.
 
+## Brutalist, the theme of slabs
+- A picture is 48 flat slabs (`slab.ts`), drawn one over the other: the engine has a path for bodies (`Theme.bodies`). A slab stands in space, so slabs also build a hall or a tower. All colours are flat; hatching opens and closes to change a colour.
+- Eight scenes: Press, Crush, Type, Break, Hall, Towers, Topple, Slice. A scene becomes a state when each slab goes to the nearest free place there; missing slabs are cut out of a neighbour. The states are uneven on purpose: a block that is too large, bars of unequal weight, a wall.
+- Weight: a thing that is let go gets faster, hits and recoils once (`slam`). In Topple and Break a slab moves only when it is touched. The letters of Type are our own, made of the slabs.
+- There is no `cover`: a full dark screen read as a cut.
+
+![Each scene without and with sound, and two changes](brutalist.jpg)
+
+## Liquid, the theme of ink on water
+- Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
+- Four scenes: Contour (lines of height round slow hills), Drops (ink and clear water in turn push the rings before them aside), Comb (lines that combs draw into waves), Eddies (a stream round a stone, with eddies that let go on one side and then on the other).
+- A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
+- `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
+- Each act costs time for every point: Drops has 21 of them. A frame at 390 is the limit (`live` in `scenes.ts`).
+
+![Each scene without and with sound, and two changes](liquid.jpg)
+
+`node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
+
+## Pixel, not in the list yet
+`src/themes/pixel/` has seven scenes on a coarse grid. A reviewer found faults (`backlog/10-pixel.md`); its line in `src/themes/index.ts` is missing until they are repaired.
+
 ## A new scene, a new theme
 A scene: write it in `scenes.ts`, put it into `SCENES`, name it in the presets that may use it. The page test then looks at each of its doors in pixels.
 A theme: a folder in `src/themes/` that gives a `Theme`, and its line in `src/themes/index.ts`. It has its own shader and says how many numbers a layer has; with `light` it draws with light over an echo. The tests of seams, flashes, Keep, export and speed take each theme by its name: add it to `THEMES` in `tests/page/vdo.mjs`.

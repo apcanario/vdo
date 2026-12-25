@@ -136,7 +136,7 @@ test.describe('vdo', () => {
       return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top, close: d(a, z), beside: Math.max(d(y, z), d(a, b), step), middle: d(a, m) }; }, [data, theme === 'pixel']);
     expect([got.w, got.h]).toEqual([1080, 1080]); expect(Math.abs(got.long - +said.match(/-(\d+)s\./)[1]), 'as long as it said').toBeLessThan(.6); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.1); console.log(`${theme}, the export: from the last picture to the first ${(got.close * 100).toFixed(1)} % change, beside them ${(got.beside * 100).toFixed(1)} %`);
     // a flight of stars, a current, a grid that goes in steps: each changes many points from any picture to the next. There the join may not be more than the steps beside it
-    expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist', 'liquid'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
+    expect(got.close, 'the last picture is beside the first').toBeLessThan(['swiss', 'brutalist'].includes(theme) ? .06 : got.beside * 1.3 + .01); await end();
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
