@@ -8,7 +8,7 @@ export const SIZE = 11, COLS = 96, ROWS = 48;
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
-   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is  10: three slow drives */
+   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is  10: three slow drives, how much of the echo is uncovered between two steps */
 const NAMES = /* glsl */`
 #define TAU 6.2831853
 #define PI 3.14159265
@@ -138,6 +138,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`
+float between(float part){return 1.-L[10].w*(1.-abs(2.*part-1.));}
 vec2 echo(vec2 p,float k){float a=-L[7].y*k,c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c)*pow(L[7].x,-k)-L[7].zw*k;}
 vec3 fade(vec3 c,float k){float d=min(.62+.31*L[6].w,L[6].w*20.);vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
 /** The smoke. What stays of it from step to step is in the echo, so each step adds only a part. */

@@ -52,7 +52,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 
 ### The echo, and why a film is still the same film
 The last picture comes back a little larger, turned, weaker and in the other colour, and the new one is drawn over it. So a picture depends on those before it. That is solved like this:
-1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the picture goes over from the last but one to the last echo, each moved to its moment. If only the last one faded, the light would beat 30 times in a second.
+1. The echo goes in steps of 1/30 second of film time, never by the pictures that a screen happens to show. Between two steps the last echo only moves on. It does not fade there: it would get its new light at the step alone, and the picture would beat 30 times in a second.
 2. It fades, so after 84 steps at most (2.8 s) nothing of a step can be seen. A picture is therefore a function of its last 84 steps and of nothing older.
 3. `Past` holds these steps, and each picture carries their numbers with it. Who draws it can begin with black and gets the same picture. A glass that has the step before draws only the new one.
 4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
@@ -82,14 +82,14 @@ MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser film
 - Ten minutes with changes by hand, a beat and Keep (`tests/long.mjs`): the memory of the page 3.7 to 4.0 MB, of its processes 364 to 373 MB, 133 scenes.
 
 Phosphor, on the same machine:
-- Seams: 2112 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 74 % of the darker of the two.
+- Seams: 2112 places, at most 0.1 % of the pixels differ. On the way from a scene to a state the light never falls under 70 % of the darker of the two.
 - Flashes, with the hardest settings, the beat, Next again and again, and colours that change: at most 2 in a second.
 - A new picture every 17 ms at 390 and every 29 ms at 1180, with the echo at 200 px. The page works 0.3 ms for it. The first change to the theme takes 1.8 s there: its shader is made then.
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
 - Held for five minutes, with the clock given: any two of 15 moments of Passage, Haze, Chart and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
-- At 60 pictures a second the light of no scene beats with the steps of the echo by more than 0.3 %.
+- At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
