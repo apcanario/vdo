@@ -2,12 +2,12 @@
 // of them, so any scene becomes any state when each element goes to its new place. Lengths are in shorter sides of the picture at a depth of 1;
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
-export const SIZE = 9, COLS = 96, ROWS = 48;
+export const SIZE = 10, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
-   7: the echo: larger, turned, moved  8: a pulse of its own, its age */
+   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is */
 export const ELEMENT = /* glsl */`
 #define TAU 6.2831853
 #define PI 3.14159265
@@ -24,8 +24,14 @@ float bump(float x){return exp(-x*x);}
 #define HIGH L[1].z
 #define FLOW L[2].w
 #define LOOP (FLOW/L[4].w)
+#define LIFE L[9].x
+#define FULL L[9].y
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
+// the slow drives (src/engine/life.ts has the same ones): from -1 to 1 and back in p seconds; and a list of six, where it rests at each number and goes on to the next
+float W(float p,float a){return sin(TAU*(fract(LIFE/p)+a));}
+vec2 station(float every,float move,float at){float x=max(0.,LIFE)/every+at,i=floor(x),k=clamp((x-i-1.+move/every)*every/move,0.,1.);return vec2(mod(i,6.),k*k*k*(k*(6.*k-15.)+10.));}
+float among(vec3 a,vec3 b,float every,float move,float at){float l[6]=float[6](a.x,a.y,a.z,b.x,b.y,b.z);vec2 s=station(every,move,at);int i=int(s.x);return mix(l[i],l[(i+1)%6],s.y);}
 // a blow runs through each scene as a wave: how much of it is at the distance d. Without sound the scene has a pulse of its own
 float wave(float d,float speed,float wide){return L[1].w*exp(-L[2].x*2.2)*bump((d-L[2].x*speed)/wide)+L[8].x*bump((d-L[8].y*speed)/wide);}
 float glint(int i,int j){return HIGH*step(.86,rnd(i*7+3,j*5+1));}
@@ -66,12 +72,17 @@ vec3 orb(float i,int j,out float t,out float b){
   else{float n=cos(la)*sin(a*3.+la*4.)*cos(la*3.+L[3].x*TAU)+.5*cos(la)*sin(a*6.-la*5.+L[3].y*TAU);r*=1.+.10*n+.11*MID*cos(la)*sin(a*12.+la*9.)+.24*g;p=vec3(cos(la)*cos(a),sin(la),cos(la)*sin(a))*r;t=n*.16+l*.25;}
   p.xz=turn(p.xz,yaw);p.yz=turn(p.yz,.45+.16*sin(LOOP*TAU)+.3*(L[3].z-.5));p.xy=turn(p.xy,(L[3].w-.5)*1.2);float face=clamp(.5-p.z/(r*2.),0.,1.);b=(ring?.55:.12+1.0*face*face)+1.2*g;return p+vec3(0,0,1.25);}
 
+// a knot that is tied in another way every 47 seconds; the cable swells, opens into three strands, and the eye goes in between them
+vec3 knot(float u,float a,float b){return vec3(cos(a*u)*(1.+.42*cos(b*u)),sin(a*u)*(1.+.42*cos(b*u)),.55*sin(b*u));}
 vec3 cable(float i,int j,out float t,out float b){
-  float u=TAU*i/C,f=TAU*(float(j)+.5)/R,turns=L[3].x<.5?2.:3.,other=5.-turns,g=wave(abs(mod(i/C+.5,1.)-.5)*2.,.9,.12);
-  #define KNOT(u) vec3(cos(turns*(u))*(1.+.42*cos(other*(u))),sin(turns*(u))*(1.+.42*cos(other*(u))),.55*sin(other*(u)))
-  vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(.17+.12*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.16*g);f+=u*2.+LOOP*TAU;
-  vec3 p=(c+(n*cos(f)+m*sin(f))*r)*.30*LARGE;p.xz=turn(p.xz,.75*sin(LOOP*TAU*2.)+(L[3].y-.5));p.yz=turn(p.yz,.45*cos(LOOP*TAU)-.45+.5*(L[3].z-.5));p.xy=turn(p.xy,LOOP*TAU);
-  float run=fract(i/C*2.-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f);b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*pow(THICK,-.4)+.75*pow(run,5.)*smoothstep(1.,.96,run)+1.3*g;return p+vec3(0,0,1.);}
+  const vec2 K[6]=vec2[6](vec2(2,3),vec2(3,2),vec2(1,4),vec2(2,5),vec2(1,2),vec2(3,4));vec2 s=station(47.,15.,floor(L[3].x*3.)),A=K[int(s.x)],B=K[(int(s.x)+1)%6];
+  #define KNOT(u) mix(knot(u,A.x,A.y),knot(u,B.x,B.y),s.y)
+  float u=TAU*i/C,f=TAU*(float(j)+.5)/R,g=wave(abs(mod(i/C+.5,1.)-.5)*2.,.9,.12),open=smoothstep(.1,.9,.5+.5*W(113.,L[3].z*.3+.62))*(.5+.5*FULL),strand=TAU*float(j%3)/3.+u*6.+LIFE*.35;
+  vec3 c=KNOT(u),d=normalize(KNOT(u+.02)-c),n=normalize(cross(d,vec3(.31,.2,.93))),m=cross(d,n);float r=(mix(.055,.27,FULL)*(1.+.25*W(29.,.1))*(1.-.55*open)+.09*BASS+.05*MID*sin(u*9.+LOOP*TAU*2.)+.12*g)*(1.+.28*FULL*sin(u*among(vec3(3,5,2),vec3(8,4,6),61.,18.,0.)+LIFE*.9));f+=u*2.+LOOP*TAU;
+  vec3 p=c+(n*cos(strand)+m*sin(strand))*open*(.16+.16*FULL)+(n*cos(f)+m*sin(f))*r;p*=.30*LARGE*(mix(.92,1.75,FULL*FULL)+.16*W(67.,.4));
+  p.xz=turn(p.xz,LIFE*.21+.6*W(37.,0.)+L[3].y*TAU);p.yz=turn(p.yz,.95*W(101.,L[3].z*.2)-.3);p.xy=turn(p.xy,LIFE*.13);
+  float runs=1.+floor(among(vec3(1,2,1),vec3(3,1,2),53.,.1,0.)+.5),run=fract(i/C*runs-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f)+open*float(j%3)*.17;
+  b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*mix(1.6,.85,FULL)*pow(THICK,-.4)+(.45+.5*FULL)*pow(run,5.)*smoothstep(1.,.96,run)+(1.1-.6*FULL)*g;return p+vec3(0,0,1.);}
 
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
 E order(int kind,int i,int j){
@@ -118,7 +129,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     else{E b=order(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
-  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+LOOP*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
+  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+(.45*W(43.,0.)+.3*W(71.,.3))*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
   float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */

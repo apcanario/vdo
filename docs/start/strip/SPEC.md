@@ -132,6 +132,7 @@ Sections in Advanced: Film, Form, Colour, Sound. A tap on the picture holds the 
 | Echo | - | Form, Form: Echo | range 0 to 100 |
 | Format | - | Form, Format: Format | steps |
 | Colour | Strip: Colour | Colour, Colour: Colour | steps |
+| Drift | - | Colour, Colour: Drift | range 0 to 100 |
 | Inks | - | Colour, Colour: Inks | steps |
 | New colours | - | Colour, Colour: New colours | switch |
 | Sound | Strip: Sound | Sound, Source: Sound | steps |

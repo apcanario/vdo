@@ -1,9 +1,10 @@
 // The scenes. Each is a loop from its home to its home, and doors from there to the states that others share. The states stand here once, so a
 // scene that leaves and one that comes in draw the same picture.
 import type { Ctx, Frame, Rgb, Scene } from '../../engine/types.ts';
+import { among, energy, tide, wave } from '../../engine/life.ts';
 import { layer, type Cell, type Layer, type Order } from './layer.ts';
 
-const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * (3 - 2 * t);
+const { sin, cos } = Math, TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (t: number) => t * t * (3 - 2 * t);
 /** A part of the loop, 0 to 1. */
 const part = (u: number, a: number, b: number) => clamp((u - a) / (b - a));
 /** From one size to another as a camera does it: the same share in the same time. */
@@ -48,7 +49,7 @@ const dotsHome = (c: Ctx): Layer => ({ ...dots(c), a: dot(c), ink: c.ink[1] });
 /** One dot beside the middle is a large one in the accent, while the colours change round it. e: 0 to 1 it comes, 1 to 2 it goes. */
 const spot = (c: Ctx, l: Layer, e: number): Layer => { const i = c.v[1] < .5 ? -1 : 1, j = c.v[3] < .5 ? 1 : -1; return { pitch: l.pitch, alone: true, x: l.x! + i * l.pitch, y: l.y! + j * l.pitch, a: { r: .9 * soft(e < 1 ? e : 2 - e) }, ink: c.ink[2] }; };
 const Dots: Scene = {
-  id: 'dots', name: 'Dots', beats: 8, home: 'dots',
+  id: 'dots', name: 'Dots', beats: 8,
   loop(u, c) {
     const [g, f] = c.ink, q = order(c.v[0]), home = dotsHome(c), red = spot(c, home, part(u, .08, .26) + part(u, .76, .94)); if (u < .345) return frame(c, g, { ...home, b: ALL, e: part(u, 0, .36), spread: 1.4, order: q }, red);
     // the screen is one colour: the grid in it can be another one
@@ -163,15 +164,25 @@ const Lift: Scene = {
   },
 };
 
-// ---- Globe: stripes or dots that go round ----
-const AROUND = 16;
-const globeHome = (c: Ctx, u = 0): Layer => { const r = body(c), n = Math.max(8, Math.round(AROUND * 2 ** ((c.density - .5) * 1.6) / 4) * 4), pitch = TAU * r / n, dotted = c.v[0] < .5; return { kind: dotted ? 'cells' : 'bands', pitch, x: u * pitch * 4, y: dotted ? pitch / 2 : 0, a: { r: dotted ? big(c, .37, .47) : big(c, .25, .4), bass: .12, tone: 1 }, ink: c.ink[1], accent: c.ink[2], chosen: dotted ? { i: 0, j: 0, every: 1 } : { i: 1, every: 4 }, space: { kind: 'ball', r, tilt: dotted ? -.3 : -.6 }, inside: { r } }; };
+// ---- Globe: a planet of dots. Land drifts over it, dots grow into stripes, it comes near and goes far, and a moon goes round it ----
+/** Seconds of a turn. Its lines become more or fewer only while the same side is in front, so nobody sees where they come from. */
+const DAY = 34;
+const globe = (c: Ctx) => {
+  const L = c.life, e = energy(L), near = e ** 1.6, r = body(c) * mix(.72, 1.9, near) * (1 + .1 * wave(L, 59, c.v[2])), spin = L / DAY, back = c.v[3] < .5 ? 1 : -1, first = c.v[0] < .5 ? 0 : 2;
+  const n = among(L, [16, 12, 24, 16, 28, 20], DAY * 2, 13, 13 / 2 / (DAY * 2) + first, true) * 2 ** ((c.density - .5) * 1.6), pitch = TAU * r / n, stripe = among(L, [0, 0, .5, 0, .5, 0, .16], 41, 12, first), land = clamp(.25 + 1.1 * tide(L, 97, .8));
+  return { r, x: .1 * wave(L, 83) * (1 + near), y: -.62 * (r - body(c)) * clamp(near * 1.6) + .05 * wave(L, 71, .3), n, e, L, layer: { pitch, x: (spin - Math.round(spin)) * back * TAU * r, y: pitch / 2, a: { r: big(c, .33, .44), long: stripe, field: land, bass: .3, high: .2, tone: 1 }, field: { kind: 'land', x: L / 17, y: L / 23 + c.v[2] * 9, at: L / 13, long: n, lo: big(c, mix(.2, .1, e), .3), hi: big(c, .4, .47) }, ink: c.ink[1], accent: c.ink[2], chosen: { i: 0, j: 0, every: 1 }, space: { kind: 'ball', r, tilt: -.2 + .75 * wave(L, 137, c.v[2]), roll: 1.1 * wave(L, 211, c.v[0]) } } as Layer };
+};
+/** The moon: before the planet or behind it. `k`: how much of all this is there. */
+const globeFrame = (c: Ctx, g: ReturnType<typeof globe>, more: Partial<Layer>, k: number, inside = { r: g.r, x: g.x, y: g.y }, last?: Layer) => {
+  const there = soft(clamp((g.e - .38) / .25)) * k, w = TAU * g.L / 21, a = 1.1 * wave(g.L, 211, c.v[0]) * .6 + .3, X = 1.36 * cos(w), Y = .42 * sin(w), moon: Layer = { pitch: 1, alone: true, x: g.x + g.r * (X * cos(a) - Y * sin(a)), y: g.y + g.r * (X * sin(a) + Y * cos(a)), a: { r: g.r * .13 * there, bass: .3 }, ink: c.ink[2] }, planet: Layer = { ...g.layer, inside, ...more }, disc: Layer = { pitch: 1, alone: true, x: inside.x, y: inside.y, a: { r: inside.r }, ink: c.ink[0] };
+  return frame(c, c.ink[0], ...(there < .004 ? last ? [planet, last] : [planet] : sin(w) > 0 ? [moon, disc, planet] : [planet, { ...moon, a: { r: g.r * .17 * there, bass: .3 }, ink: c.ink[0] }, moon]));
+};
 const Globe: Scene = {
-  id: 'globe', name: 'Globe', beats: 8, loop: (u, c) => frame(c, c.ink[0], globeHome(c, u)),
+  id: 'globe', name: 'Globe', beats: 8, loop: (_, c) => globeFrame(c, globe(c), {}, 1),
   doors: {
-    one: (u, c) => { const l = globeHome(c), t = soft(part(u, .35, 1)); return frame(c, c.ink[0], { ...l, b: { r: l.kind === 'bands' ? .5 : .76 }, e: part(u, 0, .7), spread: .6, order: { line: [0, 1] }, inside: { r: mix(l.inside!.r, radius(c), t), bass: .22 * t } }); },
-    cover: (u, c) => { const l = globeHome(c); return frame(c, c.ink[0], { ...l, b: { r: l.kind === 'bands' ? .5 : .76 }, e: part(u, 0, .5), spread: .4, order: { line: [0, 1] }, inside: { r: l.inside!.r } }, { pitch: 1, alone: true, a: { r: l.inside!.r * .9 }, b: { r: 1.5 }, e: part(u, .5, 1), how: 'join', ink: c.ink[1], ...(u <= .5 ? { a: NONE, b: NONE } : {}) }); },
-    clear: (u, c) => frame(c, c.ink[0], { ...globeHome(c), b: { r: 0, tone: 1 }, e: u, spread: .7, order: { line: [0, 1] } }),
+    one: (u, c) => { const g = globe(c), t = soft(part(u, .3, 1)); return globeFrame(c, g, { b: { r: .76 }, e: part(u, 0, .7), spread: .6, order: { line: [0, 1] } }, 1 - soft(part(u, 0, .5)), { r: zoom(g.r, radius(c) * (1 + .22 * c.ears.bass), t), x: g.x * (1 - t), y: g.y * (1 - t) }); },
+    cover: (u, c) => { const g = globe(c), t = soft(part(u, .4, 1)); return globeFrame(c, g, { b: { r: .76 }, e: part(u, 0, .5), spread: .4, order: { line: [0, 1] } }, 1 - soft(part(u, 0, .4)), undefined, u <= .45 ? undefined : { pitch: 1, alone: true, x: g.x, y: g.y, a: { r: zoom(g.r * .9, 2.4, t) }, how: 'join', ink: c.ink[1] }); },
+    clear: (u, c) => globeFrame(c, globe(c), { b: { r: 0, tone: 1 }, e: u, spread: .7, order: { line: [0, 1] } }, 1 - soft(part(u, 0, .7))),
   },
 };
 

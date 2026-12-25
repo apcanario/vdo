@@ -18,13 +18,15 @@ export interface Ctx {
   /** Beats since the home of the scene, less than 0 before it: what moves in a loop goes on through a door. */ flow: number;
   /** 0 to 1: how long a picture stays behind. */ trail: number;
   /** Four numbers from 0 to 1 that make this visit another one than the last. */ v: number[];
+  /** The age of the scene in seconds, at the pace of the start: what goes slowly hangs on it, in the loop and in the doors, and never in a state (life.ts). */ life: number;
+  /** How old it was when this round of the loop began, or is when this door stands at home, and which round it is: what happens once in a round hangs on these. */ then: number; round: number;
 }
 export interface Scene {
   id: string; name: string;
   /** Length of the loop. */ beats: number;
   /** u: 0 to 1. At 0 and at 1 it is the same picture, its home. */ loop(u: number, c: Ctx): Frame;
   /** u 0: home. u 1: the state. Played backwards it is the way in. */ doors: Partial<Record<Door, (u: number, c: Ctx) => Frame>>;
-  /** The home is this state already: no way to go. */ home?: Door;
+  /** The home is this state already: no way to go. */ home?: Door; /** It cannot hold minutes: it comes only when a person asks for it. */ aside?: boolean;
 }
 export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
 /** A film to begin with. */

@@ -1,6 +1,7 @@
 // The scenes: each is the field at a moment of its loop. All is slow and heavy as oil, and nothing in it has a corner.
 import type { Ctx, Door, Scene } from '../../engine/types.ts';
 import { chance } from '../../engine/chance.ts';
+import { energy, tide, wave } from '../../engine/life.ts';
 import { clamp, count, flow, frame, loud, mix, scale, soft, still, turn as TAU, type Drop, type Field } from './field.ts';
 
 const { sin, cos, max, min, floor, abs } = Math;
@@ -9,17 +10,22 @@ interface Made { id: string; name: string; beats: number; states: Door[]; /** a:
 const SILENT = { bass: 0, high: 0 };
 const make = (m: Made): Scene => ({
   id: m.id, name: m.name, beats: m.beats, loop: (u, c) => frame(c, loud(c, m.at((u >= 1 ? 0 : u) * TAU, c), 1)),
-  doors: Object.fromEntries((['cover', 'clear', ...m.states] as Door[]).map(d => [d, (e: number, c: Ctx) => frame(c, flow(c, loud(c, m.at(c.flow / m.beats * TAU, c), 1 - soft(clamp(e))), m.at(0, { ...c, ears: SILENT }), d, e))])),
+  doors: Object.fromEntries((['cover', 'clear', ...m.states] as Door[]).map(d => [d, (e: number, c: Ctx) => frame(c, flow(c, loud(c, m.at(c.flow / m.beats * TAU, c), 1 - soft(clamp(e))), m.at(0, { ...c, life: c.then, ears: SILENT }), d, e))])),
 });
 /** From side to side, and it rests at both ends. */
 const rest = (a: number) => { const s = sin(a); return s * (1.5 - .5 * s * s); };
 
-// ---- Lava: bodies that rise from a pool, melt together, and sink ----
+// ---- Lava: bodies that rise from a pool, melt together, and sink. The lamp gets warm: more of them, longer; they gather into one; the pools rise and nearly close ----
 const Lava = make({
   id: 'lava', name: 'Lava', beats: 12, states: ['one', 'dots', 'lines'],
-  at(a, c) {
-    const n = count(c, 7 * max(1, c.w * .8), 3, 20), drops: Drop[] = []; for (let i = 0; i < n; i++) { const p = luck(c, i, 1) * TAU, r = mix(.085, .19, luck(c, i, 2) ** 1.5) * scale(c), k = i % 3 === 2 ? 2 : 1, y = rest(a * k + p) * (c.h / 2 + .02), fast = abs(cos(a * k + p)) * (1 - abs(sin(a * k + p)) ** 4); drops.push({ x: ((i + .5) / n - .5) * c.w * .86 + .05 * sin(a + p * 3), y, r, tall: 1 + .7 * fast, hue: .15 + .7 * (y / c.h + .5) }); }
-    return { drops, skin: still(c, { low: -c.h * .43, top: c.h * .47, thick: .12, warp: .02, fine: 3.2, round: a, depth: .5, rise: .5, gloss: .12, soft: .004 }) };
+  at(_, c) {
+    const L = c.life, e = energy(L), all = 20, some = mix(6, 15, e) * max(1, c.w * .8) * 2 ** ((c.density - .5) * 2), gather = clamp(tide(L, 131, .66) * 2.2 - 1.2) ** 1.5, stream = clamp(tide(L, 107, .1) * 2 - 1.1), big = mix(1.3, .82, e) * (1 + .3 * wave(L, 83, .2)), drops: Drop[] = [];
+    for (let i = 0; i < all; i++) {
+      const here = soft(clamp(some - i)), p = luck(c, i, 1), slow = mix(16, 37, luck(c, i, 4)), w = TAU * (L / slow + p), s = sin(w), y = rest(w) * (c.h / 2 + .02), r = mix(.085, .2, luck(c, i, 2) ** 1.5) * scale(c) * big * (1 + .3 * wave(L, 41 + 5 * i, p)), x = (((i * .618 + c.v[2]) % 1) - .5) * c.w * .9 + .07 * wave(L, 27 + 3 * i, p), R = .24 * Math.sqrt(luck(c, i, 5)), turned = TAU * (L / 29 + p);
+      drops.push({ x: mix(x, R * cos(turned), gather * here), y: mix(mix(-c.h * .6, y, here), R * 1.2 * sin(turned), gather * here), r: r * here * (1 + .25 * gather), tall: 1 + (.7 + 1.6 * stream) * abs(cos(w)) * (1 - abs(s) ** 4) * (1 - gather), hue: mix(clamp(.15 + .7 * (y / c.h + .5) + .35 * wave(L, 61, p)), tide(L, 47), gather) });
+    }
+    const flood = clamp(tide(L, 157, .52) * 1.7 - .7), fall = clamp(tide(L, 119, .35) * 1.7 - .8);
+    return { drops, skin: still(c, { low: -c.h * (.45 - .27 * flood - .03 * wave(L, 17)), top: c.h * (.48 - .24 * fall + .02 * wave(L, 23)), thick: mix(.1, .2, flood), warp: .015 + .055 * e * tide(L, 53, .3), fine: 3.2 + .8 * wave(L, 97), round: TAU * L / 19, depth: .3 + .55 * tide(L, 71, .4), rise: .55 * wave(L, 113, .1), gloss: (.08 + .75 * clamp(tide(L, 89, .5) * 1.6 - .6)) * (1 - .9 * gather), soft: .004 }) };
   },
 });
 

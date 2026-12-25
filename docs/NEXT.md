@@ -1,6 +1,6 @@
 # Next
 
-NEXT: the owner plays both themes (`dist/vdo.html`) and says which scenes and presets stay. Then `backlog/08-after-the-second-review.md`.
+NEXT (branch `restructure/VDO-5`): the life of a scene, `docs/plan.md`. Globe, Cable, Hall and Lava have one; the others still only loop. Look at them with `node tools/minutes.mjs <theme> <scene>`. Before it: the owner plays both themes (`dist/vdo.html`) and says which scenes and presets stay. Then `backlog/08-after-the-second-review.md`.
 Where: branch `restructure/VDO-2`, which stands on `restructure/VDO-1`; a pull request only after that one is in main; any model
 Notes: written for a reader who knows nothing of what came before.
 

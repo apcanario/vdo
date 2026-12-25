@@ -22,11 +22,11 @@ export interface Layer {
   angle?: number; x?: number; y?: number; /** Only the cell in the middle. */ alone?: boolean;
   /** Over what is there, or its negative, or together with it. */ how?: 'over' | 'turn' | 'join';
   a: Cell; b?: Cell; /** From a to b, 0 to 1. */ e?: number; /** 0: all cells together. */ spread?: number; order?: Order;
-  field?: { kind: 'wave' | 'ramp' | 'ball'; x: number; y: number; at: number; long: number; lo: number; hi: number };
+  /** `land`, for a ball: soft patches that go round with it, `long` cells once round; x, y and at move them. */ field?: { kind: 'wave' | 'ramp' | 'ball' | 'land'; x: number; y: number; at: number; long: number; lo: number; hi: number };
   /** Only what is inside of a circle. */ inside?: { r: number; x?: number; y?: number; bass?: number };
-  /** A space that is not flat. `lift`: a ball lifts the plane. `ball`: the plane goes round a ball, `r` its radius, `tilt` how far it leans to the eye.
+  /** A space that is not flat. `lift`: a ball lifts the plane. `ball`: the plane goes round a ball, `r` its radius, `tilt` how far it leans to the eye, `roll` to the side; it stands where `inside` is.
    *  `sheet`: waves. `cone`, for rings: the middles go aside. `corridor`, for rings: to its far end at x, y; `w`, `h` half of its mouth. */
-  space?: { kind: 'lift'; x: number; y: number; r: number; much: number } | { kind: 'ball'; r: number; tilt: number } | { kind: 'sheet'; high: number; up: number; along: number; at: number } | { kind: 'cone'; x: number; y: number } | { kind: 'corridor'; w: number; h: number; steps: number; at: number };
+  space?: { kind: 'lift'; x: number; y: number; r: number; much: number } | { kind: 'ball'; r: number; tilt: number; roll?: number } | { kind: 'sheet'; high: number; up: number; along: number; at: number } | { kind: 'cone'; x: number; y: number } | { kind: 'corridor'; w: number; h: number; steps: number; at: number };
   /** Drawn as fine lines, this far apart: a third tone where there are two colours. */ hatch?: number;
   ink: Rgb; accent?: Rgb; /** The share of the cells that can have the accent. */ share?: number; /** Chance of the accent, and of where arcs stand. */ seed?: number;
   /** In place of a share: the cells of this column (or band) and row, each `every` columns. */ chosen?: { i: number; j?: number; every?: number };
@@ -38,7 +38,7 @@ const mod = (a: number, n: number) => ((a % n) + n) % n, ease = (t: number) => t
 /** Quarter turns. */
 const stands = (k: Stand, x: number, y: number) => { if (k === 'same') return 0; const a = mod(x, 2), b = mod(y, 2); return k === 'circles' ? (a ? (b ? 0 : 3) : b ? 1 : 2) : k === 'turns' ? mod(x + y, 2) * 2 : b * 2; };
 
-const bend = (s: Layer['space']): number[] => !s ? [0, 0, 0, 0, 0] : s.kind === 'lift' ? [1, s.x, s.y, s.r, s.much] : s.kind === 'ball' ? [2, s.r, s.tilt, 0, 0] : s.kind === 'sheet' ? [3, s.high, s.up, s.along, s.at] : s.kind === 'cone' ? [4, s.x, s.y, 0, 0] : [5, s.w, s.h, s.steps, s.at];
+const bend = (s: Layer['space']): number[] => !s ? [0, 0, 0, 0, 0] : s.kind === 'lift' ? [1, s.x, s.y, s.r, s.much] : s.kind === 'ball' ? [2, s.r, s.tilt, s.roll ?? 0, 0] : s.kind === 'sheet' ? [3, s.high, s.up, s.along, s.at] : s.kind === 'cone' ? [4, s.x, s.y, 0, 0] : [5, s.w, s.h, s.steps, s.at];
 export function layer(l: Layer, c: Ctx): Baked {
   const kind = l.kind ?? 'cells', a = l.a, b = l.b ?? a, { pitch, tall = 1, brick = 0, angle = 0, x: X = 0, y: Y = 0, spread = 0, e = 0, seed = 1, share = 0, field: f, inside: m } = l, cos = Math.cos(angle), sin = Math.sin(angle), sp = l.space, W = sp?.kind === 'ball' ? sp.r * 3.2 : c.w / 2 + (sp?.kind === 'sheet' ? Math.abs(sp.high) : 0), H = sp?.kind === 'ball' ? sp.r * 1.6 : c.h / 2, cells = kind === 'cells';
   // which cells can be seen
@@ -50,7 +50,7 @@ export function layer(l: Layer, c: Ctx): Baked {
     // when this cell goes: 0 first, 1 last
     const when = line ? (x * line[0] + y * line[1]) / span * .5 + .5 : Math.hypot(x - spot[0], y - spot[1]) / span, k = ease(Math.max(0, Math.min(1, e * (1 + spread) - spread * Math.max(0, Math.min(1, when)))));
     let r = mix(a.r ?? 0, b.r ?? 0, k); const by = mix(a.field ?? 0, b.field ?? 0, k);
-    if (f && by > 0) { let q: number; if (f.kind === 'wave') q = .5 - .5 * Math.cos(TAU * ((x * f.x + y * f.y) / f.long - f.at)); else if (f.kind === 'ramp') q = Math.max(0, Math.min(1, (x * f.x + y * f.y) / f.long + f.at)); else { const p = (x - (m?.x ?? 0)) / f.long, s = (y - (m?.y ?? 0)) / f.long, z = Math.sqrt(Math.max(0, 1 - p * p - s * s)); q = 1 - Math.max(0, Math.min(1, (p * f.x + s * f.y + z * f.at) / n)); } r = mix(r, f.lo + (f.hi - f.lo) * q, by); }
+    if (f && by > 0) { let q: number; if (f.kind === 'wave') q = .5 - .5 * Math.cos(TAU * ((x * f.x + y * f.y) / f.long - f.at)); else if (f.kind === 'land') { const lon = TAU * i / f.long, lat = TAU * (v + Y) / pitch / f.long; q = ease(Math.max(0, Math.min(1, .5 + .62 * (.42 * Math.sin(lon + f.x + 1.3 * Math.sin(lat * 1.7 + f.y)) + .36 * Math.sin(2 * lon - f.y + 2.3 * lat) + .3 * Math.sin(3 * lon + f.at - 2.9 * lat + f.x) + .2 * Math.sin(5 * lon + 4 * lat - f.at)) * 1.5))); } else if (f.kind === 'ramp') q = Math.max(0, Math.min(1, (x * f.x + y * f.y) / f.long + f.at)); else { const p = (x - (m?.x ?? 0)) / f.long, s = (y - (m?.y ?? 0)) / f.long, z = Math.sqrt(Math.max(0, 1 - p * p - s * s)); q = 1 - Math.max(0, Math.min(1, (p * f.x + s * f.y + z * f.at) / n)); } r = mix(r, f.lo + (f.hi - f.lo) * q, by); }
     r *= 1 + mix(a.bass ?? 0, b.bass ?? 0, k) * c.ears.bass + mix(a.high ?? 0, b.high ?? 0, k) * c.ears.high * hash(i, j, 5); if (kind === 'rings' && i === 0 && (a.arc ?? 9) < 3) r *= (b.arc ?? 9) < 3 ? 0 : k;
     let turn = mix(a.turn ?? 0, b.turn ?? 0, k); if (kind === 'rings') turn = turn * (mod(i, 2) * 2 - 1) + hash(i, 0, seed) * TAU; else if (a.stand || b.stand) { const s = stands(a.stand ?? 'same', i, j), z = stands(b.stand ?? 'same', i, j); turn += mix(s, s + mod(z - s + 1.5, 4) - 1.5, k) * TAU / 4; }
     const long = mix(a.long ?? 0, b.long ?? 0, k) * tall, of = l.chosen, picked = of ? (of.every ? mod(i, of.every) === of.i : i === of.i) && (of.j === undefined || j === of.j) : share > 0 && hash(i, j, seed) < share, t = picked ? mix(a.tone ?? 0, b.tone ?? 0, k) : 0, tone = t > .5 ? 1 : 0, o = ((j - j0) * cols + i - i0) * 8; if (long > 0 || tone > 0) much = true;

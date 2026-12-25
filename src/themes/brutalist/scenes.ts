@@ -1,9 +1,10 @@
 // The scenes: each says where the slabs are at a moment of its loop. Things here have weight: they are thrown, they hit, they push, and they stand.
 import type { Ctx, Door, Scene } from '../../engine/types.ts';
 import { chance } from '../../engine/chance.ts';
+import { among, energy, tide, wave } from '../../engine/life.ts';
 import { accent, bare, clamp, count, frame, from, hatched, mix, part, shove, slab, slam, soft, toState, weight, type Camera, type Look, type Picture, type Slab, type Vec } from './slab.ts';
 
-const TAU = Math.PI * 2, { cos, sin, min, max, floor, abs, exp, round } = Math;
+const { cos, sin, min, max, floor, abs, exp, round } = Math;
 const luck = (c: Ctx, ...at: number[]) => chance(1 + floor(c.v[1] * 900), ...at), one = <T>(l: readonly T[], k: number): T => l[min(l.length - 1, floor(k * l.length))];
 /** The picture shakes a little after each blow. `at`: the beats of the blows. */
 const jolt = (b: number, at: number[], x: number, y: number, end = 8): Camera => { let k = 0; for (const h of at) if (b > h) k += exp(-(b - h) * 5) * sin((b - h) * 15); k *= clamp((end - b) / .5); return { x: k * x, y: k * y }; };
@@ -21,7 +22,7 @@ const SILENT = { bass: 0, high: 0 };
 const make = (m: Made): Scene => ({
   id: m.id, name: m.name, beats: m.beats, loop: (u, c) => frame(c, loud(c, m.at(u >= 1 ? 0 : u, c), 1)),
   doors: Object.fromEntries((['clear', ...m.states] as Door[]).map(d => [d, (e: number, c: Ctx) => {
-    const p = m.at(0, c), q = m.at(0, { ...c, ears: SILENT }), a = p.camera ?? {}, k = 1 - soft(e);
+    const p = m.at(0, c), q = m.at(0, { ...c, life: c.then, ears: SILENT }), a = p.camera ?? {}, k = 1 - soft(e);
     return frame(c, loud(c, { camera: { x: (a.x ?? 0) * k, y: (a.y ?? 0) * k, turn: (a.turn ?? 0) * k, zoom: mix(1, a.zoom ?? 1, k) }, slabs: toState(c, p.slabs, q.slabs, d, e, (s, i) => m.order?.(s, i, c) ?? 1 - far(s, c)) }, k));
   }])),
 });
@@ -99,18 +100,22 @@ const Break = make({
   },
 });
 
-// ---- Hall: slabs with a hole in them, one behind the other. The eye goes through, step by step ----
+// ---- Hall: slabs with a hole in them, one behind the other. The eye goes through, step by step; the hall gets narrow and wide, winds, tips over, and beams come down in it ----
 const DEEP = 8, STEP = 1.5;
 const Hall = make({
-  id: 'hall', name: 'Hall', beats: 12, states: ['dots', 'one'], order: (s, i) => 1 - floor(i / 5) / (DEEP - 1),
+  id: 'hall', name: 'Hall', beats: 12, states: ['dots', 'one'], order: (s, i) => 1 - floor(i / 6) / (DEEP - 1),
   at(u, c) {
-    const b = u * 12, i = floor(b / 4), go = i + slam(part(b - i * 4, 1.3, 3.8)), slabs: Slab[] = [], T = 3, tight = weight(c, -.5), x = .1 * sin(u * TAU), y = .05 * sin(u * TAU * 2);
+    const L = c.life, e = energy(L), steps = energy(c.then) > .62 ? 6 : 3, b = u * steps, i = min(steps - 1, floor(b)), go = i + slam(part(b - i, .32, .95)), slabs: Slab[] = [], T = 3, tight = weight(c, -.5), x = .1 * wave(L, 19), y = .05 * wave(L, 13);
+    const form = among(L, [1, .58, 1.22, .8, 1.3, .66], 43, 11, floor(c.v[3] * 3), true), wind = (.1 + .42 * e * e) * wave(L, 73, c.v[2]), bend = .05 + .09 * e, tip = among(L, [0, 0, 1, 1, 2, 2, 3], 37, 3.2) * Math.PI / 2 * (c.v[2] < .5 ? 1 : -1), dense = mix(1.62, STEP, c.density) * mix(1.08, .93, tide(L, 89, .2)), hatch = mix(.18, .82, tide(L, 61, .6)), pitch = among(L, [.16, .07, .26, .1], 51, 9, 0, true), beams = clamp(tide(L, 79, .72) * 1.5 - .35) * (.4 + .6 * e);
     for (let k = DEEP - 1; k >= 0; k--) {
-      const z = .42 * mix(1.62, STEP, c.density) ** (k + 1 - (go - floor(go))), id = (k + floor(go)) % 3, l = (n: number) => luck(c, id, n), narrow = (id + round(c.v[0])) % 2 > 0, ow = (narrow ? .3 : .42) * c.w * tight, oh = (narrow ? .4 : .28) * c.h * tight, ox = (l(2) - .5) * .22 * c.w - x, oy = (l(3) - .5) * .2 * c.h - y, d = z * (.2 + .2 * c.ears.bass), dark = id === 0, face: Look = dark ? {} : id === 1 ? { tone: 0 } : bare(c) ? {} : { tone: 2 }, rest: Look = dark ? { tone: 0 } : {};
-      const wall = (at: Vec, u: Vec, look: Look): Slab => ({ at, u, v: [0, 0, d / 2], ...look }), m = z + d / 2, lines = hatched(.5, .16 * z, 0);
-      slabs.push(wall([ox, oy + oh, m], [ow + .004 * z, 0, 0], rest), wall([ox, oy - oh, m], [ow + .004 * z, 0, 0], dark ? bare(c) ? { tone: 0 } : { tone: 2 } : {}), wall([ox - ow, oy, m], [0, oh, 0], lines), wall([ox + ow, oy, m], [0, oh, 0], rest), { at: [ox, oy, z], u: [ow + T, 0, 0], v: [0, oh + T, 0], wall: (T + .006 * z) / (min(ow, oh) + T), ...face });
+      const deep = k + 1 - (go - floor(go)), z = .42 * dense ** deep, id = (k + floor(go)) % 3, l = (n: number) => luck(c, id, n), narrow = (id + round(c.v[0])) % 2 > 0, ow = min(.62, (narrow ? .3 : .42) * form) * c.w * tight, oh = min(.6, (narrow ? .4 : .28) / form ** .5) * c.h * tight, ox = (l(2) - .5) * .13 * c.w - x + bend * deep * deep * .16 * wave(L, 31, .1), oy = (l(3) - .5) * .1 * c.h - y + bend * deep * deep * .16 * wave(L, 47, .6), d = z * (.2 + .2 * c.ears.bass), dark = id === 0, face: Look = dark ? {} : id === 1 ? { tone: 0 } : bare(c) ? {} : { tone: 2 }, rest: Look = dark ? { tone: 0 } : {};
+      // the whole frame is turned a little more than the one before it
+      const a = wind * (deep - 1), C = cos(a), S = sin(a), at = (v: Vec): Vec => [v[0] * C - v[1] * S, v[0] * S + v[1] * C, v[2]], wall = (p: Vec, u: Vec, look: Look): Slab => ({ at: at(p), u: at(u), v: [0, 0, d / 2], ...look }), m = z + d / 2, lines = hatched(hatch, pitch * z, 0);
+      slabs.push(wall([ox, oy + oh, m], [ow + .004 * z, 0, 0], rest), wall([ox, oy - oh, m], [ow + .004 * z, 0, 0], dark ? bare(c) ? { tone: 0 } : { tone: 2 } : {}), wall([ox - ow, oy, m], [0, oh, 0], lines), wall([ox + ow, oy, m], [0, oh, 0], rest), { at: at([ox, oy, z]), u: at([ow + T, 0, 0]), v: at([0, oh + T, 0]), wall: (T + .006 * z) / (min(ow, oh) + T), ...face });
+      // a beam across the opening, in the colour of its frame
+      const up = l(5) < .5, thick = beams * (.1 + .16 * l(6)), off = (l(7) - .5) * 1.1; slabs.push({ at: at(up ? [ox + off * ow, oy, z] : [ox, oy + off * oh, z]), u: at(up ? [thick * ow, 0, 0] : [ow * 1.01, 0, 0]), v: at(up ? [0, oh * 1.01, 0] : [0, thick * oh, 0]), ...face });
     }
-    return { slabs, camera: { ...jolt(b, [2.85, 6.85, 10.85], 0, .012, 12), turn: .03 * sin(u * TAU) } };
+    return { slabs, camera: { ...jolt(b * 4 * 3 / steps, steps > 3 ? [1.42, 3.42, 5.42, 7.42, 9.42, 11.42] : [2.85, 6.85, 10.85], 0, .012, 12), turn: tip + .05 * wave(L, 23) } };
   },
 });
 

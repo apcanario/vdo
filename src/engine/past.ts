@@ -6,27 +6,28 @@ import type { Piece, Place, Walk } from './walk.ts';
 
 /** Seconds of a step, and the most steps that are looked back. */
 export const STEP = 1 / 30, MOST = 84;
-export interface Mark { piece: Piece; u: number }
+/** `t`: the clock of the film then. */
+export interface Mark { piece: Piece; u: number; t: number }
 /** The marks as plain data, for Keep: the pieces, how many marks each has, and where each mark stands. */
-export interface Behind { row: Piece[]; of: number[]; u: number[]; part: number }
+export interface Behind { row: Piece[]; of: number[]; u: number[]; t?: number[]; part: number }
 /** Where the film stood so many beats ago, when nobody knows it: the scene has gone round before, and what comes in has stood in its state. */
-export function before(theme: Theme, p: Piece, at: number, back: number): Mark {
-  const t = at - back; if (t >= 0) return { piece: p, u: t / p.beats }; if (p.kind === 'in') return { piece: p, u: 0 };
-  const beats = theme.scenes[p.visit.scene].beats, u = t / beats; return { piece: { kind: 'loop', visit: p.visit, beats }, u: u - Math.floor(u) };
+export function before(theme: Theme, p: Piece, at: number, back: number, clock = 0): Mark {
+  const t = at - back; if (t >= 0) return { piece: p, u: t / p.beats, t: clock }; if (p.kind === 'in') return { piece: p, u: 0, t: clock };
+  const beats = theme.scenes[p.visit.scene].beats, u = t / beats; return { piece: { kind: 'loop', visit: p.visit, beats }, u: u - Math.floor(u), t: clock };
 }
-let films = 0; const neat = (m: Mark): Mark => ({ piece: m.piece, u: Math.round(m.u * 1e6) / 1e6 });
+let films = 0; const neat = (m: Mark): Mark => ({ piece: m.piece, u: Math.round(m.u * 1e6) / 1e6, t: Math.round(m.t * 1e4) / 1e4 });
 export class Past {
   private film = ++films; private step = 0; private marks: Mark[] = []; private rows: Float32Array[] = []; private part = 0; private draw: (m: Mark) => Float32Array;
   /** `long`: seconds of a beat. `draw`: the numbers of a moment, with the values of now. */
   constructor(theme: Theme, from: Place, long: number, draw: (m: Mark) => Float32Array) {
-    this.draw = draw; const b = from.past; if (b) { let i = 0; b.row.forEach((piece, k) => { for (let n = 0; n < b.of[k]; n++) this.marks.push({ piece, u: b.u[i++] }); }); this.part = b.part; }
-    else for (let k = MOST - 1; k >= 0; k--) this.marks.push(neat(before(theme, from.row[0], from.at, k * STEP / long)));
+    this.draw = draw; const b = from.past; if (b) { let i = 0; b.row.forEach((piece, k) => { for (let n = 0; n < b.of[k]; n++) this.marks.push({ piece, u: b.u[i], t: b.t?.[i] ?? from.t ?? 0 }), i++; }); this.part = b.part; }
+    else for (let k = MOST - 1; k >= 0; k--) this.marks.push(neat(before(theme, from.row[0], from.at, k * STEP / long, (from.t ?? 0) - k * STEP)));
   }
   /** The last moments again with the values of now: for a film that stands. */ again() { this.rows = []; this.film = ++films; }
-  get behind(): Behind { const row: Piece[] = [], of: number[] = []; for (const m of this.marks) if (row.at(-1) === m.piece) of[of.length - 1]++; else { row.push(m.piece); of.push(1); } return { row, of, u: this.marks.map(m => m.u), part: this.part }; }
+  get behind(): Behind { const row: Piece[] = [], of: number[] = []; for (const m of this.marks) if (row.at(-1) === m.piece) of[of.length - 1]++; else { row.push(m.piece); of.push(1); } return { row, of, u: this.marks.map(m => m.u), t: this.marks.map(m => m.t), part: this.part }; }
   /** Time goes on for walk and past together. `each`: called before each step is drawn, with the seconds since the last call. */
   go(walk: Walk, seconds: number, long: number, step = STEP, each?: (left: number) => void) {
-    let left = seconds; this.fill(); for (;;) { const need = (1 - this.part) * step; if (left < need - 1e-7) { walk.go(left / long); this.part += left / step; return; } walk.go(need / long); left = Math.max(0, left - need); this.part = 0; each?.(left); this.add({ piece: walk.piece, u: walk.u }); }
+    let left = seconds; this.fill(); for (;;) { const need = (1 - this.part) * step; if (left < need - 1e-7) { walk.go(left / long); this.part += left / step; return; } walk.go(need / long); left = Math.max(0, left - need); this.part = 0; each?.(left); this.add({ piece: walk.piece, u: walk.u, t: walk.t }); }
   }
   private fill() { if (this.rows.length < this.marks.length) this.rows = this.marks.map(m => this.draw(m)); }
   private add(m: Mark) { const n = neat(m); this.marks.push(n); this.rows.push(this.draw(n)); if (this.marks.length > MOST) { this.marks.shift(); this.rows.shift(); } this.step++; }
