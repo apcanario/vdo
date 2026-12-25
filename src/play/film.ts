@@ -52,7 +52,7 @@ export class PlayFilm {
     // after a freeze the film runs until it is in its place in the bar again: whole bars are not missed
     if (!h && this.owe > 0) this.owe %= BAR * long; const more = h ? 0 : Math.min(this.owe, dt * 1.5), d = h ? 0 : dt + more; if (!h) this.owe -= more; this.time += d;
     const c = this.cue; if (c && !h) { const left = c.at - this.beat, other = c.theme !== this.s.work.theme, free = !!this.theme.free;
-      if (left <= 0) this.enter(c, other || free || !c.told); else if (!c.told && !other && !free && left <= HOME) { c.told = true; const s = pick(this.s, c.scene); this.walk.next({ visit: { ...visit(s), shift: undefined } }, () => Math.max(.05, c.at - this.beat)); } }
+      if (left <= 0) this.enter(c, other || free || !c.told); else if (!c.told && !other && !free && left <= HOME) { c.told = true; const s = pick(this.s, c.scene); this.walk.next({ visit: { ...visit(s), shift: undefined } }, () => Math.max(.05, c.at - this.beat + dt / long)); /* this step is still to go */ } }
     if (this.past) this.past.go(this.walk, d, long); else this.walk.go(d / long);
     const sounds = this.host.sounds; sounds.tick(this.beat, long, this.s.work.seed); const b = sounds.hear(); this.follower.step(dt, b, this.s.work.hold / 100);
     if (this.heard) { const e = this.ear.hear(this.t, b ? b[0] : null); if (e) { this.long += (e.long - this.long) * (Math.abs(e.long / this.long - 1) < .04 ? .5 : 1); const now = (this.t - e.at) / this.long; let off = (now - this.beat) % 1; off -= Math.round(off); if (Math.abs(off) > .02) this.at(this.beat + off * (Math.abs(off) < .2 ? .5 : 1)); } }

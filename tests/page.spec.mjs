@@ -7,6 +7,7 @@ import './page/vdo.mjs';
 import './page/effects.mjs';
 import './page/life.mjs';
 import './page/strip.mjs';
+import './page/play.mjs';
 
 // The rule pack of the toolkit, in both modes. `allowEmpty`: rules that find nothing to read here. dist/vdo.html has a test of its own.
 // Not in it: `motion`, as in the wrapper before. The test "less motion" below and the one in page/vdo.mjs ask the same.
