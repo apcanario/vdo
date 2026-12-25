@@ -12,6 +12,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Effects over any theme: grain, glitch, bokeh, old film, tape, print, glow. One on the strip with its strength, several over each other in Advanced; beats and high notes set them off.
 - The theme Brutalist: eight scenes of heavy slabs that push, hit and crowd each other; four sets of colours, six presets.
 - The theme Liquid: ink on water, seen from above. Four scenes: Contour, Drops, Comb, Eddies; four sets of colours, four presets.
+- The theme Phosphor: thirteen scenes of light on black with depth, smoke and an echo, eight sets of colours, thirteen presets. The control Theme goes from one theme to the other. Echo and Middle are controls that only this theme has.
 - Keep stores what is on the screen (`now` in the contract).
 - Evolve, Next, Hold, Scene, Speed, Density, Size, Colour, Inks; the walk can go on to new colours.
 - Sound from a small beat of its own, a file or the microphone. Bass is the size, high notes the detail; at most two swells in a second.

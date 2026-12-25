@@ -2,38 +2,43 @@
 // of them, so any scene becomes any state when each element goes to its new place. Lengths are in shorter sides of the picture at a depth of 1;
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
-export const SIZE = 10, COLS = 96, ROWS = 48;
+import { AIR, BOTH, SPACE } from './space.ts';
+export const SIZE = 11, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
-export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18 } as const;
+export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
    3: four numbers of this visit  4: half of the width and height, light of all, beats of the loop  5: form  6: accent, length of the echo
-   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is */
-export const ELEMENT = /* glsl */`
+   7: the echo: larger, turned, moved  8: a pulse of its own, its age  9: the age of the scene in seconds, how full it is  10: three slow drives, how much of the echo is uncovered between two steps */
+const NAMES = /* glsl */`
 #define TAU 6.2831853
 #define PI 3.14159265
-const float C=${COLS}.,R=${ROWS}.;
-struct E{vec3 p,q;float w,t,b,s;};
-float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
-vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
-// fewer rows when Density is low: every other one goes first, then every other one of the rest
-float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
-float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
-float bump(float x){return exp(-x*x);}
 #define BASS L[1].x
 #define MID L[1].y
 #define HIGH L[1].z
 #define FLOW L[2].w
 #define LOOP (FLOW/L[4].w)
-#define LIFE L[9].x
-#define FULL L[9].y
+// how far the colours of a scene have gone over into each other. The two swarms keep their own
+#define DRIFT (int(L[0].x)==22?.03*sin(LOOP*TAU):.45*W(43.,0.)+.3*W(71.,.3))
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
+float bump(float x){return exp(-x*x);}
+#define LIFE L[9].x
+#define FULL L[9].y
 // the slow drives (src/engine/life.ts has the same ones): from -1 to 1 and back in p seconds; and a list of six, where it rests at each number and goes on to the next
 float W(float p,float a){return sin(TAU*(fract(LIFE/p)+a));}
 vec2 station(float every,float move,float at){float x=max(0.,LIFE)/every+at,i=floor(x),k=clamp((x-i-1.+move/every)*every/move,0.,1.);return vec2(mod(i,6.),k*k*k*(k*(6.*k-15.)+10.));}
 float among(vec3 a,vec3 b,float every,float move,float at){float l[6]=float[6](a.x,a.y,a.z,b.x,b.y,b.z);vec2 s=station(every,move,at);int i=int(s.x);return mix(l[i],l[(i+1)%6],s.y);}
 // a blow runs through each scene as a wave: how much of it is at the distance d. Without sound the scene has a pulse of its own
 float wave(float d,float speed,float wide){return L[1].w*exp(-L[2].x*2.2)*bump((d-L[2].x*speed)/wide)+L[8].x*bump((d-L[8].y*speed)/wide);}
+${BOTH}`;
+export const ELEMENT = /* glsl */`
+${NAMES}const float C=${COLS}.,R=${ROWS}.;
+struct E{vec3 p,q;float w,t,b,s;};
+float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
+vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+// fewer rows when Density is low: every other one goes first, then every other one of the rest
+float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
+float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
 float glint(int i,int j){return HIGH*step(.86,rnd(i*7+3,j*5+1));}
 
 vec3 one(float i,int j,out float t,out float b){float a=TAU*i/C+PI*.5,r=(.29+(float(j)/R-.5)*.05)*LARGE*(1.+.22*BASS);t=.04+.3*float(j)/R;b=.42;return vec3(cos(a)*r,sin(a)*r,1.);}
@@ -90,18 +95,28 @@ vec3 cable(float i,int j,out float t,out float b){
   float runs=1.+floor(among(vec3(1,2,1),vec3(3,1,2),53.,.1,0.)+.5),run=fract(i/C*runs-LOOP*4.);t=.25-.25*cos(u*2.)+.12*cos(f)+open*float(j%3)*.17;
   b=(.22+.45*smoothstep(.25,-.25,p.z))*mix(1.5,.5,L[2].y)*mix(1.6,.85,FULL)*pow(THICK,-.4)+(.45+.5*FULL)*pow(run,5.)*smoothstep(1.,.96,run)+(1.1-.6*FULL)*g;return p+vec3(0,0,1.);}
 
+${SPACE}
 #define ALONG(name) {float a,b2;e.p=name(float(i),j,e.t,e.b);e.q=name(float(i)+1.,j,a,b2);e.w=.0021*THICK;e.s=-1.;}
-E order(int kind,int i,int j){
+// the three states stand for themselves: so the shader holds each scene one time, and is made in half the time
+E state(int kind,int i,int j){
   // e.s: 1 and more a sign, -1 a stroke that goes on in the next one
   E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
   if(kind==1)ALONG(one)
   else if(kind==3){ALONG(lines)if(i==${COLS - 1})e.b=0.;}
   else if(kind==2){bool up=L[4].y>L[4].x;float x=up?(J+.5)/R:(I+.5)/C,y=up?(I+.5)/C:(J+.5)/R;e.p=e.q=sheet(x*2.-1.,y*2.-1.);e.w=.0038*THICK;e.t=.1+.3*y;e.b=(.25+.95*bump(length(vec2(x-.5,y-.5))*2.1))*there(i);}
-  else if(kind==10)ALONG(shaft)
+  return e;}
+E order(int kind,int i,int j){
+  // e.s: 1 and more a sign, -1 a stroke that goes on in the next one
+  E e;e.w=.003*THICK;e.t=0.;e.b=0.;e.s=0.;e.p=e.q=vec3(0,0,1);float I=float(i),J=float(j);
+  if(kind==10)ALONG(shaft)
   else if(kind==11){ALONG(dunes)if(j%8==6){e.q=e.p;e.s=0.;e.w=.0026*THICK;}else if(i==${COLS - 1})e.b=0.;}
   else if(kind==12){ALONG(ribbon)if(i==${COLS - 1})e.b=0.;}
   else if(kind==16)ALONG(orb)
   else if(kind==18)ALONG(cable)
+  else if(kind==19)e=passage(i,j);
+  else if(kind==20)e=haze(i,j);
+  else if(kind==21)e=chart(i,j);
+  else if(kind==22)e=swarm(i,j);
   else if(kind==13){
     int n=i%32,d=i/32;float x=(float(n)-15.5)/16.,far=d==1?1.:0.,l=(J+.5)/R,h=level(d==1?-x*.8:x,far),up=(J+.5)/R*.66*LARGE*max(1.,L[4].y*2.);
     vec3 p=vec3(x*max(L[4].x,.5)*1.62*(1.+far*.55),d==2?-up*.95-.03:up,1.5-.35*x*x+far*.75);float half_=max(L[4].x,.5)*.075*(1.+far*.55),lit=smoothstep(0.,.02,h-l),top=bump((l-h)/.016);
@@ -140,13 +155,16 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
     vec2 when;for(int k=0;k<2;k++){float x=(float(i+k))/C;when[k]=way<.33?float(j)/R:way<.66?abs(x-.5)*2.:.7*fract(float(j)*.618)+.3*abs(sin(x*PI));}
     vec2 k=smoothstep(0.,1.,go*1.75-.75*when);int kind=int(L[0].y);
     if(kind==0){float far=1.+go*go*(.4+1.8*rnd(6,j));a.p.xy*=far;a.q.xy*=far;a.b*=1.-go*go*go;}
-    else{E b=order(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
+    else{E b=state(kind,i,j);float s=a.s,m=(k.x+k.y)*.5,arc=sin(PI*k.x)*.55*(way-.4),arc2=sin(PI*k.y)*.55*(way-.4);a.p=mix(a.p,b.p,k.x);a.q=mix(a.q,b.q,k.y);a.p.xy=turn(a.p.xy,arc);a.q.xy=turn(a.q.xy,arc2);
       if(a.s>0.){a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}else{a.w=mix(a.w,b.w,m);a.s=m<.985?s:b.s;}a.t=mix(a.t,b.t,m);a.b=mix(a.b,b.b,m);}
   }
-  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+(.45*W(43.,0.)+.3*W(71.,.3))*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
+  p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+DRIFT*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
   float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`
+float between(float part){return 1.-L[10].w*(1.-abs(2.*part-1.));}
 vec2 echo(vec2 p,float k){float a=-L[7].y*k,c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c)*pow(L[7].x,-k)-L[7].zw*k;}
-vec3 fade(vec3 c,float k){float d=.62+.31*L[6].w;vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
+vec3 fade(vec3 c,float k){float d=min(.62+.31*L[6].w,L[6].w*20.);vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
+/** The smoke. What stays of it from step to step is in the echo, so each step adds only a part. */
+export const SMOKE = `${NAMES}${AIR}`;

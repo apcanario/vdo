@@ -10,11 +10,11 @@ export const SOFT = 200;
 /** Of a light no more than this may be left when a step is forgotten: less than what a screen can show. */ const LEFT = .003;
 const FULL = '#version 300 es\nout vec2 at;void main(){at=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);gl_Position=vec4(at*2.-1.,0,1);}';
 const HEAD = (t: Theme) => `#version 300 es\nprecision highp float;precision highp int;\nuniform vec2 res;uniform vec4 L[${t.size}];\n`;
-const VERT = (t: Theme) => `${HEAD(t)}uniform float soft;out vec2 e;flat out vec4 k;flat out vec3 ink;flat out float nr;
+const VERT = (t: Theme) => `${HEAD(t)}uniform float gain;out vec2 e;flat out vec4 k;flat out vec3 ink;flat out float nr;
 #define ELEMENT (gl_VertexID/4)
 ${t.light!.element}
 void main(){
-  vec3 p,q,col;float wide,sign;element(p,q,wide,col,sign);float px=min(res.x,res.y),near=.06;gl_Position=vec4(2,2,2,1);e=vec2(0);k=vec4(0);ink=vec3(0);nr=0.;
+  vec3 p,q,col;float wide,sign;element(p,q,wide,col,sign);col*=gain;float px=min(res.x,res.y),near=.06;gl_Position=vec4(2,2,2,1);e=vec2(0);k=vec4(0);ink=vec3(0);nr=0.;
   if(max(col.r,max(col.g,col.b))<(sign>.5?.025:.004)||(p.z<near&&q.z<near))return;
   if(p.z<near)p=mix(q,p,(q.z-near)/(q.z-p.z));if(q.z<near)q=mix(p,q,(p.z-near)/(p.z-q.z));
   vec2 a=p.xy/p.z*px,b=q.xy/q.z*px;float ra=wide/p.z*px,rb=wide/q.z*px,least=.62,most=px*.05;ink=col*min(1.,max(ra,rb)/least);ra=clamp(ra,least,most);rb=clamp(rb,least,most);
@@ -27,14 +27,15 @@ void main(){
 const FRAG = (t: Theme) => `${HEAD(t)}uniform sampler2D S;in vec2 e;flat in vec4 k;flat in vec3 ink;flat in float nr;out vec4 o;
 void main(){
   if(nr>0.){float n=nr-1.;vec2 c=(e*.5+.5)*.98+.01;float m=texture(S,(vec2(mod(n,8.),floor(n/8.))+c)/8.).r;o=vec4(ink*m,1);return;}
-  if(nr<0.&&(e.x<0.||e.x>=k.x))discard; // the next stroke of the line goes on here
+  if(nr<0.&&(e.x<-.12||e.x>=k.x+.12))discard; // the next stroke of the line goes on here
   float x=clamp(e.x/max(k.x,1e-3),0.,1.),r=mix(k.y,k.z,x),d=length(vec2(e.x-clamp(e.x,0.,k.x),e.y)),m=clamp(r+.5-d,0.,1.),g=max(0.,1.-max(0.,d-r+.5)/(k.w-r+.5));o=vec4(ink*max(m,g*g*.28),1);
 }`;
 const ECHO = (t: Theme, last: boolean) => `${HEAD(t)}uniform sampler2D T;uniform vec3 ground;uniform float part;uniform vec2 grain;in vec2 at;out vec4 o;
 ${t.light!.echo}
+${last || !t.light!.air ? '' : `uniform sampler2D N;\n${t.light!.air}`}
 void main(){
-  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? 'vec2 q=echo(p,part)*px/res+.5;vec3 c=part>0.?fade(texture(T,q).rgb,part):texture(T,q).rgb;o=vec4(1.-(1.-ground)*(1.-min(c,1.)),1);'
-  : 'vec2 q=echo(p,1.)*px/res+.5;vec3 c=(texture(T,q+grain*vec2(.8,.3)).rgb+texture(T,q+grain*vec2(-.3,.8)).rgb+texture(T,q+grain*vec2(-.8,-.3)).rgb+texture(T,q+grain*vec2(.3,-.8)).rgb)*.25;o=vec4(fade(c,1.),1);'}
+  float px=min(res.x,res.y);vec2 p=(at-.5)*res/px;${last ? '/* between two steps the echo moves on and does not fade: it fades at the step, where the new light comes in, so its light stays the same */vec3 c=texture(T,echo(p,part)*px/res+.5).rgb*between(part);o=vec4(1.-(1.-ground)*(1.-min(c,1.)),1);'
+  : 'vec2 q=echo(p,1.)*px/res+.5;vec3 c=(texture(T,q+grain*vec2(.8,.3)).rgb+texture(T,q+grain*vec2(-.3,.8)).rgb+texture(T,q+grain*vec2(-.8,-.3)).rgb+texture(T,q+grain*vec2(.3,-.8)).rgb)*.25;c=fade(c,1.);' + (t.light!.air ? '/* as much as goes out in a step comes in */vec3 a=air(p)*(1.-dot(fade(vec3(1),1.),vec3(.3333)));c=min(c+a,1.);' : '') + 'o=vec4(c,1);'}
 }`;
 type At = Record<string, WebGLUniformLocation | null>; interface Tool { p: WebGLProgram; at: At }
 interface Soft { t: WebGLTexture; f: WebGLFramebuffer }
@@ -51,8 +52,9 @@ export class Light {
     const gl = this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null; if (!gl) return; const t = this.theme;
     const make = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
     const tool = (v: string, f: string, names: string[]): Tool => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, v)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) ?? 'program'); return { p, at: Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])) }; };
-    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'soft']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']), flat: tool(FULL, '#version 300 es\nprecision highp float;uniform vec3 ground;out vec4 o;void main(){o=vec4(ground,1);}', ['ground']) }; if (gl.isContextLost()) return;
+    this.tools = { points: tool(VERT(t), FRAG(t), ['res', 'L', 'S', 'gain']), step: tool(FULL, ECHO(t, false), ['res', 'L', 'T', 'grain', 'N']), last: tool(FULL, ECHO(t, true), ['res', 'L', 'T', 'part', 'ground']), flat: tool(FULL, '#version 300 es\nprecision highp float;uniform vec3 ground;out vec4 o;void main(){o=vec4(ground,1);}', ['ground']) }; if (gl.isContextLost()) return;
     const s = t.light!.signs(); this.signs = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.signs); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, s.size, s.size, 0, gl.RED, gl.UNSIGNED_BYTE, s.data); gl.generateMipmap(gl.TEXTURE_2D); this.shape(gl, gl.LINEAR_MIPMAP_NEAREST); gl.activeTexture(gl.TEXTURE0);
+    if (t.light!.cloud) { const c = t.light!.cloud(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, c.size, c.size, 0, gl.RED, gl.UNSIGNED_BYTE, c.data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
     // four corners for each element, by number: a copy of one shape for each (instances) costs a slow machine three times as much
     const n = t.light!.elements, l = new Uint16Array(n * 6); for (let i = 0; i < n; i++) l.set([0, 1, 2, 2, 1, 3].map(k => i * 4 + k), i * 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l, gl.STATIC_DRAW);
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); this.soft = null; this.wide = this.high = 0; this.film = 0; this.pass = null; this.gl = gl;
@@ -64,12 +66,12 @@ export class Light {
     const one = (): Soft => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); if (fine) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this.shape(gl, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
     this.wide = w; this.high = h; this.film = 0; return this.soft = [one(), one()];
   }
-  private points(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number) { const { p, at } = this.tools!.points; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.S, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawElements(gl.TRIANGLES, this.theme.light!.elements * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); }
+  private points(gl: WebGL2RenderingContext, numbers: Float32Array, w: number, h: number, gain = 1) { const { p, at } = this.tools!.points; gl.useProgram(p); gl.uniform2f(at.res, w, h); gl.uniform4fv(at.L, numbers); gl.uniform1i(at.S, 1); gl.uniform1f(at.gain, gain); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawElements(gl.TRIANGLES, this.theme.light!.elements * 6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); }
   /** The two textures stand at the newest step of the trail. */
   private follow(gl: WebGL2RenderingContext, t: Trail, w: number, h: number) {
     let [a, b] = this.room(gl, w, h); const n = this.theme.size * 4, row = (i: number) => t.list.subarray(i * n, (i + 1) * n), gone = t.step - this.step; let last = 0; for (let left = 1; last < t.count && left > LEFT; last++) left *= this.theme.light!.left(row(t.count - 1 - last)); let from = t.count - gone; gl.viewport(0, 0, w, h);
     if (this.film !== t.film || gone < 0 || gone > last) { from = t.count - last; gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-    const { p, at } = this.tools!.step; for (let i = from; i < t.count; i++) { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform2f(at.grain, 1 / w, 1 / h); gl.uniform4fv(at.L, row(i)); gl.uniform1i(at.T, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); this.points(gl, row(i), w, h); [a, b] = [b, a]; this.steps++; }
+    const { p, at } = this.tools!.step; for (let i = from; i < t.count; i++) { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(at.res, w, h); gl.uniform2f(at.grain, 1 / w, 1 / h); gl.uniform4fv(at.L, row(i)); gl.uniform1i(at.T, 0); if (at.N) gl.uniform1i(at.N, 2); gl.drawArrays(gl.TRIANGLES, 0, 3); /* a very short echo is there for the smoke alone: it takes less of the strokes */ this.points(gl, row(i), w, h, Math.min(1, this.theme.light!.left(row(i)) * 2)); [a, b] = [b, a]; this.steps++; }
     this.soft = [a, b]; this.film = t.film; this.step = t.step; return a;
   }
   /** ground + (1 - ink - ground) x what stands there: at 0 light over the ground, at 1 the ground without that light. What is taken away and what is added are two goes, each with its colours. */

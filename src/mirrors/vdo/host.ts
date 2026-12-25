@@ -34,7 +34,7 @@ export class Host {
   private look(): Look { const [w, h] = this.place, q = this.shown; return { density: q.density, size: q.size, trail: q.trail, w, h, ears: this.ears(this.ear.heard, this.s) }; }
   private numbers(m: Mark) { return picture(themeOf(this.s.work), m.piece, m.u, { ...this.look(), t: m.t }, this.ink(this.s)).layers[0].numbers; }
   /** A picture that stands for itself, with what stands behind it. */
-  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), of = (m: Mark) => picture(t, m.piece, m.u, { ...look, t: m.t }, ink), f = of({ piece: from.row[0], u: from.at / from.row[0].beats, t: from.t ?? 0 }); if (t.light && look.trail) f.trail = new Past(t, from, beatOf(s.work), m => of(m).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h); return f; }
+  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), of = (m: Mark) => picture(t, m.piece, m.u, { ...look, t: m.t }, ink), f = of({ piece: from.row[0], u: from.at / from.row[0].beats, t: from.t ?? 0 }); if (t.light && t.light.left(f.layers[0].numbers)) f.trail = new Past(t, from, beatOf(s.work), m => of(m).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h); return f; }
   /** The state as it is on the screen, for Keep: opened again it begins there. */
   seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: this.moment } }; }
   /** Where the film is, for an export that begins there. */

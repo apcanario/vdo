@@ -22,3 +22,6 @@ Repaired after the review: a scene of points that went dark on its way in, signs
 5. On the strip of a phone the word Phosphor is cut at the edge beside Swiss.
 6. Hold during a change says "The scene stays" before the scene is there.
 7. Drift has no focus: streaks everywhere.
+8. Next in the first half of a loop runs Passage home backwards: for a second the flight goes in reverse.
+9. A change goes through a bare ring or a field of dots. A little smoke could stay in it.
+10. Chart: at Echo 100 the stars get tails. In colours without a hue its dust is grey.
