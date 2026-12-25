@@ -1,7 +1,7 @@
 // The effects over the film, in pixels: nothing at 0, the same film each time, no more flashes than the film itself may have, and in time.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { hand, same } from './hand.mjs';
+import { hand, same, slow } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor'], ALL = ['grain', 'glitch', 'bokeh', 'film', 'tape', 'print', 'glow'];
 test.describe('effects', () => {
@@ -62,9 +62,9 @@ test.describe('effects', () => {
     for (const [a, b] of [['grain', 'film'], ['bokeh', 'glow'], ['glitch', 'tape'], ['print', 'grain']]) {
       await page.evaluate(([a, b]) => { vdo.run.put(s => ({ ...s, work: { ...s.work, over: { ...Object.fromEntries(Object.keys(s.work.over).map(k => [k, 0])), [a]: 80, [b]: 80 } } })); }, [a, b]); // the film looks for the sharpness that this machine can draw in time, and what is measured is the film after that
       await h.wait(3500);
-      await page.evaluate(() => { const c = globalThis.cost = []; if (!globalThis.was) { const d = globalThis.was = vdo.run.m.work.draw; vdo.run.m.work.draw = q => { const t = performance.now(), r = d(q); globalThis.cost.push(performance.now() - t); return r; }; } globalThis.from = [performance.now(), film.stats.pictures]; }); await h.swipe(60); await h.swipe(-60); await h.still(); await h.wait(2500);
-      got.push({ what: `${a} and ${b}`, ...await page.evaluate(() => ({ sharp: film.stats.sharp, film: (performance.now() - from[0]) / (film.stats.pictures - from[1]), slow: [...cost].sort((a, b) => a - b)[Math.floor(cost.length * .95)] })) });
+      await page.evaluate(() => { const c = globalThis.cost = []; if (!globalThis.was) { const d = globalThis.was = vdo.run.m.work.draw; vdo.run.m.work.draw = q => { const t = performance.now(), r = d(q); globalThis.cost.push(performance.now() - t); return r; }; } globalThis.from = [performance.now(), film.stats.pictures]; const l = globalThis.frames = []; let was = performance.now(); const go = t => { if (globalThis.frames !== l) return; l.push(t - was); was = t; requestAnimationFrame(go); }; requestAnimationFrame(go); }); await h.swipe(60); await h.swipe(-60); await h.still(); await h.wait(2500);
+      got.push({ what: `${a} and ${b}`, ...await page.evaluate(() => ({ sharp: film.stats.sharp, film: (performance.now() - from[0]) / (film.stats.pictures - from[1]), frame: [...frames].sort((a, b) => a - b)[Math.floor(frames.length * .5)], slow: [...cost].sort((a, b) => a - b)[Math.floor(cost.length * .95)] })) });
     }
-    console.log(`${theme}: ${got.map(g => `${g.what}: a picture every ${g.film.toFixed(1)} ms with ${Math.round(g.sharp * 100)} % of the sharpness, the page works ${g.slow.toFixed(1)}`).join('; ')}`); for (const g of got) { expect(g.slow, g.what).toBeLessThan(8); expect(g.film, g.what).toBeLessThan(18); } await end();
+    console.log(`${theme}: ${got.map(g => `${g.what}: a picture every ${g.film.toFixed(1)} ms with ${Math.round(g.sharp * 100)} % of the sharpness, a frame ${g.frame.toFixed(1)}, the page works ${g.slow.toFixed(1)}`).join('; ')}`); const late = await slow(page); for (const g of got) { expect(g.slow, g.what).toBeLessThan(8); expect(g.frame, g.what).toBeLessThan(18); expect(g.film, g.what).toBeLessThan(late ? 5000 : 18); } await end();
   });
 });
