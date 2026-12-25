@@ -276,4 +276,6 @@ const Sheet: Scene = {
   },
 };
 
-export const SCENES: Scene[] = [Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet];
+/** In a door the light goes up or down by itself; a hard beat on top of it would be one flash more. So a sound moves the forms less there, and in every state by the same share. */
+export const calm = (s: Scene): Scene => ({ ...s, doors: Object.fromEntries(Object.entries(s.doors).map(([d, f]) => [d, (u: number, c: Ctx) => { const k = 1 - .65 * soft(part(u, 0, .4)); return f(u, k === 1 ? c : { ...c, ears: { ...c.ears, bass: c.ears.bass * k, high: c.ears.high * k } }); }])) });
+export const SCENES: Scene[] = [Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet].map(calm);
