@@ -226,7 +226,7 @@ Where a picture of the film takes longer than a frame, it is drawn with fewer pi
 
 ## Measured (Chromium on a server without a graphics chip, 25 December)
 - Seams: 3090 places where one piece ends and the next begins, at both ends of Density and Size and with loud sound: at most 0.01 % of the pixels differ.
-- Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film.
+- Flashes, at Speed, Evolve, React, Bass and High 100, with a beat at 160 a minute and with Next again and again: at most 2 in a second, for the whole picture and for each quarter of it. 99 films of 20 seconds, with other seeds (`SEED=1000` before the test takes others). It is a sample, no proof for every film. At nine values of `SEED` (0 to 11000) 612 films of Swiss and Brutalist with a hard beat, with and without Next, have none over two.
 - A frame while a finger moves the strip: 16.7 ms at 390 and at 1180. The page works 0.3 ms for it. A new picture of the film comes every 17 ms at both. Without a graphics chip the film at 1180 has about a third of the sharpness for that; at 390 it has all.
 - Flashes with each effect at 100 alone, and with all of them: at most 2 in a second, in 88 films of 20 seconds (`SEED` 0, 5000, 8000, 9000). A swell weighs more on a light ground, and when many elements are large: there the sound moves Phosphor less (`calmer` in `film.ts`).
 - With two effects at 390 a new picture comes every 17 ms. Without a graphics chip the film has a quarter to two thirds of the sharpness for that. Not measured on a real phone.
@@ -254,7 +254,6 @@ GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes
 How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## Known, and left
-- **One film flashes 2.5 times in a second**, where the rule is two. The usual run does not have it; `SEED=1000` does (the test `flashes`): Brutalist, Blocks with a hard beat at Speed 100 (seed 1011, part 2). To be repaired in the scene; the limit stays. The one of Swiss (Bulge on its way to the dots) is mended: 324 films at the hardest settings, at 9 values of `SEED`, have none over two.
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
 - High notes are not seen for a moment around the home of a loop, for the reason above.
 - When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
