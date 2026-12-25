@@ -1,5 +1,7 @@
 // The clean picture in a window of its own: for a projector or a screen on a cable. It draws nothing by itself. It gets each picture in the moment in
 // which the first window shows it, so it is never another one. docs/play-output.md says what else there is.
+/** On a phone or a tablet a second window is another page over the first one, and a covered page stands still. */
+export const fits = () => !/Android|iPhone|iPad/.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 export class Output {
   private w: Window | null = null; private c: HTMLCanvasElement | null = null;
   /** False: the browser did not open it. */

@@ -8,7 +8,7 @@ import { Walk } from '../../engine/walk.ts';
 import { THEMES } from '../../themes/index.ts';
 import type { Range, Steps } from '../../contract.ts';
 import { controls } from './controls.ts';
-import { beatOf, dress, lead, onward, paletteAt, palettesOf, pick, read, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
+import { beatOf, dress, EVOLVE, lead, onward, paletteAt, palettesOf, pick, read, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
   const s = start(), odd = { ...s, work: { ...s.work, speed: 33, palette: 'blue', scene: 'rings', pool: ['rings', 'one'], inks: 1 as const }, desk: { ...s.desk, held: true } }; expect(read(JSON.parse(JSON.stringify(odd)))).toEqual(odd);
@@ -66,7 +66,10 @@ test('a scene that is picked sets all of its own, whatever was there before; the
 });
 test('what was stored with a name of the old list opens as the scene that has taken it over', () => {
   const OLD = { swiss: 'signal bodies print tiles solo grille arcs giant rush', phosphor: 'embers eon kiln lore merge dive coast notes console silk deep quiet surge', brutalist: 'heavy letters site crash monolith crowd', liquid: 'chart paper comb stream' };
-  for (const t of THEMES) for (const id of OLD[t.id as keyof typeof OLD].split(' ')) { const e = t.entries.find(e => e.was?.includes(id))!; expect(e, id).toBeDefined(); for (const w of [{ theme: t.id, preset: id }, ...(t.scenes.some(s => s.id === id) ? [] : [{ theme: t.id, scene: id }])]) expect(read({ work: w }).work, `${t.id} ${id}`).toMatchObject({ scene: e.scene, palette: e.palette, speed: e.speed, evolve: e.evolve, seed: e.seed }); }
+  for (const t of THEMES) for (const id of OLD[t.id as keyof typeof OLD].split(' ')) { const e = t.entries.find(e => e.was?.includes(id))!; expect(e, id).toBeDefined(); for (const w of [{ theme: t.id, preset: id }, ...(t.scenes.some(s => s.id === id) ? [] : [{ theme: t.id, scene: id }])]) expect(read({ work: w }).work, `${t.id} ${id}`).toMatchObject({ scene: e.scene, palette: e.palette, speed: e.speed, evolve: EVOLVE, seed: e.seed }); }
   // a scene that has the name of an old one is itself, and a film that was kept keeps its values
   expect(read({ work: { theme: 'phosphor', scene: 'chart', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'chart', speed: 77 }); expect(read({ work: { theme: 'swiss', scene: 'one', preset: 'rush', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'one', speed: 77 });
+});
+test('each scene stays its minutes: Evolve is at its middle for all, and one that a person has set goes with them', () => {
+  for (const t of THEMES) for (const e of t.entries) { expect(pick(dress(start(), t), e.scene).work.evolve, e.scene).toBe(EVOLVE); for (const evolve of [0, 90]) { const s = start(), mine: St = { ...s, work: { ...s.work, evolve } }; expect(pick(dress(mine, t), e.scene).work.evolve).toBe(evolve); } }
 });

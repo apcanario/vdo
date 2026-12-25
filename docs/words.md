@@ -105,13 +105,13 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Scene | scene | yes |
-| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | scene: steps |  |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | scene: steps |  |
 | It comes with its own colours, pace and form. Ground and effects stay | scene: line under it |  |
 | Evolve | evolve | yes |
 | A scene stays for about 4½ minutes | evolve: line under it |  |
 | Hold | held | yes |
 | Next scenes | pool | yes |
-| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | pool: steps |  |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | pool: steps |  |
 | Those that may come | pool: line under it |  |
 | Walk | walk |  |
 | Another film | walk: steps | yes |

@@ -1,6 +1,6 @@
 /* Play: the picture on top, the keys under the thumb. The same matte greys as the wrapper, flat and square. A figure is large and white, and one small
    point in the accent stands above its middle when it is on. The colour belongs to the picture. */
-#app .sf-top .play-door, .play-top button { flex: none; background: var(--strip-key); padding: 0 10px; } #app .sf-top .play-door { min-width: 48px; padding: 0 6px; }
+#app .sf-top .play-door, .play-top button { flex: none; background: var(--strip-key); padding: 0 10px; } #app .sf-top .play-door { min-width: 48px; padding: 0 6px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; } .play-top button[hidden] { display: none; }
 #app .sf-top:has(.play-door) { gap: 6px; } #app .sf-top:has(.play-door) .sf-name { flex: none; white-space: nowrap; }
 #app [data-side=right] .sf-top:has(.play-door), #app [data-side=left] .sf-top:has(.play-door), #app:is([data-side=right], [data-side=left]) .sf-top:has(.play-door) { gap: 4px; padding-left: 6px; padding-right: 6px; }
 .play { position: fixed; inset: 0; height: 100dvh; padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }

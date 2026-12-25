@@ -10,7 +10,7 @@ import { banks, PADS, type Bank } from './banks.ts';
 import { BAR } from './beat.ts';
 import { PlayFilm } from './film.ts';
 import { HOLDS, type Hold } from './mix.ts';
-import { Output } from './output.ts';
+import { fits, Output } from './output.ts';
 import { P } from './words.ts';
 
 const KEYS = ['q', 'w', 'e', 'r'], BANKS = banks(THEMES);
@@ -25,7 +25,7 @@ export class Play {
 
   private build() {
     const top = el('div', 'play-top'), hand = el('div', 'play-hand'), row = (cls: string, name: string) => { const r = el('div', cls); r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); hand.append(r); return r; };
-    top.append(el('strong', '', NAME), key('play-door', P.watch, () => this.close()), this.outKey = key('play-out', P.output, () => this.out())); this.picture.setAttribute('role', 'img'); this.picture.setAttribute('aria-label', P.picture); this.note.setAttribute('role', 'status'); this.note.hidden = true; this.place.append(this.picture, this.note);
+    top.append(el('strong', '', NAME), key('play-door', P.watch, () => this.close()), this.outKey = key('play-out', P.output, () => this.out())); this.outKey.hidden = !fits(); this.picture.setAttribute('role', 'img'); this.picture.setAttribute('aria-label', P.picture); this.note.setAttribute('role', 'status'); this.note.hidden = true; this.place.append(this.picture, this.note);
     const b = row('play-banks', P.bank); for (const t of THEMES) { const k = key('', t.name); quick(k, () => this.turn(t.id)); this.themes.push(k); b.append(k); }
     const p = row('play-pads', P.scenes); for (let i = 0; i < PADS; i++) { const k = key('pad', ''), n = el('b', '', String(i + 1)), name = el('span'), line = el('em'); k.append(el('i', 'pin'), n, name, line); quick(k, () => { const q = this.bank.pads[i]; if (q) this.film?.call(q.theme, q.scene); this.paint(); }); this.pads.push({ b: k, n, name, line, key: '' }); p.append(k); }
     const e = row('play-holds', P.effects); for (const h of HOLDS) { const k = key('', P[h]); k.append(el('i', 'pin')); const on = (v: boolean) => { this.film?.hold(h, v); k.setAttribute('aria-pressed', String(v)); }; k.setAttribute('aria-pressed', 'false');

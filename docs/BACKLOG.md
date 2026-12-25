@@ -63,6 +63,10 @@ The folder has six new scenes. They passed the tests of seams, flashes, sound, K
 
 Done: 1 to 8 of the first review (Weave, the changes, the accent, flashing cells, Terrain, Life, Maze; Moon is gone). Open: what the second review finds.
 
+### 10-whole-run-weekly · The whole run once a week on GitHub (S)
+
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
+
 ### 11-after-five-minutes · What a fresh reviewer found in the five minutes, and is open (M)
 
 Repaired after the review: Evolve that did not say a time on the strip, a beat that nobody saw in six scenes of Swiss, Next that answered late, empty moments in Dots, Topple, Hall, Whirl and Drift, letters that nobody could read in Type, one and the same way of the colours in each palette, an end that went back to the beginning. Open:

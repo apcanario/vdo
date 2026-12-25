@@ -17,7 +17,7 @@ export class Pass {
   private gl: WebGL2RenderingContext; private tools = new Map<string, Tool>(); private picture: WebGLTexture; private chance: WebGLTexture; private small: WebGLTexture; private frame: WebGLFramebuffer; private half: [number, number] = [0, 0]; private wide = 0; private high = 0; private none = 0;
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl; gl.activeTexture(gl.TEXTURE3); this.chance = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.chance); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, WIDE, WIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise()); this.shape(gl.LINEAR, gl.REPEAT);
-    gl.activeTexture(gl.TEXTURE2); this.picture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.picture); this.shape(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE8); this.picture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.picture); this.shape(gl.LINEAR_MIPMAP_LINEAR, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE4); this.small = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.small); this.shape(gl.LINEAR, gl.CLAMP_TO_EDGE); this.frame = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0);
   }
   private shape(small: number, edge: number) { const gl = this.gl; for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, edge], [gl.TEXTURE_WRAP_T, edge]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
@@ -28,10 +28,10 @@ export class Pass {
   }
   /** The picture of now as a texture, and small copies of it when an effect is soft. */
   private take(x: number, y: number, w: number, h: number, soft: boolean) {
-    const gl = this.gl; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.picture); if (this.wide !== w || this.high !== h) { this.wide = w; this.high = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null); } // the canvas has no alpha, so its copy may have none
+    const gl = this.gl; gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.picture); if (this.wide !== w || this.high !== h) { this.wide = w; this.high = h; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null); } // the canvas has no alpha, so its copy may have none
     gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, x, y, w, h); const small = soft ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR; if (this.none !== small) { this.none = small; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small); } if (soft) gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
   }
-  private use(t: Tool, x: number, y: number, w: number, h: number, f: Over) { const gl = this.gl; gl.useProgram(t.p); gl.uniform1i(t.at.P, 2); gl.uniform1i(t.at.N, 3); gl.uniform1i(t.at.S, 4); gl.uniform2f(t.at.res, w, h); gl.uniform2f(t.at.corner, x, y); gl.uniform4fv(t.at.O, f.numbers); }
+  private use(t: Tool, x: number, y: number, w: number, h: number, f: Over) { const gl = this.gl; gl.useProgram(t.p); gl.uniform1i(t.at.P, 8); gl.uniform1i(t.at.N, 3); gl.uniform1i(t.at.S, 4); gl.uniform2f(t.at.res, w, h); gl.uniform2f(t.at.corner, x, y); gl.uniform4fv(t.at.O, f.numbers); }
   /** The small copies that are out of focus. */
   private blur(on: string[], w: number, h: number, f: Over) {
     const gl = this.gl, k = Math.min(1, HAZE / Math.min(w, h)), a = Math.max(2, Math.round(w * k)), b = Math.max(2, Math.round(h * k)); if (this.half[0] !== a || this.half[1] !== b) { this.half = [a, b]; gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, a * 2, b, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.small, 0); }

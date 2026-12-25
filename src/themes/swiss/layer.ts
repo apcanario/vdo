@@ -35,7 +35,7 @@ export interface Layer {
 }
 const MODE = { cells: 0, bands: 1, rings: 2 }, HOW = { over: 0, turn: 1, join: 2 };
 /** Chance for a cell. */
-const hash = (x: number, y: number, s: number) => { let n = Math.imul(Math.imul(x + 4096, 1597334673) ^ Math.imul(y + 4096, -482951495) ^ Math.imul(s, 4099), 1597334673); n ^= n >>> 15; n = Math.imul(n, -2048144777); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
+export const hash = (x: number, y: number, s: number) => { let n = Math.imul(Math.imul(x + 4096, 1597334673) ^ Math.imul(y + 4096, -482951495) ^ Math.imul(s, 4099), 1597334673); n ^= n >>> 15; n = Math.imul(n, -2048144777); n ^= n >>> 13; return (n >>> 0) / 4294967296; };
 const mod = (a: number, n: number) => ((a % n) + n) % n, ease = (t: number) => t * t * (3 - 2 * t), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Quarter turns. */
 const stands = (k: Stand, x: number, y: number) => { if (k === 'same') return 0; const a = mod(x, 2), b = mod(y, 2); return k === 'circles' ? (a ? (b ? 0 : 3) : b ? 1 : 2) : k === 'turns' ? mod(x + y, 2) * 2 : b * 2; };

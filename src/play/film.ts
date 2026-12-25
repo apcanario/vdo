@@ -22,7 +22,7 @@ export interface Cue { theme: string; scene: string; at: number; told: boolean }
 /** An effect is there at once, and gone in so many seconds. */ const GONE = .05;
 export class PlayFilm {
   s: St; readonly fingers = new Fingers(); readonly held = new Set<Hold>(); readonly taps = new Taps(); readonly ear = new Ear(); cue: Cue | null = null; /** One that was tapped when the walk was on its way to `cue`: it comes a bar later. */ private after: Cue | null = null; /** Beats since the start of Play; a bar begins at each fourth. */ beat = 0; /** Seconds of a beat. */ long: number;
-  /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; /** When the pad that is on was hit again. */ private hit = -9; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
+  /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; /** A person has tapped: the ear says nothing until another sound is chosen. */ private tapped = false; /** When the pad that is on was hit again. */ private hit = -9; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
   private shown: { density: number; size: number; trail: number; triple: Triple | null; was: Triple | null; fade: number }; private over: Strengths; private since = -9; private calm = new Calm(); private scratch: HTMLCanvasElement | null = null; private place: [number, number] = [2, 2]; /** Pictures shown, and those that the limit of the light held back in part. */ stats = { shown: 0, held: 0 };
   /** Shows a picture: so much of it over the last one. */ show: (p: CanvasImageSource, much: number) => void = () => {};
   constructor(host: Host, s: St) { this.host = host; this.s = s; const from = host.moment; this.long = beatOf(s.work); const w = s.work; this.shown = { density: w.density / 100, size: w.size / 100, trail: w.trail / 100, triple: null, was: null, fade: 1 }; this.over = Object.fromEntries(EFFECTS.map(e => [e.id, w.over[e.id] / 100])); this.walk = this.fresh(from); }
@@ -38,10 +38,10 @@ export class PlayFilm {
   /** The pad that waits, and the one that is on. */ get waiting(): Cue | null { return this.after ?? this.cue; }
   get on() { const w = this.walk; return { theme: this.s.work.theme, scene: this.theme.scenes[this.cue?.told ? w.scene : w.goal].id }; }
   hold(h: Hold, on: boolean) { if (on) this.held.add(h); else this.held.delete(h); }
-  tap() { const { long, beat } = this.taps.tap(this.t), was = this.beat; if (long) { this.long = long; this.at(Math.round((was - beat) / BAR) * BAR + beat); } else if (beat === 0) this.at(Math.round(was / BAR) * BAR); }
+  tap() { const { long, beat } = this.taps.tap(this.t), was = this.beat; if (long) { this.tapped = true; this.long = long; this.at(Math.round((was - beat) / BAR) * BAR + beat); } else if (beat === 0) this.at(Math.round(was / BAR) * BAR); }
   /** The bar stands at another place. What waits waits for its bar, and the film itself goes on where it is. */
   private at(beat: number) { const d = beat - this.beat; if (Math.abs(d) < 1e-6) return; this.beat = beat; if (this.cue) this.cue.at = nextBar(beat, 0); if (this.after) this.after.at = this.cue!.at + BAR; }
-  /** A sound that runs. */ async source(of: Source) { this.s = { ...this.s, work: { ...this.s.work, source: of } }; await this.host.sounds.start(of, this.beat); }
+  /** A sound that runs. */ async source(of: Source) { this.tapped = false; this.s = { ...this.s, work: { ...this.s.work, source: of } }; await this.host.sounds.start(of, this.beat); }
   get heard() { return this.host.sounds.on === 'mic' || this.host.sounds.on === 'file'; }
   /** The state for Watch: the film as it stands. */
   get state(): St { const w = this.s.work, k = this.walk; return { ...this.s, work: { ...w, scene: this.theme.scenes[k.scene].id, speed: Math.max(0, Math.min(100, Math.round(100 * Math.log(60 / this.long / 40) / Math.log(4)))), from: JSON.parse(JSON.stringify({ ...k.place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) })) } }; }
@@ -55,7 +55,7 @@ export class PlayFilm {
       if (left <= 0) this.enter(c, other || free || !c.told); else if (!c.told && !other && !free && left <= HOME) { c.told = true; const s = pick(this.s, c.scene); this.walk.next({ visit: { ...visit(s), shift: undefined } }, () => Math.max(.05, c.at - this.beat + dt / long)); /* this step is still to go */ } }
     if (this.past) this.past.go(this.walk, d, long); else this.walk.go(d / long);
     const sounds = this.host.sounds; sounds.tick(this.beat, long, this.s.work.seed); const b = sounds.hear(); this.follower.step(dt, b, this.s.work.hold / 100);
-    if (this.heard) { const e = this.ear.hear(this.t, b ? b[0] : null); if (e) { this.long += (e.long - this.long) * (Math.abs(e.long / this.long - 1) < .04 ? .5 : 1); const now = (this.t - e.at) / this.long; let off = (now - this.beat) % 1; off -= Math.round(off); if (Math.abs(off) > .02) this.at(this.beat + off * (Math.abs(off) < .2 ? .5 : 1)); } }
+    if (this.heard && !this.tapped) { const e = this.ear.hear(this.t, b ? b[0] : null); if (e) { this.long += (e.long - this.long) * (Math.abs(e.long / this.long - 1) < .04 ? .5 : 1); const now = (this.t - e.at) / this.long; let off = (now - this.beat) % 1; off -= Math.round(off); if (Math.abs(off) > .02) this.at(this.beat + off * (Math.abs(off) < .2 ? .5 : 1)); } }
     const q = this.shown, w = this.s.work, k = 1 - Math.exp(-dt / .1), to = (a: number, b: number) => Math.abs(b - a) < .0015 ? b : a + (b - a) * k; q.density = to(q.density, w.density / 100); q.size = to(q.size, w.size / 100); q.trail = to(q.trail, w.trail / 100); q.fade = Math.min(1, q.fade + dt / .45);
     for (const id of HOLDS) this.much[id] = this.held.has(id) ? 1 : dt > GONE * 3 || this.much[id] < .04 ? 0 : id === 'zoom' ? this.much[id] * Math.exp(-dt / GONE) : 0;
   }
