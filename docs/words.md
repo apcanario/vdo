@@ -1,0 +1,151 @@
+<!-- Made by `node tools/words.mjs`. Do not edit: change src/words.ts or the mirror, and run it again. -->
+# The words
+
+Each word here is a draft. None is approved. The name "vdo" is a working name: it stands in `src/words.ts`.
+"In SPEC.md" says that the word stands in the specification of the strip; the others are new.
+
+## The wrapper
+
+| Word | Key | In SPEC.md |
+|---|---|---|
+| Simple | simple | yes |
+| Advanced | advanced | yes |
+| Simple or Advanced | mode |  |
+| Sections | sections | yes |
+| Groups | tabs | yes |
+| What the strip sets | words |  |
+| View | views | yes |
+| Export | export | yes |
+| Undo | undo | yes |
+| Keep | keep | yes |
+| Lock | lock | yes |
+| Locked | locked |  |
+| Play | play | yes |
+| Stop | stop | yes |
+| … has stopped | stopped |  |
+| Back | back | yes |
+| Close | close | yes |
+| Done | done |  |
+| Auto | auto | yes |
+| Full | full | yes |
+| App | app | yes |
+| Open … | open |  |
+| Stay here | here |  |
+| Later | later |  |
+| Send to | sendTo |  |
+| File | file | yes |
+| Share | share | yes |
+| Save | save |  |
+| Save … files | saveAll |  |
+| Use in … | openIn |  |
+| Making | making |  |
+| Cancel | cancel |  |
+| Making … %, … s to go | toGo |  |
+| On | on | yes |
+| Off | off | yes |
+| Kept | kept | yes |
+| It is kept already | already |  |
+| Kept one opened. Undo goes back | opened |  |
+| Deleted. Undo brings it back | gone |  |
+| Delete this one | remove |  |
+| Nothing is kept yet | nothingKept |  |
+| Kept is full: delete one first | keptFull |  |
+| Nothing to undo | noUndo |  |
+| Copied | copied |  |
+| The phone did not copy it | noCopy |  |
+| That did not work | wrong |  |
+| The picture did not come | noPicture |  |
+| Saved: … | saved |  |
+| Ready. Tap Share again | ready |  |
+| This browser does not share files. Use Save | noShare |  |
+| No file came? Hold the picture to save it | hold |  |
+| Settings | menu |  |
+| Apps | apps |  |
+| Mode | look | yes |
+| The page | every | yes |
+| Dark | dark | yes |
+| Light | light | yes |
+| Strip on a tablet | hand |  |
+| Right | right | yes |
+| Left | left | yes |
+| Only for … | only |  |
+| Start again | fresh |  |
+| A new start. Undo goes back | freshDone |  |
+| Lock: Shuffle keeps … | sets |  |
+| Nothing here for this one | nothing |  |
+| … more that this one does not use | notNow |  |
+| Pinch or tap twice to come nearer | zoom |  |
+| Tap the picture to come back | alone |  |
+| … from … is in use | from |  |
+
+## vdo
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| Pictures that move | what it does |  |
+| Film | the work | yes |
+| Next | second act | yes |
+| Film | section | yes |
+| Evolve | tab of Film | yes |
+| Scenes | tab of Film | yes |
+| Presets | tab of Film | yes |
+| Form | section | yes |
+| Form | tab of Form | yes |
+| Format | tab of Form | yes |
+| Colour | section | yes |
+| Colour | tab of Colour | yes |
+| Sound | section | yes |
+| Source | tab of Sound | yes |
+| React | tab of Sound | yes |
+| Evolve | evolve | yes |
+| How soon a scene becomes another one | evolve: line under it |  |
+| Preset | preset | yes |
+| Signal, Bodies, Print, Tiles, Solo, Grille, Arcs, Giant, Rush | preset: steps |  |
+| Scene | scene | yes |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | scene: steps |  |
+| It comes on the next beats, without a cut | scene: line under it |  |
+| Hold | held | yes |
+| Scenes | pool | yes |
+| Dots, Triangles, Quarters, Halftone, Ball, Stripes, Disc, Rings, Moire, One, Lift, Globe, Cone, Corridor, Cubes, Sheet | pool: steps |  |
+| Those that may come | pool: line under it |  |
+| Walk | walk |  |
+| Another film | walk: steps | yes |
+| Number 889: the same number gives the same film | walk: line under it |  |
+| Speed | speed | yes |
+| Density | density | yes |
+| How many forms there are | density: line under it |  |
+| Size | size | yes |
+| Colour | palette | yes |
+| Red, Black, Blue, Yellow, Green, Rose, Night, Sky | palette: steps |  |
+| Inks | inks | yes |
+| One, Two | inks: steps |  |
+| New colours | wander | yes |
+| The film goes on to other colours too | wander: line under it |  |
+| Sound | source | yes |
+| None, Beat, Mic, File | source: steps |  |
+| The film goes by its own tempo | source: line under it |  |
+| File | file | yes |
+| Choose a sound file | file: steps |  |
+| React | react | yes |
+| How much the sound moves the film | react: line under it |  |
+| Bass | bass | yes |
+| Low sounds make the forms larger | bass: line under it |  |
+| High | high | yes |
+| High sounds make them unlike each other | high: line under it |  |
+| Afterglow | hold | yes |
+| How long a sound is seen | hold: line under it |  |
+| Format | format | yes |
+| Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
+| Length | seconds | yes |
+| 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
+| The film has 18 s: a loop needs whole rounds | seconds: line under it |  |
+| Ending | closed | yes |
+| The end is the beginning | closed: line under it |  |
+| Frames | frames | yes |
+| 30, 60 | frames: steps |  |
+| With sound | with | yes |
+
+## Doors to apps that come later
+
+| Word | Where | In SPEC.md |
+|---|---|---|

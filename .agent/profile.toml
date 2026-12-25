@@ -1,0 +1,34 @@
+# Repo profile. Format: the vault, system/pipeline/profile.md.
+# The phase of the product, shown at each session start. Each stage hand-off sets it.
+phase = "plan"
+type = "code"
+skills = []
+modules = []
+
+[commands]
+check = "npm run check"
+gate = "python3 .agent/gate.py run --base origin/main"
+full = "npm test && python3 .agent/gate.py run --full"
+
+[paths]
+spec = "docs/idea.md"
+backlog = "backlog/"
+changelog = "docs/CHANGELOG.md"
+next = "docs/NEXT.md"
+
+# What drift/ may not call a difference. `tasks.py nightly` (slice 01) deletes this line with the workflow that it adds.
+[on_purpose]
+nightly = "slice 01 adds the nightly run"
+
+[budget]
+full_minutes = 10
+code_lines = 0
+
+# The release path (toolkit release/README.md). A repo with no release: enabled = false.
+[release]
+enabled = true
+versions = ["package.json"]
+android = ""
+build = "npm run build"
+upload = false            # true: fastlane sends the bundle to Play (needs the secret PLAY_SERVICE_ACCOUNT_JSON)
+track = "internal"
