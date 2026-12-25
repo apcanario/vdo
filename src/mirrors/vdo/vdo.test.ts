@@ -1,11 +1,14 @@
 // The state, and the ear.
 import { expect, test } from 'vitest';
 import { Follower, GAP, listenTo, SIZE, type Bands } from './ear.ts';
-import { close, score, within } from './out.ts';
+import { close, plan, score, within } from './out.ts';
+import { host } from './host.ts';
+import { inkOf, picture } from '../../engine/film.ts';
+import { Walk } from '../../engine/walk.ts';
 import { THEMES } from '../../themes/index.ts';
 import type { Range, Steps } from '../../contract.ts';
 import { controls } from './controls.ts';
-import { dress, lead, onward, palettesOf, read, start, themeOf, undone, type Seen, type St } from './types.ts';
+import { beatOf, dress, lead, onward, paletteAt, palettesOf, read, rules, start, themeOf, undone, visit, type Seen, type St } from './types.ts';
 
 test('what was stored is read again, and nonsense becomes the start', () => {
   const s = start(), odd = { ...s, work: { ...s.work, speed: 33, palette: 'blue', scene: 'rings', pool: ['rings', 'one'], inks: 1 as const }, desk: { ...s.desk, held: true } }; expect(read(JSON.parse(JSON.stringify(odd)))).toEqual(odd);
@@ -45,3 +48,13 @@ test('a stored place with what stands behind it is read whole, or without it', (
   for (const no of [{ ...past, of: [2] }, { ...past, u: [.1, .2, 7] }, { ...past, row: [{ ...row[0], beats: 0 }] }, { ...past, part: 4 }, 5]) expect(read({ ...s, work: { ...s.work, from: { ...from, past: no } } }).work.from).toEqual({ row, at: 3.5, step: 4, round: 1 });
 });
 test('a blow is heard once, with its age; a tone in the middle is no bass', () => { const f = new Follower(); let blows = 0, was = 9; for (let i = 0; i < 240; i++) { f.step(1 / 60, i % 60 < 12 ? [-10, -40, -40, -9] : [-70, -70, -70, -70], .3); if (f.heard.age < was) blows++; was = f.heard.age; expect(f.heard.beat).toBeLessThanOrEqual(1); } expect(blows).toBe(4); const m = new Follower(); for (let i = 0; i < 60; i++) m.step(1 / 60, listenTo(tone(600), 0, 48000), .3); expect(m.heard.middle).toBeGreaterThan(m.heard.bass + .2); });
+// The step over the join can be a large one, when it lies on a blow of the sound. What counts: the picture that would follow the last one is the first one.
+for (const theme of THEMES) test(`${theme.id}: a closed film with its sound goes over into its own beginning, from each moment that it begins at`, () => {
+  const c = controls.find(c => c.id === 'theme') as Steps<St, Seen>, q = start(), s0 = c.set(q, c.steps(q, null).findIndex(t => t.id === theme.id), null), s: St = { ...s0, work: { ...s0.work, source: 'beat', evolve: 100, speed: 100 }, desk: { ...s0.desk, seconds: 3, closed: true } }, long = beatOf(s.work), ink = inkOf(themeOf(s.work), paletteAt(s.work), s.work.drift / 100), walk = new Walk(theme, () => rules(s), visit(s));
+  for (const more of [0, 1.7, 1.6, 7.3]) {
+    walk.go(more); const f = plan(s, walk.place), seconds = f.beats * long, n = Math.round(seconds * 15), rate = 48000, blow = Math.round(long * rate), mono = Float32Array.from({ length: Math.round(seconds * rate) }, (_, i) => Math.sin(i * .01) * Math.exp(-(i % blow) / 4000)), heard = score(mono, rate, n, seconds, s.work.hold / 100, true), w = f.start();
+    const shot = (i: number) => { const l = picture(theme, w.piece, w.u, { density: .5, size: .5, trail: 0, w: 1080, h: 1080, long, t: w.t, ears: host.ears(heard[i % n], s) }, ink); return JSON.stringify(l, (_, v) => ArrayBuffer.isView(v) ? Array.from(v as Float32Array) : v); }, flat = (t: string) => (t.match(/-?\d+(\.\d+)?(e-?\d+)?/g) ?? []).map(Number), first = flat(shot(0)); let last = first;
+    for (let i = 1; i <= n; i++) { w.go(f.beats / n); if (i === n - 1) last = flat(shot(i)); } const after = flat(shot(n)), far = (a: number[]) => a.length === first.length ? a.reduce((m, v, i) => Math.max(m, Math.abs(v - first[i])), 0) : Infinity;
+    expect(far(after), `from ${walk.total} beats`).toBeLessThan(1e-3); expect(far(last), 'and the last picture is another one').toBeGreaterThan(1e-3);
+  }
+});
