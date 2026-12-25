@@ -15,14 +15,14 @@ const steps = <T extends string | number>(id: string, name: string, list: readon
 const SOUND = { none: 'None', beat: 'Beat', mic: 'Mic', file: 'File' }, FORMAT = (f: string) => f === 'screen' ? 'Screen' : f;
 const as = (w: Work) => themeOf(w).presets.findIndex(p => w.ground === 'own' && !w.first && p.seed === w.seed && p.palette === w.palette && p.evolve === w.evolve && p.speed === w.speed && p.density === w.density && p.size === w.size && p.inks === w.inks);
 
-/** A time in few signs, for the strip. */
-const brief = (s: number) => s < 95 ? `${Math.round(s / 5) * 5} s` : s < 570 ? `${String(Math.round(s / 30) / 2).replace('.5', '½')} min` : `${Math.round(s / 60)} min`;
+/** A time in few signs, and round: the strip has room for one short number at a tick. The unit stands once, small, by the chosen one. */
+const brief = (s: number) => { const m = s / 60; return s < 55 ? `${Math.round(s / 5) * 5}s` : `${m >= 9 ? Math.round(m / 5) * 5 : m >= 5 ? Math.round(m) : String(Math.round(m * 2) / 2).replace('.5', '½').replace(/^0/, '')} min`; };
 /** A time in words. */
 const long = (s: number) => s < 95 ? `${Math.round(s / 5) * 5} seconds` : s < 570 ? `${String(Math.round(s / 30) / 2).replace('.5', '½')} minutes` : `${Math.round(s / 60)} minutes`;
 const lit = (s: St) => !!themeOf(s.work).light, only = <C extends Control<St, Seen>>(c: C, why: string): C => ({ ...c, there: lit, why });
 export const controls: Control<St, Seen>[] = [
   { id: 'theme', name: 'Theme', rows: ['Theme'], kind: 'steps', steps: () => THEMES.map(t => ({ id: t.id, name: t.name })), get: s => THEMES.indexOf(plainOf(s.work)), set: (s, i) => dress(s, THEMES[i]), hint: s => themeOf(s.work).does ?? (lit(s) ? 'Light on black, with depth and an echo' : 'Flat forms on a grid') },
-  { id: 'evolve', name: 'Evolve', rows: ['Evolve'], kind: 'range', min: 0, max: 100, home: EVOLVE, get: s => s.work.evolve, set: (s, evolve) => work(s, { evolve }), say: v => v ? brief(stays(v, .5)) : 'Hold', hint: s => s.desk.held ? 'Hold is on: the scene stays, and lives on' : s.work.evolve === 0 ? 'The scene stays for good, and lives on' : `A scene stays for about ${long(stays(s.work.evolve, .5))}` },
+  { id: 'evolve', name: 'Evolve', rows: ['Evolve'], kind: 'range', min: 0, max: 100, home: EVOLVE, get: s => s.work.evolve, set: (s, evolve) => work(s, { evolve }), say: v => v ? brief(stays(v, .5)) : 'Hold', ruler: { unit: 10, every: 10 }, hint: s => s.desk.held ? 'Hold is on: the scene stays, and lives on' : s.work.evolve === 0 ? 'The scene stays for good, and lives on' : `A scene stays for about ${long(stays(s.work.evolve, .5))}` },
   { id: 'preset', name: 'Preset', rows: ['Preset'], kind: 'steps', steps: s => themeOf(s.work).presets.map(p => ({ id: p.id, name: p.name })), get: s => as(s.work), set: (s, i) => { const { id: _i, name: _n, ...p } = themeOf(s.work).presets[i]; return work(s, { ...p, pool: [...p.pool], ground: 'own', first: false, from: null, call: s.work.call + 1 }); } },
   { id: 'scene', name: 'Scene', rows: ['Scene'], kind: 'steps', steps: s => themeOf(s.work).scenes.map(q => ({ id: q.id, name: q.name })), get: (s, n) => themeOf(s.work).scenes.findIndex(q => q.id === (n?.scene ?? s.work.scene)), set: (s, i) => work(s, { scene: themeOf(s.work).scenes[i].id, from: null, call: s.work.call + 1 }), hint: () => 'It comes on the next beats, without a cut' },
   { id: 'held', name: 'Hold', rows: ['Hold'], kind: 'switch', get: s => s.desk.held, set: (s, held) => desk(s, { held }) },

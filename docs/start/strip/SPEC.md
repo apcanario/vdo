@@ -38,6 +38,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 | Steps (`STEP`) | 78 px; up to 160 when words need it | a figure or a word at each step, no ticks |
 
 - The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
+- **One short number at a long tick**, never with a word beside it. A unit stands once, small, under the chosen one ("4½", under it "min"): `say` gives it after a space. No label touches the next one: `tests/page/strip.mjs` measures it at each value of every option.
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
 - The strip has one ground from side to side; at an end the figures stop, and it gives way under the finger.
