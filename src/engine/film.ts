@@ -16,8 +16,11 @@ export const inkOf = (theme: Theme, palette: number) => (slot: number) => rgb(co
 const LONG = 4096;
 /** A film of about so many beats from a visit on. `closed`: its end is its beginning, to the pixel; it is as many beats long as that needs. */
 export function film(theme: Theme, rules: Rules, from: Visit, beats: number, closed: boolean): { beats: number; start(): Walk } {
-  const steady: Rules = closed ? { ...rules, wander: false } : rules, start = (after = Infinity) => { const w = new Walk(theme, () => steady, from); if (closed && after < Infinity) w.home = { after, visit: from }; return w; }; if (!closed) return { beats, start };
-  /** The length when it goes home after so many beats. A walk that has not left its first scene by then ends there. */
-  const long = (after: number): number => { const w = start(after); for (let n = 0; n < LONG; n++) { w.go(1); if (w.at < 1e-6 && w.piece.kind === 'loop' && w.piece.visit === from && (w.step > 0 || w.total >= after - 1e-6)) return w.total; } return Infinity; };
-  let best = 0, end = Infinity; for (let after = theme.scenes[from.scene].beats; after <= Math.max(beats, theme.scenes[from.scene].beats); after += 2) { const l = long(after); if (Math.abs(l - beats) < Math.abs(end - beats)) { end = l; best = after; } } return { beats: end, start: () => start(best) };
+  if (!closed) return { beats, start: () => new Walk(theme, () => rules, from) }; const one = theme.scenes[from.scene].beats;
+  const start = (after: number, evolve: number) => { const steady: Rules = { ...rules, evolve, wander: false }, w = new Walk(theme, () => steady, from); w.home = { after, visit: from }; return w; };
+  /** The length when it goes home after so many beats, and if it has been to other scenes. A walk that has not left its first scene by then ends there. */
+  const long = (after: number, evolve: number): [number, boolean] => { const w = start(after, evolve); for (let n = 0; n < LONG; n++) { w.go(1); if (w.at < 1e-6 && w.piece.kind === 'loop' && w.piece.visit === from && (w.step > 0 || w.total >= after - 1e-6)) return [w.total, w.step > 0]; } return [Infinity, false]; };
+  // the nearest length wins; a film that could evolve and does not, or that has to change its pace for it, is a little worse
+  let best = [one, rules.evolve], end = Infinity, cost = Infinity; const paces = rules.evolve > 0 ? [0, 12, 24, 40, 100].map(n => Math.min(100, rules.evolve + n)) : [0];
+  for (const e of new Set(paces)) for (let after = one; after <= Math.max(beats, one); after += 4) { const [l, went] = long(after, e), k = Math.abs(l - beats) + (rules.evolve > 0 && !went ? 10 : 0) + (e - rules.evolve) / 25; if (k < cost) { cost = k; end = l; best = [after, e]; } } return { beats: end, start: () => start(best[0], best[1]) };
 }

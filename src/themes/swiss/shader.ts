@@ -27,7 +27,7 @@ vec2 bands${i}(vec2 p,float px,bool ring){
   float d=abs(x-id)-v.x-smoothstep(.46,.5,v.x)*max(.02,1./s);
   if(ring&&w.x>.005&&w.x<.995)w.x=step(x-id,v.x*(2.*w.x-1.));
   if(ring&&w.y<3.14){float g=mod(atan(p.y,p.x)-v.y,TAU);g=min(g,TAU-g);d=max(d,(g-w.y)*x);}
-  return vec2(clamp(.5-d*s,0.,1.)*clamp(v.x*s*2.,0.,1.),w.x);
+  return vec2(clamp(.5-d*s,0.,1.)*max(clamp(v.x*s*2.,0.,1.),smoothstep(.46,.5,v.x)),w.x);
 }
 void lay${i}(vec2 p,float px,inout vec3 g,inout vec3 ink,inout vec3 col,inout float m){
   float hatch=L[${b + 5}].w,mode=L[${b}].x,how=L[${b + 3}].y;vec2 v=mode<.5?lattice${i}(p,px):bands${i}(p,px,mode>1.5);vec4 z=L[${b + 4}];if(z.x>0.)v.x=min(v.x,clamp(.5-(length(p-z.yz)-z.x)*px,0.,1.));

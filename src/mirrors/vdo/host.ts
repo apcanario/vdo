@@ -19,8 +19,6 @@ export class Host {
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; private ear = new Follower(); private away = false;
   private shown = { density: .5, size: .5, palette: 0, was: 0, fade: 1 };
 
-  /** Width and height of the picture on the screen. */ place: [number, number] = [1080, 1350];
-
   /** What the levels of the ear do to the picture. */
   ears(e: Follower['ears'], s: St): Ears { const w = s.work, k = w.react / 100; return { bass: e.bass * k * w.bass / 100, high: e.high * k * w.high / 100 }; }
   glassOf(s: St): Glass { return this.glass ??= new Glass(themeOf(s.work)); }
@@ -66,7 +64,7 @@ export class Host {
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null {
     const t = themeOf(s.work);
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, picture(t, s.work.from?.row[0] ?? { kind: 'loop', visit: visit(s), beats: 8 }, s.work.from ? s.work.from.at / s.work.from.row[0].beats : 0, { density: s.work.density / 100, size: s.work.size / 100, w, h, ears: SILENT }, inkOf(t, paletteAt(s.work)))); return null; }
-    this.place = [w, h]; if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
+    if (this.on) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { density: this.shown.density, size: this.shown.size, w, h, ears: this.ears(this.ear.ears, s) }, this.ink(s)); let ok = true;
     if (this.on && (this.stream ??= new Stream(address(), t.id)).ready) this.stream.flow(g, w, h, f); else ok = this.glassOf(s).copy(g, w, h, f);
     return { scene: t.scenes[k.scene].id, note: ok ? s.work.source === 'none' ? '' : this.sounds.note : NONE };
   }

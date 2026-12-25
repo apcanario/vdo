@@ -63,7 +63,7 @@ export class Walk {
       if (left <= 0 && !(this.at === 0 && this.piece.kind === 'loop' && this.leaves())) return;
     }
   }
-  private leaves() { if (this.home && !this.want && this.step > 0 && this.round > 0 && this.total >= this.home.after - 1e-6) this.want = { visit: this.home.visit }; return !!this.want || this.round >= rounds(this.rules().evolve, this.piece.visit.v[3]); }
+  private leaves() { if (this.home && !this.want && this.step === 0 && this.total >= this.home.after - 1e-6) return false; if (this.home && !this.want && this.step > 0 && this.round > 0 && this.total >= this.home.after - 1e-6) this.want = { visit: this.home.visit }; return !!this.want || this.round >= rounds(this.rules().evolve, this.piece.visit.v[3]); }
   private done() { this.at = 0; this.rate = 1; if (this.piece.kind === 'loop') { this.round++; return; } this.piece = this.queue.shift()!; }
   private leave() {
     const r = this.rules(), from = this.piece.visit, S = this.theme.scenes, a = S[from.scene], step = ++this.step, k = (i: number) => chance(r.seed, step, i), goal = this.want?.visit, scene = goal?.scene ?? this.want?.scene ?? this.choose(r, from.scene, k(1)), b = S[scene];
