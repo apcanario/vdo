@@ -7,6 +7,7 @@ Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, a
 Notes: written for a reader who knows nothing of what came before.
 
 PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). Next for the store: the Android project (`docs/play/README.md`), which needs a yes to the package name; C-cloud, any model.
+VD-20: the page tests of the gate run in six parts on six machines; the check took 219 s in its first run. Open: a change of `.agent/gate.toml` alone starts no test (`backlog/13-split-the-gate.md`).
 New: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`). The owner has seen the picture and likes it: do not change its look.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
 Works: every scene lives for five minutes; `node tools/minutes.mjs <theme> <scene>` shows it as a strip. Swiss, Phosphor, Brutalist, Liquid evolve with no cut, with all effects and grounds; sound; export; Undo after Next.

@@ -31,3 +31,5 @@ The gate sets `GATE_TIER=small`, so the scripts have to set it back:
 "page-alone-1": "npm run build && GATE_TIER=full playwright test --workers=1 --grep @alone --shard=1/2 && node scripts/release/pwa.mjs dist"
 ```
 and so on to 6 and to 2. The three speed tests at 18 ms cannot be green there.
+
+Since VD-20 the short run is in six parts, with scripts of the same names (`page-1` to `page-4`, `page-alone-1`, `page-alone-2`) and shards of 4 and 2. This plan for the whole run would change them.

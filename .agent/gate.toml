@@ -14,12 +14,24 @@ slow = []
 [smoke]
 command = "python3 scripts/release/release.py part"
 parts_env = "GATE_PART"
-parts = ["page", "release"]
+parts = ["page-1", "page-2", "page-3", "page-4", "page-alone-1", "page-alone-2", "release"]
 timeout_minutes = 10
 
 # A change of the store listing starts the Play length checks (toolkit release/README.md).
 [smoke.map]
 "fastlane/**" = ["release"]
+
+# Seconds of each step on GitHub: they share the steps out over the machines. The job `gate` prints new ones.
+[split.seconds]
+page-1 = 78
+page-2 = 89
+page-3 = 66
+page-4 = 55
+page-alone-1 = 84
+page-alone-2 = 49
+unit = 6
+typecheck = 0
+release = 0
 
 [seed]
 small = {}

@@ -79,6 +79,11 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 13-split-the-gate · VD-20: the page tests of the gate over more than one machine (S)
+
+The one page part took 405 to 554 s of the 600 s that it has, and ran into the limit twice with no fault in the change. It is now six parts: `page-1` to `page-4`, and `page-alone-1` and `page-alone-2` for the tests that must be alone. 116 tests before, 116 after, each in one part; `tests/split.test.mjs` looks at it in each run of the unit tests; a change of `.agent/gate.toml` alone starts none on GitHub. The limit of a part is 600 s as before.
+The installer of the toolkit wrote the workflow with three jobs. First run on six machines: the whole check 219 s, green, against 430 to 485 s on one machine with the same six parts; the longest part 129 s. That is one run. Open: a pull request that changes `.agent/gate.toml` alone starts no test, because `.agent/**` counts as docs there; it could drop a part and stay green.
+
 ### 12-privacy-link · PL-8: a link to the privacy page in the app (S)
 
 Google Play asks every app for it. Done: the last line of the settings, `Privacy policy`. It opens the published page in a window of its own. The test in `tests/page.spec.mjs` looks for a link on the picture, on the whole screen, in Play and on the second screen, and finds none. An exported film is drawn from the film alone, so no part of the page is in it.
