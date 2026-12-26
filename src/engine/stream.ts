@@ -17,7 +17,7 @@ export class Pace {
     if (this.was) { const [s, ms] = this.was; this.was = null; if (this.mean > ms * .85) { this.useless = true; this.to(s); return; } }
     if (this.mean > SLOW && this.scale > LEAST && !this.useless) { this.was = [this.scale, this.mean]; this.to(Math.max(LEAST, this.scale * Math.max(.5, Math.sqrt(GOAL / this.mean)))); } else if (this.n > 90 && this.scale < 1 && this.mean / (UP * UP) < GOAL) this.to(Math.min(1, this.scale / UP));
   }
-  /** Another theme, or other effects: what was learnt of the last ones counts no more. The sharpness stays until it is known better. */ again() { this.useless = false; this.was = null; this.n = 0; }
+  /** Another theme, or other effects: what was learnt of the last ones counts no more. The sharpness stays until it is known better. `hands`: an effect that is played, on and off in quick turns; what is being learnt goes on, else a slow machine never learns that it is slow. */ again(hands = false) { if (hands && this.n < 60) return; this.useless = false; this.was = null; this.n = 0; }
   private to(s: number) { this.scale = s; this.n = 0; }
 }
 const SLOW = 14, GOAL = 10, UP = .8, LEAST = .25;
@@ -37,7 +37,7 @@ export class Stream {
   }
   /** The glass of a theme is made before it is asked for: that takes a moment. */ warm(theme: string, f: Frame) { this.worker?.postMessage({ warm: theme, f }); }
   ask(w: number, h: number, f: Frame, theme: string, live?: Ask['live']) {
-    const kind = `${theme} ${f.over?.on ?? ''}`; if (kind !== this.kind) { this.kind = kind; this.pace.again(); }
+    const kind = `${theme} ${f.over?.on ?? ''}`; if (kind !== this.kind) { const hands = !!live && this.kind.startsWith(`${theme} `); this.kind = kind; this.pace.again(hands); }
     const k = this.pace.scale, a: Ask = { glass: theme, f, w: Math.max(2, Math.round(w * k)), h: Math.max(2, Math.round(h * k)), live }; if (this.busy) this.next = a; else this.send(a);
   }
 }

@@ -2,10 +2,11 @@
 import { work } from './bench/worker.ts';
 import { serve } from './engine/stream.ts';
 import { doors } from './play/page.ts';
+import { Screen } from './play/screen.ts';
 import { Shell } from './shell/shell.ts';
 import { THEMES } from './themes/index.ts';
 
-if (typeof document === 'undefined') { work(); serve(THEMES); } else {
+if (typeof document === 'undefined') { work(); serve(THEMES); } else if (location.hash === '#output') Object.assign(globalThis, { screen_: new Screen() }); /* the page on the TV (src/play/screen.ts) */ else {
   const shell = new Shell(document.getElementById('app')!);
   doors(shell); // Play, beside the app as it is (src/play/)
   Object.assign(globalThis, { vdo: shell }); // for the tests and the reviewer: no other code reads it

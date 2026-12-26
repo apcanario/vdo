@@ -2,14 +2,15 @@
 // touches them; a touch on the lower edge brings them back. What is set once in a set stands behind one sign: tempo, sound, output, and the way out.
 // It knows nothing of the wrapper round it: that is a `House` (docs/play.md).
 import { host } from '../mirrors/vdo/host.ts';
-import type { St } from '../mirrors/vdo/types.ts';
+import type { Source, St } from '../mirrors/vdo/types.ts';
 import type { Shell } from '../shell/shell.ts';
 import { el } from '../shell/panel.ts';
 import { THEMES } from '../themes/index.ts';
 import { NAME } from '../words.ts';
 import { banks, PADS, type Bank } from './banks.ts';
 import { BAR } from './beat.ts';
-import { PlayFilm } from './film.ts';
+import { at as at_, Display, heard, seconds } from './display.ts';
+import { PlayFilm, type Act } from './film.ts';
 import { HOLDS, type Hold } from './mix.ts';
 import { fits, Output } from './output.ts';
 import { P } from './words.ts';
@@ -27,7 +28,7 @@ export interface House {
 /** Milliseconds until the keys go away, and until an open panel does. */ const REST = 5000, OPEN = 12000;
 /** px: less is a tap, more is a swipe. */ const TAP = 12, SWIPE = 28;
 export class Play {
-  root = el('div', 'play strip-frame'); film: PlayFilm | null = null; readonly output = new Output(); private house: House; private picture = el('canvas'); private place = el('div', 'play-place'); private note = el('p', 'play-note'); private frame = 0; private last = 0; private clock = 0;
+  root = el('div', 'play strip-frame'); film: PlayFilm | null = null; readonly output = new Output(); readonly display = new Display(); /** What the hands did since the last step. */ private acts: Act[] = []; private steps = 0; private house: House; private picture = el('canvas'); private place = el('div', 'play-place'); private note = el('p', 'play-note'); private frame = 0; private last = 0; private clock = 0;
   private bank: Bank = BANKS[0]; private banks: Key[] = []; private pads: { b: Key; n: HTMLElement; name: HTMLElement; line: HTMLElement; key: string }[] = []; private holds = new Map<Hold, Key>(); private keep = key('', P.hold); private tempo = el('b'); private figure = el('b'); private pin = el('i', 'pin'); private signPin = el('i', 'pin'); private tapKey!: Key; private sources = new Map<'beat' | 'mic' | 'file', Key>(); private outKey!: Key; private said = ''; private stop: (() => void)[] = [];
   private hand = el('div', 'play-hand'); private wakeKey = key('play-wake', ''); private more = el('div', 'play-more'); private list = el('div', 'play-banks'); private themeKey = key('play-theme', ''); private sign = key('play-sign', ''); private caption = el('p', 'play-name'); private touched = 0; private down = new Set<number>();
   constructor(house: House) { this.house = house; this.build(); }
@@ -43,31 +44,43 @@ export class Play {
       k.addEventListener('pointerdown', ev => { if (ev.button) return; if (this.film?.fingers.stay) { this.press(h, !this.film.held.has(h)); return; } k.setPointerCapture(ev.pointerId); set(h); }); k.addEventListener('pointermove', ev => { if (!now) return; const at = document.elementFromPoint(ev.clientX, ev.clientY); for (const [x, b] of this.holds) if (b.contains(at)) set(x); }); for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) k.addEventListener(end, () => set(null)); k.addEventListener('keydown', ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); this.press(h, true); } }); k.addEventListener('keyup', () => { if (!this.film?.fingers.stay) this.press(h, false); }); this.holds.set(h, k); e.append(k); } quick(this.keep, () => this.stay(!this.film?.fingers.stay)); this.keep.append(el('i', 'pin')); this.keep.setAttribute('aria-pressed', 'false'); e.append(this.keep);
     quick(this.themeKey, () => this.panel(this.list)); this.sign.append(this.signPin, this.figure); quick(this.sign, () => this.panel(this.more)); const row = el('div', 'play-line'); row.append(this.themeKey, e, this.sign); this.hand.append(this.caption, row, p);
     // what is set once
-    group(this.more, P.more); this.tapKey = key('play-tap', ''); const f = el('div', 'play-figure'); f.append(this.pin, this.tempo); this.tapKey.append(f, el('span', '', P.tap)); quick(this.tapKey, () => { this.film?.tap(); this.paint(); }); this.outKey = key('play-out', P.output, () => this.out()); this.outKey.append(el('i', 'pin')); this.outKey.hidden = !fits(); this.more.append(this.tapKey, this.outKey, key('play-door', P.watch, () => this.close())); for (const s of ['beat', 'mic', 'file'] as const) { const k = key('', P[s], () => void this.listen(s)); k.append(el('i', 'pin')); this.sources.set(s, k); this.more.append(k); }
+    group(this.more, P.more); this.tapKey = key('play-tap', ''); const f = el('div', 'play-figure'); f.append(this.pin, this.tempo); this.tapKey.append(f, el('span', '', P.tap)); quick(this.tapKey, () => { this.act('tap'); this.paint(); }); this.outKey = key('play-out', P.output, () => this.out()); this.outKey.append(el('i', 'pin')); this.outKey.hidden = !fits() && !this.display.there; this.display.changed = () => { this.outKey.hidden = !fits() && !this.display.there; if (this.film) { this.layout(); this.paint(); } }; this.display.begin = () => this.begin(); this.more.append(this.tapKey, this.outKey, key('play-door', P.watch, () => this.close())); for (const s of ['beat', 'mic', 'file'] as const) { const k = key('', P[s], () => void this.listen(s)); k.append(el('i', 'pin')); this.sources.set(s, k); this.more.append(k); }
     this.wakeKey.setAttribute('aria-label', P.keys); this.wakeKey.append(el('i', 'pin')); quick(this.wakeKey, () => this.wake()); this.more.hidden = this.list.hidden = true; this.root.append(this.place, this.note, this.wakeKey, this.list, this.more, this.hand); this.fingers();
     // a touch on any key keeps all of them there; a mouse brings them back when it comes near
     for (const part of [this.hand, this.more, this.list]) { part.addEventListener('pointerdown', ev => { this.down.add(ev.pointerId); this.wake(); }); part.addEventListener('focusin', () => this.wake()); part.addEventListener('keydown', () => this.wake()); }
+    // the click that ends the waking touch would hit the key that has just come under the finger
+    let woke = false; this.root.addEventListener('pointerdown', ev => { woke = this.wakeKey.contains(ev.target as Node); }, true); this.root.addEventListener('click', ev => { if (!woke || !ev.detail) return; woke = false; ev.stopPropagation(); ev.preventDefault(); }, true);
     for (const end of ['pointerup', 'pointercancel'] as const) this.root.addEventListener(end, ev => { if (this.down.delete(ev.pointerId)) this.wake(); }, true); this.root.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !ev.buttons && this.root.getBoundingClientRect().bottom - ev.clientY < 120) this.wake(); });
   }
+  // ---- one screen or two ----
+  private desk = false;
+  /** Two screens: the picture is on the other one, and this one is the desk: all keys, large, and they stay; a small picture in the shape of the other screen is the pad. One screen: the picture is the whole place. It changes by itself, and the film goes on. */
+  private layout() {
+    const on = this.display.on || this.output.on; if (on === this.desk) return; this.panel(null); this.desk = on; this.root.classList.toggle('desk', on); this.more.hidden = this.list.hidden = !on; this.wake(); this.paint();
+  }
+  /** The shape of the other screen. */
+  private other(): [number, number] | null { return this.output.on ? this.output.size() : this.display.on ? [this.display.now.w || 1920, this.display.now.h || 1080] : null; }
   // ---- the keys come and go ----
   /** They are there, and stay for some seconds. */
   wake() { this.touched = performance.now(); if (!this.root.classList.contains('away')) return; this.root.classList.remove('away'); this.hand.inert = false; }
   private rest() { this.panel(null); this.root.classList.add('away'); this.hand.inert = true; }
   /** One panel at a time; the one that is open: none. */
-  private panel(p: HTMLElement | null) { const on = p && p.hidden ? p : null; for (const q of [this.more, this.list]) q.hidden = q !== on; this.sign.setAttribute('aria-expanded', String(on === this.more)); this.themeKey.setAttribute('aria-expanded', String(on === this.list)); if (p) this.wake(); }
+  private panel(p: HTMLElement | null) { if (this.desk) return; const on = p && p.hidden ? p : null; for (const q of [this.more, this.list]) q.hidden = q !== on; this.sign.setAttribute('aria-expanded', String(on === this.more)); this.themeKey.setAttribute('aria-expanded', String(on === this.list)); if (p) this.wake(); }
   /** A scene that waits, a finger on a key and a key that has the focus of the keyboard keep them there. */
-  private idle(now: number) { const wait = this.more.hidden && this.list.hidden ? REST : OPEN; return now - this.touched > wait && !this.down.size && !this.film?.waiting && !this.root.querySelector('.play-hand :focus-visible, .play-more :focus-visible, .play-banks :focus-visible'); }
+  private idle(now: number) { if (this.desk) return false; const wait = this.more.hidden && this.list.hidden ? REST : OPEN; return now - this.touched > wait && !this.down.size && !this.film?.waiting && !this.root.querySelector('.play-hand :focus-visible, .play-more :focus-visible, .play-banks :focus-visible'); }
   /** The pads: a tap calls a scene, a swipe goes to the next eight, also into the next theme. */
   private swipes(p: HTMLElement) {
-    const from = new Map<number, { x: number; i: number }>(); let done = -1e9; const at = (e: Event) => this.pads.findIndex(q => q.b.contains(e.target as Node)), tap = (i: number) => { const q = this.bank.pads[i]; if (q) this.film?.call(q.theme, q.scene); this.paint(); };
+    const from = new Map<number, { x: number; i: number }>(); let done = -1e9; const at = (e: Event) => this.pads.findIndex(q => q.b.contains(e.target as Node)), tap = (i: number) => { const q = this.bank.pads[i]; if (q) this.act('call', q.theme, q.scene); this.paint(); };
     p.addEventListener('pointerdown', e => { if (e.button) return; from.set(e.pointerId, { x: e.clientX, i: at(e) }); p.setPointerCapture(e.pointerId); }); p.addEventListener('pointercancel', e => { from.delete(e.pointerId); }); p.addEventListener('pointerup', e => { const s = from.get(e.pointerId); if (!s) return; from.delete(e.pointerId); done = performance.now(); const d = e.clientX - s.x; if (Math.abs(d) < TAP) tap(s.i); else if (Math.abs(d) > SWIPE) this.show_(BANKS[(BANKS.indexOf(this.bank) + (d < 0 ? 1 : BANKS.length - 1)) % BANKS.length]); });
     p.addEventListener('click', e => { if (performance.now() - done > 800) tap(at(e)); });
   }
-  private press(h: Hold, on: boolean) { this.film?.hold(h, on); this.holds.get(h)!.setAttribute('aria-pressed', String(on)); }
+  /** All that a hand does goes this way: into the film here, and with the next step to the film on the TV. */
+  private act(...a: Act) { this.film?.act(a); if (this.display.live) this.acts.push(a); }
+  private press(h: Hold, on: boolean) { this.act('hold', h, on); this.holds.get(h)!.setAttribute('aria-pressed', String(on)); }
   /** Hold: the hand and the effects stay when the finger goes. Off: all of it swings back. */
-  private stay(on: boolean) { const f = this.film; this.keep.setAttribute('aria-pressed', String(on)); if (!f) return; if (on) f.fingers.stay = true; else { f.fingers.release(f.t, f.beat); for (const h of [...f.held]) this.press(h, false); } }
+  private stay(on: boolean) { const f = this.film; this.keep.setAttribute('aria-pressed', String(on)); if (!f) return; if (on) this.act('stay'); else { this.act('release'); for (const h of [...f.held]) this.press(h, false); } }
   /** Other eight pads. */
-  private show_(b: Bank) { this.bank = b; this.film?.warm(b.theme); this.names(); this.paint(); }
+  private show_(b: Bank) { this.bank = b; this.act('warm', b.theme); this.names(); this.paint(); }
   private names() {
     const b = this.bank, l = BANKS.filter(q => q.theme === b.theme), t = THEMES.find(q => q.id === b.theme)!; this.themeKey.replaceChildren(el('i', 'pin'), el('span', '', t.name), ...(l.length > 1 ? [el('small', '', `${l.indexOf(b) + 1}/${l.length}`)] : [])); this.themeKey.setAttribute('aria-label', P.themes(b.name)); this.banks.forEach((k, i) => k.setAttribute('aria-pressed', String(BANKS[i] === b)));
     this.pads.forEach((p, i) => { const q = b.pads[i]; p.b.disabled = !q; p.name.textContent = q?.name ?? ''; p.key = ''; });
@@ -78,46 +91,51 @@ export class Play {
     this.pads.forEach((p, i) => { const q = this.bank.pads[i], is = q && q.theme === on.theme && q.scene === on.scene, waits = q && c && q.theme === c.theme && q.scene === c.scene, k = waits ? hit ? 'waits lit' : 'waits' : is ? 'on' : 'off'; if (p.key !== k) { p.key = k; p.b.className = `pad ${k}`; p.b.setAttribute('aria-pressed', String(!!is)); if (q) p.b.setAttribute('aria-label', waits ? P.waits(q.name) : is ? P.on(q.name) : q.name); } if (waits) p.line.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - (c.at - f.beat) / BAR)).toFixed(3)})`; });
     const lit = (k: HTMLElement, v: boolean) => { const p = k.querySelector('.pin'); if (p && p.classList.contains('lit') !== v) p.classList.toggle('lit', v); }, live = this.bank.pads.some(q => q.theme === on.theme && q.scene === on.scene); lit(this.themeKey, live); BANKS.forEach((b, i) => lit(this.banks[i], b.pads.some(q => q.theme === on.theme && q.scene === on.scene)));
     const said = (theme: string, scene: string) => BANKS.flatMap(b => b.pads).find(q => q.theme === theme && q.scene === scene)?.name ?? '', line = said(on.theme, on.scene) + (c ? ` \u2192 ${said(c.theme, c.scene)}` : ''); if (this.caption.textContent !== line) this.caption.textContent = line;
-    const o = host.sounds.on; for (const [s, k] of this.sources) { const v = String(o === s); if (k.getAttribute('aria-pressed') !== v) k.setAttribute('aria-pressed', v); } const w = this.output.on; if (this.outKey.getAttribute('aria-pressed') !== String(w)) this.outKey.setAttribute('aria-pressed', String(w)); if (host.sounds.note && host.sounds.note !== this.said) this.say(this.said = host.sounds.note); else if (!host.sounds.note) this.said = '';
+    const o = host.sounds.on; for (const [s, k] of this.sources) { const v = String(o === s); if (k.getAttribute('aria-pressed') !== v) k.setAttribute('aria-pressed', v); } const w = this.output.on || this.display.on; if (this.outKey.getAttribute('aria-pressed') !== String(w)) this.outKey.setAttribute('aria-pressed', String(w)); if (host.sounds.note && host.sounds.note !== this.said) this.say(this.said = host.sounds.note); else if (!host.sounds.note) this.said = '';
   }
   private say(t: string) { this.note.textContent = t; this.note.hidden = false; clearTimeout(this.clock); this.clock = window.setTimeout(() => { this.note.hidden = true; }, Math.max(2600, t.length * 60)); }
   private async listen(s: 'beat' | 'mic' | 'file') {
-    const f = this.film; if (!f) return; if (host.sounds.on === s) { await f.source('none'); this.paint(); return; }
-    if (s === 'file') { const got = await this.pick(); if (!got) return; try { await host.sounds.load(got); } catch (e) { this.say((e as Error).message); return; } } if (this.film === f) await f.source(s); this.paint();
+    const f = this.film; if (!f) return; if (host.sounds.on === s) { await this.source('none'); this.paint(); return; }
+    if (s === 'file') { const got = await this.pick(); if (!got) return; try { await host.sounds.load(got); } catch (e) { this.say((e as Error).message); return; } } if (this.film === f) await this.source(s); this.paint();
   }
+  private async source(of: Source) { const f = this.film; if (!f) return; this.act('source', of); await host.sounds.start(of, f.beat); }
   private pick(): Promise<File | null> { return new Promise(ok => { const i = el('input'); i.type = 'file'; i.accept = 'audio/*,video/mp4'; i.hidden = true; const end = () => { i.remove(); ok(i.files?.[0] ?? null); }; i.addEventListener('change', end); i.addEventListener('cancel', end); this.root.append(i); i.click(); }); }
-  private out() { if (this.output.on) this.output.close(); else if (this.output.open(NAME)) this.say(P.outputOn); else this.say(P.noWindow); this.paint(); }
+  /** The film begins anew from its own data, here and on the TV: from now on both take the same steps. */
+  private begin() { const f = this.film; if (!f) return null; const q = JSON.parse(JSON.stringify(f.save())) as ReturnType<PlayFilm['save']>, n = this.film = new PlayFilm(host, q.s, JSON.parse(JSON.stringify(q))); n.show = f.show; n.stats = f.stats; this.acts = []; return q; }
+  /** The key: the display on the cable, where there is one, or else a second window. */
+  private out() { if (this.display.there) { this.display.toggle(); return; } if (this.output.on) this.output.close(); else if (this.output.open(NAME)) this.say(P.outputOn); else this.say(P.noWindow); this.layout(); this.paint(); }
 
   private fingers() {
-    // all of the place is the pad, also where the picture is a band because it has the shape of the other window
+    // the picture is the pad: what the finger does there happens at the same place on the other screen. Beside it the nearest edge counts
     this.place.addEventListener('pointerdown', () => { if (!this.more.hidden || !this.list.hidden) this.panel(null); });
-    const c = this.place, at = (e: PointerEvent): [number, number] => { const r = c.getBoundingClientRect(), f = this.film!.fingers; return [((e.clientX - r.x) / r.width - .5) * 2 * f.w, (.5 - (e.clientY - r.y) / r.height) * 2 * f.h]; };
-    c.addEventListener('pointerdown', e => { const f = this.film; if (!f || e.button) return; e.preventDefault(); c.setPointerCapture(e.pointerId); f.fingers.down(e.pointerId, ...at(e), f.t, f.beat); }); c.addEventListener('pointermove', e => { const f = this.film; if (f) f.fingers.move(e.pointerId, ...at(e), f.t, f.long); });
-    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) c.addEventListener(end, e => { const f = this.film; if (f) f.fingers.up(e.pointerId, f.t, f.beat); }); this.root.addEventListener('contextmenu', e => e.preventDefault());
+    const c = this.place, at = (e: PointerEvent): [number, number] => { const r = this.picture.getBoundingClientRect(), in_ = (v: number) => Math.max(0, Math.min(1, v)), [w, h] = this.film!.fingers.pad; return [at_((in_((e.clientX - r.x) / r.width) - .5) * 2 * w), at_((.5 - in_((e.clientY - r.y) / r.height)) * 2 * h)]; };
+    c.addEventListener('pointerdown', e => { const f = this.film; if (!f || e.button) return; e.preventDefault(); c.setPointerCapture(e.pointerId); this.act('down', e.pointerId, ...at(e)); }); c.addEventListener('pointermove', e => { if (this.film) this.act('move', e.pointerId, ...at(e)); });
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) c.addEventListener(end, e => { this.act('up', e.pointerId); }); this.root.addEventListener('contextmenu', e => e.preventDefault());
   }
   /** On a keyboard: 1 to 8 the pads, Q W E R the effects, the space bar the tempo, Escape back. */
   private keys = (e: KeyboardEvent) => {
     const f = this.film; if (!f || e.ctrlKey || e.metaKey || e.altKey) return; const down = e.type === 'keydown', k = e.key.toLowerCase(), h = KEYS.indexOf(k); if (h >= 0) { if (!e.repeat) { if (!f.fingers.stay) this.press(HOLDS[h], down); else if (down) this.press(HOLDS[h], !f.held.has(HOLDS[h])); } return; } if (!down || e.repeat) return;
-    if (k === 'escape') this.close(); else if (k >= '1' && k <= '8' && k.length === 1) { const q = this.bank.pads[+k - 1]; if (q) f.call(q.theme, q.scene); this.paint(); } else if (k === 'h') this.stay(!f.fingers.stay); else if (k === ' ' && !(e.target as Element).closest?.('button')) { e.preventDefault(); f.tap(); }
+    if (k === 'escape') this.close(); else if (k >= '1' && k <= '8' && k.length === 1) { const q = this.bank.pads[+k - 1]; if (q) this.act('call', q.theme, q.scene); this.paint(); } else if (k === 'h') this.stay(!f.fingers.stay); else if (k === ' ' && !(e.target as Element).closest?.('button')) { e.preventDefault(); this.act('tap'); }
   };
 
   // ---- in and out ----
   open() {
     if (this.film) return; host.on = false; this.film = new PlayFilm(host, this.house.state()); const f = this.film; f.show = (p, much) => this.show(p, much); f.warm(f.s.work.theme);
-    this.house.open(); this.house.box.append(this.root); const on = f.on; this.bank = BANKS.find(b => b.pads.some(p => p.theme === on.theme && p.scene === on.scene)) ?? BANKS[0]; this.names(); this.last = 0; const g = this.picture.getContext('2d', { alpha: false })!; g.globalAlpha = 1; g.fillRect(0, 0, this.picture.width, this.picture.height);
-    if (f.s.work.source !== host.sounds.on) void f.source(f.s.work.source === 'file' && !host.sounds.file ? 'none' : f.s.work.source);
-    const back = () => { if (document.hidden) { f.fingers.none(f.t, f.beat); this.stay(false); } else if (f.s.work.source !== host.sounds.on) void f.source(f.s.work.source); }; document.addEventListener('visibilitychange', back); addEventListener('keydown', this.keys); addEventListener('keyup', this.keys); this.stop = [() => document.removeEventListener('visibilitychange', back), () => { removeEventListener('keydown', this.keys); removeEventListener('keyup', this.keys); }];
-    this.panel(null); this.root.classList.add('away'); this.wake(); this.paint(); this.frame = requestAnimationFrame(this.tick); this.sign.focus({ preventScroll: true });
+    this.house.open(); this.house.box.append(this.root); this.display.look(); this.outKey.hidden = !fits() && !this.display.there; const on = f.on; this.bank = BANKS.find(b => b.pads.some(p => p.theme === on.theme && p.scene === on.scene)) ?? BANKS[0]; this.names(); this.last = 0; const g = this.picture.getContext('2d', { alpha: false })!; g.globalAlpha = 1; g.fillRect(0, 0, this.picture.width, this.picture.height);
+    if (f.s.work.source !== host.sounds.on) void this.source(f.s.work.source === 'file' && !host.sounds.file ? 'none' : f.s.work.source);
+    const back = () => { if (document.hidden) { this.act('none'); this.stay(false); } else { const of = this.film?.s.work.source; if (of && of !== host.sounds.on) void this.source(of); } }; document.addEventListener('visibilitychange', back); addEventListener('keydown', this.keys); addEventListener('keyup', this.keys); this.stop = [() => document.removeEventListener('visibilitychange', back), () => { removeEventListener('keydown', this.keys); removeEventListener('keyup', this.keys); }];
+    this.panel(null); this.root.classList.add('away'); this.wake(); this.paint(); this.display.start(); this.frame = requestAnimationFrame(this.tick); this.sign.focus({ preventScroll: true });
   }
   close() {
-    const f = this.film; if (!f) return; this.stay(false); cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; f.end(); this.output.close(); this.root.remove(); this.down.clear(); this.house.close(f.state.work);
+    const f = this.film; if (!f) return; this.stay(false); cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(f.state.work);
   }
   private tick = (now: number) => {
-    const f = this.film; if (!f) return; this.frame = requestAnimationFrame(this.tick); const dt = this.last && !f.waits ? Math.min(.1, (now - this.last) / 1000) : 0; this.last = now; const [w, h] = this.size(); if (w < 2 || h < 2) return; f.step(dt, w, h); this.paint(); if (!this.root.classList.contains('away') && this.idle(performance.now())) this.rest();
+    const f = this.film; if (!f) return; this.frame = requestAnimationFrame(this.tick); const dt = this.last && !f.waits ? Math.min(.1, (now - this.last) / 1000) : 0; this.last = now; this.layout(); const [w, h] = this.size(); if (w < 2 || h < 2) return; { const m = Math.min(w, h), pad: [number, number] = [w / m / 2, h / m / 2], d = seconds(dt), b = heard(host.sounds.hear()); if (f.fingers.pad[0] !== pad[0] || f.fingers.pad[1] !== pad[1]) this.act('size', ...pad); const a = this.acts; this.acts = []; host.sounds.tick(f.beat + d / f.long, f.long, f.s.work.seed); this.display.step(d, b, a); f.tick(d, b, w, h); if (this.steps++ % this.display.every === 0) f.draw(this.display.less); } this.paint(); if (!this.root.classList.contains('away') && this.idle(performance.now())) this.rest();
   };
-  /** The px that are drawn. While the picture has a window of its own, it has the shape of that one. */
+  /** The px that are drawn. With another screen the picture has the shape of that one. A window gets its pictures from here, so they are as large as it; a TV draws its own. */
   private size(): [number, number] {
-    const d = Math.min(3, devicePixelRatio || 1), W = this.place.clientWidth, H = this.place.clientHeight, o = this.output.on ? this.output.size() : null, k = o ? Math.min(W / o[0], H / o[1]) : 1, a = o ? o[0] * k : W, b = o ? o[1] * k : H, s = this.picture.style, sw = `${a}px`, sh = `${b}px`; if (s.width !== sw) s.width = sw; if (s.height !== sh) s.height = sh; return o ?? [Math.round(a * d), Math.round(b * d)];
+    this.root.classList.toggle('lies', this.root.clientWidth > this.root.clientHeight); const o = this.other(), d = Math.min(3, devicePixelRatio || 1); if (o) { const v = String(+(o[0] / o[1]).toFixed(3)); if (this.root.style.getPropertyValue('--shape') !== v) this.root.style.setProperty('--shape', v); }
+    const W = this.place.clientWidth, H = this.place.clientHeight, k = o ? Math.min(W / o[0], H / o[1]) : 1, a = o ? Math.round(o[0] * k) : W, b = o ? Math.round(o[1] * k) : H, s = this.picture.style, sw = `${a}px`, sh = `${b}px`; if (s.width !== sw) s.width = sw; if (s.height !== sh) s.height = sh; return o && this.output.on ? o : [Math.round(a * d), Math.round(b * d)];
   }
   private show(p: CanvasImageSource, much: number) {
     const c = this.picture, d = Math.min(3, devicePixelRatio || 1), w = Math.max(1, Math.round(parseFloat(c.style.width) * d)), h = Math.max(1, Math.round(parseFloat(c.style.height) * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d', { alpha: false })!; g.globalAlpha = much; g.drawImage(p, 0, 0, w, h); const o = this.output.on ? this.output.size() : null; if (o) this.output.show(p, much, ...o);

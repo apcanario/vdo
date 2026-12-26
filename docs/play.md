@@ -4,7 +4,13 @@ The picture has the whole place, edge to edge. The keys lie on its lower edge an
 
 ![Before and after](play-view.png)
 
-## How much the keys cover
+It has two layouts and changes between them by itself:
+- **One screen:** all that stands above and in the next two tables.
+- **Two screens** (a TV on the cable, or the window Output on a computer): the TV has only the picture, and this screen is the desk. All 27 keys stand there at once, 64 px or more, and they stay. The small picture has the shape of the other screen and is the pad: what the finger does there happens at the same place on the TV. Cable out: the first layout is back in the same moment, and the film goes on.
+
+![Two screens](play-two.png)
+
+## How much the keys cover, with one screen
 | Place | At rest | With the keys |
 |---|---|---|
 | Upright, 412 x 780 | the small plate | 17 % of the height: three rows of 44 px |
