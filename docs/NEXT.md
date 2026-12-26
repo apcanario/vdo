@@ -1,9 +1,9 @@
 # Next
 
 NEXT: the owner plays with Play on a phone (the button Play in the top row), with a finger on the picture, for each theme, and says what stays. Beside it: the five minutes of the scenes (Evolve at 50). Then `backlog/11-after-five-minutes.md`.
-Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away (`docs/play.md`); the big screen: `docs/play-output.md`. Output is there only on a computer: on a phone a second window would hide the first one.
+Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away (`docs/play.md`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part is there (`src/play/display.ts`, `screen.ts`), tested with a stand-in; the native part (`window.VdoDisplay`) comes with the Android app, and then both have to hold 60 pictures on a real phone.
 Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve.
-Where: main has VDO-1 to VDO-6 and Play. Branch `restructure/VDO-2` is on top of it: the new Tunnel, and the flashes of Phosphor with any seed, as one pull request; any model
+Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen; the TV came as its own pull request; any model
 Notes: written for a reader who knows nothing of what came before.
 
 New: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`). The owner has seen the picture and likes it: do not change its look.

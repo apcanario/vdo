@@ -1,27 +1,42 @@
 # Only the picture on the big screen
 
-A draft. Nothing here is decided.
+Decided on 26 December 2026: the Android app with a second display, on a cable (USB-C to HDMI). The keys and the touch stay on the phone, the TV has only the picture.
 
-**Recommendation: build it into the Android app, as a second display.** The phone keeps the keys. The TV or projector, on a cable or as a wireless display, gets a page of its own that has only the picture and draws it itself. It needs no server and no second device, and with a cable nothing is compressed. Until then: Play on a laptop, with **Output** in a window on the projector. That works now.
+## The TV on a cable
+Two pages, both on the phone: the one that is played, and `index.html#output` on the TV. **The picture is never sent.** The TV page has a film of its own and takes each step that the phone takes, with the same numbers. So it is the same film, and it draws it itself, sharp and in its own shape. A corner of the pad is a corner of the TV.
 
-| Way | From a web page | Delay to expect | Tried or read |
-|---|---|---|---|
-| **A second window on a laptop** ("Output", built) | yes. A person moves the window to the other screen and taps it: full screen | none that can be seen: both windows get the same picture in the same moment | tried in Chromium with two windows. Not tried with a real projector, nor in Safari or Firefox |
-| **The Android app with a second display** (`Presentation` of Android) | no, only the app: a small plugin of our own | cable: a picture or two. Wireless: more, like mirroring | read: the display can be HDMI or Wi-Fi. No ready plugin found. The phone must be able to send a picture through USB-C, and not each one can |
-| **Chromecast by the Presentation API** of Chrome on Android | doubtful: the sources disagree on whether any page can be opened, or only a receiver that is registered with Google | touch to TV: a short way through the network | read only. A Google page (no date) says that the receiver has no WebGL; vdo draws with WebGL 2, so the TV could then not draw it itself |
-| **A peer connection, the canvas as a stream** | yes, to a second device with a browser; the two must find each other first (a code, a small server) | 35 ms in the middle and 59 ms for the slow ones, in one machine with no network. Wi-Fi adds to it | measured here, 960 x 540. The picture is compressed: grain and fine lines suffer most |
-| **Plain mirroring** (Cast screen, Smart View, cable) with the keys hidden | yes, but the phone then has no keys: only the touch on the picture is left | often a tenth of a second and more (general knowledge) | not tried. A way out for one evening |
+The app gives both pages `window.VdoDisplay`:
 
-**Send the controls, not the picture.** One picture of vdo is 1 to 81 KB as numbers (measured), a touch about 40 bytes. A film is a pure function of seed, time and sound, so a second page that gets the start and then only the touches draws the same one, sharp and in its own shape.
+| | |
+|---|---|
+| `state()` | JSON `{"state":"none"\|"ready"\|"on","w":..,"h":..,"hz":..}` |
+| `open()`, `close()` | the TV page comes and goes |
+| `send(text)` | to the other page. In order, none lost, up to 200 KB |
+| `window.onVdoDisplay(json)` | the app calls it at each change of the cable |
+| `window.onVdoDisplayMessage(text)` | the app calls it for each text of the other page |
 
-## What "Output" does today
-- One tap opens the window, a second one closes it. The film then has the shape of that window, and the first window shows all of it.
-- The key Output is there only on a computer: on a phone or a tablet the new window would lie over the first one.
-- The first window must stay visible: a browser stops a page that is covered or in the back.
-- In a page inside another page (a private page on claude.ai) the browser may not allow a second window. Play says so then.
+What the pages say (`src/play/display.ts`), JSON with the kind in `k`:
 
-## The next step, if this way is taken
-1. Look whether the phone gives a picture through USB-C, with any adapter: ten minutes, no code.
-2. If yes: the plugin with a second page. If no: the same page in a browser at the projector, with the touches through a peer connection.
+| From | Text | When |
+|---|---|---|
+| TV | `ready` | it is loaded, or it has missed a step |
+| phone | `start` | after `ready`, and when Play opens while the display is on: all that the film knows. Both sides begin anew from it |
+| phone | `go` | each step, up to 60 in a second: its number, the clock, the seconds, what is heard, and what the hands did. About 100 characters |
+| TV | `pace` | once a second: its pictures, how sharp, how late |
+| phone | `bye` | Play is closed: the TV is black, and the display closes |
 
-Read, as extracts of a search; the pages themselves were not reachable from here: `developer.android.com` (Presentation, DisplayManager), `developers.google.com/cast` (receiver, UX guidelines), the `blink-dev` threads on 1-UA mode, `developer.chrome.com/blog/presentation-api`.
+- **The TV comes first.** While it is on, the phone draws every second picture with 60 % of its px. When the TV has less than 92 % of its pictures or is not sharp, the phone draws less still, in two more steps.
+- The limit of the flashes looks at the pictures of the TV too, in its own worker.
+- The key Output is on the phone only while there is a cable. When the cable is pulled, the phone goes on alone.
+- **In Watch there is no such key.** Watch has another film (`host.ts`) that cannot be taken step by step; it would need the same work again. The way there: Play, then Output.
+
+## On a computer
+Output opens a second window that gets each picture from the first one. Full screen: a tap on it. The first window must stay visible, because a browser stops a page that is covered. A page inside another page may not be allowed to open one; Play says so.
+
+## Tried, measured, only read
+- **Tried** in Chromium with two real pages and a stand-in for the app: after touches with two fingers, effects, Hold, taps, scenes and the beat, all that the film knows is the same on both, to the last number, in all four themes. A page that is loaded again and a lost step begin anew.
+- **Measured** on the machine of the tests, which has no graphics chip: the TV page shows 57 to 60 pictures in a second at 960 x 540 with 63 % of the sharpness, about 30 ms after the step on the phone; the phone page then draws 15.
+- **For the native part:** the page on the phone sets the pace of both. It must not be slowed down when the display opens: Chromium does that to a page that is not in front.
+- **Not tried:** the app itself, a real TV, and if a phone holds 60 pictures in a second at 1920 x 1080 beside its own.
+- Before a purchase: not every phone gives a picture through USB-C.
+- The other ways, for later. A peer connection with the canvas as a stream: 35 ms in one machine, and the picture is compressed. Chromecast: read only; a Google page (no date) says that its receiver has no WebGL. Plain mirroring: the keys go away after five seconds, so it serves for one evening.

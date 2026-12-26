@@ -21,7 +21,7 @@ export class Fingers {
   private l: Finger[] = []; private at = { x: 0, y: 0 }; /** From the last place to the new one when another finger leads. */ private off = { x: 0, y: 0, t: -9 };
   private since = { t: 0, beat: 0, k: 0 }; private free: Free & { k: number } | null = null; private was = 0;
   private ways: Way[] = []; private pair: { d: number; a: number; zoom: number; turn: number } | null = null; private two: Turned = { x: 0, y: 0, turn: 0, zoom: 1 }; private twoFree: Free | null = null;
-  /** Nobody lets go: what a finger did stays when it is lifted. */ stay = false; private kept = false; /** When the last tap was, in seconds. */ struck = -9; w = .5; h = .5;
+  /** Nobody lets go: what a finger did stays when it is lifted. */ stay = false; private kept = false; /** When the last tap was, in seconds. */ struck = -9; w = .5; h = .5; /** The same for the pad that the fingers are on. Another screen has another shape: there a corner of the pad is a corner of the picture. */ pad: [number, number] = [.5, .5];
   get on() { return this.l.length > 0 || this.kept; }
   /** What was kept goes back now. */ release(t: number, beat: number) { this.stay = false; if (!this.l.length && this.kept) { const k = this.much(t, beat); this.kept = false; this.free = { from: beat, beat, to: rests(beat), k }; this.was = beat - this.since.beat; } if (!this.pair && !this.twoFree && (this.two.zoom !== 1 || this.two.turn)) this.twoFree = { from: beat, beat, to: rests(beat) }; }
   /** Something of a hand is still to be seen. */
@@ -45,13 +45,13 @@ export class Fingers {
   }
   /** All fingers are away: the page has lost them. */ none(t: number, beat: number) { for (const f of [...this.l]) this.up(f.id, t, beat); }
   private much(t: number, beat: number): number { if (this.on) { const b = Math.max(FIRST, this.since.k); return 1 - (1 - b) * Math.exp(-(t - this.since.t) / RISE); } return this.free ? this.free.k * back(this.free, beat) : 0; }
-  turned(beat: number): Turned { const f = this.twoFree; if (!f) return this.two; const k = beat >= f.to ? 0 : back(f, beat); return { x: this.two.x, y: this.two.y, turn: this.two.turn * k, zoom: this.two.zoom ** k }; }
+  turned(beat: number): Turned { const f = this.twoFree, x = this.two.x * this.w / this.pad[0], y = this.two.y * this.h / this.pad[1]; if (!f) return { ...this.two, x, y }; const k = beat >= f.to ? 0 : back(f, beat); return { x, y, turn: this.two.turn * k, zoom: this.two.zoom ** k }; }
   touch(t: number, beat: number, long: number): Touch {
-    const life = this.life(long), o = this.offset(t); this.ways = this.ways.filter(w => w.done === null || t - w.done < life).slice(-WAYS); if (this.twoFree && beat >= this.twoFree.to) { this.twoFree = null; this.two = { x: 0, y: 0, turn: 0, zoom: 1 }; }
+    const life = this.life(long), o = this.offset(t), X = this.w / this.pad[0], Y = this.h / this.pad[1]; this.ways = this.ways.filter(w => w.done === null || t - w.done < life).slice(-WAYS); if (this.twoFree && beat >= this.twoFree.to) { this.twoFree = null; this.two = { x: 0, y: 0, turn: 0, zoom: 1 }; }
     // a finger that rests pulls no longer: what it has pushed goes back, also while it stays
     const w = this.ways.at(-1); if (w && w.done === null && t - w.t > life / WAYS) { w.done = t; if (this.on) this.ways.push({ x: this.at.x, y: this.at.y, x0: this.at.x, y0: this.at.y, t, done: null }); }
-    return { x: this.at.x + o.x, y: this.at.y + o.y, k: this.much(t, beat), held: this.on ? beat - this.since.beat : this.was, w: this.w, h: this.h,
-      way: this.ways.map(w => { const k = w.done === null ? 1 : swing((t - w.done) / life, 1), dx = w.x - w.x0, dy = w.y - w.y0, d = Math.hypot(dx, dy) + 1e-9, m = .2 * Math.tanh(d / .2) / d * k; return { x: w.x, y: w.y, dx: dx * m, dy: dy * m, mark: (w.done === null ? 1 : 1 - (t - w.done) / life) * Math.min(1, d / .05) }; }) };
+    return { x: (this.at.x + o.x) * X, y: (this.at.y + o.y) * Y, k: this.much(t, beat), held: this.on ? beat - this.since.beat : this.was, w: this.w, h: this.h,
+      way: this.ways.map(w => { const k = w.done === null ? 1 : swing((t - w.done) / life, 1), dx = w.x - w.x0, dy = w.y - w.y0, d = Math.hypot(dx, dy) + 1e-9, m = .2 * Math.tanh(d / .2) / d * k; return { x: w.x * X, y: w.y * Y, dx: dx * m, dy: dy * m, mark: (w.done === null ? 1 : 1 - (t - w.done) / life) * Math.min(1, d / .05) }; }) };
   }
 }
 /** As a shader takes it (engine/feel.ts). `near`: how much nearer the plane comes, `turn`: radians, `reach`: how far that goes. */

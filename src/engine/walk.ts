@@ -58,6 +58,9 @@ export class Walk {
   private theme: Theme; private rules: () => Rules; private queue: Piece[] = []; private last: number[] = []; private want: Want | null = null; private later: { want: Want; soon: () => number } | null = null; private turned = -1e9; private rate = 1; private through: Door | '' = '';
   constructor(theme: Theme, rules: () => Rules, from: Visit | Place) { this.theme = theme; this.rules = rules; if ('row' in from) { this.piece = from.row[0]; this.queue = from.row.slice(1); this.at = from.at; this.step = from.step; this.round = from.round; this.t = from.t ?? 0; this.stood = from.stood ?? 0; } else this.piece = this.begun(this.loop(from)); }
   get place(): Place { return { row: [this.piece, ...this.queue], at: this.at, step: this.step, round: this.round, t: this.t, stood: this.stood }; }
+  /** All that it knows, as plain data: a second walk with it goes the same way, step by step. (`place` is where it stands, for a film that begins there.) */
+  save() { return { place: this.place, total: this.total, last: this.last, want: this.want ?? this.later?.want ?? null, turned: this.turned, rate: this.rate, through: this.through }; }
+  load(s: ReturnType<Walk['save']>) { this.total = s.total; this.last = s.last; this.want = s.want; this.later = null; this.turned = s.turned; this.rate = s.rate; this.through = s.through; }
   private luck(seed: number, step: number) { return [0, 1, 2, 3].map(i => chance(seed, step, 7 + i)); }
   private loop(visit: Visit): Piece { return { kind: 'loop', visit, beats: this.theme.scenes[visit.scene].beats }; }
   /** A round of a loop as it begins: it knows its number and the time. */
