@@ -5,7 +5,7 @@ import { Glass } from './glass.ts';
 import { Light } from './light.ts';
 import type { Frame, Theme } from './types.ts';
 
-interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number } }
+interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number; /** It is seen as soon as it is drawn: its flashes are counted in the time of the person, and not in that of the film, which can run after a delay. */ seen?: boolean } }
 type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number; much?: number } | { none: true };
 /** How sharp the film is drawn: 1 is each pixel of the screen. A machine that needs longer than a frame gets fewer pixels, so the film stays fluid; one that has time to spare gets more again. */
 export class Pace {
@@ -47,6 +47,6 @@ export const glassFor = (t: Theme): Glass | Light => t.light ? new Light(t) : ne
 export function serve(themes: Theme[]) {
   const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null; const calm = new Calm(); addEventListener('message', (e: MessageEvent<Ask & { warm?: string }>) => {
     const q = e.data; if (q.warm) { try { let g = all.get(q.warm); if (!g) all.set(q.warm, g = glassFor(themes.find(t => t.id === q.warm)!)); g.draw(8, 8, q.f); } catch { /* it is made when it is needed */ } return; } if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
-    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const much = q.live && calm.look(c, q.live.t, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
+    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const much = q.live && calm.look(c, q.live.seen ? performance.now() / 1000 : q.live.t, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
   });
 }

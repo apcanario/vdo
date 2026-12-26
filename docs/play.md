@@ -1,6 +1,6 @@
 # Play: the page, and what a wrapper has to give it
 
-The picture has the whole place, edge to edge. The keys lie on its lower edge and go away after 5 seconds without a touch on them. A touch on the lower edge, where a small plate with the point stands, brings them back. A touch on the picture always plays it.
+The picture has the whole place, edge to edge. The keys lie on its lower edge and go away after 5 seconds without a touch on them. A square key at the lower right, 48 px with a sign of sliders, brings them back; that touch does nothing else. **Full**, behind the tempo, sends them away at once and takes the bars of the browser away too, where it may. A touch on the picture always plays it.
 
 ![Before and after](play-view.png)
 
@@ -13,10 +13,10 @@ It has two layouts and changes between them by itself:
 ## How much the keys cover, with one screen
 | Place | At rest | With the keys |
 |---|---|---|
-| Upright, 412 x 780 | the small plate | 17 % of the height: three rows of 44 px |
-| Upright and low, 360 x 640 | the small plate | 17 %: two rows, the pads show figures only, the name of the scene stands over them |
-| On its side, 850 x 390 | the small plate | 17 % of the area: the scenes along the edge, the effects over them at the right |
-| Tablet, 1180 x 820 | the small plate | 10 % of the area |
+| Upright, 412 x 780 | the square key | 17 % of the height: three rows of 44 px |
+| Upright and low, 360 x 640 | the square key | 17 %: two rows, the pads show figures only, the name of the scene stands over them |
+| On its side, 850 x 390 | the square key | 17 % of the area: the scenes along the edge, the effects over them at the right |
+| Tablet, 1180 x 820 | the square key | 10 % of the area |
 
 ## Touches for each function, with the keys there (one more while they are away)
 | Function | Touches |

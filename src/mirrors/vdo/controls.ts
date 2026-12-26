@@ -1,12 +1,12 @@
 // The controls. The strip has those that change the film the most; the rest is in Advanced.
 import type { Control, Range, Steps } from '../../contract.ts';
 import { host } from './host.ts';
-import { plan } from './out.ts';
+import { bend, sounds } from './out.ts';
 import { EFFECTS } from '../../effects/index.ts';
 import { GROUNDS } from '../../themes/grounds.ts';
 import { THEMES } from '../../themes/index.ts';
 import { stays } from '../../engine/walk.ts';
-import { EVOLVE, FORMATS, LENGTHS, SOURCES, alone, beatOf, dress, lay, lead, palettesOf, pick, plainOf, themeOf, type Desk, type Seen, type St, type Work } from './types.ts';
+import { EVOLVE, FORMATS, LENGTHS, SOURCES, alone, dress, lay, lead, palettesOf, pick, plainOf, themeOf, type Desk, type Seen, type St, type Work } from './types.ts';
 
 const work = (s: St, w: Partial<Work>): St => ({ ...s, work: { ...s.work, ...w } }), desk = (s: St, d: Partial<Desk>): St => ({ ...s, desk: { ...s.desk, ...d } });
 type Num = 'speed' | 'density' | 'size' | 'trail' | 'kick' | 'react' | 'bass' | 'middle' | 'high' | 'hold' | 'drift';
@@ -40,8 +40,8 @@ export const controls: Control<St, Seen>[] = [
   { id: 'file', name: 'File', rows: ['Sound file'], kind: 'act', acts: () => [{ id: 'open', name: 'Choose a sound file' }], run: (_, hand) => host.choose(hand) },
   range('react', 'React', 60, 'How much the sound moves the film'), range('bass', 'Bass', 100, 'Low sounds make the forms larger'), { ...range('middle', 'Middle', 80), hint: s => themeOf(s.work).middle ?? 'Voices and chords bend them', there: s => lit(s) || !!themeOf(s.work).middle, why: 'This theme does not hear them' }, { ...range('high', 'High', 60), hint: s => themeOf(s.work).high ?? (lit(s) ? 'High sounds make points flash up' : 'High sounds make them unlike each other') }, range('hold', 'Afterglow', 35, 'How long a sound is seen'),
   steps('format', 'Format', FORMATS, FORMAT, s => s.work.format, (s, format) => work(s, { format })),
-  steps('seconds', 'Length', LENGTHS, n => `${n} s`, s => s.desk.seconds as 15, (s, seconds) => desk(s, { seconds }), s => s.desk.closed ? `The film has ${Math.round(plan(s).beats * beatOf(s.work))} s: a loop needs whole rounds` : ''),
+  steps('seconds', 'Length', LENGTHS, n => `${n} s`, s => s.desk.seconds as 15, (s, seconds) => desk(s, { seconds }), bend),
   { id: 'closed', name: 'Ending', rows: ['Ending'], kind: 'switch', get: s => s.desk.closed, set: (s, closed) => desk(s, { closed }), words: ['Loop', 'Open'], hint: s => s.desk.closed ? 'The end is the beginning' : 'It goes on and ends' },
   steps('frames', 'Frames', [30, 60] as const, String, s => s.desk.frames, (s, frames) => desk(s, { frames })),
-  { id: 'with', name: 'With sound', rows: ['With sound'], kind: 'switch', get: s => s.desk.sound, set: (s, sound) => desk(s, { sound }) },
+  { id: 'with', name: 'With sound', rows: ['With sound'], kind: 'switch', get: s => s.desk.sound, set: (s, sound) => desk(s, { sound }), there: sounds, why: s => s.work.source === 'file' ? 'No sound file is chosen' : 'No sound in this film' },
 ];

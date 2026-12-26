@@ -28,6 +28,8 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Done | done |  |
 | Auto | auto | yes |
 | Full | full | yes |
+| The whole screen | whole |  |
+| Show the controls | controls |  |
 | App | app | yes |
 | Open … | open |  |
 | Stay here | here |  |
@@ -171,12 +173,13 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
 | 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
-| The film has 16 s: a loop needs whole rounds | seconds: line under it |  |
+| Beat 4 % faster, so the loop is clean | seconds: line under it |  |
 | Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |
 | Frames | frames | yes |
 | 30, 60 | frames: steps |  |
 | With sound | with | yes |
+| No sound in this film | with: when it is not there |  |
 
 ## Play
 
@@ -191,6 +194,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Mic | mic |  |
 | File | file | yes |
 | Tap | tap | yes |
+| Full | full | yes |
 | Tempo …. Tap in time | tempo |  |
 | Themes, eight scenes each | bank |  |
 | …. Other themes | themes |  |

@@ -101,15 +101,16 @@ async function recorder(paint: Paint, n: number, fps: number, seconds: number, s
   await done; void ctx?.close(); return new Blob(got, { type: type.split(';')[0] });
 }
 
-/** The size of the film. "Screen" is the picture as it stands on the page, with the same edges, as large as a film of 1080 x 1920 may be. */
-export const size = (s: St): [number, number] => shapeOf(s.work) ?? within(...host.place);
+/** There is a sound to put into the film. */ export const sounds = (s: St) => s.work.source === 'file' ? !!host.sounds.file : s.work.source !== 'none';
+/** The size of the film. "Screen" has the shape of the screen, as large as a film of 1080 x 1920 may be: the same in Simple and in Advanced, where the picture on the page has less room. */
+export const size = (s: St): [number, number] => shapeOf(s.work) ?? within(...(typeof innerWidth === 'number' && innerWidth > 0 ? [innerWidth, innerHeight] as [number, number] : host.place));
 /** The same shape, as large as it goes in 1080 x 1920 or 1920 x 1080. Whole pairs of pixels: an encoder asks for them. */
 export function within(w: number, h: number): [number, number] { const k = Math.min(1080 / Math.min(w, h), 1920 / Math.max(w, h)), even = (n: number) => Math.max(2, Math.round(n * k / 2) * 2); return [even(w), even(h)]; }
 /** All that a film is made of, before a file is: its sound, and a hand that draws picture i. It can draw the one after the last too: in a film that closes that is the first one again. */
 export async function reel(s: St, said: (done: number, of: number, drawing: number) => void = () => {}) {
-  const t = themeOf(s.work), long = beatOf(s.work), fps = s.desk.frames, [w, h] = size(s), here = host.moment, f = plan(s, here), seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, long }, ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), glass = glassFor(t);
+  const t = themeOf(s.work), fps = s.desk.frames, [w, h] = size(s), here = host.moment, f = plan(s, here), long = f.long, seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, long }, ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), glass = glassFor(t);
   try {
-    const snd = s.desk.sound ? await soundOf(s, f.beats, long, (d, of) => said(d, of, n * .03)) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
+    const snd = s.desk.sound && sounds(s) ? await soundOf(s, f.beats, long, (d, of) => said(d, of, n * .03)) : null, mono = snd ? snd.l.map((x, i) => (x + snd.r[i]) / 2) : null, heard = score(mono, snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
     // a theme of light needs what stands behind the first picture. A film that closes has its own end there: it goes round once, unseen. The step fits the film a whole number of times
     let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (m: Mark, i: number) => picture(t, m.piece, m.u, { ...look, t: m.t, ears: host.ears(heard[i], s) }, ink);
     const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
@@ -127,11 +128,21 @@ export async function make(s: St, tell: Tell): Promise<Made[]> {
     return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];
   } finally { running = null; shut(); host.hush(false); }
 }
-/** The film that begins with the picture of now. A closed one is as long as its walk needs; the other ends with a bar. */
-export function plan(s: St, here: Place = host.moment) { const want = s.desk.seconds / beatOf(s.work); return film(themeOf(s.work), rules(s), here, s.desk.closed ? want : Math.max(4, Math.round(want / 4) * 4), s.desk.closed); }
+/** The beat of the fastest film and of the slowest: the tests of the flashes have seen all between them. */ const FAST = beatOf({ speed: 100 }), SLOW = beatOf({ speed: 0 }), /** So much another tempo at most, for a film that goes to other scenes. */ BEND = Math.log(1.15);
+export interface Plan { beats: number; /** Seconds of a beat in this film. */ long: number; start: ReturnType<typeof film>['start'] }
+/** The film that begins with the picture of now, exactly as long as it was asked for. A loop has whole rounds and an open film whole bars: the beat gets a little faster or slower, so that they fit. */
+export function plan(s: St, here: Place = host.moment): Plan {
+  const t = themeOf(s.work), own = beatOf(s.work), want = s.desk.seconds, shut = s.desk.closed, r = rules(s), one = shut ? here.row.at(-1)!.beats : 4, bent = (l: number) => Math.abs(Math.log(l / own));
+  // one that goes to other scenes: how long its ways are hangs on the beat, so it is looked for in a few steps
+  if (shut && r.evolve > 0) for (let long = own, i = 0; i < 5; i++) { const f = film(t, { ...r, long }, here, want / long, true); if (Math.abs(f.beats * long - want) < 1e-6) return { ...f, long }; long = want / f.beats; if (bent(long) > BEND || long < FAST - 1e-9 || long > SLOW + 1e-9) break; }
+  let n = 0; for (let k = 1; want / (k * one) >= FAST - 1e-9; k++) { const l = want / (k * one); if (l <= SLOW + 1e-9 && (!n || bent(l) < bent(want / (n * one)))) n = k; }
+  const long = n ? want / (n * one) : own; return { ...film(t, { ...r, long, ...(shut ? { evolve: 0 } : {}) }, here, (n || 1) * one, shut), long };
+}
 const nameOf = (s: St, seconds: number, type: string) => `vdo-${s.work.theme}-${s.work.seed}-${Math.round(seconds)}s.${type.includes('webm') ? 'webm' : 'mp4'}`;
-let known: { key: string; seconds: number } | null = null;
+let known: { key: string; plan: Plan } | null = null; const planned = (s: St) => { const key = JSON.stringify([s, host.now]); if (known?.key !== key) known = { key, plan: plan(s) }; return known.plan; };
+/** What the length does to the tempo, in words. */
+export function bend(s: St): string { const p = Math.round((beatOf(s.work) / planned(s).long - 1) * 100); return Math.abs(p) < 3 ? '' : `Beat ${Math.abs(p)} % ${p > 0 ? 'faster' : 'slower'}, so ${s.desk.closed ? 'the loop is clean' : 'it ends on a bar'}`; }
 export function line(s: St): string {
-  if (!way()) return NONE; const key = JSON.stringify([s, host.now]); if (known?.key !== key) known = { key, seconds: plan(s).beats * beatOf(s.work) }; const [w, h] = size(s);
-  return `${nameOf(s, known.seconds, 'mp4')} · ${w} x ${h} · ${s.desk.closed ? 'the end is the beginning' : 'it goes on and ends'} · ${s.desk.sound && s.work.source !== 'none' ? 'with sound' : 'without sound'}`;
+  if (!way()) return NONE; const [w, h] = size(s), f = planned(s);
+  return `${nameOf(s, f.beats * f.long, 'mp4')} · ${w} x ${h} · ${s.desk.closed ? 'the end is the beginning' : 'it goes on and ends'} · ${s.desk.sound && sounds(s) ? 'with sound' : 'without sound'}`;
 }

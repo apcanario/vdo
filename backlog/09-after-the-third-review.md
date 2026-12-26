@@ -16,7 +16,7 @@ claim:
 Repaired after the review: Strength that lost its effect at 0 or went to another one, a brown gate under Glow, Tape that took the split of Glitch away, a milky Glow, grey Bokeh, a starry Print, accents that turned to mud, colours shown as words in Advanced, unclear words. Open:
 
 0. Done: more than two flashes a second in Swiss with Density and Size at 100. The test `at the ends of Density, Size and Speed` in `tests/page/life.mjs` holds it, for each scene of each theme.
-1. A loop of 8 s can become 5 or 14 s. Only Advanced says why; Simple says it only in the name of the file.
+1. Done: a film is exactly as long as it was asked for; its beat gets a little faster or slower. Open: Simple does not say by how much, Advanced does.
 2. On a strong ground several palettes of Swiss look nearly alike: black and cream are what reads there.
 3. Phosphor on Orange: most palettes become dark brown or dark green. An ink on orange has little room.
 4. Old film with Glitch: scratches and dust split into colours too, as if the film had been sent as a video. Kept so.

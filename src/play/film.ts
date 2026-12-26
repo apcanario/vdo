@@ -24,6 +24,8 @@ export type Act = ['size', w: number, h: number] | ['down', id: number, x: numbe
 /** Beats before the bar at which a loop begins to run home. */ const HOME = 2;
 /** Seconds in which another theme comes over the last picture. */ const OVER = .35;
 /** An effect is there at once, and gone in so many seconds. */ const GONE = .05;
+/** Another size, with the picture that is on it: a new one can come over it in part. */
+export function resize(c: HTMLCanvasElement, w: number, h: number) { if (c.width === w && c.height === h) return; const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d', { alpha: false })!.drawImage(c, 0, 0); c.width = w; c.height = h; c.getContext('2d', { alpha: false })!.drawImage(o, 0, 0, w, h); }
 export class PlayFilm {
   s: St; readonly fingers = new Fingers(); readonly held = new Set<Hold>(); readonly taps = new Taps(); readonly ear = new Ear(); cue: Cue | null = null; /** One that was tapped when the walk was on its way to `cue`: it comes a bar later. */ private after: Cue | null = null; /** Beats since the start of Play; a bar begins at each fourth. */ beat = 0; /** Seconds of a beat. */ long: number;
   /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; /** A person has tapped: the ear says nothing until another sound is chosen. */ private tapped = false; /** When the pad that is on was hit again. */ private hit = -9; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
@@ -95,11 +97,12 @@ export class PlayFilm {
   private made: Frame | null = null; /** Seconds since the last picture that was drawn. */ private gone = 0;
   /** Time goes on by `dt` seconds, with what is heard. The picture of this moment is made, also when nobody draws it: the colours of the next change begin with it. */
   tick(dt: number, b: Heard, w: number, h: number) { const m = Math.min(w, h); this.place = [w, h]; this.fingers.w = w / m / 2; this.fingers.h = h / m / 2; this.go(dt, b); this.gone += dt; this.made = this.frame(); }
+  /** A person looks at it while it runs; a test that takes its own steps does not. */ seen = false;
   /** Draws the picture of now. `less`: with so much of the px. */
   draw(less = 1) {
-    const f = this.made; if (!f) return; const [W, H] = this.place, w = Math.max(2, Math.round(W * less)), h = Math.max(2, Math.round(H * less)), most = this.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1, p = this.host.pipe, live = { t: this.t, most }; this.gone = 0;
+    const f = this.made; if (!f) return; const [W, H] = this.place, w = Math.max(2, Math.round(W * less)), h = Math.max(2, Math.round(H * less)), most = this.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1, p = this.host.pipe, live = { t: this.t, most, seen: this.seen }; this.gone = 0;
     if (p.ready) { p.live = (b, much) => { this.stats.shown++; if (much < 1) this.stats.held++; this.show(b, much); }; p.ask(w, h, f, this.theme.id, live); return; }
-    const c = this.scratch ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (!this.host.glassOf(this.s).copy(c.getContext('2d')!, w, h, f)) return; this.stats.shown++; this.show(c, this.calm.look(c, this.t, most));
+    const c = this.scratch ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (!this.host.glassOf(this.s).copy(c.getContext('2d')!, w, h, f)) return; this.stats.shown++; this.show(c, this.calm.look(c, this.seen ? performance.now() / 1000 : this.t, most));
   }
   /** Both, for a film with nothing beside it. */ step(dt: number, w: number, h: number) { const m = Math.min(w, h); this.fingers.pad = [w / m / 2, h / m / 2]; this.tick(dt, null, w, h); this.draw(); }
   /** Until the first picture is there the film stands. */ get waits() { const p = this.host.pipe; return p.ready && !this.stats.shown; }

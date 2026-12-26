@@ -64,7 +64,7 @@ export class Shell {
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
     const all = (s: Section, box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); };
     this.f = frame(this.root, {
-      name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
+      name: m.name, work: this.body, first, lead: this.lead(), top: this.top = [this.out()],
       options: () => this.options(), acts: () => this.acts(),
       before: w => { this.byHand = true; if (!w.k.startsWith('vdo:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
       after: w => { this.run.bench.hold = false; if (w.k === SIDE) { this.f.setSide('auto', this.prefs.left); this.f.options(SIDE); } if (!w.k.startsWith('vdo:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); if (this.byHand && w.k === KEPT && !this.run.shows) this.again(); this.byHand = false; },
@@ -80,6 +80,7 @@ export class Shell {
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
   /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */
   private busyOut() { const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? this.busy ? W.cancel : W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
+  /** The row at the top is made again with each change of mode, out of these. */ top: HTMLElement[] = [];
   private leadEl!: HTMLElement; private outEl!: HTMLElement;
 
   // ---- what changed ----
@@ -126,7 +127,7 @@ export class Shell {
   private byHand = false;
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.goto = Math.max(0, TILES.findIndex(t => t.id === this.m.id)); this.leadEl.setAttribute('aria-pressed', String(x === 'apps')); this.outEl.setAttribute('aria-pressed', String(x === 'export')); this.door();
-    this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true });
+    this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true }); this.stand();
   }
   private list(k: string, name: string, list: string[], get: () => number, set: (v: number) => void): Option { return { ...STEP, unit: room(list, this.f?.strip.V ?? false), k, name, min: 0, max: list.length - 1, get, set, say: v => list[v] ?? '' } as Option; }
   private appOptions(): Option[] { return [this.list(APP, W.app, TILES.map(t => t.name), () => this.goto, v => { this.goto = v; this.door(); this.f.refresh(); }), ...(this.root.clientWidth > this.root.clientHeight || this.root.clientWidth >= 700 ? [this.sideOption()] : [])]; }
@@ -217,7 +218,9 @@ export class Shell {
   /** The app has a way of its own into the full picture: its second button has the word for it. In Advanced that is the word in the row of views, as in every app. */
   private get ownFull() { const q = this.m.second; return q && q !== 'lock' && this.m.work.full && (q.name === W.full || q.name === W.close) ? q : null; }
   /** The whole screen: two fingers, the wheel or two taps come nearer. */
+  /** The page has a whole screen of its own for a picture that lives in it. */ wide: (() => void) | null = null;
   private full(back: HTMLElement) {
+    if (this.wide) { this.wide(); return; }
     // an app with a picture that stands alone has its own way into it (`Work.full`, the button beside the big one). Where it has none for now, the picture goes there as it is
     const was = this.run.s, own = this.ownFull; if (own) { this.run.put(s => { const a = own.run(s, this.run.hand); return typeof a === 'string' ? s : a; }); if (this.run.s !== was) return; }
     if (this.run.m.work.at === 'page') return this.alive(back, true);
@@ -234,7 +237,9 @@ export class Shell {
   private after: (() => void) | null = null;
   private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
   /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
-  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
+  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); this.stand(); }
+  /** What plays stands still while the export is open: what a person sees is what the file begins with. After it, and after the making, it goes on. */
+  private stood: Run | null = null; private stand() { const r = this.run, q = r?.m.sound; if (!q) return; if (this.extra === 'export' || this.sheet?.dataset.is === 'export') { if (!this.stood && !this.busy && q.playing()) { this.stood = r; q.stop(); r.draw(); this.repaintActs(); } } else if (this.stood && !this.busy) { const was = this.stood; this.stood = null; if (was === r && !q.playing()) { q.play(r.s, r.hand); r.draw(); this.repaintActs(); } } }
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
     for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : this.go(t.id)); apps.append(q); }
@@ -249,7 +254,7 @@ export class Shell {
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
     const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
-    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint();
+    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint(); this.stand();
   }
 
   // ---- export ----
@@ -261,7 +266,7 @@ export class Shell {
   private async files(): Promise<File[] | null> {
     if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
     try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; this.say(gone > 1500 && d > 0 ? W.toGo(Math.round(d / n * 100), Math.ceil(gone * (n - d) / d / 1000)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
-    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); }
+    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); }
   }
   private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
   /** A page that may not save a file shows it: the person holds the picture. */

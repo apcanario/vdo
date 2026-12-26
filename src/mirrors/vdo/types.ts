@@ -77,6 +77,6 @@ export const onward = (s: St, on: Visit): St => ({ work: { ...s.work, call: s.wo
 /** The visit that Undo goes back to, when what it takes back is a Next. */
 export function undone(was: St, s: St): Visit | null { return was.work.call === s.work.call + 1 && JSON.stringify({ ...was.work, call: 0 }) === JSON.stringify({ ...s.work, call: 0 }) ? s.desk.left.find(l => l.call === s.work.call)?.visit ?? null : null; }
 /** Seconds of a beat: 40 to 160 in a minute. */
-export const beatOf = (w: Work) => 60 / (40 * 4 ** (w.speed / 100));
+export const beatOf = (w: Pick<Work, 'speed'>) => 60 / (40 * 4 ** (w.speed / 100));
 /** Width and height of the film, or null for the shape of the screen. */
 export const shapeOf = (w: Work): [number, number] | null => ({ screen: null, '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '16:9': [1920, 1080] } as Record<Format, [number, number] | null>)[w.format];

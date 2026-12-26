@@ -43,7 +43,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .ctl + .ctl { border-top: 1px solid var(--strip-plane); }
 .ctl .l { flex: none; width: var(--label); font-size: 14px; }
 .ctl.off { min-height: 44px; } .ctl .why { flex: 1; font-size: var(--text-small); color: var(--strip-soft); text-wrap: balance; } .ctl.off .l { color: var(--strip-soft); }
-.ctl .hint { flex: 1 0 100%; font-size: var(--text-small); color: var(--strip-soft); padding-bottom: 4px; }
+.ctl-steps .hint { padding-top: 6px; } .ctl .hint { flex: 1 0 100%; font-size: var(--text-small); color: var(--strip-soft); padding-bottom: 4px; }
 .sr { position: absolute !important; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .chips { flex: 1 1 150px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 #app .chips button { flex: 0 1 auto; background: var(--strip-key); font-size: 14px; }

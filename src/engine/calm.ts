@@ -9,7 +9,7 @@ const LIGHT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; 
 /** So much of the new picture, when not all of it can come. */ const PARTS = [.6, .3, .12];
 type Area = { last: number; dir: number; turns: number[] };
 export class Calm {
-  /** What is on the screen, and its light. */ private now = new Float32Array(0); private was: number[] = []; private areas: Area[] = []; private small: OffscreenCanvas | null = null;
+  /** What is on the screen, and its light. */ private now = new Float32Array(0); private across = 0; private was: number[] = []; private areas: Area[] = []; private small: OffscreenCanvas | null = null;
   /** The light of all of it and of its four quarters, when so much of the new one lies over the old one. */
   private light(px: ArrayLike<number>, w: number, h: number, k: number) {
     const s = [0, 0, 0, 0], a = w >> 1, b = h >> 1, n = this.now; for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) { const l = k === 1 ? .2126 * LIGHT[px[o]] + .7152 * LIGHT[px[o + 1]] + .0722 * LIGHT[px[o + 2]] : .2126 * LIGHT[n[o] + (px[o] - n[o]) * k + .5 | 0] + .7152 * LIGHT[n[o + 1] + (px[o + 1] - n[o + 1]) * k + .5 | 0] + .0722 * LIGHT[n[o + 2] + (px[o + 2] - n[o + 2]) * k + .5 | 0]; s[+(x >= a) + 2 * +(y >= b)] += l; }
@@ -17,8 +17,9 @@ export class Calm {
   }
   /** px: w x h points of the new picture, four numbers for each. t: seconds. Gives how much of it may be shown, `most` at most. */
   let(px: ArrayLike<number>, w: number, h: number, t: number, most = 1): number {
-    // the first one, or a picture of another size: that is a new beginning, and what was counted stays
-    if (this.now.length !== px.length) { this.now = Float32Array.from(px); this.was = this.light(px, w, h, 1); if (!this.areas.length) this.areas = this.was.map(last => ({ last, dir: 0, turns: [] })); return 1; }
+    if (!this.now.length) { this.now = Float32Array.from(px); this.across = w; this.was = this.light(px, w, h, 1); this.areas = this.was.map(last => ({ last, dir: 0, turns: [] })); return 1; }
+    // a picture of another size is no new beginning: a film that gets more or less sharp would pass unseen. What is on the screen is looked at in the new size
+    if (this.now.length !== px.length || this.across !== w) { const old = this.now, W = this.across, H = old.length / 4 / W, n = this.now = new Float32Array(px.length); for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) { const q = (Math.floor((y + .5) * H / h) * W + Math.floor((x + .5) * W / w)) * 4; n[o] = old[q]; n[o + 1] = old[q + 1]; n[o + 2] = old[q + 2]; n[o + 3] = old[q + 3]; } this.across = w; this.was = this.light(n, w, h, 1); }
     for (const a of this.areas) while (a.turns.length && a.turns[0] < t - SPAN) a.turns.shift();
     const may = (l: number[]) => this.areas.every((a, i) => { const s = l[i] - a.last; return Math.abs(s) < STEP || Math.sign(s) === a.dir || a.turns.length < TURNS; }); let k = most, l = this.light(px, w, h, k); if (!may(l)) { k = 0; for (const p of PARTS) { l = this.light(px, w, h, p * most); if (may(l)) { k = p * most; break; } } if (!k) l = this.was; }
     this.areas.forEach((a, i) => { const s = l[i] - a.last; if (Math.abs(s) >= STEP) { const d = Math.sign(s); if (d !== a.dir) { a.dir = d; a.turns.push(t); } a.last = l[i]; } else if (Math.sign(s) === a.dir) a.last = l[i]; else return;

@@ -33,9 +33,9 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 
 Repaired after the review: a scene of points that went dark on its way in, signs that could not be read, bodies that burned out at a high Density, a faint picture at a low one, flat states, Middle that did nothing with the beat, a small Meter on a phone, a palette that turned grey. Open:
 
-1. While the export panel is open the live film goes on: what is watched is not what is saved.
-2. "Screen" saves the picture as the page shows it. In Advanced on a phone that is nearly square.
-3. In the export, "With sound: On" stands there although no sound is chosen, and the size of the file is not said (about 26 MB for 19 s).
+1. Done: the film stands while the export is open, and goes on after it.
+2. Done: "Screen" has the shape of the screen, in Simple and in Advanced.
+3. Done: no switch for a sound that is not there. Open: the size of the file is not said (about 26 MB for 19 s).
 4. The first change to Phosphor takes about a second on a machine without a graphics chip: the old picture stands still while the shader is made. To be seen on a real phone.
 5. On the strip of a phone the word Phosphor is cut at the edge beside Swiss.
 6. Hold during a change says "The scene stays" before the scene is there.
@@ -49,7 +49,7 @@ Repaired after the review: a scene of points that went dark on its way in, signs
 Repaired after the review: Strength that lost its effect at 0 or went to another one, a brown gate under Glow, Tape that took the split of Glitch away, a milky Glow, grey Bokeh, a starry Print, accents that turned to mud, colours shown as words in Advanced, unclear words. Open:
 
 0. Done: more than two flashes a second in Swiss with Density and Size at 100. The test `at the ends of Density, Size and Speed` in `tests/page/life.mjs` holds it, for each scene of each theme.
-1. A loop of 8 s can become 5 or 14 s. Only Advanced says why; Simple says it only in the name of the file.
+1. Done: a film is exactly as long as it was asked for; its beat gets a little faster or slower. Open: Simple does not say by how much, Advanced does.
 2. On a strong ground several palettes of Swiss look nearly alike: black and cream are what reads there.
 3. Phosphor on Orange: most palettes become dark brown or dark green. An ink on orange has little room.
 4. Old film with Glitch: scratches and dust split into colours too, as if the film had been sent as a video. Kept so.
