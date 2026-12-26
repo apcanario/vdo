@@ -79,6 +79,10 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 15-installed-name · KS-NAME: the installed name is KS VDO (S)
+
+KS is Kuro Suite. `INSTALLED` in `src/words.ts`; `src/shell/installed.test.ts` holds the manifest, the label of the APK, `appName` and the title of the store listing to it. Unchanged: the name on the page and in the tab, the package name, the address, the keys of the storage, and `start_url` and `scope`, by which a browser knows the app (the manifest has no `id`). The title of the tab is not the source of the installed name: the page links the manifest, and there is no `apple-mobile-web-app-title`. Only `dist/vdo.html`, a file with no manifest, has nothing but its title. Not seen on a real phone.
+
 ### 14-android · PL-20: the Android project (M)
 
 What was made, and where: `docs/play/README.md`, "The Android project". Open: point 7 (secrets) and point 11 (`INTERNET`), and all that only a phone shows: Save, Share, the microphone, the whole screen, Back, the TV on a cable with 60 pictures in a second.

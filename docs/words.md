@@ -1,7 +1,7 @@
 <!-- Made by `node tools/words.mjs`. Do not edit: change src/words.ts or the mirror, and run it again. -->
 # The words
 
-Each word here is a draft. None is approved. The name "vdo" is a working name: it stands in `src/words.ts`.
+Each word here is a draft. None is approved. The name "vdo" is a working name: it stands in `src/words.ts`. Under the icon the app is "KS VDO".
 "In SPEC.md" says that the word stands in the specification of the strip; the others are new.
 
 ## The wrapper

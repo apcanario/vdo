@@ -1,6 +1,6 @@
 {
-  "name": "vdo",
-  "short_name": "vdo",
+  "name": "KS VDO",
+  "short_name": "KS VDO",
   "description": "Moving pictures that are generated, with or without sound.",
   "start_url": "./",
   "scope": "./",

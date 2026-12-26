@@ -27,6 +27,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- After installing, the name under the icon is `KS VDO` (KS is Kuro Suite), on the web and on Android, and the title in the store begins with it. The name on the page, the package and the address are unchanged, and a browser sees the same app, so nothing that was kept is lost. KS-NAME · 2026-12-26 · 22:03 to 22:15 UTC · 12 min.
 - The check `gate` runs the page tests in six parts, each with its own limit of 600 s, in place of one that nearly filled it. The same 116 tests, each once. They run on six machines at the same time: the check took 219 s in its first run, where it took 460 to 743 s before (`backlog/13-split-the-gate.md`). VD-20 · 2026-12-26 · 18:49 to 19:58 UTC · 69 min.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - In Play the picture is the whole screen. The keys lie on its lower edge in slim rows, cover 17 % of it, and go away after five seconds; a square key with a sign of sliders brings them back. A swipe on the pads goes to the next eight scenes. `docs/play.md`.
