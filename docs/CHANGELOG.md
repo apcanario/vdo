@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The kit for Google Play in `docs/play/`: icon, feature graphic, twelve pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - Play, a first draft beside the app as it is: the picture is an instrument for one and two fingers, scenes on pads that come in on the bar, effects while a finger holds them, a tempo by taps or by ear, and a second window with only the picture (`docs/play-output.md`).
 - Six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
