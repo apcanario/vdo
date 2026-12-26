@@ -1,11 +1,12 @@
 // The film from a worker. The page says what to draw (a few numbers) and shows what has come; the shader works beside it, so the finger never
 // waits for a picture, however slow the phone is. Where a browser has no such worker, `ready` stays false and the page draws itself.
+import { Calm } from './calm.ts';
 import { Glass } from './glass.ts';
 import { Light } from './light.ts';
 import type { Frame, Theme } from './types.ts';
 
-interface Ask { glass: string; f: Frame; w: number; h: number }
-type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number } | { none: true };
+interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number } }
+type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number; much?: number } | { none: true };
 /** How sharp the film is drawn: 1 is each pixel of the screen. A machine that needs longer than a frame gets fewer pixels, so the film stays fluid; one that has time to spare gets more again. */
 export class Pace {
   scale = 1; private mean = 0; private n = 0; /** Before the last step down: the scale, and what a picture took. */ private was: [number, number] | null = null; private useless = false;
@@ -21,27 +22,31 @@ export class Pace {
 }
 const SLOW = 14, GOAL = 10, UP = .8, LEAST = .25;
 export class Stream {
-  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0;
+  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0; /** Play shows each picture as soon as it is there. */ live: ((p: ImageBitmap, much: number) => void) | null = null;
   constructor(address: string) {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { this.failed = true; return; }
     try { this.worker = new Worker(address, { type: 'module' }); } catch { this.failed = true; return; }
-    this.worker.onmessage = (e: MessageEvent<Come>) => { if ('none' in e.data) { this.end(); return; } this.now?.close(); this.now = e.data.picture; this.busy = false; this.count++; this.pace.took(e.data.ms); const n = this.next; this.next = null; if (n) this.send(n); }; this.worker.onerror = e => { e.preventDefault(); this.end(); };
+    this.worker.onmessage = (e: MessageEvent<Come>) => { if ('none' in e.data) { this.end(); return; } this.now?.close(); this.now = e.data.picture; this.busy = false; this.count++; this.pace.took(e.data.ms); this.live?.(this.now, e.data.much ?? 1); const n = this.next; this.next = null; if (n) this.send(n); }; this.worker.onerror = e => { e.preventDefault(); this.end(); };
   }
   private end() { this.failed = true; this.worker?.terminate(); this.worker = null; this.now?.close(); this.now = null; }
   /** False: the page has to draw. */ get ready() { return !this.failed && !(this.asked && !this.now && performance.now() - this.asked > 4000); }
   private send(a: Ask) { this.busy = true; this.asked ||= performance.now(); this.worker!.postMessage(a); }
   /** Shows the newest picture that is there, and asks for this one. */
   flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) {
-    if (this.now) g.drawImage(this.now, 0, 0, w, h); const kind = `${theme} ${f.over?.on ?? ''}`; if (kind !== this.kind) { this.kind = kind; this.pace.again(); }
-    const k = this.pace.scale, a: Ask = { glass: theme, f, w: Math.max(2, Math.round(w * k)), h: Math.max(2, Math.round(h * k)) }; if (this.busy) this.next = a; else this.send(a);
+    if (this.now) g.drawImage(this.now, 0, 0, w, h); this.ask(w, h, f, theme);
+  }
+  /** The glass of a theme is made before it is asked for: that takes a moment. */ warm(theme: string, f: Frame) { this.worker?.postMessage({ warm: theme, f }); }
+  ask(w: number, h: number, f: Frame, theme: string, live?: Ask['live']) {
+    const kind = `${theme} ${f.over?.on ?? ''}`; if (kind !== this.kind) { this.kind = kind; this.pace.again(); }
+    const k = this.pace.scale, a: Ask = { glass: theme, f, w: Math.max(2, Math.round(w * k)), h: Math.max(2, Math.round(h * k)), live }; if (this.busy) this.next = a; else this.send(a);
   }
 }
 /** The pipe that a theme needs. */
 export const glassFor = (t: Theme): Glass | Light => t.light ? new Light(t) : new Glass(t);
 /** The worker's side: `themes` are those that it can draw. */
 export function serve(themes: Theme[]) {
-  const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null; addEventListener('message', (e: MessageEvent<Ask>) => {
-    const q = e.data; if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
-    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0 }, [picture]); } catch { say({ none: true }); }
+  const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null; const calm = new Calm(); addEventListener('message', (e: MessageEvent<Ask & { warm?: string }>) => {
+    const q = e.data; if (q.warm) { try { let g = all.get(q.warm); if (!g) all.set(q.warm, g = glassFor(themes.find(t => t.id === q.warm)!)); g.draw(8, 8, q.f); } catch { /* it is made when it is needed */ } return; } if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
+    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const much = q.live && calm.look(c, q.live.t, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
   });
 }

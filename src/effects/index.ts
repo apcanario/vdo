@@ -22,7 +22,7 @@ export interface Clock { seed: number; t: number; loop: number; kick: number }
  *  3: film: moved to the side and up, light, strength  4: two scratches: where, how strong  5: tape: strength, where the band is, how strong it is, a slow sway
  *  6 and 7: print: strength, where red and blue lie; turn, where the paper lies  8 to 13: dust: where, how large (a hair: less than 0), its turn
  *  14: bokeh: its phase, how large, seed  15 and on: parts that slip, two for each: middle, half its size; moved by, what is done to it */
-export const DUST = 6, SLIPS = 16, SIZE = 15 + SLIPS * 2;
+export const DUST = 6, SLIPS = 16, /** The two rows of Play (src/play/mix.ts): the picture turned and nearer, streaks, the negative. */ HAND = 15 + SLIPS * 2, SIZE = HAND + 2;
 const TAU = Math.PI * 2, ease = (x: number) => x * x * (3 - 2 * x), clip = (x: number) => Math.max(0, Math.min(1, x));
 /** Two swells of a sound are at least .6 s apart (ear.ts). Without a sound a glitch has a place of so many seconds, and at most one in each. */ const SLOT = .75;
 
@@ -33,7 +33,7 @@ export function over(k: Strengths, c: Clock, ears: Ears, w: number, h: number): 
   const place = (rate: number): [i: number, part: number, next: number] => { const all = c.loop > 0 ? Math.max(1, Math.round(c.loop * rate)) : 0, x = all ? c.t / c.loop * all : c.t * rate, i = Math.floor(x + 1e-6), of = (j: number) => all ? ((j % all) + all) % all : j; return [of(i), clip(x - i), of(i + 1)]; };
   /** A number from -1 to 1 that wanders. */ const wander = (id: number, rate: number) => { const [i, p, j] = place(rate), a = side(id, i), b = side(id, j); return a + (b - a) * ease(p); };
   const beat = (ears.beat ?? 0) * c.kick, age = ears.age ?? 9, high = ears.high * c.kick, blow = beat * Math.exp(-age * 7), [frame] = place(24), [sheet] = place(8);
-  at(0, luck(1, frame), luck(2, frame), luck(3, sheet), luck(4, sheet)); at(1, much('grain'), 0, much('glow'), much('bokeh'));
+  at(0, luck(1, frame), luck(2, frame), luck(3, sheet), luck(4, sheet)); /* both make the light of the picture more: together a blow would be a flash, so the glow gives way, and most of all in the blow */ at(1, much('grain'), 0, much('glow') * (1 - .5 * much('bokeh') * (1 + .8 * clip(ears.bass))), much('bokeh'));
 
   if (much('glitch')) {
     const g = much('glitch'), [slot, part] = place(1 / SLOT), sec = part * SLOT, from = .12 * luck(10, slot), long = .14 + .50 * g * (.4 + .6 * luck(11, slot)), own = beat < .1 && luck(12, slot) < .35 + .6 * g && sec >= from && sec < from + long ? .6 + .4 * luck(13, slot) : 0, heard = beat > .12 && age < .10 + .22 * g ? .35 + .65 * beat : 0, hit = Math.max(own, heard), [step] = place(10);

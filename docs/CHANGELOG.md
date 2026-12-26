@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Play, a first draft beside the app as it is: the picture is an instrument for one and two fingers, scenes on pads that come in on the bar, effects while a finger holds them, a tempo by taps or by ear, and a second window with only the picture (`docs/play-output.md`).
 - Six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.
 - The engine: a walk through scenes that become each other with no cut, a pure function of seed, time and sound, drawn by one shader from exact distances.
 - The theme Swiss: sixteen scenes, eight sets of colours. Seven of the scenes show a body or a space with flat forms alone.
@@ -28,6 +29,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; at normal settings nothing is another picture. A test looks at each scene over many seeds.
 - Blocks and Dots follow a hard beat a little less, so they do not flash more than twice a second.
 - Swiss: no change between two scenes flashes more than twice a second with a hard beat and Next again and again; the grid no longer slips by half a cell while the camera moves.
 - After an effect was on once, Tunnel, Smoke, Constellations and Swarm were drawn wrong until the page was opened again. A test turns each effect on and off and looks at each point.

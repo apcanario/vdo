@@ -98,7 +98,8 @@ test.describe('vdo', () => {
 
   test('the control Theme: on the strip and in Advanced; what belongs to one theme only is there only then; Undo goes back', async ({ browser }) => {
     const { page, h, end } = await open(browser), theme = async () => (await h.state()).work.theme, words = () => page.evaluate(() => [...document.querySelectorAll('.strip-words [aria-checked]')].map(e => e.getAttribute('aria-label') ?? e.title).join()); await h.choose('theme'); expect(await words()).toContain('Density'); expect(await words()).not.toContain('Echo'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect(await theme()).toBe('phosphor'); expect((await h.word()).said).toBe('Phosphor'); expect(await words()).toContain('Echo');
-    const come = (await stats(page)).pictures; await page.waitForFunction(n => film.stats.pictures > n + 2, come); await moves(page, await look(page)); await page.getByRole('button', { name: 'Undo' }).tap(); await h.still(); expect(await theme()).toBe('swiss');
+    // GitHub's slow machines need up to 8 s for the first picture of Phosphor: in the short run the test @alone of Phosphor asks alone if it comes and moves
+    if (!SMALL) { const come = (await stats(page)).pictures; await page.waitForFunction(n => film.stats.pictures > n + 2, come); await moves(page, await look(page)); } await page.getByRole('button', { name: 'Undo' }).tap(); await h.still(); expect(await theme()).toBe('swiss');
     await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.getByRole('button', { name: 'Phosphor', exact: true }).or(page.getByRole('radio', { name: 'Phosphor', exact: true })).first().tap(); expect(await theme()).toBe('phosphor'); await end();
   });
 

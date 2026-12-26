@@ -24,6 +24,13 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/mirrors/vdo/sound.ts`, `beat.ts`, `ear.ts` | the sources, the small beat, what is heard |
 | `src/mirrors/vdo/out.ts`, `mp4.ts` | the export, and the writer of the file |
 
+## Play
+A draft, not approved. The same film, played by hand: `src/play/`. Watch is the app as it was; the button Play in its top row goes over, Watch comes back, and the film goes on in both directions.
+- `film.ts`: the film while it is played. `page.ts`, `play.css`: the page. `beat.ts`: the bar, taps, the tempo by ear. `hand.ts`: the fingers as numbers. `mix.ts`: held effects. `output.ts`: the second window. `banks.ts`: eight scenes in a bank.
+- **The answer of a theme** is `touch.ts` in its folder (`Answer` in `engine/types.ts`): `look`, the place of the finger as amounts, and `hand`, the picture with the hand in it. Swiss swells and is pulled like cloth, Phosphor flies to the finger and turns round it, Brutalist is shoved away, Liquid is drawn along and gets rings of ink. With no hand each picture is the one of before.
+- A hand that lets go swings back and stands still on a beat. With Hold on it stays, and so do the effects, until Hold goes off. Where a finger went a mark is left for about a bar: discs in Swiss, light in Phosphor, blocks in Brutalist, drops in Liquid. The pad that is on, hit again, is a blow. A pad comes in on the bar: the loop runs home in the two beats before it, a door has two beats, so the change is one bar.
+- **The light** is held by `engine/calm.ts` in the worker: it looks at each picture and lets it come only so far that no large area flashes more than twice in a second.
+
 ## A scene
 - It has a **loop** of 8 to 16 beats that begins and ends at its home picture, and **doors** from there to states that others share: `cover` and `clear` (a full screen in the colour of the form, or of the ground), `one`, `dots`, `lines`. A door played backwards is the way in.
 - Every scene has `cover` and `clear`, so there is a way from each to each. The walk takes them for at most one change in three: a form that becomes another one is better than an empty screen.
@@ -50,6 +57,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 - Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
 - The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
 - The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
+- **Flashes, with any seed.** A blow and the light of the scene's own way together can be more than two a second. So the sound moves the light less where it would: what is louder than the controls give at the start, and what falls on strokes larger than Size 60 (`tame` in `scenes.ts`); in a film faster than Speed 84 (`calmer` in `film.ts`); and Glow gives half as much when Bokeh is at 100 beside it, less still in a blow. Normal settings are not touched. The test `in each scene, over many seeds` in `tests/page/effects.mjs` holds it; `SEED=<n>` gives it other films.
 
 ![Each scene without and with sound, and two changes](visualizer.jpg)
 

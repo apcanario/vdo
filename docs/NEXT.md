@@ -1,7 +1,9 @@
 # Next
 
-NEXT: the owner plays the scenes for their five minutes (`dist/vdo.html`, Evolve at 50) and says which stay. Then `backlog/11-after-five-minutes.md`.
-Where: branch `restructure/VDO-6`, on top of VDO-5: six more scenes (`docs/similars.md`) and calm doors in Swiss. It goes to main as its own pull request, after that of VDO-5; any model
+NEXT: the owner plays with Play on a phone (the button Play in the top row), with a finger on the picture, for each theme, and says what stays. Beside it: the five minutes of the scenes (Evolve at 50). Then `backlog/11-after-five-minutes.md`.
+Play: `docs/vdo.md`, "Play"; the big screen: `docs/play-output.md`. Output is there only on a computer: on a phone a second window would hide the first one.
+Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve.
+Where: main has VDO-2 to VDO-6; Play came as its own pull request; any model
 Notes: written for a reader who knows nothing of what came before.
 
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
