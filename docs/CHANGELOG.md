@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- The Android project for Google Play, in `android/`: Save puts the film into Downloads, Share opens the share sheet, the TV on a cable has its page, and the whole screen and Back work as in a browser. A workflow makes a test APK of each push to `main`. The page in a browser is unchanged. Not seen on a real phone yet. `docs/play/README.md`. PL-20 · 2026-12-26 · 20:04 to 21:00 UTC · 56 min.
+- The Android project for Google Play, in `android/`: Save puts the film into Downloads, Share opens the share sheet, the TV on a cable has its page, and the whole screen and Back work as in a browser. A workflow makes a test APK of each push to `main`. The page in a browser is unchanged. Not seen on a real phone yet. `docs/play/README.md`. PL-20 · 2026-12-26 · 20:04 to 21:10 UTC · 66 min.
 - A link to the privacy page in the settings, under the name of the app, as Google Play asks for it. It is nowhere on the picture. `docs/privacy-link.png`.
 - The whole screen, in Watch too: a square key on the picture, in Simple and in Advanced, gives the film all of the screen, without the bars of the browser where it may; the same key, Back and Escape bring the rest back. In Play it is the key Full. `docs/wake-key.png`.
 - The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. See `docs/play-output.md`.
