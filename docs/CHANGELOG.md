@@ -23,6 +23,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- Tunnel is drawn again: a flight through a bending tube of storm clouds, with a bright end that opens to stars. It comes with the colours Forge.
 - Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects, Evolve and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
 - The colours go over into related ones over the minutes. The control Colour drift says how far; 0 keeps them.
@@ -30,7 +31,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
-- Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; at normal settings nothing is another picture. A test looks at each scene over many seeds.
+- Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; of what a scene starts with, only Star flight has another light in a beat. Bokeh and Glow above strength 50, and Glow beside Bokeh or Glitch, give way too. A test looks at each scene over many seeds.
 - Blocks and Dots follow a hard beat a little less, so they do not flash more than twice a second.
 - Swiss: no change between two scenes flashes more than twice a second with a hard beat and Next again and again; the grid no longer slips by half a cell while the camera moves.
 - After an effect was on once, Tunnel, Smoke, Constellations and Swarm were drawn wrong until the page was opened again. A test turns each effect on and off and looks at each point.

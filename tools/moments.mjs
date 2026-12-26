@@ -1,0 +1,9 @@
+// Six moments of one scene in its own colours, as a person sees them. After `npm run build`: node tools/moments.mjs phosphor passage docs/tunnel.jpg [seconds, with a comma between]
+import { writeFileSync } from 'node:fs';
+import { chromium } from '@playwright/test';
+import { serve } from 'toolkit/verify';
+const [theme, id, out, at = '20,75,125,205,235,290'] = process.argv.slice(2), site = await serve('dist'), browser = await chromium.launch(process.env.VERIFY_CHROMIUM ? { executablePath: process.env.VERIFY_CHROMIUM } : {}), page = await browser.newPage(); await page.goto(site.origin); await page.waitForFunction(() => globalThis.film);
+const url = await page.evaluate(({ theme, id, at }) => { film.stop(); const k = vdo.run.control('theme'); vdo.run.put(s => k.set(s, k.steps(s).findIndex(t => t.id === theme), null)); const t = film.parts.themeOf(vdo.run.s.work), e = t.entries.find(e => e.scene === id), scene = t.scenes.findIndex(s => s.id === id); vdo.run.put(s => ({ ...s, work: { ...s.work, palette: e.palette, speed: e.speed, inks: e.inks } }));
+  const W = 390, H = 600, GAP = 10, one = document.createElement('canvas'), c = document.createElement('canvas'), g = c.getContext('2d'); one.width = W; one.height = H; const q = one.getContext('2d'); c.width = 3 * (W + GAP) + GAP; c.height = 2 * (H + GAP) + GAP; g.fillStyle = '#161618'; g.fillRect(0, 0, c.width, c.height);
+  at.forEach((s, i) => { film.still(q, W, H, { kind: 'loop', beats: t.scenes[scene].beats, visit: { scene, inks: [0, 1, 2], v: [.1, .62, .3, .8] } }, (.2 + i * .37) % 1, { trail: (e.trail ?? 60) / 100, density: e.density / 100, size: e.size / 100, t: s }); g.drawImage(one, GAP + i % 3 * (W + GAP), GAP + Math.floor(i / 3) * (H + GAP)); }); return c.toDataURL('image/jpeg', .86); }, { theme, id, at: at.split(',').map(Number) });
+writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); await browser.close(); site.close();

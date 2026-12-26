@@ -6,7 +6,7 @@ import { PALETTES } from './colours.ts';
 import { ENTRIES } from './entries.ts';
 import { SCENES } from './scenes.ts';
 import { cloud } from './cloud.ts';
-import { COLS, ECHO, ELEMENT, HAND, ROWS, SIZE, SMOKE } from './shader.ts';
+import { COLS, ECHO, ELEMENT, HAND, ROWS, SIZE, SKIN, SMOKE } from './shader.ts';
 import { signs } from './signs.ts';
 export const phosphor: Theme = { id: 'phosphor', name: 'Phosphor', scenes: SCENES, palettes: PALETTES, entries: ENTRIES, shader: '', size: SIZE, layers: 1,
-  light: { elements: COLS * ROWS, element: ELEMENT, echo: ECHO, air: LIT(SMOKE, HAND), cloud, signs, left: n => Math.min(.62 + .31 * n[27], n[27] * 20) }, play: ANSWER };
+  light: { elements: COLS * ROWS, element: ELEMENT, echo: ECHO, air: LIT(SMOKE, HAND), skin: SKIN, cloud, signs, left: n => Math.min(.62 + .31 * n[27], n[27] * 20) }, play: ANSWER };

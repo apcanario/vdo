@@ -81,7 +81,8 @@ void main(){
   float a=O[14].x*(h(i,4.)<.6?1.:2.)*(h(i,5.)<.5?-1.:1.)+h(i,6.)*TAU;at+=vec2(cos(a),sin(a))*mix(.03,.10,near);
   // its colour: the strongest that it finds, near it and far from it. So on paper too it is a light, and no shadow
   float px=min(res.x,res.y),l=log2(.045*px),sum=0.;vec3 m=textureLod(P,vec2(.5),16.).rgb,c=vec3(0);for(int n=0;n<7;n++){float t=float(n),far=n<2?.10:.60;vec2 g=clamp((at+(vec2(h(i,20.+t),h(i,30.+t))-.5)*2.*far)/size,.02,.98);vec3 s=textureLod(P,g,l).rgb;float hi=max(s.r,max(s.g,s.b)),lo=min(s.r,min(s.g,s.b)),f=((hi-lo)*1.6+hi*.18)*length(s-m);f=f*f*f+1e-7;c+=s*f;sum+=f;}c/=sum;
-  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),here=dot(textureLod(P,at/size,l+.6).rgb,vec3(.299,.587,.114)),up=smoothstep(.02,.16,length(c-m))*mix(.45+1.25*smoothstep(.02,.40,here),1.,paper),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
+  // a disc shines more where there is light. At much strength less so: a large one over a star that passes would be a flash
+  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),here=dot(textureLod(P,at/size,l+.6).rgb,vec3(.299,.587,.114)),up=smoothstep(.02,.16,length(c-m))*mix(mix(.45+1.25*smoothstep(.02,.40,here),.62+.43*smoothstep(.02,.40,here),smoothstep(.5,1.,O[1].w)),1.,paper),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
   float k=O[1].w*O[14].w*up*breath*mix(1.,.42,near);ink=vec4(c*k*mix(.90,.86,paper),k*mix(.45,.66,paper));lean=vec3((at-size*.5)*.28,mix(.16,.75,smoothstep(0.,.8,near)));
   int v=gl_VertexID%6;vec2 c2=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.);e=c2*1.04;gl_Position=vec4((at+c2*1.04*r)/size*2.-1.,0,k>.004?1:0);}`,
   frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;
