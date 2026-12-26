@@ -29,7 +29,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
-- Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; at normal settings only Star flight, which starts at Speed 80, answers a loud beat with less light. A test looks at each scene over many seeds.
+- Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; of what a scene starts with, only Star flight has another light in a beat. Bokeh above strength 50, and Glow beside Bokeh, give way too. A test looks at each scene over many seeds.
 - Blocks and Dots follow a hard beat a little less, so they do not flash more than twice a second.
 - Swiss: no change between two scenes flashes more than twice a second with a hard beat and Next again and again; the grid no longer slips by half a cell while the camera moves.
 - After an effect was on once, Tunnel, Smoke, Constellations and Swarm were drawn wrong until the page was opened again. A test turns each effect on and off and looks at each point.

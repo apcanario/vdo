@@ -130,7 +130,9 @@ E order(int kind,int i,int j){
     // points of light on their way past the eye: spread out, then in arms, then in a tube or a sheet; the way itself bends
     float arms=among(vec3(3,5,2),vec3(4,1,6),59.,.1,0.),group=smoothstep(.15,.9,.5+.5*W(59.,-.25)),tube=smoothstep(.3,.9,.5+.5*W(83.,.62)),flat_=smoothstep(.45,.95,.5+.5*W(101.,.45));a=mix(a,(floor(a/TAU*arms)+.5+.16*sin(a*7.))*TAU/arms,group*.93);r=mix(r,.62+.14*(rnd(i+7,j+3)-.5)+.12*sin(z*2.+LIFE*.6),tube);
     a+=LIFE*.14+z*(1.1*W(71.,L[3].x)*(.35+FULL)+.3*MID);
-    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.34,flat_);pp.y-=.08*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
+    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.34,flat_);pp.y-=.08*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);
+    // a streak that the bass draws out spreads its light: with more light too, each blow would be a flash
+    e.b*=1.-.42*smoothstep(.15,.6,BASS);}
   else if(kind==15){
     int g4=i/24,k=i%24,col=j+g4*48;float a=rnd(col,3),z=.62+2.9*fract(a*7.+float(g4)*.25),pitch=.074,x=(rnd(col,11)-.5)*2.*(L[4].x*z+.12),run=rnd(col,5)<.3?2.:1.,tall=2.*L[4].y*z+24.*pitch,y=(.5-fract(rnd(col,8)+LOOP*run))*tall,lead=float(k)/23.;
     vec3 p=vec3(x,y+(float(k)-11.5)*pitch,z);float yaw=.62*W(53.,L[3].x*.4)*(.35+FULL)+.2*MID*W(7.,0.);
