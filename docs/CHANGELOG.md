@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The whole screen, in Watch too: a square key on the picture, in Simple and in Advanced, gives the film all of the screen, without the bars of the browser where it may; the same key, Back and Escape bring the rest back. In Play it is the key Full. `docs/wake-key.png`.
 - The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. The native part is not in this repo yet (`docs/play-output.md`).
 - The kit for Google Play in `docs/play/`: icon, feature graphic, twelve pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - Play, a first draft beside the app as it is: the picture is an instrument for one and two fingers, scenes on pads that come in on the bar, effects while a finger holds them, a tempo by taps or by ear, and a second window with only the picture (`docs/play-output.md`).
@@ -24,7 +25,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
-- In Play the picture is the whole screen. The keys lie on its lower edge in slim rows, cover 17 % of it, and go away after five seconds; a touch on the lower edge brings them back. A swipe on the pads goes to the next eight scenes. `docs/play.md`.
+- In Play the picture is the whole screen. The keys lie on its lower edge in slim rows, cover 17 % of it, and go away after five seconds; a square key with a sign of sliders brings them back. A swipe on the pads goes to the next eight scenes. `docs/play.md`.
 - Tunnel is drawn again: a flight through a bending tube of storm clouds, with a bright end that opens to stars. It comes with the colours Forge.
 - Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects, Evolve and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
 - A scene lives for minutes: it changes its camera, its count, its order and its weight along an arc of five minutes, with the beat on top, and stays that scene. Evolve says how long it stays: 0 for good, the middle about four and a half minutes, 100 about 25 seconds. The change to the next one takes several bars.
@@ -33,6 +34,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- The button Play was gone after a visit to Advanced, until the page was loaded again.
 - The export: a film is exactly as long as it was asked for (8 s could become 6 to 24 s); "Screen" has the shape of the screen in Advanced too, where it was nearly square; the film stands while the export is open; no switch for a sound that is not there. `docs/export-panel.png` shows the panel before and now.
 - Phosphor stayed not always under two flashes a second: Star flight, Sound bars, Knot and Smoke went to 2.5 with some seeds, at the ends of Speed, Size and the sound. There the sound moves the light less now; of what a scene starts with, only Star flight has another light in a beat. Bokeh and Glow above strength 50, and Glow beside Bokeh or Glitch, give way too. A test looks at each scene over many seeds.
 - Blocks and Dots follow a hard beat a little less, so they do not flash more than twice a second.

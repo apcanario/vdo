@@ -1,7 +1,7 @@
 # Next
 
 NEXT: the owner plays with Play on a phone (the button Play in the top row), with a finger on the picture, for each theme, and says what stays. Beside it: the five minutes of the scenes (Evolve at 50). Then `backlog/11-after-five-minutes.md`.
-Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away (`docs/play.md`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part is there (`src/play/display.ts`, `screen.ts`), tested with a stand-in; the native part (`window.VdoDisplay`) comes with the Android app, and then both have to hold 60 pictures on a real phone.
+Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away, a square key brings them back (`docs/play.md`, `docs/wake-key.png`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part is there (`src/play/display.ts`, `screen.ts`), tested with a stand-in; the native part (`window.VdoDisplay`) comes with the Android app, and then both have to hold 60 pictures on a real phone.
 Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve.
 Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, also on a TV; the faults of the export (`backlog/08`, `09`) come as their own pull request, with `docs/export-panel.png`; any model
 Notes: written for a reader who knows nothing of what came before.
