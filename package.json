@@ -20,7 +20,7 @@
     "short": "GATE_TIER=small npm run page",
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
-    "icons": "node tools/icons.mjs",
+    "icons": "node tools/icons.mjs && node tools/launcher.mjs",
     "serve": "npm run build && python3 -m http.server -d dist 8080"
   },
   "devDependencies": {

@@ -28,7 +28,7 @@ The page of `dist/` in a web view (Capacitor 8.6.3), as in `apcanario/rdr`. `npm
 |---|---|
 | 1, 2. Packages, `appId`, name, background | `package.json`, `capacitor.config.json` |
 | 3. Target 36, Android 7 at least; the version from `package.json`, the code from `VERSION_CODE` (`release.yml` makes it from the version: 0.1.0 is 1000) | `android/variables.gradle`, `android/app/build.gradle` |
-| 4. Icons: drawn as forms from `public/icon.svg`, so there is one file for all sizes; one colour for themed icons | `android/app/src/main/res/` |
+| 4. Icons: `npm run icons` draws them as forms from `public/icon.svg` (`tools/launcher.mjs`), so there is one file for all sizes; one colour for themed icons | `android/app/src/main/res/` |
 | 5. The release path knows the project | `[release]` in `.agent/profile.toml` |
 | 6. The test APK | `.github/workflows/apk.yml`, below |
 | 7. The four secrets | **open, the owner's**: step 1 below |

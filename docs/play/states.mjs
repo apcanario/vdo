@@ -20,9 +20,9 @@ export const SHOTS = [
 ];
 /** The icon and three of the pictures above, cut to the film. No words: Play shows the name beside it. */
 export const FEATURE = async ({ browser, here }) => {
-  const read = f => readFileSync(new URL(f, import.meta.url)), png = f => `data:image/png;base64,${read(f).toString('base64')}`, page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
+  const read = f => readFileSync(new URL(f, import.meta.url)), png = f => `data:image/png;base64,${read(f).toString('base64')}`, icon = String(read('../../public/icon.svg')), page = await browser.newPage({ viewport: { width: 1024, height: 500 } });
   const film = (f, at) => `<i style="background:url(${png(f)}) ${at}/auto 1190px no-repeat"></i>`; // from 1080 x 1920: the film stands from 140 to 1380
-  await page.setContent(`<style>*{margin:0}body{display:flex;width:1024px;height:500px;background:#161618}i{width:256px;height:500px;display:block}svg{width:256px;height:500px;background:#e3301f}</style>
-    ${String(read('../../public/icon.svg')).replace('viewBox="0 0 512 512"', 'viewBox="86 86 340 340"').replace(/<rect[^>]*>/, '')}${film('phone/1-liquid.png', '-60px -140px')}${film('phone/3-phosphor.png', '-320px -140px')}${film('phone/4-brutalist.png', '-190px -200px')}`);
+  await page.setContent(`<style>*{margin:0}body{display:flex;width:1024px;height:500px;background:#161618}i{width:256px;height:500px;display:block}svg{width:256px;height:500px;background:${/<rect[^>]* fill="([^"]+)"/.exec(icon)[1]}}</style>
+    ${icon}${film('phone/1-liquid.png', '-60px -140px')}${film('phone/3-phosphor.png', '-320px -140px')}${film('phone/4-brutalist.png', '-190px -200px')}`);
   await page.waitForTimeout(500); await page.screenshot({ path: `${here}feature-graphic-1024x500.png` }); console.log('feature-graphic-1024x500.png'); await page.close();
 };
