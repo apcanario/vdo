@@ -3,7 +3,7 @@
 Decided on 26 December 2026: the Android app with a second display, on a cable (USB-C to HDMI). The keys and the touch stay on the phone, the TV has only the picture.
 
 ## The TV on a cable
-Two pages, both on the phone: the one that is played, and `index.html#output` on the TV. **The picture is never sent.** The TV page has a film of its own and takes each step that the phone takes, with the same numbers. So it is the same film, and it draws it itself, sharp and in its own shape. A corner of the pad is a corner of the TV.
+Two pages, both on the phone: the one that is played, and `index.html#output` on the TV. **The picture is never sent.** The TV page has a film of its own and takes each step that the phone takes, with the same numbers. So it is the same film, and it draws it itself, sharp and in its own shape.
 
 The app gives both pages `window.VdoDisplay`:
 
@@ -25,13 +25,14 @@ What the pages say (`src/play/display.ts`), JSON with the kind in `k`:
 | TV | `pace` | once a second: its pictures, how sharp, how late |
 | phone | `bye` | Play is closed: the TV is black, and the display closes |
 
+- **On the phone** Play changes to the desk: all keys, large, and a small picture that is the pad (`docs/play.md`, `play-two.png`).
 - **The TV comes first.** While it is on, the phone draws every second picture with 60 % of its px. When the TV has less than 92 % of its pictures or is not sharp, the phone draws less still, in two more steps.
 - The limit of the flashes looks at the pictures of the TV too, in its own worker.
 - The key Output is on the phone only while there is a cable. When the cable is pulled, the phone goes on alone.
 - **In Watch there is no such key.** Watch has another film (`host.ts`) that cannot be taken step by step; it would need the same work again. The way there: Play, then Output.
 
 ## On a computer
-Output opens a second window that gets each picture from the first one. Full screen: a tap on it. The first window must stay visible, because a browser stops a page that is covered. A page inside another page may not be allowed to open one; Play says so.
+Output opens a second window that gets each picture from the first one, and the first one becomes the desk. Full screen: a tap on it. The first window must stay visible, because a browser stops a page that is covered. A page inside another page may not be allowed to open one; Play says so.
 
 ## Tried, measured, only read
 - **Tried** in Chromium with two real pages and a stand-in for the app: after touches with two fingers, effects, Hold, taps, scenes and the beat, all that the film knows is the same on both, to the last number, in all four themes. A page that is loaded again and a lost step begin anew.
