@@ -43,5 +43,5 @@ export const controls: Control<St, Seen>[] = [
   steps('seconds', 'Length', LENGTHS, n => `${n} s`, s => s.desk.seconds as 15, (s, seconds) => desk(s, { seconds }), bend),
   { id: 'closed', name: 'Ending', rows: ['Ending'], kind: 'switch', get: s => s.desk.closed, set: (s, closed) => desk(s, { closed }), words: ['Loop', 'Open'], hint: s => s.desk.closed ? 'The end is the beginning' : 'It goes on and ends' },
   steps('frames', 'Frames', [30, 60] as const, String, s => s.desk.frames, (s, frames) => desk(s, { frames })),
-  { id: 'with', name: 'With sound', rows: ['With sound'], kind: 'switch', get: s => s.desk.sound, set: (s, sound) => desk(s, { sound }), there: sounds, why: s => s.work.source === 'file' ? 'No sound file is chosen' : 'The film has no sound' },
+  { id: 'with', name: 'With sound', rows: ['With sound'], kind: 'switch', get: s => s.desk.sound, set: (s, sound) => desk(s, { sound }), there: sounds, why: s => s.work.source === 'file' ? 'No sound file is chosen' : 'No sound in this film' },
 ];

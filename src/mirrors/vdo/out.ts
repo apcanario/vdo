@@ -141,7 +141,7 @@ export function plan(s: St, here: Place = host.moment): Plan {
 const nameOf = (s: St, seconds: number, type: string) => `vdo-${s.work.theme}-${s.work.seed}-${Math.round(seconds)}s.${type.includes('webm') ? 'webm' : 'mp4'}`;
 let known: { key: string; plan: Plan } | null = null; const planned = (s: St) => { const key = JSON.stringify([s, host.now]); if (known?.key !== key) known = { key, plan: plan(s) }; return known.plan; };
 /** What the length does to the tempo, in words. */
-export function bend(s: St): string { const p = Math.round((beatOf(s.work) / planned(s).long - 1) * 100); return Math.abs(p) < 3 ? '' : `The beat goes ${Math.abs(p)} % ${p > 0 ? 'faster' : 'slower'}, so that whole ${s.desk.closed ? 'rounds' : 'bars'} fit`; }
+export function bend(s: St): string { const p = Math.round((beatOf(s.work) / planned(s).long - 1) * 100); return Math.abs(p) < 3 ? '' : `Beat ${Math.abs(p)} % ${p > 0 ? 'faster' : 'slower'}, so ${s.desk.closed ? 'the loop is clean' : 'it ends on a bar'}`; }
 export function line(s: St): string {
   if (!way()) return NONE; const [w, h] = size(s), f = planned(s);
   return `${nameOf(s, f.beats * f.long, 'mp4')} · ${w} x ${h} · ${s.desk.closed ? 'the end is the beginning' : 'it goes on and ends'} · ${s.desk.sound && sounds(s) ? 'with sound' : 'without sound'}`;
