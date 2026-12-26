@@ -17,7 +17,7 @@ Everything that the store page needs, and what is missing. State of 26 December 
 The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
-- The name on the page, `vdo`, is a working name (`src/words.ts`). Under the icon and in the title of the store the app is `KS VDO` (`INSTALLED` in the same file), by the owner.
+- The name on the page, `vdo`, is a working name (`src/words.ts`). Under the icon and in the title of the store the app is `ks vdo` (`INSTALLED` in the same file), by the owner.
 - **Play is a first draft** (`docs/vdo.md`). If it changes, picture 7 and one paragraph of the text change too.
 - The look has been seen in a browser of this size, and not on a phone (`backlog/06-real-phone.md`).
 

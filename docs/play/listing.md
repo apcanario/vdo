@@ -5,7 +5,7 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 **App name** (30 at most, 26 used)
 
 ```
-KS VDO: pictures that move
+ks vdo: pictures that move
 ```
 
 **Short description** (80 at most, 80 used)

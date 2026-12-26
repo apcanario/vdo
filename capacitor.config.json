@@ -1,6 +1,6 @@
 {
   "appId": "com.apcanario.vdo",
-  "appName": "KS VDO",
+  "appName": "ks vdo",
   "webDir": "dist",
   "android": { "backgroundColor": "#161618" }
 }

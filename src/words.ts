@@ -1,8 +1,8 @@
 // The words of the wrapper. Each is a draft: docs/words.md lists them, made by `node tools/words.mjs`. The words of an app stand in its mirror.
 /** The name on the page. It stands here, and in index.html by `node tools/words.mjs name`. */
 export const NAME = 'vdo';
-/** The name under the icon after installing; KS is Kuro Suite. In public/manifest.webmanifest by the same command, and by hand in capacitor.config.json and strings.xml of `android/`: installed.test.ts. */
-export const INSTALLED = 'KS VDO';
+/** The name under the icon after installing, in small letters; ks is Kuro Suite. It stands on no screen of the app. In public/manifest.webmanifest by the same command, and by hand in capacitor.config.json and strings.xml of `android/`: installed.test.ts. */
+export const INSTALLED = 'ks vdo';
 /** The privacy page, public/privacy.html as it is published. The whole address: the app for Android and dist/vdo.html have no such page of their own to go to. */
 export const PRIVACY = 'https://apcanario.github.io/vdo/privacy.html';
 export const W = {
