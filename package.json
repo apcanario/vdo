@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "toolkit": "github:apcanario/toolkit#870d1453689118816f1dbb6c7cd32a993b29766e",
+    "toolkit": "github:apcanario/toolkit#29442dacda7034709a53872c3c536905cb96f76d",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
