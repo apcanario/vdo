@@ -1,0 +1,6 @@
+{
+  "appId": "com.apcanario.vdo",
+  "appName": "vdo",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#161618" }
+}

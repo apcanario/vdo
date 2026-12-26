@@ -79,6 +79,10 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 14-android · PL-20: the Android project (M)
+
+What was made, and where: `docs/play/README.md`, "The Android project". Open: point 7 (secrets) and point 11 (`INTERNET`), and all that only a phone shows: Save, Share, the microphone, the whole screen, Back, the TV on a cable with 60 pictures in a second.
+
 ### 13-split-the-gate · VD-20: the page tests of the gate over more than one machine (S)
 
 The one page part took 405 to 554 s of the 600 s that it has, and ran into the limit twice with no fault in the change. It is now six parts: `page-1` to `page-4`, and `page-alone-1` and `page-alone-2` for the tests that must be alone. 116 tests before, 116 after, each in one part; `tests/split.test.mjs` looks at it in each run of the unit tests; a change of `.agent/gate.toml` alone starts none on GitHub. The limit of a part is 600 s as before.

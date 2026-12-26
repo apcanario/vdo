@@ -15,7 +15,7 @@ Play Console: **Monitor and improve > Policy and programs > App content**. The w
 | Financial features | **None** of these |
 | Health | **None** of these |
 | News app, if asked | **No** |
-| Microphone | `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`. The Android project has to ask for them; the app asks the person only after a tap on Mic |
+| Microphone | `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`. Both are in the manifest; the app asks the person only after a tap on Mic |
 | Does the app contain flashing images? (if a form or a reviewer asks) | At most two flashes in a second of a large area, at every setting; tests in the repo measure it. The full description says that the pictures move fast |
 | Type, price | App, **Free**, no purchases in the app |
 | Category | **Art & Design** (the other choice: Video Players & Editors) |
@@ -50,4 +50,4 @@ Abstract pictures: dots, slabs, letters, light, ink. The app is made to flash at
 | What is stored | `localStorage`, keys `vdo.v1` and `vdo.v1.vdo` (`src/shell/store.ts`). No database, no cookie |
 | The microphone | `src/mirrors/vdo/sound.ts`: the stream goes into the analyser of the page and nowhere else, and it stops with Stop. `out.ts` records it for a film only when the person exports with Mic |
 
-Look at this again each time a library or a permission is added. It was read from the code and seen in a browser; the Android app was not looked at.
+Look at this again each time a library or a permission is added. It was read from the code and seen in a browser. The Android app adds the permission `INTERNET`, which nothing in it uses, and no library that sends anything: Capacitor and AndroidX alone (`android/app/build.gradle`).

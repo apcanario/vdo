@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- public/icon.svg, for Android 7: later ones take the file in mipmap-anydpi-v26. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="512" android:viewportHeight="512">
+    <path android:pathData="M0 256a256 256 0 1 1 512 0a256 256 0 1 1 -512 0z" android:fillColor="#e3301f" />
+    <group android:translateX="-50" android:translateY="0">
+        <path android:pathData="M156 256a100 100 0 0 1 200 0z" android:fillColor="#f1ede2" />
+    </group>
+    <group android:translateX="50" android:translateY="0">
+        <path android:pathData="M156 256a100 100 0 0 0 200 0z" android:fillColor="#f1ede2" />
+    </group>
+</vector>

@@ -28,7 +28,7 @@ code_lines = 0
 [release]
 enabled = true
 versions = ["package.json"]
-android = ""
-build = "npm run build"
+android = "android"
+build = "npm run build:android"
 upload = false            # true: fastlane sends the bundle to Play (needs the secret PLAY_SERVICE_ACCOUNT_JSON)
 track = "internal"

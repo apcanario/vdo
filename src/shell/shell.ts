@@ -6,6 +6,7 @@ import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { PRIVACY, W } from '../words.ts';
 import { drawIcon } from './icons.ts';
+import { native } from './native.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
@@ -269,11 +270,13 @@ export class Shell {
     try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; this.say(gone > 1500 && d > 0 ? W.toGo(Math.round(d / n * 100), Math.ceil(gone * (n - d) / d / 1000)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
     catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); }
   }
-  private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
+  private async save() { const l = await this.files(); if (!l) return; const app = native(); if (app) { if (await this.hand(() => app.save(l))) this.say(W.saved(l.map(f => f.name).join(', '))); return; } for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
+  /** The files go to the app round this page (native.ts), and no other export begins before it has them. What it answers, or null when that failed. */
+  private async hand<T>(go: () => Promise<T>): Promise<T | null> { this.busy = true; this.f.refresh(); try { const r = await go(); if (this.extra === 'export') this.setExtra(null); return r; } catch { this.say(W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); } }
   /** A page that may not save a file shows it: the person holds the picture. */
   private show(l: File[]) { const p = l.filter(f => /^(image|video)\//.test(f.type)); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const film = f.type.startsWith('video/'), i = film ? el('video') : el('img'), u = URL.createObjectURL(f); i.src = u; if (i instanceof HTMLVideoElement) { i.controls = i.loop = i.playsInline = true; i.setAttribute('aria-label', f.name); } else i.alt = f.name; b.append(i); } }
   private async shareIt() {
-    const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; if (!canShare(l)) { this.say(W.noShare); return; }
+    const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; const app = native(); if (app) { await this.hand(() => app.share(l)); return; } if (!canShare(l)) { this.say(W.noShare); return; }
     try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) { if ((e as Error).name === 'NotAllowedError' && !was) { this.late = { of, files: l }; this.say(W.ready); } }
   }
   /** The thing of this app goes into another one, which opens where a person sees it. */
