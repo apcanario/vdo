@@ -10,7 +10,7 @@ import { NAME } from '../words.ts';
 import { banks, PADS, type Bank } from './banks.ts';
 import { BAR } from './beat.ts';
 import { at as at_, Display, heard, seconds } from './display.ts';
-import { PlayFilm, type Act } from './film.ts';
+import { PlayFilm, resize, type Act } from './film.ts';
 import { HOLDS, type Hold } from './mix.ts';
 import { fits, Output } from './output.ts';
 import { sign, whole, wide } from './whole.ts';
@@ -104,7 +104,7 @@ export class Play {
   private async source(of: Source) { const f = this.film; if (!f) return; this.act('source', of); await host.sounds.start(of, f.beat); }
   private pick(): Promise<File | null> { return new Promise(ok => { const i = el('input'); i.type = 'file'; i.accept = 'audio/*,video/mp4'; i.hidden = true; const end = () => { i.remove(); ok(i.files?.[0] ?? null); }; i.addEventListener('change', end); i.addEventListener('cancel', end); this.root.append(i); i.click(); }); }
   /** The film begins anew from its own data, here and on the TV: from now on both take the same steps. */
-  private begin() { const f = this.film; if (!f) return null; const q = JSON.parse(JSON.stringify(f.save())) as ReturnType<PlayFilm['save']>, n = this.film = new PlayFilm(host, q.s, JSON.parse(JSON.stringify(q))); n.show = f.show; n.stats = f.stats; this.acts = []; return q; }
+  private begin() { const f = this.film; if (!f) return null; const q = JSON.parse(JSON.stringify(f.save())) as ReturnType<PlayFilm['save']>, n = this.film = new PlayFilm(host, q.s, JSON.parse(JSON.stringify(q))); n.seen = f.seen; n.show = f.show; n.stats = f.stats; this.acts = []; return q; }
   /** The key: the display on the cable, where there is one, or else a second window. */
   private out() { if (this.display.there) { this.display.toggle(); return; } if (this.output.on) this.output.close(); else if (this.output.open(NAME)) this.say(P.outputOn); else this.say(P.noWindow); this.layout(); this.paint(); }
 
@@ -123,7 +123,7 @@ export class Play {
 
   // ---- in and out ----
   open() {
-    if (this.film) return; host.on = false; this.film = new PlayFilm(host, this.house.state()); const f = this.film; f.show = (p, much) => this.show(p, much); f.warm(f.s.work.theme);
+    if (this.film) return; host.on = false; this.film = new PlayFilm(host, this.house.state()); const f = this.film; f.seen = true; f.show = (p, much) => this.show(p, much); f.warm(f.s.work.theme);
     this.house.open(); this.house.box.append(this.root); this.display.look(); this.outKey.hidden = !fits() && !this.display.there; const on = f.on; this.bank = BANKS.find(b => b.pads.some(p => p.theme === on.theme && p.scene === on.scene)) ?? BANKS[0]; this.names(); this.last = 0; const g = this.picture.getContext('2d', { alpha: false })!; g.globalAlpha = 1; g.fillRect(0, 0, this.picture.width, this.picture.height);
     if (f.s.work.source !== host.sounds.on) void this.source(f.s.work.source === 'file' && !host.sounds.file ? 'none' : f.s.work.source);
     const back = () => { if (document.hidden) { this.act('none'); this.stay(false); } else { const of = this.film?.s.work.source; if (of && of !== host.sounds.on) void this.source(of); } }; document.addEventListener('visibilitychange', back); addEventListener('keydown', this.keys); addEventListener('keyup', this.keys); this.stop = [() => document.removeEventListener('visibilitychange', back), () => { removeEventListener('keydown', this.keys); removeEventListener('keyup', this.keys); }];
@@ -141,7 +141,7 @@ export class Play {
     const W = this.place.clientWidth, H = this.place.clientHeight, k = o ? Math.min(W / o[0], H / o[1]) : 1, a = o ? Math.round(o[0] * k) : W, b = o ? Math.round(o[1] * k) : H, s = this.picture.style, sw = `${a}px`, sh = `${b}px`; if (s.width !== sw) s.width = sw; if (s.height !== sh) s.height = sh; return o && this.output.on ? o : [Math.round(a * d), Math.round(b * d)];
   }
   private show(p: CanvasImageSource, much: number) {
-    const c = this.picture, d = Math.min(3, devicePixelRatio || 1), w = Math.max(1, Math.round(parseFloat(c.style.width) * d)), h = Math.max(1, Math.round(parseFloat(c.style.height) * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d', { alpha: false })!; g.globalAlpha = much; g.drawImage(p, 0, 0, w, h); const o = this.output.on ? this.output.size() : null; if (o) this.output.show(p, much, ...o);
+    const c = this.picture, d = Math.min(3, devicePixelRatio || 1), w = Math.max(1, Math.round(parseFloat(c.style.width) * d)), h = Math.max(1, Math.round(parseFloat(c.style.height) * d)); resize(c, w, h); const g = c.getContext('2d', { alpha: false })!; g.globalAlpha = much; g.drawImage(p, 0, 0, w, h); const o = this.output.on ? this.output.size() : null; if (o) this.output.show(p, much, ...o);
   }
 }
 /** vdo mounts Play over its own wrapper, and the door stands in the top row of Watch. */
