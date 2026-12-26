@@ -5,8 +5,8 @@
 
 ### 13-split-the-gate · VD-20: the page tests of the gate over more than one machine (S · needs Pedro)
 
-The one page part took 405 to 554 s of the 600 s that it has, and ran into the limit twice with no fault in the change. It is now six parts: `page-1` to `page-4`, and `page-alone-1` and `page-alone-2` for the tests that must be alone. 116 tests before, 116 after, each in one part; `tests/split.test.mjs` keeps it so. The limit of a part is 600 s as before.
-Open: the parts still run one after the other on one machine, until `python3 node_modules/toolkit/guard/install.py .` has written the workflow with three jobs. A session may not write that file by itself. Then write the measured seconds into `[split.seconds]`.
+The one page part took 405 to 554 s of the 600 s that it has, and ran into the limit twice with no fault in the change. It is now six parts: `page-1` to `page-4`, and `page-alone-1` and `page-alone-2` for the tests that must be alone. 116 tests before, 116 after, each in one part; `tests/split.test.mjs` looks at it in each run of the unit tests; a change of `.agent/gate.toml` alone starts none on GitHub. The limit of a part is 600 s as before.
+Open: the parts still run one after the other on one machine, until `python3 node_modules/toolkit/guard/install.py .` has written the workflow with three jobs. A session may not write that file by itself. The seconds in `[split.seconds]` are measured on GitHub.
 
 #### For Pedro
 Device: any
