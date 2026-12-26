@@ -6,7 +6,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - The Android project for Google Play, in `android/`: Save puts the film into Downloads, Share opens the share sheet, the TV on a cable has its page, and the whole screen and Back work as in a browser. A workflow makes a test APK of each push to `main`. The page in a browser is unchanged. Not seen on a real phone yet. `docs/play/README.md`. PL-20 · 2026-12-26 · 20:04 to 21:10 UTC · 66 min.
-- A link to the privacy page in the settings, under the name of the app, as Google Play asks for it. It is nowhere on the picture. `docs/privacy-link.png`.
+- A link to the privacy page in the settings, under the name of the app, as Google Play asks for it. It is nowhere on the picture. `docs/privacy-link.png`. PL-8 · 2026-12-26 · 17:36 to 17:39 UTC · 3 min.
 - The whole screen, in Watch too: a square key on the picture, in Simple and in Advanced, gives the film all of the screen, without the bars of the browser where it may; the same key, Back and Escape bring the rest back. In Play it is the key Full. `docs/wake-key.png`.
 - The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. See `docs/play-output.md`.
 - The kit for Google Play in `docs/play/`: icon, feature graphic, twelve pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
@@ -27,7 +27,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
-- The check `gate` runs the page tests in six parts, each with its own limit of 600 s, in place of one that nearly filled it. The same 116 tests, each once. They run on six machines at the same time: the check took 219 s in its first run, where it took 460 to 743 s before (`backlog/13-split-the-gate.md`).
+- The check `gate` runs the page tests in six parts, each with its own limit of 600 s, in place of one that nearly filled it. The same 116 tests, each once. They run on six machines at the same time: the check took 219 s in its first run, where it took 460 to 743 s before (`backlog/13-split-the-gate.md`). VD-20 · 2026-12-26 · 18:49 to 19:58 UTC · 69 min.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - In Play the picture is the whole screen. The keys lie on its lower edge in slim rows, cover 17 % of it, and go away after five seconds; a square key with a sign of sliders brings them back. A swipe on the pads goes to the next eight scenes. `docs/play.md`.
 - Tunnel is drawn again: a flight through a bending tube of storm clouds, with a bright end that opens to stars. It comes with the colours Forge.
