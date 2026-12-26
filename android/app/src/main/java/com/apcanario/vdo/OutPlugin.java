@@ -30,7 +30,7 @@ import org.json.JSONObject;
 
 /**
  * Save and Share. The web view of Android has no download and no share sheet, so src/shell/native.ts hands the files over here:
- * begin() makes a folder for this export and deletes those that are older than a day, write({ name, offset, data }) adds one piece in base64, and then
+ * begin() makes a folder for this export and deletes shared ones that are older than a day, write({ name, offset, data }) adds one piece in base64, and then
  * save({ files }) copies them into Downloads or share({ files }) opens the share sheet, each file as { name, type, bytes }.
  * A piece that is not the next one and a file that is not whole are refused: a broken film never leaves the app.
  * Downloads needs Android 10. Before it, that takes a permission for all files, which the app does not ask for: save() answers
@@ -55,15 +55,25 @@ public class OutPlugin extends Plugin {
         return new File(getContext().getCacheDir(), "out");
     }
 
+    private static void empty(File d) {
+        File[] files = d.listFiles();
+        if (files != null) for (File f : files) f.delete();
+        d.delete();
+    }
+
+    /** The files of this export are in Downloads, or they are not whole: nobody needs them here, and they take the room of a film. */
+    private void drop() {
+        if (folder != null) empty(folder);
+        folder = null;
+    }
+
     @PluginMethod
     public void begin(PluginCall call) {
         long now = System.currentTimeMillis();
         File[] old = all().listFiles();
         if (old != null) for (File d : old) {
             if (now - d.lastModified() < DAY) continue;
-            File[] files = d.listFiles();
-            if (files != null) for (File f : files) f.delete();
-            d.delete();
+            empty(d);
         }
         File made = new File(all(), String.valueOf(now));
         while (made.exists()) made = new File(all(), String.valueOf(++now));
@@ -90,11 +100,12 @@ public class OutPlugin extends Plugin {
         }
         try (OutputStream out = new FileOutputStream(f, true)) {
             out.write(Base64.decode(data, Base64.DEFAULT));
-            out.close();
-            call.resolve();
         } catch (IOException | IllegalArgumentException e) {
+            drop();
             call.reject("not written: " + e.getMessage(), e);
+            return;
         }
+        call.resolve();
     }
 
     /** The files of a call, each one whole. */
@@ -122,9 +133,11 @@ public class OutPlugin extends Plugin {
             List<Item> all = items(call);
             boolean can = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
             if (can) toDownloads(all);
+            if (can) drop();
             answer.put("saved", can);
             call.resolve(answer);
         } catch (IOException | JSONException | RuntimeException e) {
+            drop();
             call.reject("not saved: " + e.getMessage(), e);
         }
     }
