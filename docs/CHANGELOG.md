@@ -5,9 +5,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The Android project for Google Play, in `android/`: Save puts the film into Downloads, Share opens the share sheet, the TV on a cable has its page, and the whole screen and Back work as in a browser. A workflow makes a test APK of each push to `main`. The page in a browser is unchanged. Not seen on a real phone yet. `docs/play/README.md`. PL-20 · 2026-12-26 · 20:04 to END UTC · MIN min.
 - A link to the privacy page in the settings, under the name of the app, as Google Play asks for it. It is nowhere on the picture. `docs/privacy-link.png`.
 - The whole screen, in Watch too: a square key on the picture, in Simple and in Advanced, gives the film all of the screen, without the bars of the browser where it may; the same key, Back and Escape bring the rest back. In Play it is the key Full. `docs/wake-key.png`.
-- The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. The native part is not in this repo yet (`docs/play-output.md`).
+- The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. See `docs/play-output.md`.
 - The kit for Google Play in `docs/play/`: icon, feature graphic, twelve pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - Play, a first draft beside the app as it is: the picture is an instrument for one and two fingers, scenes on pads that come in on the bar, effects while a finger holds them, a tempo by taps or by ear, and a second window with only the picture (`docs/play-output.md`).
 - Six scenes that have a relative in another theme (Tunnel, Waves and Smoke in Liquid; Sound bars and Waves in Brutalist; Swarm in Swiss). See `docs/similars.md`.

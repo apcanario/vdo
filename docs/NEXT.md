@@ -1,12 +1,12 @@
 # Next
 
 NEXT: the owner plays with Play on a phone (the button Play in the top row), with a finger on the picture, for each theme, and says what stays. Beside it: the five minutes of the scenes (Evolve at 50). Then `backlog/11-after-five-minutes.md`.
-Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away, a square key brings them back (`docs/play.md`, `docs/wake-key.png`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part is there (`src/play/display.ts`, `screen.ts`), tested with a stand-in; the native part (`window.VdoDisplay`) comes with the Android app, and then both have to hold 60 pictures on a real phone.
+Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away, a square key brings them back (`docs/play.md`, `docs/wake-key.png`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part (`src/play/display.ts`, `screen.ts`) is tested with a stand-in; the native part is `DisplayPlugin.java`. Both have to hold 60 pictures on a real phone, which is not seen yet.
 Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve.
 Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, also on a TV; the faults of the export (`backlog/08`, `09`) come as their own pull request, with `docs/export-panel.png`; any model
 Notes: written for a reader who knows nothing of what came before.
 
-PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). Next for the store: the Android project (`docs/play/README.md`), which needs a yes to the package name; C-cloud, any model.
+PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). PL-20: the Android project is there (`docs/play/README.md`). Next for the store, the owner: a yes to `com.apcanario.vdo` before the first upload, the test APK on a phone (Save, Share, Mic, the whole screen, Back, a TV on a cable), the four secrets. Then `INTERNET` out of the manifest, if the app starts without it; C-cloud, any model.
 VD-20: the page tests of the gate run in six parts on six machines; the check took 219 s in its first run. Open: a change of `.agent/gate.toml` alone starts no test (`backlog/13-split-the-gate.md`).
 New: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`). The owner has seen the picture and likes it: do not change its look.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.

@@ -231,6 +231,8 @@ A loop that closes, or a film that goes on and ends. It begins with the picture 
 The film on the page stands as soon as the export is open, so what is seen is what the film begins with, and it goes on when the panel is closed and the file is made. While the file is made the export has the whole machine.
 MP4 with H.264 or else VP9, AAC or else Opus. Without WebCodecs the browser films its own canvas (`MediaRecorder`).
 
+In the Android app the file goes to the app in pieces (`src/shell/native.ts`), because a web view has no download and no share sheet. In a browser nothing of it is used.
+
 ## Sharp or fluid
 Where a picture of the film takes longer than a frame, it is drawn with fewer pixels until it does not, and with more again when there is time (`Pace` in `src/engine/stream.ts`). A picture that stands, a kept one and the export always have all pixels.
 

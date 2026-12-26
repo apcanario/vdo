@@ -10,8 +10,9 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 7 for phones (1080 x 1920), 5 for tablets |
 | Answers for the forms | `forms.md` | there |
 | Privacy page | `public/privacy.html` | https://apcanario.github.io/vdo/privacy.html, live. The link in the app: Settings, `Privacy policy` (`PRIVACY` in `src/words.ts`) |
-| Package name | | `com.apcanario.vdo`, a proposal. It can never change after the first upload, so say yes to it before that |
-| Android project, signed bundle | | **missing**, see below |
+| Package name | `capacitor.config.json` and `android/app/` | `com.apcanario.vdo`, a proposal. It can never change after the first upload, so say yes to it before that. All places: `git grep -l com.apcanario.vdo`, and the folder `java/com/apcanario/vdo`; `src/shell/android.test.ts` says when one was forgotten |
+| Android project | `android/`, `capacitor.config.json` | there, see below; not seen on a real phone |
+| Signed bundle | `release.yml` | **missing**: it needs the four secrets, step 1 below |
 
 The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
@@ -20,20 +21,29 @@ The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures 
 - **Play is a first draft** (`docs/vdo.md`). If it changes, picture 7 and one paragraph of the text change too.
 - The look has been seen in a browser of this size, and not on a phone (`backlog/06-real-phone.md`).
 
-## The Android project: what has to be made
-As in `apcanario/rdr`. The files under `.github/` are guarded, so they need a pull request with the label `guard-change`.
+## The Android project
+The page of `dist/` in a web view (Capacitor 8.6.3), as in `apcanario/rdr`. `npm run build:android` builds the page and copies it into `android/`; `cd android && ./gradlew testDebugUnitTest assembleDebug` makes the APK (Java 21, Android SDK 36).
 
-1. `@capacitor/android`, `@capacitor/cli` and `@capacitor/core` 8.6.3 in `package.json`, and `"build:android": "npm run build && cap sync android"`.
-2. `capacitor.config.json`: `appId` `com.apcanario.vdo`, `appName`, `webDir` `dist`, the background colour of the page. The base of the build is relative already.
-3. `npx cap add android`. In `android/variables.gradle`: `compileSdkVersion` and `targetSdkVersion` 36, which Play asks of a new app. In `android/app/build.gradle`: `versionName` from `package.json`, and `versionCode` from `VERSION_CODE`, or Play refuses the second bundle.
-4. Launcher icons from the icon: foreground, background, one colour for themed icons.
-5. `[release]` in `.agent/profile.toml`: `android = "android"`, `build = "npm run build:android"`.
-6. A workflow like `apk.yml` of rdr, for a test APK of each push to `main`. `release.yml` is in this repo already: it builds the signed bundle `release-aab` when it finds the Android folder and the four secrets.
-7. Four secrets in the repo: `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: the upload key that the other apps have.
-8. `android:allowBackup="false"` in the manifest, as grv has it. With `true`, Android can copy the storage of the app into the Google account of the person, and then the privacy page has to say so.
-9. **Save and Share.** The page saves with a download link and `navigator.share`. The web view of Android has neither. So the Android project needs a small plugin that writes the MP4 to Downloads or opens the share sheet; `TakePlugin.java` in groovebox does it for an MP3.
-10. **Microphone.** `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` in the manifest, and `android.hardware.microphone` with `required="false"`, or Play hides the app from devices without one.
-11. **No `INTERNET` permission**, if one install shows that the app starts without it: nothing in the app needs it.
+| Point | Where |
+|---|---|
+| 1, 2. Packages, `appId`, name, background | `package.json`, `capacitor.config.json` |
+| 3. Target 36, Android 7 at least; the version from `package.json`, the code from `VERSION_CODE` (`release.yml` makes it from the version: 0.1.0 is 1000) | `android/variables.gradle`, `android/app/build.gradle` |
+| 4. Icons: drawn as forms from `public/icon.svg`, so there is one file for all sizes; one colour for themed icons | `android/app/src/main/res/` |
+| 5. The release path knows the project | `[release]` in `.agent/profile.toml` |
+| 6. The test APK | `.github/workflows/apk.yml`, below |
+| 7. The four secrets | **open, the owner's**: step 1 below |
+| 8. No backup | `AndroidManifest.xml`, `allowBackup="false"` |
+| 9. Save and Share | `OutPlugin.java`, and `src/shell/native.ts` on the page |
+| 10. Microphone, not required | `AndroidManifest.xml`. Capacitor asks the person when the page asks for the microphone |
+| 11. No `INTERNET` permission | **open**: it is still there, as Capacitor writes it. Take it out when one install has shown that the app starts without it |
+
+- **Save** puts the film into Downloads. Before Android 10 that takes a permission for all files, which the app does not ask for: there Save opens the share sheet.
+- **The TV on a cable** is `DisplayPlugin.java` and `TvPage.java` (`docs/play-output.md`).
+- **The whole screen** is `WholeScreen.java`: the web view of Capacitor ends it in the same moment, and the page would go back to its keys at once.
+- **Back** is a step of the page while it has one, as in a browser, and leaves the app after that (`MainActivity.java`).
+
+### The test APK
+Each push to `main` that changes the app makes one: https://github.com/apcanario/vdo/actions/workflows/apk.yml, the last run, at the bottom `vdo-debug-apk`, a zip with the APK, kept for 30 days. It needs a login at GitHub. Each run signs with a debug key of its own, because no key file stands in this repo: **remove the app from the phone before you install the next one**, and with it goes what you have kept in it.
 
 ## Pedro's steps, when the bundle is there
 1. **Secrets.** https://github.com/apcanario/vdo/settings/secrets/actions, the four names above.
