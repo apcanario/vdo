@@ -7,18 +7,18 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | Name, short and full description, alt texts | `listing.md` | draft |
 | Icon | `icon-512.png` | there: the icon of the app |
 | Feature graphic | `feature-graphic-1024x500.png` | there |
-| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 7 for phones (1080 x 1920), 5 for tablets |
+| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 7 for phones (1080 x 1920), 2 for 7 inch, 3 for 10 inch, all upright |
 | Answers for the forms | `forms.md` | there |
 | Privacy page | `public/privacy.html` | https://apcanario.github.io/vdo/privacy.html, live. The link in the app: Settings, `Privacy policy` (`PRIVACY` in `src/words.ts`) |
 | Package name | `capacitor.config.json` and `android/app/` | `com.apcanario.vdo`, a proposal. It can never change after the first upload, so say yes to it before that. All places: `git grep -l com.apcanario.vdo`, and the folder `java/com/apcanario/vdo`; `src/shell/android.test.ts` says when one was forgotten |
 | Android project | `android/`, `capacitor.config.json` | there, see below; not seen on a real phone |
 | Signed bundle | `release.yml` | **missing**: it needs the four secrets, step 1 below |
 
-The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
+All of it again: `npm run store` (icons, build, pictures, banner), about five minutes; after a build, `node docs/play/shots.mjs phone/3` makes one. Look at each picture. `tests/store.test.mjs` holds them to the limits of Play. They are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
 - The name on the page, `vdo`, is a working name (`src/words.ts`). Under the icon and in the title of the store the app is `ks vdo` (`INSTALLED` in the same file), by the owner.
-- **Play is a first draft** (`docs/vdo.md`). If it changes, picture 7 and one paragraph of the text change too.
+- **Play is a first draft** (`docs/vdo.md`). If it changes, phone picture 7 and tablet picture 3 and one paragraph of the text change too.
 - The look has been seen in a browser of this size, and not on a phone (`backlog/06-real-phone.md`).
 
 ## The Android project

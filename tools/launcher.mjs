@@ -35,8 +35,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { chromium } = await import('@playwright/test'), svg = readFileSync(at('public/icon.svg'), 'utf8'), exe = process.env.VERIFY_CHROMIUM;
   for (const [file, text] of Object.entries(android(svg))) { writeFileSync(at(file), text); console.log(`icons: ${file}`); }
   const browser = await chromium.launch(exe ? { executablePath: exe } : {}), page = await browser.newPage({ viewport: { width: 512, height: 512 } });
-  for (const [file, form] of [['public/icon-maskable-512.png', round(svg)], ['docs/play/icon-512.png', svg]]) {
-    await page.setContent(`<style>*{margin:0}svg{display:block;width:512px;height:512px}</style>${form}`); await page.screenshot({ path: at(file), omitBackground: true }); console.log(`icons: ${file}`);
+  for (const [file, form, alpha] of [['public/icon-maskable-512.png', round(svg)], ['docs/play/icon-512.png', svg, 'alpha']]) {
+    await page.setContent(`<style>*{margin:0}svg{display:block;width:512px;height:512px}</style>${form}`); 
+    const plain = await page.screenshot({ omitBackground: true }); // 24 bits, as nothing shows through; the store asks for 32
+    writeFileSync(at(file), alpha ? Buffer.from(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, `data:image/png;base64,${plain.toString('base64')}`), 'base64') : plain); console.log(`icons: ${file}`);
   }
   await browser.close();
 }

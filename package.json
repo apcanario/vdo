@@ -21,12 +21,14 @@
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
     "icons": "node tools/icons.mjs && node tools/launcher.mjs",
+    "store": "npm run icons && npm run build && node docs/play/shots.mjs",
     "serve": "npm run build && python3 -m http.server -d dist 8080"
   },
   "devDependencies": {
     "@capacitor/android": "8.6.3",
     "@capacitor/cli": "8.6.3",
     "@capacitor/core": "8.6.3",
+    "@fontsource/dm-sans": "6.0.0",
     "@playwright/test": "1.66.1",
     "toolkit": "github:apcanario/toolkit#29442dacda7034709a53872c3c536905cb96f76d",
     "typescript": "7.1.2",

@@ -1,30 +1,17 @@
 // The icon outside the page: one drawing, and every file that is made from it (`npm run icons`).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
 import { expect, test } from 'vitest';
 import { android, parts, round } from '../tools/launcher.mjs';
+import { png } from './png.mjs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), svg = read('public/icon.svg').toString();
-/** A PNG of ours (RGB, 8 bits): its size, and the colour of a point. */
-const png = f => {
-  const b = read(f), data = []; expect(b.toString('latin1', 1, 4), f).toBe('PNG'); expect([b[24], b[25], b[28]], f).toEqual([8, 2, 0]);
-  for (let i = 8; i < b.length; i += 12 + b.readUInt32BE(i)) if (b.toString('latin1', i + 4, i + 8) === 'IDAT') data.push(b.subarray(i + 8, i + 8 + b.readUInt32BE(i)));
-  const w = b.readUInt32BE(16), h = b.readUInt32BE(20), raw = inflateSync(Buffer.concat(data)), row = w * 3, out = Buffer.alloc(row * h);
-  for (let y = 0; y < h; y++) for (let x = 0, how = raw[y * (row + 1)]; x < row; x++) {
-    const i = y * row + x, l = x > 2 ? out[i - 3] : 0, u = y ? out[i - row] : 0, c = x > 2 && y ? out[i - row - 3] : 0, p = l + u - c, [dl, du, dc] = [l, u, c].map(v => Math.abs(p - v));
-    out[i] = raw[y * (row + 1) + 1 + x] + [0, l, u, (l + u) >> 1, dl <= du && dl <= dc ? l : du <= dc ? u : c][how];
-  }
-  return { size: [w, h], at: (x, y) => `#${out.toString('hex', (Math.floor(y) * w + Math.floor(x)) * 3, (Math.floor(y) * w + Math.floor(x)) * 3 + 3)}` };
-};
-
 test('the drawing is the one that the owner chose', () => { expect(createHash('sha256').update(svg).digest('hex')).toBe('9713e70bffa2e347377c5192dcefed3d48553e847c0075a2a25b604fcbcb5a3e'); });
 test('each picture is there in its size and its form, with the ground up to its edge', () => {
   const { ground, dot } = parts(svg), square = [41.5, 78], cut = [42.8, 64.8]; // the middle of the blue circle, in units of 96
   for (const [file, size, there, not] of [['public/icon-192.png', 192, square, cut], ['public/icon-512.png', 512, square, cut], ['public/icon-maskable-512.png', 512, cut, square], ['docs/play/icon-512.png', 512, square, cut]]) {
     const p = png(file), see = ([x, y]) => p.at(x * size / 96, y * size / 96); expect(p.size, file).toEqual([size, size]); expect([p.at(0, 0), p.at(size - 1, size - 1)], file).toEqual([ground, ground]); expect([see(there), see(not)], file).toEqual([dot.toLowerCase(), ground]);
   }
-  const f = png('docs/play/feature-graphic-1024x500.png'); expect(f.size).toEqual([1024, 500]); expect(f.at(0, 0)).toBe(ground);
 });
 test('the manifest and the page name them: the round form only where a launcher cuts', () => {
   const list = JSON.parse(read('public/manifest.webmanifest')).icons; expect(list.map(i => [i.src, i.sizes, i.purpose ?? 'any'])).toEqual([['icon-192.png', '192x192', 'any'], ['icon-512.png', '512x512', 'any'], ['icon-maskable-512.png', '512x512', 'maskable']]);
