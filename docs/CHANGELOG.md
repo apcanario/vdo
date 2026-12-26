@@ -25,6 +25,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/vdo.html`: all of it in one file that asks no host for anything.
 
 ### Changed
+- The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - In Play the picture is the whole screen. The keys lie on its lower edge in slim rows, cover 17 % of it, and go away after five seconds; a square key with a sign of sliders brings them back. A swipe on the pads goes to the next eight scenes. `docs/play.md`.
 - Tunnel is drawn again: a flight through a bending tube of storm clouds, with a bright end that opens to stars. It comes with the colours Forge.
 - Theme, then Scene, side by side on the strip: one list in place of two. A scene comes with its own colours, pace, form and next scenes; the ground, the effects, Evolve and Hold stay. Each has a plain name for what one sees. What was stored before still opens.
