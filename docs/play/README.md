@@ -9,7 +9,7 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | Feature graphic | `feature-graphic-1024x500.png` | there |
 | Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 7 for phones (1080 x 1920), 5 for tablets |
 | Answers for the forms | `forms.md` | there |
-| Privacy page | `public/privacy.html` | https://apcanario.github.io/vdo/privacy.html, live after the merge |
+| Privacy page | `public/privacy.html` | https://apcanario.github.io/vdo/privacy.html, live. The link in the app: Settings, `Privacy policy` (`PRIVACY` in `src/words.ts`) |
 | Package name | | `com.apcanario.vdo`, a proposal. It can never change after the first upload, so say yes to it before that |
 | Android project, signed bundle | | **missing**, see below |
 
@@ -19,7 +19,6 @@ The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures 
 - The name `vdo` is a working name (`src/words.ts`). Say yes to it before the first upload.
 - **Play is a first draft** (`docs/vdo.md`). If it changes, picture 7 and one paragraph of the text change too.
 - The look has been seen in a browser of this size, and not on a phone (`backlog/06-real-phone.md`).
-- **A way to the privacy page inside the app.** Google asks for it from every app. A line in the settings that opens the page is enough. It is not built: this kit changes nothing in the app.
 
 ## The Android project: what has to be made
 As in `apcanario/rdr`. The files under `.github/` are guarded, so they need a pull request with the label `guard-change`.

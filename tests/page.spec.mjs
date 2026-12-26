@@ -67,6 +67,16 @@ test('one app: its name opens the settings, in Simple too, and nothing offers an
   const { page, h, end } = await open(browser, SIZES.phone); await page.locator('.sf-name').tap(); await expect(page.locator('.sheet')).toBeVisible(); await expect(page.locator('.sheet .apps')).toHaveCount(0); await page.getByRole('button', { name: 'Start again' }).tap(); await expect(page.locator('.sheet')).toHaveCount(0); expect((await h.word()).k).toBe('evolve'); await end();
 });
 
+test('Privacy policy: one link, in the settings alone, by keyboard too; none on the picture, on the whole screen, in Play or on the second screen', async ({ browser }) => {
+  const { page, h, end } = await open(browser, SIZES.phone), link = page.getByRole('link', { name: 'Privacy policy', exact: true }), none = where => expect(page.locator('a'), where).toHaveCount(0), to = 'https://apcanario.github.io/vdo/privacy.html';
+  await none('beside the picture'); await page.locator('.sf-name').focus(); await page.keyboard.press('Enter'); await expect(link).toHaveCount(1); await expect(link).toHaveAttribute('href', to);
+  for (let i = 0; i < 20 && !await link.evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab'); await expect(link).toBeFocused(); expect(await link.evaluate(e => getComputedStyle(e).outlineStyle), 'the focus is seen').toBe('solid'); const b = await link.boundingBox(); expect(b.height).toBeGreaterThanOrEqual(44); expect(b.y + b.height).toBeLessThanOrEqual(SIZES.phone[1]);
+  // the page itself is not asked for here: a test needs no network
+  await page.context().route(to, r => r.fulfill({ contentType: 'text/html', body: 'the page' })); const [other] = await Promise.all([page.context().waitForEvent('page'), page.keyboard.press('Enter')]); await other.waitForURL(to); await other.close();
+  await page.keyboard.press('Escape'); await none('after the settings'); await page.getByRole('button', { name: 'The whole screen' }).tap(); await none('on the whole screen'); await page.keyboard.press('Escape'); await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await none('in Play');
+  const tv = await page.context().newPage(); await tv.goto(`${site.origin}/index.html#output`); await tv.waitForFunction(() => globalThis.screen_); await expect(tv.locator('a'), 'on the second screen').toHaveCount(0); await end();
+});
+
 test('Simple and Advanced: the option and its value stay, and the focus comes back', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone), sw = n => page.getByRole('radio', { name: n, exact: true }).tap(), tab = () => page.locator('.sf-tabs [aria-selected=true]').textContent();
   await h.choose('source'); await sw('Advanced'); await page.keyboard.press('Escape'); await expect(page.locator('.sf-panel')).toHaveCount(0); await page.evaluate(() => vdo.f.open('Sound', 'Source')); expect(await tab()).toBe('Source'); await sw('Simple'); expect((await h.word()).k).toBe('source'); await h.choose('density'); await sw('Advanced'); expect(await tab()).toBe('Form'); await page.locator('.sf-close').tap(); expect(await page.evaluate(() => document.activeElement.textContent)).toBe('Form');

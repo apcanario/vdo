@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- A link to the privacy page in the settings, under the name of the app, as Google Play asks for it. It is nowhere on the picture. `docs/privacy-link.png`.
 - The whole screen, in Watch too: a square key on the picture, in Simple and in Advanced, gives the film all of the screen, without the bars of the browser where it may; the same key, Back and Escape bring the rest back. In Play it is the key Full. `docs/wake-key.png`.
 - The picture of Play on a TV, for the Android app with a cable: the key Output, and the page `index.html#output`, which takes the same steps as the phone and draws the same film itself. The native part is not in this repo yet (`docs/play-output.md`).
 - The kit for Google Play in `docs/play/`: icon, feature graphic, twelve pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.

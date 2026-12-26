@@ -4,7 +4,7 @@ import { canShare, save as saveFile } from '../../engines/file-out.js';
 import type { Control, Gift, Hand, Ink, Mirror, Other, Section, State, Text } from '../contract.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
-import { W } from '../words.ts';
+import { PRIVACY, W } from '../words.ts';
 import { drawIcon } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
@@ -248,6 +248,7 @@ export class Shell {
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
     const row = (name: string, list: string[], at: number, pick: (i: number) => void) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(i === at)); x.addEventListener('click', () => { pick(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
     b.append(el('h3', '', W.every), row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')), row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }));
+    const p = el('a', '', W.privacy); p.href = PRIVACY; p.target = '_blank'; p.rel = 'noopener'; b.append(p);
   }
   /** The signs of the apps in the menu, in the colours of now. */
   private signs() { const d = Math.min(3, devicePixelRatio || 1); for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-sign]')) { cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, cv.dataset.sign!, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); } }

@@ -79,6 +79,10 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 12-privacy-link · PL-8: a link to the privacy page in the app (S)
+
+Google Play asks every app for it. Done: the last line of the settings, `Privacy policy`. It opens the published page in a window of its own. The test in `tests/page.spec.mjs` looks for a link on the picture, on the whole screen, in Play and on the second screen, and finds none. An exported film is drawn from the film alone, so no part of the page is in it.
+
 ### 04-second-theme · A second theme with depth: tunnels, trails, 3D (M · blocked by 01-idea)
 
 Visualizer effects as a theme of its own, with its own names and its own look. What the engine needs for it:
