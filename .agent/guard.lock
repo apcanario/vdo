@@ -3,7 +3,7 @@
   "files": {
     ".agent/board.py": "d338fe1815c4bf9aa896be0a6cd8f54bbd1b94ece3cfe295ea5bd1b3cb050535",
     ".agent/gate.py": "67597ee443f3bd1bfc8de483193b21f42997374f9545b7165bf23686135257b8",
-    ".github/workflows/gate.yml": "78a353ce5adb983f9ee1a69ff4d78ef4ec859dc1b5ff7244ec7443cb371e0c08",
+    ".github/workflows/gate.yml": "dc54d3fd8347b9a110b5c8cb04d9e10cfaf74bdf58fffbc808ae5db4e883bea1",
     ".github/workflows/guard.yml": "870a14afe420f13090ddd52a9d5c4b8dc327e04512b2868d71b24c26125567d0",
     "scripts/guard/.gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
     "scripts/guard/docs-check.sh": "404931794a0e43c1dfd951973df0570e744c133ab48d8e9b171c8ad434af0f18",
