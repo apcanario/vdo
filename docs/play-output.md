@@ -36,7 +36,7 @@ Output opens a second window that gets each picture from the first one, and the 
 
 ## Tried, measured, only read
 - **Tried** in Chromium with two real pages and a stand-in for the app: after touches with two fingers, effects, Hold, taps, scenes and the beat, all that the film knows is the same on both, to the last number, in all four themes. A page that is loaded again and a lost step begin anew.
-- **Measured** on the machine of the tests, which has no graphics chip: the TV page shows 57 to 60 pictures in a second at 960 x 540 with 63 % of the sharpness, about 30 ms after the step on the phone; the phone page then draws 15.
+- **Measured** on the machine of the tests, which has no graphics chip: the TV page shows 57 to 60 pictures in a second at 960 x 540 with 63 % of the sharpness, about 30 ms after the step on the phone; the phone page then draws 15. The whole run holds it under 200 ms. The short run on GitHub only prints it, because two pages with no graphics chip are not in time there; the limit of the flashes is asked for in both.
 - **For the native part:** the page on the phone sets the pace of both. It must not be slowed down when the display opens: Chromium does that to a page that is not in front.
 - **Not tried:** the app itself, a real TV, and if a phone holds 60 pictures in a second at 1920 x 1080 beside its own.
 - Before a purchase: not every phone gives a picture through USB-C.

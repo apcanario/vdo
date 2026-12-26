@@ -48,6 +48,8 @@ export class Play {
     this.wakeKey.setAttribute('aria-label', P.keys); this.wakeKey.append(el('i', 'pin')); quick(this.wakeKey, () => this.wake()); this.more.hidden = this.list.hidden = true; this.root.append(this.place, this.note, this.wakeKey, this.list, this.more, this.hand); this.fingers();
     // a touch on any key keeps all of them there; a mouse brings them back when it comes near
     for (const part of [this.hand, this.more, this.list]) { part.addEventListener('pointerdown', ev => { this.down.add(ev.pointerId); this.wake(); }); part.addEventListener('focusin', () => this.wake()); part.addEventListener('keydown', () => this.wake()); }
+    // the click that ends the waking touch would hit the key that has just come under the finger
+    let woke = false; this.root.addEventListener('pointerdown', ev => { woke = this.wakeKey.contains(ev.target as Node); }, true); this.root.addEventListener('click', ev => { if (!woke || !ev.detail) return; woke = false; ev.stopPropagation(); ev.preventDefault(); }, true);
     for (const end of ['pointerup', 'pointercancel'] as const) this.root.addEventListener(end, ev => { if (this.down.delete(ev.pointerId)) this.wake(); }, true); this.root.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && !ev.buttons && this.root.getBoundingClientRect().bottom - ev.clientY < 120) this.wake(); });
   }
   // ---- one screen or two ----
