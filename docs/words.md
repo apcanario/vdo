@@ -73,6 +73,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Only for … | only |  |
 | Start again | fresh |  |
 | A new start. Undo goes back | freshDone |  |
+| Privacy policy | privacy |  |
 | Lock: Shuffle keeps … | sets |  |
 | Nothing here for this one | nothing |  |
 | … more that this one does not use | notNow |  |

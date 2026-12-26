@@ -6,6 +6,7 @@ Play, open, from a fresh review: record and repeat a bar of finger moves; colour
 Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, also on a TV; the faults of the export (`backlog/08`, `09`) come as their own pull request, with `docs/export-panel.png`; any model
 Notes: written for a reader who knows nothing of what came before.
 
+PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). Next for the store: the Android project (`docs/play/README.md`), which needs a yes to the package name; C-cloud, any model.
 New: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`). The owner has seen the picture and likes it: do not change its look.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.
 Works: every scene lives for five minutes; `node tools/minutes.mjs <theme> <scene>` shows it as a strip. Swiss, Phosphor, Brutalist, Liquid evolve with no cut, with all effects and grounds; sound; export; Undo after Next.
