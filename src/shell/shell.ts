@@ -126,7 +126,7 @@ export class Shell {
   private byHand = false;
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.goto = Math.max(0, TILES.findIndex(t => t.id === this.m.id)); this.leadEl.setAttribute('aria-pressed', String(x === 'apps')); this.outEl.setAttribute('aria-pressed', String(x === 'export')); this.door();
-    this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true });
+    this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true }); this.stand();
   }
   private list(k: string, name: string, list: string[], get: () => number, set: (v: number) => void): Option { return { ...STEP, unit: room(list, this.f?.strip.V ?? false), k, name, min: 0, max: list.length - 1, get, set, say: v => list[v] ?? '' } as Option; }
   private appOptions(): Option[] { return [this.list(APP, W.app, TILES.map(t => t.name), () => this.goto, v => { this.goto = v; this.door(); this.f.refresh(); }), ...(this.root.clientWidth > this.root.clientHeight || this.root.clientWidth >= 700 ? [this.sideOption()] : [])]; }
@@ -234,7 +234,9 @@ export class Shell {
   private after: (() => void) | null = null;
   private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
   /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
-  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
+  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); this.stand(); }
+  /** What plays stands still while the export is open: what a person sees is what the file begins with. After it, and after the making, it goes on. */
+  private stood: Run | null = null; private stand() { const r = this.run, q = r?.m.sound; if (!q) return; if (this.extra === 'export' || this.sheet?.dataset.is === 'export') { if (!this.stood && !this.busy && q.playing()) { this.stood = r; q.stop(); r.draw(); this.repaintActs(); } } else if (this.stood && !this.busy) { const was = this.stood; this.stood = null; if (was === r && !q.playing()) { q.play(r.s, r.hand); r.draw(); this.repaintActs(); } } }
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
     for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : this.go(t.id)); apps.append(q); }
@@ -249,7 +251,7 @@ export class Shell {
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
     const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
-    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint();
+    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint(); this.stand();
   }
 
   // ---- export ----
@@ -261,7 +263,7 @@ export class Shell {
   private async files(): Promise<File[] | null> {
     if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
     try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; this.say(gone > 1500 && d > 0 ? W.toGo(Math.round(d / n * 100), Math.ceil(gone * (n - d) / d / 1000)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
-    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); }
+    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); }
   }
   private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
   /** A page that may not save a file shows it: the person holds the picture. */

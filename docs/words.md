@@ -171,12 +171,13 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
 | 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
-| The film has 16 s: a loop needs whole rounds | seconds: line under it |  |
+| The beat goes 4 % faster, so that whole rounds fit | seconds: line under it |  |
 | Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |
 | Frames | frames | yes |
 | 30, 60 | frames: steps |  |
 | With sound | with | yes |
+| The film has no sound | with: when it is not there |  |
 
 ## Play
 
