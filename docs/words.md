@@ -28,6 +28,8 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Done | done |  |
 | Auto | auto | yes |
 | Full | full | yes |
+| The whole screen | whole |  |
+| Show the controls | controls |  |
 | App | app | yes |
 | Open … | open |  |
 | Stay here | here |  |
@@ -192,6 +194,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Mic | mic |  |
 | File | file | yes |
 | Tap | tap | yes |
+| Full | full | yes |
 | Tempo …. Tap in time | tempo |  |
 | Themes, eight scenes each | bank |  |
 | …. Other themes | themes |  |

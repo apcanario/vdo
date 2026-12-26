@@ -13,6 +13,7 @@ import { at as at_, Display, heard, seconds } from './display.ts';
 import { PlayFilm, type Act } from './film.ts';
 import { HOLDS, type Hold } from './mix.ts';
 import { fits, Output } from './output.ts';
+import { sign, whole, wide } from './whole.ts';
 import { P } from './words.ts';
 
 const KEYS = ['q', 'w', 'e', 'r'], BANKS = banks(THEMES);
@@ -30,7 +31,7 @@ export interface House {
 export class Play {
   root = el('div', 'play strip-frame'); film: PlayFilm | null = null; readonly output = new Output(); readonly display = new Display(); /** What the hands did since the last step. */ private acts: Act[] = []; private steps = 0; private house: House; private picture = el('canvas'); private place = el('div', 'play-place'); private note = el('p', 'play-note'); private frame = 0; private last = 0; private clock = 0;
   private bank: Bank = BANKS[0]; private banks: Key[] = []; private pads: { b: Key; n: HTMLElement; name: HTMLElement; line: HTMLElement; key: string }[] = []; private holds = new Map<Hold, Key>(); private keep = key('', P.hold); private tempo = el('b'); private figure = el('b'); private pin = el('i', 'pin'); private signPin = el('i', 'pin'); private tapKey!: Key; private sources = new Map<'beat' | 'mic' | 'file', Key>(); private outKey!: Key; private said = ''; private stop: (() => void)[] = [];
-  private hand = el('div', 'play-hand'); private wakeKey = key('play-wake', ''); private more = el('div', 'play-more'); private list = el('div', 'play-banks'); private themeKey = key('play-theme', ''); private sign = key('play-sign', ''); private caption = el('p', 'play-name'); private touched = 0; private down = new Set<number>();
+  private hand = el('div', 'play-hand'); private wakeKey = key('play-wake square', ''); private fullKey = key('play-full', P.full, () => this.full()); private more = el('div', 'play-more'); private list = el('div', 'play-banks'); private themeKey = key('play-theme', ''); private sign = key('play-sign', ''); private caption = el('p', 'play-name'); private touched = 0; private down = new Set<number>();
   constructor(house: House) { this.house = house; this.build(); }
 
   private build() {
@@ -44,8 +45,8 @@ export class Play {
       k.addEventListener('pointerdown', ev => { if (ev.button) return; if (this.film?.fingers.stay) { this.press(h, !this.film.held.has(h)); return; } k.setPointerCapture(ev.pointerId); set(h); }); k.addEventListener('pointermove', ev => { if (!now) return; const at = document.elementFromPoint(ev.clientX, ev.clientY); for (const [x, b] of this.holds) if (b.contains(at)) set(x); }); for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) k.addEventListener(end, () => set(null)); k.addEventListener('keydown', ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); this.press(h, true); } }); k.addEventListener('keyup', () => { if (!this.film?.fingers.stay) this.press(h, false); }); this.holds.set(h, k); e.append(k); } quick(this.keep, () => this.stay(!this.film?.fingers.stay)); this.keep.append(el('i', 'pin')); this.keep.setAttribute('aria-pressed', 'false'); e.append(this.keep);
     quick(this.themeKey, () => this.panel(this.list)); this.sign.append(this.signPin, this.figure); quick(this.sign, () => this.panel(this.more)); const row = el('div', 'play-line'); row.append(this.themeKey, e, this.sign); this.hand.append(this.caption, row, p);
     // what is set once
-    group(this.more, P.more); this.tapKey = key('play-tap', ''); const f = el('div', 'play-figure'); f.append(this.pin, this.tempo); this.tapKey.append(f, el('span', '', P.tap)); quick(this.tapKey, () => { this.act('tap'); this.paint(); }); this.outKey = key('play-out', P.output, () => this.out()); this.outKey.append(el('i', 'pin')); this.outKey.hidden = !fits() && !this.display.there; this.display.changed = () => { this.outKey.hidden = !fits() && !this.display.there; if (this.film) { this.layout(); this.paint(); } }; this.display.begin = () => this.begin(); this.more.append(this.tapKey, this.outKey, key('play-door', P.watch, () => this.close())); for (const s of ['beat', 'mic', 'file'] as const) { const k = key('', P[s], () => void this.listen(s)); k.append(el('i', 'pin')); this.sources.set(s, k); this.more.append(k); }
-    this.wakeKey.setAttribute('aria-label', P.keys); this.wakeKey.append(el('i', 'pin')); quick(this.wakeKey, () => this.wake()); this.more.hidden = this.list.hidden = true; this.root.append(this.place, this.note, this.wakeKey, this.list, this.more, this.hand); this.fingers();
+    group(this.more, P.more); this.tapKey = key('play-tap', ''); const f = el('div', 'play-figure'); f.append(this.pin, this.tempo); this.tapKey.append(f, el('span', '', P.tap)); quick(this.tapKey, () => { this.act('tap'); this.paint(); }); this.outKey = key('play-out', P.output, () => this.out()); this.outKey.append(el('i', 'pin')); this.outKey.hidden = !fits() && !this.display.there; this.display.changed = () => { this.outKey.hidden = !fits() && !this.display.there; if (this.film) { this.layout(); this.paint(); } }; this.display.begin = () => this.begin(); this.more.append(this.tapKey, this.fullKey, this.outKey, key('play-door', P.watch, () => this.close())); for (const s of ['beat', 'mic', 'file'] as const) { const k = key('', P[s], () => void this.listen(s)); k.append(el('i', 'pin')); this.sources.set(s, k); this.more.append(k); }
+    this.wakeKey.setAttribute('aria-label', P.keys); this.wakeKey.append(sign('controls')); quick(this.wakeKey, () => this.wake()); this.more.hidden = this.list.hidden = true; this.root.append(this.place, this.note, this.wakeKey, this.list, this.more, this.hand); this.fingers();
     // a touch on any key keeps all of them there; a mouse brings them back when it comes near
     for (const part of [this.hand, this.more, this.list]) { part.addEventListener('pointerdown', ev => { this.down.add(ev.pointerId); this.wake(); }); part.addEventListener('focusin', () => this.wake()); part.addEventListener('keydown', () => this.wake()); }
     // the click that ends the waking touch would hit the key that has just come under the finger
@@ -63,6 +64,8 @@ export class Play {
   // ---- the keys come and go ----
   /** They are there, and stay for some seconds. */
   wake() { this.touched = performance.now(); if (!this.root.classList.contains('away')) return; this.root.classList.remove('away'); this.hand.inert = false; }
+  /** The picture alone, also without the bars of the browser; a second touch gives them back. */
+  private full() { if (whole.on) { whole.leave(); return; } whole.enter(() => { this.fullKey.setAttribute('aria-pressed', 'false'); if (this.film) this.wake(); }); this.fullKey.setAttribute('aria-pressed', 'true'); this.rest(); this.wakeKey.focus({ preventScroll: true }); }
   private rest() { this.panel(null); this.root.classList.add('away'); this.hand.inert = true; }
   /** One panel at a time; the one that is open: none. */
   private panel(p: HTMLElement | null) { if (this.desk) return; const on = p && p.hidden ? p : null; for (const q of [this.more, this.list]) q.hidden = q !== on; this.sign.setAttribute('aria-expanded', String(on === this.more)); this.themeKey.setAttribute('aria-expanded', String(on === this.list)); if (p) this.wake(); }
@@ -115,7 +118,7 @@ export class Play {
   /** On a keyboard: 1 to 8 the pads, Q W E R the effects, the space bar the tempo, Escape back. */
   private keys = (e: KeyboardEvent) => {
     const f = this.film; if (!f || e.ctrlKey || e.metaKey || e.altKey) return; const down = e.type === 'keydown', k = e.key.toLowerCase(), h = KEYS.indexOf(k); if (h >= 0) { if (!e.repeat) { if (!f.fingers.stay) this.press(HOLDS[h], down); else if (down) this.press(HOLDS[h], !f.held.has(HOLDS[h])); } return; } if (!down || e.repeat) return;
-    if (k === 'escape') this.close(); else if (k >= '1' && k <= '8' && k.length === 1) { const q = this.bank.pads[+k - 1]; if (q) this.act('call', q.theme, q.scene); this.paint(); } else if (k === 'h') this.stay(!f.fingers.stay); else if (k === ' ' && !(e.target as Element).closest?.('button')) { e.preventDefault(); this.act('tap'); }
+    if (k === 'escape') whole.on ? whole.leave() : this.close(); else if (k >= '1' && k <= '8' && k.length === 1) { const q = this.bank.pads[+k - 1]; if (q) this.act('call', q.theme, q.scene); this.paint(); } else if (k === 'h') this.stay(!f.fingers.stay); else if (k === ' ' && !(e.target as Element).closest?.('button')) { e.preventDefault(); this.act('tap'); }
   };
 
   // ---- in and out ----
@@ -127,7 +130,7 @@ export class Play {
     this.panel(null); this.root.classList.add('away'); this.wake(); this.paint(); this.display.start(); this.frame = requestAnimationFrame(this.tick); this.sign.focus({ preventScroll: true });
   }
   close() {
-    const f = this.film; if (!f) return; this.stay(false); cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(f.state.work);
+    const f = this.film; if (!f) return; this.stay(false); cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; whole.leave(); this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(f.state.work);
   }
   private tick = (now: number) => {
     const f = this.film; if (!f) return; this.frame = requestAnimationFrame(this.tick); const dt = this.last && !f.waits ? Math.min(.1, (now - this.last) / 1000) : 0; this.last = now; this.layout(); const [w, h] = this.size(); if (w < 2 || h < 2) return; { const m = Math.min(w, h), pad: [number, number] = [w / m / 2, h / m / 2], d = seconds(dt), b = heard(host.sounds.hear()); if (f.fingers.pad[0] !== pad[0] || f.fingers.pad[1] !== pad[1]) this.act('size', ...pad); const a = this.acts; this.acts = []; host.sounds.tick(f.beat + d / f.long, f.long, f.s.work.seed); this.display.step(d, b, a); f.tick(d, b, w, h); if (this.steps++ % this.display.every === 0) f.draw(this.display.less); } this.paint(); if (!this.root.classList.contains('away') && this.idle(performance.now())) this.rest();
@@ -143,6 +146,6 @@ export class Play {
 }
 /** vdo mounts Play over its own wrapper, and the door stands in the top row of Watch. */
 export function doors(shell: Shell) {
-  if (shell.m.id !== 'vdo') return; const out = shell.root.querySelector('.sf-out'); if (!out) return;
-  const play = new Play({ box: document.body, state: () => shell.run.s as St, open: () => { shell.root.hidden = true; }, close: work => { shell.root.hidden = false; shell.run.put(q => ({ ...q, work })); host.on = true; shell.run.settle(); door.focus({ preventScroll: true }); } }), door = key('play-door', P.play, () => play.open()); out.before(door); Object.assign(globalThis, { play }); /* for the tests */
+  if (shell.m.id !== 'vdo') return; wide(shell); const out = shell.root.querySelector('.sf-out'); if (!out) return;
+  const play = new Play({ box: document.body, state: () => shell.run.s as St, open: () => { shell.root.hidden = true; }, close: work => { shell.root.hidden = false; shell.run.put(q => ({ ...q, work })); host.on = true; shell.run.settle(); door.focus({ preventScroll: true }); } }), door = key('play-door', P.play, () => play.open()); out.before(door); shell.top.unshift(door); Object.assign(globalThis, { play }); /* for the tests */
 }

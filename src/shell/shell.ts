@@ -64,7 +64,7 @@ export class Shell {
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
     const all = (s: Section, box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); };
     this.f = frame(this.root, {
-      name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
+      name: m.name, work: this.body, first, lead: this.lead(), top: this.top = [this.out()],
       options: () => this.options(), acts: () => this.acts(),
       before: w => { this.byHand = true; if (!w.k.startsWith('vdo:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
       after: w => { this.run.bench.hold = false; if (w.k === SIDE) { this.f.setSide('auto', this.prefs.left); this.f.options(SIDE); } if (!w.k.startsWith('vdo:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); if (this.byHand && w.k === KEPT && !this.run.shows) this.again(); this.byHand = false; },
@@ -80,6 +80,7 @@ export class Shell {
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
   /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */
   private busyOut() { const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? this.busy ? W.cancel : W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
+  /** The row at the top is made again with each change of mode, out of these. */ top: HTMLElement[] = [];
   private leadEl!: HTMLElement; private outEl!: HTMLElement;
 
   // ---- what changed ----
@@ -217,7 +218,9 @@ export class Shell {
   /** The app has a way of its own into the full picture: its second button has the word for it. In Advanced that is the word in the row of views, as in every app. */
   private get ownFull() { const q = this.m.second; return q && q !== 'lock' && this.m.work.full && (q.name === W.full || q.name === W.close) ? q : null; }
   /** The whole screen: two fingers, the wheel or two taps come nearer. */
+  /** The page has a whole screen of its own for a picture that lives in it. */ wide: (() => void) | null = null;
   private full(back: HTMLElement) {
+    if (this.wide) { this.wide(); return; }
     // an app with a picture that stands alone has its own way into it (`Work.full`, the button beside the big one). Where it has none for now, the picture goes there as it is
     const was = this.run.s, own = this.ownFull; if (own) { this.run.put(s => { const a = own.run(s, this.run.hand); return typeof a === 'string' ? s : a; }); if (this.run.s !== was) return; }
     if (this.run.m.work.at === 'page') return this.alive(back, true);
