@@ -2,9 +2,12 @@
 // of them, so any scene becomes any state when each element goes to its new place. Lengths are in shorter sides of the picture at a depth of 1;
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
+import { HANDS } from '../../engine/feel.ts';
 import { AIR, BOTH, SPACE } from './space.ts';
 import { MADE, PAINT, PLACE, RINGS, SIDES } from './tunnel.ts';
-export const SIZE = 11, COLS = 96, ROWS = 48;
+import { FEEL } from './feel.ts';
+/** The first row for the hand of Play (touch.ts). */ export const HAND = 11;
+export const SIZE = HAND + HANDS, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
@@ -146,6 +149,7 @@ E order(int kind,int i,int j){
     float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.92+.44*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.xy+=vec2(.14*W(59.,.3)*L[4].x,.22*W(101.,.7)*L[4].y);p.z+=1.05;
     float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0025+.0065*big)*THICK;e.t=r*.85+.05*a0;e.b=.48+.85*exp(-r*4.5)+.5*big+1.1*glint(i,n)+1.3*g;}
   return e;}
+${FEEL(HAND)}
 void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
   int i=ELEMENT%${COLS},j=ELEMENT/${COLS};float go=L[0].z,way=L[0].w,shown=there(j)*L[4].z;
   // the arms of the spiral are the same row again and again, so there it is the columns that go
@@ -163,6 +167,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
   }
   p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+DRIFT*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
   float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
+  feel(p,q,col);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`

@@ -178,6 +178,37 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | 30, 60 | frames: steps |  |
 | With sound | with | yes |
 
+## Play
+
+| Word | Key | In SPEC.md |
+|---|---|---|
+| Play | play | yes |
+| Watch | watch |  |
+| Output | output |  |
+| Close output | outputOff |  |
+| Sound | sound | yes |
+| Beat | beat |  |
+| Mic | mic |  |
+| File | file | yes |
+| Tap | tap | yes |
+| Tempo …. Tap in time | tempo |  |
+| Bank before | before |  |
+| Next bank | after |  |
+| Bank | bank |  |
+| Scenes | scenes | yes |
+| Effects, while you hold them | effects |  |
+| Glitch | glitch | yes |
+| Zoom | zoom |  |
+| Invert | invert |  |
+| Freeze | freeze |  |
+| Hold | hold | yes |
+| …, on | on |  |
+| …, waits for the bar | waits |  |
+| The picture. Put a finger on it and move. Two fingers turn it and bring it nearer | picture |  |
+| This page may not open a second window | noWindow |  |
+| The picture is in the other window. Put it on the big screen and tap it | outputOn |  |
+| This browser cannot draw the film: it has no WebGL 2 | none |  |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |

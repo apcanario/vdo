@@ -14,7 +14,7 @@ export interface Piece { kind: 'loop' | 'out' | 'in'; visit: Visit; beats: numbe
 export interface Rules {
   seed: number; /** How long a scene stays (`stays`). */ evolve: number;
   /** The scenes that may come, by their place. */ pool: number[]; /** 2 or 3 colours. */ colours: number; /** Seconds of a beat: a door is never faster than the eye. */ long: number;
-  /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean; /** The ground stays the ground: a person has picked it. Else a form may become it. */ firm?: boolean;
+  /** The place of the chosen palette, and if the walk may go to others. */ palette: number; wander: boolean; /** The ground stays the ground: a person has picked it. Else a form may become it. */ firm?: boolean; /** Play: beats of a door that a person has asked for, in place of the calm ones. */ quick?: number;
 }
 /** Where a walk stands, as plain data: this piece and those that are fixed after it. A walk can begin there again. */
 export interface Place { row: Piece[]; at: number; step: number; round: number; /** The clock of the film, and how many seconds of the watch this scene is there. */ t?: number; stood?: number; /** Seconds of the film until here, for the effects that lie over it. */ time?: number; /** For a theme of light: what stands behind the picture. */ past?: Behind }
@@ -69,7 +69,7 @@ export class Walk {
   get u() { return Math.min(1, this.at / this.piece.beats); }
   /** Something has been asked for and is not there yet. */ get waits() { return !!this.want || !!this.later; }
 
-  private get quick() { return Math.max(ASKED, Math.ceil(SOON / this.rules().long)); }
+  private get quick() { return this.rules().quick ?? Math.max(ASKED, Math.ceil(SOON / this.rules().long)); }
   /** How far it is to the home of this loop, forwards or back, 0 to .5. */
   get way() { return this.piece.kind === 'loop' ? Math.min(this.u, 1 - this.u) : 0; }
   /** One colour on the ground, or two: the scenes stay, what they have of the third colour goes or comes. */
@@ -110,7 +110,7 @@ export class Walk {
   private shift() { const was = this.piece; this.piece = this.queue.shift()!; if (this.piece.kind === 'in' || (this.piece.kind === 'loop' && was.kind !== 'in')) this.stood = 0; this.piece = this.begun(this.piece); }
   /** Out of the scene of now, or on from the state that it stands in. */
   private leave(stands?: Door) {
-    const r = this.rules(), from = this.piece.visit, S = this.theme.scenes, a = S[from.scene], step = ++this.step, k = (i: number) => chance(r.seed, step, i), asked = this.want, goal = asked?.visit, beats = asked && goal !== this.home?.visit ? this.quick : Math.max(door(r.evolve), Math.ceil(LEAST / r.long)), next = r.wander && k(5) < .6 ? Math.floor(k(6) * this.theme.palettes.length) : 0;
+    const r = this.rules(), from = this.piece.visit, S = this.theme.scenes, a = S[from.scene], step = ++this.step, k = (i: number) => chance(r.seed, step, i), asked = this.want, goal = asked?.visit, beats = asked && (r.quick || goal !== this.home?.visit) ? this.quick : Math.max(door(r.evolve), Math.ceil(LEAST / r.long)), next = r.wander && k(5) < .6 ? Math.floor(k(6) * this.theme.palettes.length) : 0;
     const into = (i: number, palette = goal ? 0 : next) => { const l = links(from, a, S[i], r, this.theme, palette).filter(w => !stands || w.out === stands), firm = r.firm ? l.filter(w => w.inks[0] % 3 === 0) : l; return firm.length ? firm : l; }, scene = goal?.scene ?? asked?.scene ?? this.choose(r, from.scene, k(1), k(7), i => into(i, 0));
     let ways = into(scene); if (!ways.length) ways = into(scene, 0); if (goal && !this.theme.light) { const q = ways.filter(w => same(w.inks, goal.inks)); if (q.length) ways = q; else if (stands) ways = []; }
     // the state has no way to it: what was meant to come comes, or the old scene again, and then it goes on

@@ -4,7 +4,7 @@
 export type Rgb = [number, number, number];
 /** A layer as the shader takes it. `table`: 8 numbers for each cell of cols x rows; where it stands among the others is written into `numbers[row]`. */
 export interface Baked { numbers: Float32Array; row: number; cols: number; rows: number; table: Float32Array }
-export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail; /** What lies over the picture, whatever has drawn it. Nothing: the picture itself. */ over?: Over }
+export interface Frame { ground: Rgb; layers: Baked[]; /** For a theme of light: the pictures behind this one (past.ts). */ trail?: Trail; /** What lies over the picture, whatever has drawn it. Nothing: the picture itself. */ over?: Over; /** For Play: the hand that lies on it, as `pack` in src/play/hand.ts writes it. */ hand?: Float32Array }
 /** Effects over a finished picture (src/effects/): which are on, and how they stand at this moment. */
 export interface Over { on: string; numbers: Float32Array }
 /** The steps before a picture, oldest first: `count` rows of numbers in `list`. `step` is the number of the newest in the film `film`, `part` how much of the next step has gone by. */
@@ -42,7 +42,21 @@ export interface Theme {
   /** Its doors begin at any moment of a loop: Next need not wait for the home. */ free?: boolean;
   /** What it is, in a few words, for the control Theme and for a person who does not see the picture. */ does?: string; about?: string;
   /** It hears the middle of a sound too, and does this with it. */ middle?: string; high?: string;
+  /** How it answers a hand on the picture (src/play/). */ play?: Answer;
 }
+/** A hand on the picture at one moment. Lengths are in shorter sides, the middle is 0, up is more. */
+export interface Touch {
+  /** Where it is. */ x: number; y: number; /** How much it is there: 1 while it presses. When it has let go it swings to 0, and goes below it on the way. */ k: number; /** Beats that it has been there. */ held: number;
+  /** Half the width and height of the picture. */ w: number; h: number;
+  /** Its last ways: where each ended, and how far it still pushes there. */ way: { x: number; y: number; dx: number; dy: number; /** How much of a mark is left there, 0 to 1: nothing where it only rested. */ mark: number }[];
+}
+/** The answer of a theme. */
+export interface Answer {
+  /** The place of the finger as amounts of the scene. */ look?(l: Amounts, t: Touch): Amounts;
+  /** The picture with the hand in it. It may write into the frame. */ hand(f: Frame, t: Touch): Frame;
+  /** The shader of the theme with the hand in it: the theme itself stays word for word what it was. */ shade?(shader: string): string;
+}
+export interface Amounts { density: number; size: number; trail: number }
 /** `elements`: how many, 16000 at most. `element`: GLSL, `void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign)`: where element ELEMENT begins and ends, before the eye
  *  at 0 that looks along z; half its width; its light; more than 0: one more than the number of its sign, less than 0: a part of a line that goes on in the next one. `echo`: GLSL, `vec2 echo(vec2 p,float k)`, where in the last picture the light at p was, k steps ago, and
  *  `vec3 fade(vec3 c,float k)`, what is left of it, and `float between(float part)`: between two steps the strokes have moved off their echo and uncover some of it, so by this it gets weaker. `signs`: a table of 8 x 8 signs, one byte for each point. `left(numbers)`: the share of the light that is left after one step; 0: there is no echo. */
