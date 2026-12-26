@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('..', import.meta.url), at = f => fileURLToPath(new URL(f, root)), ROUND = .8, X = 48, Y = 57;
-/** Android always shows only the middle circle of 66 of 108 dp, so there the 96 units of the round form take 88 dp. The same in all apps of the family. */
+/** Only the middle circle of 66 of 108 dp is safe in every launcher of Android, so there the 96 units of the round form take 88 dp. The same in all apps of the family. */
 const DP = 88;
 
 /** The parts of the drawing. A source with other parts stops here, so nothing is left out in silence. */

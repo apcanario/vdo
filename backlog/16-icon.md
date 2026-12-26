@@ -13,4 +13,4 @@ claim:
 ---
 
 # ICON: the new icon
-`public/icon.svg` is the drawing of the owner; a test holds it to the byte. `npm run icons` makes the rest: `tools/icons.mjs` (from the template) the square form, `tools/launcher.mjs` the round form (the drawing at 80 %), the Android files and the store icon. Android always shows only the middle 66 of 108 dp, so there the round form takes 88 dp. `docs/icon.png` shows it before and after in a round and in a squircle mask. Not seen on a real phone.
+`public/icon.svg` is the drawing of the owner; a test holds it to the byte. `npm run icons` makes the rest: `tools/icons.mjs` (from the template) the square form, `tools/launcher.mjs` the round form (the drawing at 80 %), the Android files and the store icon. Only the middle circle of 66 of 108 dp is safe in every launcher of Android, so there the round form takes 88 dp. `docs/icon.png` shows it before and after in a round and in a squircle mask. Not seen on a real phone.
