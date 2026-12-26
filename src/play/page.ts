@@ -60,7 +60,7 @@ export class Play {
   /** The pads: a tap calls a scene, a swipe goes to the next eight, also into the next theme. */
   private swipes(p: HTMLElement) {
     const from = new Map<number, { x: number; i: number }>(); let done = -1e9; const at = (e: Event) => this.pads.findIndex(q => q.b.contains(e.target as Node)), tap = (i: number) => { const q = this.bank.pads[i]; if (q) this.film?.call(q.theme, q.scene); this.paint(); };
-    p.addEventListener('pointerdown', e => { if (!e.button) from.set(e.pointerId, { x: e.clientX, i: at(e) }); }); p.addEventListener('pointercancel', e => { from.delete(e.pointerId); }); addEventListener('pointerup', e => { const s = from.get(e.pointerId); if (!s) return; from.delete(e.pointerId); done = performance.now(); const d = e.clientX - s.x; if (Math.abs(d) < TAP) tap(s.i); else if (Math.abs(d) > SWIPE) this.show_(BANKS[(BANKS.indexOf(this.bank) + (d < 0 ? 1 : BANKS.length - 1)) % BANKS.length]); });
+    p.addEventListener('pointerdown', e => { if (e.button) return; from.set(e.pointerId, { x: e.clientX, i: at(e) }); p.setPointerCapture(e.pointerId); }); p.addEventListener('pointercancel', e => { from.delete(e.pointerId); }); p.addEventListener('pointerup', e => { const s = from.get(e.pointerId); if (!s) return; from.delete(e.pointerId); done = performance.now(); const d = e.clientX - s.x; if (Math.abs(d) < TAP) tap(s.i); else if (Math.abs(d) > SWIPE) this.show_(BANKS[(BANKS.indexOf(this.bank) + (d < 0 ? 1 : BANKS.length - 1)) % BANKS.length]); });
     p.addEventListener('click', e => { if (performance.now() - done > 800) tap(at(e)); });
   }
   private press(h: Hold, on: boolean) { this.film?.hold(h, on); this.holds.get(h)!.setAttribute('aria-pressed', String(on)); }
