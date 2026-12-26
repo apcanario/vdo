@@ -30,7 +30,7 @@ import org.json.JSONObject;
 
 /**
  * Save and Share. The web view of Android has no download and no share sheet, so src/shell/native.ts hands the files over here:
- * clear() empties the folder of the last export, write({ name, offset, data }) adds one piece in base64, and then
+ * begin() makes a folder for this export and deletes those that are older than a day, write({ name, offset, data }) adds one piece in base64, and then
  * save({ files }) copies them into Downloads or share({ files }) opens the share sheet, each file as { name, type, bytes }.
  * A piece that is not the next one and a file that is not whole are refused: a broken film never leaves the app.
  * Downloads needs Android 10. Before it, that takes a permission for all files, which the app does not ask for: save() answers
@@ -46,14 +46,32 @@ public class OutPlugin extends Plugin {
         String type;
     }
 
-    private File folder() {
+    private static final long DAY = 24 * 60 * 60 * 1000L;
+    /** The folder of this export. Each one has its own: a mail that is not sent yet may still read a film of the one before. */
+    private File folder;
+
+    /** The folder with all exports; res/xml/file_paths.xml names it. */
+    private File all() {
         return new File(getContext().getCacheDir(), "out");
     }
 
     @PluginMethod
-    public void clear(PluginCall call) {
-        File[] old = folder().listFiles();
-        if (old != null) for (File f : old) f.delete();
+    public void begin(PluginCall call) {
+        long now = System.currentTimeMillis();
+        File[] old = all().listFiles();
+        if (old != null) for (File d : old) {
+            if (now - d.lastModified() < DAY) continue;
+            File[] files = d.listFiles();
+            if (files != null) for (File f : files) f.delete();
+            d.delete();
+        }
+        File made = new File(all(), String.valueOf(now));
+        while (made.exists()) made = new File(all(), String.valueOf(++now));
+        if (!made.mkdirs()) {
+            call.reject("no folder");
+            return;
+        }
+        folder = made;
         call.resolve();
     }
 
@@ -61,20 +79,18 @@ public class OutPlugin extends Plugin {
     public void write(PluginCall call) {
         String name = OutName.clean(call.getString("name")), data = call.getString("data");
         Integer offset = call.getInt("offset");
-        if (name == null || data == null || offset == null) {
-            call.reject("name, offset and data are needed");
+        if (folder == null || name == null || data == null || offset == null) {
+            call.reject("begin, and then name, offset and data are needed");
             return;
         }
-        File f = new File(folder(), name);
+        File f = new File(folder, name);
         if (f.length() != offset) {
             call.reject("this is not the next piece");
             return;
         }
-        try {
-            if (!folder().isDirectory() && !folder().mkdirs()) throw new IOException("no folder");
-            try (OutputStream out = new FileOutputStream(f, true)) {
-                out.write(Base64.decode(data, Base64.DEFAULT));
-            }
+        try (OutputStream out = new FileOutputStream(f, true)) {
+            out.write(Base64.decode(data, Base64.DEFAULT));
+            out.close();
             call.resolve();
         } catch (IOException | IllegalArgumentException e) {
             call.reject("not written: " + e.getMessage(), e);
@@ -84,14 +100,14 @@ public class OutPlugin extends Plugin {
     /** The files of a call, each one whole. */
     private List<Item> items(PluginCall call) throws IOException, JSONException {
         JSArray list = call.getArray("files");
-        if (list == null || list.length() == 0) throw new IOException("no files");
+        if (folder == null || list == null || list.length() == 0) throw new IOException("no files");
         List<Item> all = new ArrayList<>();
         for (int i = 0; i < list.length(); i++) {
             JSONObject o = list.getJSONObject(i);
             String name = OutName.clean(o.getString("name"));
             if (name == null) throw new IOException("a file has no name");
             Item it = new Item();
-            it.file = new File(folder(), name);
+            it.file = new File(folder, name);
             it.type = o.optString("type").isEmpty() ? "application/octet-stream" : o.getString("type");
             if (!it.file.isFile() || it.file.length() != o.getLong("bytes")) throw new IOException(name + " is not whole");
             all.add(it);

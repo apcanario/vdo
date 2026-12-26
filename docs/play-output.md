@@ -40,6 +40,7 @@ Output opens a second window that gets each picture from the first one, and the 
 - **For the native part:** the page on the phone sets the pace of both. It must not be slowed down when the display opens: Chromium does that to a page that is not in front.
 - **The native part** (`DisplayPlugin.java`, `TvPage.java`): the first display that Android offers for a presentation; the page on it is the same `index.html#output` from the files of the app, under an address of its own. Android keeps the focus and the keys on the phone, and the phone stays awake while the TV is on. When the app goes to the back, the TV page closes, because its film would stand; Output opens it again.
 - **Only read:** both web views of one app share one process for their pages. The pictures are drawn in workers, so that should do; if a phone does not hold 60, a profile of its own for the TV page (`ProfileStore`) is the first thing to try.
+- **Known limit:** when Android ends that process, for memory or by a fault, the whole app closes, as each app with one web view does.
 - **Not tried:** a real phone, a real TV, and if a phone holds 60 pictures in a second at 1920 x 1080 beside its own.
 - Before a purchase: not every phone gives a picture through USB-C.
 - The other ways, for later. A peer connection with the canvas as a stream: 35 ms in one machine, and the picture is compressed. Chromecast: read only; a Google page (no date) says that its receiver has no WebGL. Plain mirroring: the keys go away after five seconds, so it serves for one evening.

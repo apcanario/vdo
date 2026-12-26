@@ -24,6 +24,8 @@ public class DisplayPlugin extends Plugin implements DisplayManager.DisplayListe
     private volatile String state = Wire.NONE;
     private DisplayManager displays;
     private TvPage tv;
+    /** The app is in front, or at least seen. */
+    private boolean started;
 
     /** What one page sees. `of`: the page on the TV, or null for the one on the phone. Only the phone opens and closes. */
     private final class Side {
@@ -97,12 +99,13 @@ public class DisplayPlugin extends Plugin implements DisplayManager.DisplayListe
 
     private void open() {
         Display d = cable();
-        if (tv != null || d == null || getActivity().isFinishing()) return;
+        if (tv != null || d == null || !started) return;
         TvPage page = new TvPage(getActivity(), d, Side::new);
         try {
             page.show();
         } catch (WindowManager.InvalidDisplayException e) {
-            look(); // the cable was pulled in this moment
+            page.end(); // the cable was pulled in this moment, and the page is made already
+            look();
             return;
         }
         tv = page;
@@ -143,9 +146,15 @@ public class DisplayPlugin extends Plugin implements DisplayManager.DisplayListe
         else look();
     }
 
+    @Override
+    protected void handleOnStart() {
+        started = true;
+    }
+
     /** The app is no longer in front, so its film stands: the TV does not keep a picture that stands. The person opens it again with Output. */
     @Override
     protected void handleOnStop() {
+        started = false;
         close();
     }
 
@@ -153,5 +162,6 @@ public class DisplayPlugin extends Plugin implements DisplayManager.DisplayListe
     protected void handleOnDestroy() {
         close();
         displays.unregisterDisplayListener(this);
+        main.removeCallbacksAndMessages(null);
     }
 }

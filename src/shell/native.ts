@@ -17,9 +17,9 @@ const base64 = (b: Uint8Array) => { let s = ''; for (let i = 0; i < b.length; i 
 export function native(scope: object = globalThis, piece = PIECE): Native | null {
   const app = (scope as { Capacitor?: App }).Capacitor; if (!app?.nativePromise || !app.PluginHeaders?.some(p => p.name === NAME)) return null;
   const call = (method: string, options: object = {}) => app.nativePromise!(NAME, method, options);
-  /** The files, in the folder of the app. What is there from the export before goes away. */
+  /** The files, in a new folder of the app. */
   const bring = async (files: File[]) => {
-    await call('clear'); for (const f of files) for (let at = 0; at < f.size || at === 0; at += piece) await call('write', { name: f.name, offset: at, data: base64(new Uint8Array(await f.slice(at, at + piece).arrayBuffer())) });
+    await call('begin'); for (const f of files) for (let at = 0; at < f.size || at === 0; at += piece) await call('write', { name: f.name, offset: at, data: base64(new Uint8Array(await f.slice(at, at + piece).arrayBuffer())) });
     return { files: files.map(f => ({ name: f.name, type: f.type, bytes: f.size })) };
   };
   return {
