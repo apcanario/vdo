@@ -5,7 +5,7 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 **App name** (30 at most, 26 used)
 
 ```
-KS VDO: pictures that move
+ks vdo: pictures that move
 ```
 
 **Short description** (80 at most, 80 used)
@@ -51,21 +51,21 @@ The pictures move all the time, and some of them move fast.
 
 ## Pictures
 
-From the real app, by `shots.mjs`. The words in them are made up.
+From the real app, by `npm run store`, in the frame that all apps of the family share (`frame.mjs`). The words over them (`states.mjs`) stand word for word in the texts above.
 
-| Picture | File | Alt text |
-|---|---|---|
-| Icon, 512 x 512 | `icon-512.png` | |
-| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | |
-| Phone 1 | `phone/1-liquid.png` | Red and yellow rings of ink that widen, with the strip on the theme Liquid |
-| Phone 2 | `phone/2-swiss.png` | Blue quarter circles on a grid, one of them orange, in the scene Tiles |
-| Phone 3 | `phone/3-phosphor.png` | A knot of pink and gold light on black |
-| Phone 4 | `phone/4-brutalist.png` | Large black and white letters on yellow |
-| Phone 5 | `phone/5-sound.png` | Waves in green and blue over the choice of the sound: none, beat, microphone, file |
-| Phone 6 | `phone/6-export.png` | A galaxy of white light over the choices of the export |
-| Phone 7 | `phone/7-play.png` | Play: signs that rain in gold, over eight pads and four effects to hold |
-| Tablet, 7 inch 1 | `tablet-7/1-liquid.png` | Waves of ink in blue and green, on a small tablet held upright |
-| Tablet, 7 inch 2 | `tablet-7/2-swiss.png` | A globe of black dots, with the strip at the right side |
-| Tablet, 10 inch 1 | `tablet-10/1-phosphor.png` | A knot of light, on a tablet on its side |
-| Tablet, 10 inch 2 | `tablet-10/2-advanced.png` | Rings of ink beside the colours in Advanced |
-| Tablet, 10 inch 3 | `tablet-10/3-play.png` | Play on a tablet on its side: the picture beside its pads |
+| Picture | File | Words on it | Alt text |
+|---|---|---|---|
+| Icon, 512 x 512 | `icon-512.png` | | |
+| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | vdo | |
+| Phone 1 | `phone/1-liquid.png` | Pick a scene | Red and yellow rings of ink that widen, with the strip on the scene Tunnel |
+| Phone 2 | `phone/2-swiss.png` | Flat forms | Blue quarter circles on a grid, one of them orange, some of them turning, in the scene Tiles |
+| Phone 3 | `phone/3-phosphor.png` | Light on black | A knot of pink and gold light on black |
+| Phone 4 | `phone/4-brutalist.png` | It keeps changing | Large black and white letters on yellow, with the strip on how long a scene stays |
+| Phone 5 | `phone/5-sound.png` | Give it a sound | Waves in green and blue over the choice of the sound: none, beat, microphone, file |
+| Phone 6 | `phone/6-export.png` | Take it out | A galaxy of white light over the choices of the export |
+| Phone 7 | `phone/7-play.png` | Play it | Play: signs that rain in gold, over eight pads and four effects to hold |
+| Tablet, 7 inch 1 | `tablet-7/1-liquid.png` | Ink on water | Waves of ink in blue and green |
+| Tablet, 7 inch 2 | `tablet-7/2-swiss.png` | Flat forms | A globe of black dots on white |
+| Tablet, 10 inch 1 | `tablet-10/1-phosphor.png` | Light on black | A knot of pink and gold light on black |
+| Tablet, 10 inch 2 | `tablet-10/2-advanced.png` | Every control | Rings of ink over the colours in Advanced |
+| Tablet, 10 inch 3 | `tablet-10/3-play.png` | Play it | Play on a tablet: rings of blue ink over the pads |

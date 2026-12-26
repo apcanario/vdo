@@ -1,6 +1,6 @@
 {
-  "name": "KS VDO",
-  "short_name": "KS VDO",
+  "name": "ks vdo",
+  "short_name": "ks vdo",
   "description": "Moving pictures that are generated, with or without sound.",
   "start_url": "./",
   "scope": "./",
@@ -19,7 +19,7 @@
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

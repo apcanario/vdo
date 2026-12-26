@@ -14,9 +14,9 @@ test('the rights: the microphone, that no device has to have, and no backup', ()
   expect(m).toContain('<uses-feature android:name="android.hardware.microphone" android:required="false" />'); expect(m).toContain('android:allowBackup="false"');
 });
 test('the launcher icons are the icon of the page', () => {
-  const svg = read('public/icon.svg'), forms = all(svg, / d="([^"]+)"/g), [ground, ink] = [...new Set(all(svg, /fill="([^"]+)"/g))], paths = (t: string) => all(t, /pathData="([^"]+)"/g); expect(forms).toHaveLength(2);
-  for (const f of ['foreground', 'monochrome']) expect(paths(app(`src/main/res/drawable/ic_launcher_${f}.xml`)), f).toEqual(forms); expect(app('src/main/res/drawable/ic_launcher_foreground.xml')).toContain(ink); expect(app('src/main/res/values/ic_launcher_background.xml')).toContain(ground);
-  for (const f of ['ic_launcher', 'ic_launcher_round']) { const t = app(`src/main/res/mipmap-anydpi/${f}.xml`); expect(paths(t).slice(1), f).toEqual(forms); expect(t).toContain(ground); }
+  const svg = read('public/icon.svg'), letters = all(svg, / d="([^"]+)"/g), [ground, ink, dot] = all(svg, /fill="([^"]+)"/g), paths = (t: string) => all(t, /pathData="([^"]+)"/g), colours = (t: string) => all(t, /fillColor="([^"]+)"/g); expect(letters).toHaveLength(1);
+  for (const [f, two] of [['foreground', [ink, dot]], ['monochrome', ['#fff', '#fff']]] as const) { const t = app(`src/main/res/drawable/ic_launcher_${f}.xml`); expect(paths(t), f).toEqual([letters[0], expect.stringMatching(/^M36 78a5\.5 /)]); expect(colours(t), f).toEqual(two); } expect(app('src/main/res/values/ic_launcher_background.xml')).toContain(`>${ground}<`);
+  for (const f of ['ic_launcher', 'ic_launcher_round']) { const t = app(`src/main/res/mipmap-anydpi/${f}.xml`); expect(paths(t).slice(1), f).toEqual([letters[0], expect.stringMatching(/^M36 78a5\.5 /)]); expect(colours(t), f).toEqual([ground, ink, dot]); }
 });
 test('both sides of the TV have the same names', () => {
   const page = read('src/play/display.ts'), java = app('src/main/java/com/apcanario/vdo/DisplayPlugin.java'); expect(java).toContain('NAME = "VdoDisplay"');

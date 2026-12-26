@@ -79,9 +79,17 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 17-store · STORE: new pictures for the store (S)
+
+`npm run store`. `docs/play/frame.mjs` has the frame that all apps of the family share, `states.mjs` what each picture shows and its words, which stand word for word in `listing.md`. All pictures are upright: on its side the frame leaves the app a strip of 443 of 1296 points. A machine with no graphics chip draws the film with fewer pixels; the script keeps all of them, so the pictures are as sharp as on a phone.
+
+### 16-icon · ICON: the new icon (S)
+
+`public/icon.svg` is the drawing of the owner; a test holds it to the byte. `npm run icons` makes the rest: `tools/icons.mjs` (from the template) the square form, `tools/launcher.mjs` the round form (the drawing at 80 %), the Android files and the store icon. Only the middle circle of 66 of 108 dp is safe in every launcher of Android, so there the round form takes 88 dp. `docs/icon.png` shows it before and after in a round and in a squircle mask. Not seen on a real phone.
+
 ### 15-installed-name · KS-NAME: the installed name is KS VDO (S)
 
-KS is Kuro Suite. `INSTALLED` in `src/words.ts`; `src/shell/installed.test.ts` holds the manifest, the label of the APK, `appName` and the title of the store listing to it. Unchanged: the name on the page and in the tab, the package name, the address, the keys of the storage, and `start_url` and `scope`, by which a browser knows the app (the manifest has no `id`). The title of the tab is not the source of the installed name: the page links the manifest, and there is no `apple-mobile-web-app-title`. Only `dist/vdo.html`, a file with no manifest, has nothing but its title. Not seen on a real phone.
+KS is Kuro Suite. `INSTALLED` in `src/words.ts`; `src/shell/installed.test.ts` holds the manifest, the label of the APK, `appName` and the title of the store listing to it. Unchanged: the name on the page and in the tab, the package name, the address, the keys of the storage, and `start_url` and `scope`, by which a browser knows the app (the manifest has no `id`). The title of the tab is not the source of the installed name: the page links the manifest, and there is no `apple-mobile-web-app-title`. Only `dist/vdo.html`, a file with no manifest, has nothing but its title. Not seen on a real phone. Since 26 December 2026, 22:58 UTC, it is `ks vdo` in small letters, by the owner (with ICON).
 
 ### 14-android · PL-20: the Android project (M)
 

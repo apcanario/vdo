@@ -7,7 +7,9 @@ Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, a
 Notes: written for a reader who knows nothing of what came before.
 
 PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). PL-20: the Android project is there (`docs/play/README.md`). Next for the store, the owner: a yes to `com.apcanario.vdo` before the first upload, the test APK on a phone (Save, Share, Mic, the whole screen, Back, a TV on a cable), the four secrets. Then `INTERNET` out of the manifest, if the app starts without it; C-cloud, any model.
-KS-NAME: the installed name is `KS VDO` (`INSTALLED` in `src/words.ts`); the page and the tab keep `vdo`. Not seen on a real phone.
+KS-NAME: the installed name is `ks vdo` (`INSTALLED` in `src/words.ts`); the page and the tab keep `vdo`. Not seen on a real phone.
+ICON: the new icon stands wherever the icon is outside the page (`docs/icon.png`). One source, `public/icon.svg`; `npm run icons` makes all the rest. Not seen on a real phone.
+STORE: the pictures and the banner of the store are new, in one frame (`docs/play/frame.mjs`); `npm run store` makes all. The words on them come from the listing: the owner reads them before the first upload.
 VD-20: the page tests of the gate run in six parts on six machines; the check took 219 s in its first run. Open: a change of `.agent/gate.toml` alone starts no test (`backlog/13-split-the-gate.md`).
 New: Tunnel is drawn again (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`). The owner has seen the picture and likes it: do not change its look.
 Start: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there, `npm run check`. Read `docs/vdo.md`.

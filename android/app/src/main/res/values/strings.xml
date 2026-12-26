@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">KS VDO</string>
-    <string name="title_activity_main">KS VDO</string>
+    <string name="app_name">ks vdo</string>
+    <string name="title_activity_main">ks vdo</string>
     <string name="package_name">com.apcanario.vdo</string>
     <string name="custom_url_scheme">com.apcanario.vdo</string>
 </resources>
