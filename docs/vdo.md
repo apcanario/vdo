@@ -51,7 +51,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 - Density takes rows away, every other one first. Size is the thickness of the light and the size of the bodies.
 - The 64 signs are our own: a stem or a bar, and strokes that touch it, by chance (`signs.ts`).
 - The sound: bass makes bodies and hills large; the middle bends and ripples; high notes make single strokes flash up; a blow runs through the scene as a wave. Without sound a soft wave comes every four beats.
-- **Flashes, with any seed.** A blow and the light of the scene's own way together can be more than two a second. So the sound moves the light less where it would: what is louder than the controls give at the start, and what falls on strokes larger than Size 60 (`tame` in `scenes.ts`); in a film faster than Speed 84 (`calmer` in `film.ts`); and Glow gives half as much when Bokeh is at 100 beside it, less still in a blow. Normal settings are not touched. The test `in each scene, over many seeds` in `tests/page/effects.mjs` holds it; `SEED=<n>` gives it other films.
+- **Flashes, with any seed.** A blow and the light of the scene's own way together can be more than two a second. So the sound moves the light less where it would: what is louder than the controls give at the start, and in a film faster than Speed 70 (`calmer` in `film.ts`); on strokes larger than Size 60 (`tame` in `scenes.ts`); and Glow gives half as much when Bokeh is at 100 beside it, less still in a blow. Of what the scenes start with, only Star flight (Speed 80) is touched, and only with a sound. The test `in each scene, over many seeds` in `tests/page/effects.mjs` holds it; `SEED=<n>` gives it other films.
 
 ![Each scene without and with sound, and two changes](visualizer.jpg)
 

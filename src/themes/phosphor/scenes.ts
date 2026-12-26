@@ -10,12 +10,11 @@ const REST: Echo = [1.012, 0, 0, 0];
 interface Made { id: keyof typeof KIND; name: string; beats: number; echo: Echo; /** Its echo is so much shorter. */ short?: number; /** It has smoke: that is drawn in the echo, so there is always a little of one. */ air?: true; /** The share of its echo that its strokes uncover between two steps (measured: the test of the steady light). */ bare?: number; states: Door[] }
 /** Three slow drives, -1 to 1, in seconds that do not divide each other: they never stand together in the same way again. */
 export const slow = (c: Pick<Ctx, 'life' | 'v'>) => [wave(c.life, 61, c.v[1]), wave(c.life, 89, c.v[2]), wave(c.life, 137, c.v[3])];
-/** The loudest sound that the controls give at the start (React 60, Bass 100, High 60). */ const LOUD = .6, SHARP = .6 * .6;
-/** A blow over a large part of the picture is a flash, and with the light of the scene's own way there are more than two in a second. What is louder than the start gives, and what falls on strokes much larger than there, moves the light less. Up to there nothing changes. */
-export function tame(v: number, loud: number, size: number): number { return (v <= loud ? v : loud + (v - loud) * .1) * (1 - .6 * Math.max(0, Math.min(1, (size - .6) / .4))); }
+/** A blow on strokes much larger than at the start is a flash: from Size 60 on the sound moves the light less. */
+export const tame = (v: number, size: number): number => v * (1 - .6 * Math.max(0, Math.min(1, (size - .6) / .4)));
 function numbers(m: Made, c: Ctx, state: Door | null, e: number): Frame {
   const kind = state === 'clear' ? KIND.away : KIND[(state ?? 'one') as 'one' | 'dots' | 'lines'], back = state === 'clear' ? 0 : e, [z, t, x, y] = m.echo.map((v, i) => mix(v, REST[i], back)), side = c.v[0] < .5 ? 1 : -1;
-  const hear = (v: number, loud: number) => tame(v, loud, c.size), bass = hear(c.ears.bass, LOUD), beat = hear(c.ears.beat ?? 0, LOUD), high = hear(c.ears.high, SHARP);
+  const [bass, high, beat] = [c.ears.bass, c.ears.high, c.ears.beat ?? 0].map(v => tame(v, c.size));
   // without sound a soft pulse of its own every four beats; at home and in a state it is nothing
   const p = ((c.flow % 4) + 4) % 4 / 4, full = energy(c.life), own = (.3 + .5 * full) * Math.sin(Math.PI * p) * (1 - Math.min(1, e * 1.6)) * (1 - .6 * Math.min(1, c.ears.beat ?? 0));
   return { ground: c.ink[0], layers: [{ row: 0, cols: 0, rows: 0, table: new Float32Array(0), numbers: new Float32Array([
