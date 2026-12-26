@@ -20,9 +20,9 @@ const pulse = (e: Ears, flow: number, life: number, to: number, long = .65): Ear
 /** The loudest sound that the controls give at the start: React 60, with Bass at 100 and High at 60. What is louder moves a theme of light by a tenth of that. */ const LOUD = .6, SHARP = .36;
 /** Light that swells over a large part of the picture is a flash. In a theme of light the sound moves it less where a swell weighs more: when many elements are large, on a light ground (`ink`), and in a very fast film (above Speed 70), where the light of the scene's own way changes fast too. At the values of the start nothing changes, but for that ground. */
 export function calmer(q: Look, ink: number): Ears {
-  const full = Math.max(0, Math.min(1, (q.density + q.size - 1.3) / .7)), fast = Math.max(0, Math.min(1, (.565 - (q.long ?? 1)) / .17)), k = (1 - .25 * ink - .45 * full - .3 * ink * full) * (1 - .7 * fast), e = q.ears; if (k === 1 && e.bass <= LOUD && e.high <= SHARP && (e.beat ?? 0) <= LOUD) return e;
-  // first the loud part, then the rest: the other way round a fast film would let a loud sound through
-  const less = (v: number, most: number) => (v <= most ? v : most + (v - most) * .1) * k; return { ...e, bass: less(e.bass, LOUD), high: less(e.high, SHARP), ...(e.beat ? { beat: less(e.beat, LOUD) } : {}), ...(e.middle ? { middle: e.middle * k } : {}) };
+  const full = Math.max(0, Math.min(1, (q.density + q.size - 1.3) / .7)), fast = Math.max(0, Math.min(1, (.565 - (q.long ?? 1)) / .17)), k = (1 - .25 * ink - .45 * full - .3 * ink * full) * (1 - .7 * fast), e = q.ears; if (k === 1 && e.bass <= LOUD && e.high <= SHARP) return e;
+  // a blow is a wave that travels, so only the levels have a cap. First the loud part, then the rest: the other way round a fast film would let a loud sound through
+  const less = (v: number, most: number) => (v <= most ? v : most + (v - most) * .1) * k; return { ...e, bass: less(e.bass, LOUD), high: less(e.high, SHARP), ...(e.beat ? { beat: e.beat * k } : {}), ...(e.middle ? { middle: e.middle * k } : {}) };
 }
 /** The picture of a piece at u, 0 to 1. `ink`: the colours of a visit. */
 export function picture(theme: Theme, p: Piece, u: number, look: Look, ink: Ink): Frame {
