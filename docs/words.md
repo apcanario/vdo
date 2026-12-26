@@ -192,9 +192,10 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | File | file | yes |
 | Tap | tap | yes |
 | Tempo …. Tap in time | tempo |  |
-| Bank before | before |  |
-| Next bank | after |  |
-| Bank | bank |  |
+| Themes, eight scenes each | bank |  |
+| …. Other themes | themes |  |
+| Show the keys | keys |  |
+| Tempo, sound, output, Watch | more |  |
 | Scenes | scenes | yes |
 | Effects, while you hold them | effects |  |
 | Glitch | glitch | yes |

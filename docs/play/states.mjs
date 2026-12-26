@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 // Which state of the app each store picture shows. `set` names controls by their id (`src/mirrors/vdo/controls.ts`) and scenes by their name.
 /** The page Play: a bank of scenes, and one of its pads. */
-const play = async (a, bank, pad, long) => { await a.page.locator('#app .play-door').tap(); await a.wait(2); await a.page.locator('.play-banks button', { hasText: bank }).tap(); await a.wait(1); await a.page.locator('.pad').nth(pad).tap(); await a.wait(long + 8); };
+const play = async (a, bank, pad, long) => { await a.page.locator('#app .play-door').tap(); await a.wait(2); await a.page.locator('.play-theme').tap(); await a.page.locator('.play-banks button', { hasText: bank }).first().tap(); await a.wait(1); await a.page.locator('.pad').nth(pad).tap(); await a.wait(long + 8); /* the keys have gone by now */ await a.page.locator('.play-wake').tap(); await a.wait(1); };
 
 export const SHOTS = [
   ['1-liquid', 'phone', async a => { await a.set({ theme: 'Liquid', scene: 'Tunnel' }); await a.word('theme'); await a.wait(14); }],
