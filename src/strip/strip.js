@@ -11,7 +11,7 @@
 //     lock,                                 a name; a small lock shows while strip.locked has it
 //     pad: { down(u, c), move(u, c), up(), draw(g, strip, off) } }   the strip is a playing surface: u along it, c across, 0 to 1
 // Values are whole numbers. An app that has 0 to 1, or a list, turns them in get and set.
-import { noThrow } from '../../lib/core.js';
+import { noThrow } from '../../lib/strokes.js';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
