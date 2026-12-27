@@ -61,6 +61,8 @@ export class Walk {
   /** All that it knows, as plain data: a second walk with it goes the same way, step by step. (`place` is where it stands, for a film that begins there.) */
   save() { return { place: this.place, total: this.total, last: this.last, want: this.want ?? this.later?.want ?? null, turned: this.turned, rate: this.rate, through: this.through }; }
   load(s: ReturnType<Walk['save']>) { this.total = s.total; this.last = s.last; this.want = s.want; this.later = null; this.turned = s.turned; this.rate = s.rate; this.through = s.through; }
+  /** The same walk a second time, from where it stands. A piece never changes, so both can hold it. */
+  fork(): Walk { const w: Walk = Object.assign(Object.create(Walk.prototype), this); w.queue = [...this.queue]; w.last = [...this.last]; return w; }
   private luck(seed: number, step: number) { return [0, 1, 2, 3].map(i => chance(seed, step, 7 + i)); }
   private loop(visit: Visit): Piece { return { kind: 'loop', visit, beats: this.theme.scenes[visit.scene].beats }; }
   /** A round of a loop as it begins: it knows its number and the time. */
