@@ -53,6 +53,8 @@
 @container (max-height: 734px) and (orientation: portrait) { .play:not(.desk) .play-banks:not([hidden]) ~ .play-loop { bottom: calc(5 * var(--key) + 3px + env(safe-area-inset-bottom)); } }
 /* on its side: the scenes along the edge, the effects over them at the right */
 @container (orientation: landscape) { .play .play-loop { bottom: calc(var(--key) + 1px + env(safe-area-inset-bottom)); } .play-pads { grid-template-columns: repeat(8, 1fr); } .play-line { width: 430px; } .play-more, .play-banks { --rows: calc(2 * var(--key) + 1px); } .play-banks { left: auto; width: 430px; } }
+/* no room beside the effects: over them */
+@container (orientation: landscape) and (max-width: 489px) { .play .play-loop { bottom: calc(2 * var(--key) + 1px + env(safe-area-inset-bottom)); } .play:not(.desk) .play-banks:not([hidden]) ~ .play-loop { bottom: calc(5 * var(--key) + 3px + env(safe-area-inset-bottom)); } }
 @container (orientation: landscape) and (min-height: 600px) { .play-hand, .play-more, .play-banks, .play-loop { --key: 56px; } .play-line, .play-banks { width: 560px; } .pad b { font-size: 25px; } .pad span { font-size: 13px; line-height: 14px; } .play .play-hand button { font-size: 15px; } .play-theme span { font-size: 13px; } .play .pad { padding-bottom: 6px; } }
 
 /* two screens: the desk. The picture is on the other one; here all keys stay, each 64 px or more, and the small picture in the shape of that screen is the pad.
@@ -69,4 +71,6 @@
 .play.desk .play-loop { position: relative; inset: auto; grid-area: holds; justify-self: end; width: calc((100% - 5 * var(--gap)) / 6); height: auto; justify-content: center; padding: 0 1px; font-size: 14px; line-height: 16px; --gap: 4px; } .desk .play-holds { --gap: 4px; gap: var(--gap); grid-template-columns: repeat(6, 1fr); }
 @container (orientation: portrait) and (max-width: 403px) { .play.desk .play-loop, .desk .play-holds { --gap: 1px; } }
 @container (orientation: portrait) and (max-width: 388px) { .desk .play-holds { --gap: 4px; grid-template-columns: repeat(5, 1fr); } .play.desk .play-more .play-door { grid-column: 4; } .play.desk .play-loop { grid-area: more; align-self: end; justify-self: start; left: calc(50% + 2px); width: calc((100% - 12px) / 4); height: calc((100% - 4px) / 2); } }
+/* on its side with little room the six stand in two rows, so each keeps its 64 px */
+@container (orientation: landscape) and (max-width: 819px) { .desk .play-holds { grid-template-columns: repeat(3, 1fr); } .play.desk .play-loop { align-self: end; width: calc((100% - 8px) / 3); height: calc((100% - 4px) / 2); } }
 @media (prefers-reduced-motion: reduce) { .play-hand { transition: none; } }

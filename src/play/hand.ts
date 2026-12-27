@@ -49,14 +49,14 @@ export class Fingers {
   private close(t: number) { const w = this.ways.at(-1); if (w && w.done === null) w.done = t; }
   /** What the recorded bar has turned swings back. */ private unturn(beat: number) { if (!this.ours) return; this.ours = false; this.two = this.raw(beat); this.spin = null; this.twoFree = { from: beat, beat, to: rests(beat) }; }
   /** The hand as a recorded bar keeps it. */
-  hand(beat: number): Hand { const n = (v: number) => Math.round(v * 1e4) / 1e4, q = this.two; return { x: n(this.at.x / this.pad[0]), y: n(this.at.y / this.pad[1]), held: n(Math.min(9, Math.max(0, beat - this.since.beat))), ...(!this.twoFree && (q.zoom !== 1 || q.turn) ? { two: [n(q.x / this.pad[0]), n(q.y / this.pad[1]), n(q.turn), n(q.zoom)] } : {}) }; }
+  hand(beat: number): Hand { const n = (v: number) => Math.round(v * 1e4) / 1e4, q = this.two; return { x: n(this.at.x / this.pad[0]), y: n(this.at.y / this.pad[1]), held: n(Math.min(9, Math.max(0, beat - this.since.beat))), ...(this.pair || (!this.twoFree && (q.zoom !== 1 || q.turn)) ? { two: [n(q.x / this.pad[0]), n(q.y / this.pad[1]), n(q.turn), n(q.zoom)] } : {}) }; }
   /** A recorded bar plays its hand, or lets go. A person who plays is stronger. Only where a finger came down in the bar there is a blow; at the seam of the bar (`seam`), and where a person has just let go, it glides. */
   play(h: Hand | null, t: number, beat: number, long: number, seam = false) {
     if (this.live) return; const was = this.l[0], k = this.much(t, beat); if (!h) { if (was) this.up(LOOP, t, beat); this.unturn(beat); return; } const x = h.x * this.pad[0], y = h.y * this.pad[1];
     if (h.hit) this.struck = t; if (was && !h.lead && !seam) this.move(LOOP, x, y, t, long); else {
       const soft = !h.lead || (!h.hit && (!was || seam)), held = !soft ? 0 : was ? beat - this.since.beat : Math.abs(k) > .02 ? this.was : h.held; this.l = [{ id: LOOP, x, y }]; this.lead(t, beat, k, soft, held); this.free = null; this.close(t); this.ways.push({ x, y, x0: x, y0: y, t, done: null });
     }
-    if (!h.two) { this.unturn(beat); return; } const [a, b, turn, zoom] = h.two, to = { x: a * this.pad[0], y: b * this.pad[1], turn, zoom }; if (!this.ours || seam) { const q = this.raw(beat); this.spin = { x: q.x - to.x, y: q.y - to.y, turn: q.turn - turn, zoom: q.zoom / zoom, beat }; } this.ours = true; this.two = to; this.twoFree = null;
+    if (!h.two) { this.unturn(beat); return; } const [a, b, turn, zoom] = h.two, to = { x: a * this.pad[0], y: b * this.pad[1], turn, zoom }; if (!this.ours || seam) { const q = this.raw(beat), d = q.turn - turn; this.spin = { x: q.x - to.x, y: q.y - to.y, turn: /* the short way round */ d - TAU * Math.round(d / TAU), zoom: q.zoom / zoom, beat }; } this.ours = true; this.two = to; this.twoFree = null;
   }
   /** All fingers are away: the page has lost them. */ none(t: number, beat: number) { for (const f of [...this.l]) this.up(f.id, t, beat); }
   private much(t: number, beat: number): number { if (this.on) { const s = this.since, b = s.soft ? s.k : Math.max(FIRST, s.k); return 1 - (1 - b) * Math.exp(-(t - s.t) / (s.soft ? SOFT : RISE)); } return this.free ? this.free.k * back(this.free, beat) : 0; }

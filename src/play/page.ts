@@ -19,8 +19,8 @@ import { P } from './words.ts';
 const KEYS = ['q', 'w', 'e', 'r'], BANKS = banks(THEMES);
 type Key = HTMLButtonElement;
 const key = (cls: string, name: string, does?: () => void): Key => { const b = el('button', cls, name); b.type = 'button'; if (does) b.addEventListener('click', does); return b; };
-/** It answers when the finger comes down, not when it goes; a key of the keyboard and a screen reader give a click. */
-const quick = (b: Key, does: () => void) => { let at = -1e9; b.addEventListener('pointerdown', e => { if (e.button) return; at = performance.now(); does(); }); b.addEventListener('click', () => { if (performance.now() - at > 800) does(); }); };
+/** It answers when the finger comes down, not when it goes; a key of the keyboard and a screen reader give a click. The click that ends a touch is no second one, however long the finger stayed. */
+const quick = (b: Key, does: () => void) => { let at = -1e9; b.addEventListener('pointerdown', e => { if (e.button) return; at = Infinity; does(); }); for (const end of ['pointerup', 'pointercancel', 'pointerleave'] as const) b.addEventListener(end, () => { if (at === Infinity) at = performance.now(); }); b.addEventListener('click', () => { if (performance.now() - at > 800) does(); }); };
 /** What Play needs of the page that it is mounted in. */
 export interface House {
   /** Play is laid into it and fills it. */ box: HTMLElement; /** The film that it takes over. */ state(): St;

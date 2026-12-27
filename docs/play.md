@@ -6,7 +6,7 @@ The picture has the whole place, edge to edge. The keys lie on its lower edge an
 
 It has two layouts and changes between them by itself:
 - **One screen:** all that stands above and in the next two tables.
-- **Two screens** (a TV on the cable, or the window Output on a computer): the TV has only the picture, and this screen is the desk. All 28 keys stand there at once, 64 px or more, and they stay. The small picture has the shape of the other screen and is the pad: what the finger does there happens at the same place on the TV. Cable out: the first layout is back in the same moment, and the film goes on.
+- **Two screens** (a TV on the cable, or the window Output on a computer): the TV has only the picture, and this screen is the desk. All 28 keys stand there at once, 64 px or more, and they stay. The small picture has the shape of the other screen and is the pad: what the finger does there happens at the same place on the TV. Loop is the sixth key beside the effects. Upright on a screen under 389 px they have no room for it: there it takes a half of Watch, higher up and farther from the thumb. Cable out: the first layout is back in the same moment, and the film goes on.
 
 ![Two screens](play-two.png)
 
@@ -35,10 +35,10 @@ What is recorded: one finger or two, where they are, when they come down and go 
 | Glitch, Zoom, Invert | they lie over the repeat; Zoom goes to its finger |
 | Freeze | the scene stands, and the finger of the repeat goes on in it, as a live one does |
 | another scene or theme | the repeat goes on, and the new one answers in its own way |
-| the tempo, by Tap, Mic or File | the repeat has the new tempo. When the bar moves, it runs a little faster or slower until it is there, and never jumps |
+| the tempo, by Tap, Mic or File | the repeat has the new tempo. When the bar moves, it runs a little faster or slower until it is there, and never jumps. A bar that is recorded meanwhile still gets its four beats |
 | Beat | the repeat goes on, on the beat that is heard |
 | the second window, the TV on the cable | they show the same. The cable may come or go meanwhile |
-| the page is hidden for a moment | the repeat stands, and goes on |
+| the page is hidden for a moment | the repeat stands, and goes on. A recording does too, and its finger has let go there |
 | Watch | it ends. When Play opens again there is none |
 | Keep, Export | they are in Watch: **a recorded bar is not kept with a film**, and no film that was kept knows of one |
 
