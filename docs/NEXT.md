@@ -8,6 +8,7 @@ Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, a
 Notes: written for a reader who knows nothing of what came before.
 
 PL-8: the settings have the link `Privacy policy` that Google Play asks for (`docs/privacy-link.png`). PL-20: the Android project is there (`docs/play/README.md`). Next for the store, the owner: a yes to `com.apcanario.vdo` before the first upload, the test APK on a phone (Save, Share, Mic, the whole screen, Back, a TV on a cable), the four secrets. Then `INTERNET` out of the manifest, if the app starts without it; C-cloud, any model.
+PV-2: the promise of the owner stands on the privacy page. Open, for the owner: the page says that the app has no address of a server in it, but the settings link to the privacy page itself; and the web view of Android can send diagnostics of its own to Google, which one line in the manifest turns off. Next: `backlog/11`, C-cloud, any model.
 KS-NAME: the installed name is `ks vdo` (`INSTALLED` in `src/words.ts`); the page and the tab keep `vdo`. Not seen on a real phone.
 ICON: the new icon stands wherever the icon is outside the page (`docs/icon.png`). One source, `public/icon.svg`; `npm run icons` makes all the rest. Not seen on a real phone.
 STORE: the pictures and the banner of the store are new, in one frame (`docs/play/frame.mjs`); `npm run store` makes all. The words on them come from the listing: the owner reads them before the first upload.
