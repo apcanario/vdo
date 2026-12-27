@@ -6,9 +6,43 @@ The picture has the whole place, edge to edge. The keys lie on its lower edge an
 
 It has two layouts and changes between them by itself:
 - **One screen:** all that stands above and in the next two tables.
-- **Two screens** (a TV on the cable, or the window Output on a computer): the TV has only the picture, and this screen is the desk. All 27 keys stand there at once, 64 px or more, and they stay. The small picture has the shape of the other screen and is the pad: what the finger does there happens at the same place on the TV. Cable out: the first layout is back in the same moment, and the film goes on.
+- **Two screens** (a TV on the cable, or the window Output on a computer): the TV has only the picture, and this screen is the desk. All 28 keys stand there at once, 64 px or more, and they stay. The small picture has the shape of the other screen and is the pad: what the finger does there happens at the same place on the TV. Cable out: the first layout is back in the same moment, and the film goes on.
 
 ![Two screens](play-two.png)
+
+## Loop: a bar of the finger, again and again
+One key, 60 x 48 px, on the rows at the left edge. One touch, and the rest goes by itself:
+
+| It shows | What happens | A touch on it |
+|---|---|---|
+| a ring, `Loop` | nothing | it waits for the next bar |
+| the ring, `Wait`; it beats, and a line fills until the bar | up to four beats | cancels |
+| a red disc, `Rec`; a red line runs through the bar | four beats of the fingers are recorded | cancels |
+| a square on white, `Stop`; a dark line runs through each bar | the same moves come in every bar | stops, and what was recorded is gone |
+
+Red stands here only while it records. A bar with no finger in it ends by itself, and a line says so. While the rows are away the key stands in the corner across from the square key, but only when it has something to stop; a touch there does not bring the rows. On a keyboard it is L.
+
+![Before, waiting, recording, repeating](loop.png)
+
+A film of it: `loop.gif` (`node tools/loop.mjs` makes both).
+
+What is recorded: one finger or two, where they are, when they come down and go up. The effects and the pads are not in it.
+
+| Meanwhile | What happens |
+|---|---|
+| a finger on the picture | it is stronger. When it lifts, the bar goes on where it is by then |
+| Hold | it keeps what a live finger left, and the repeat waits behind it until Hold goes off. Hold alone changes nothing in the repeat. A finger that Hold kept while the bar was recorded stays in the recording too |
+| Glitch, Zoom, Invert | they lie over the repeat; Zoom goes to its finger |
+| Freeze | the scene stands, and the finger of the repeat goes on in it, as a live one does |
+| another scene or theme | the repeat goes on, and the new one answers in its own way |
+| the tempo, by Tap, Mic or File | the repeat has the new tempo. When the bar moves, it runs a little faster or slower until it is there, and never jumps |
+| Beat | the repeat goes on, on the beat that is heard |
+| the second window, the TV on the cable | they show the same. The cable may come or go meanwhile |
+| the page is hidden for a moment | the repeat stands, and goes on |
+| Watch | it ends. When Play opens again there is none |
+| Keep, Export | they are in Watch: **a recorded bar is not kept with a film**, and no film that was kept knows of one |
+
+Over the bar line a finger that was held glides from its last place to its first one, in about a third of a second, with no blow.
 
 ## How much the keys cover, with one screen
 | Place | At rest | With the keys |
@@ -18,10 +52,13 @@ It has two layouts and changes between them by itself:
 | On its side, 850 x 390 | the square key | 17 % of the area: the scenes along the edge, the effects over them at the right |
 | Tablet, 1180 x 820 | the square key | 10 % of the area |
 
+The key Loop stands on the rows and is not in these numbers: 0.9 % of the picture at 390 x 844, 1.3 % at 360 x 640, 0.3 % on a tablet. At its one place, 60 px wide, the keys reach 48 px higher.
+
 ## Touches for each function, with the keys there (one more while they are away)
 | Function | Touches |
 |---|---|
-| The 8 scenes, Glitch, Zoom, Invert, Freeze, Hold | 1 |
+| The 8 scenes, Glitch, Zoom, Invert, Freeze, Hold, Loop | 1 |
+| Stop a bar that repeats, also while the keys are away | 1 |
 | The next eight scenes, also of the next theme | 1 swipe on the pads |
 | Any of the banks: the key with the name of the theme | 2 |
 | Tempo, Beat, Mic, File, Output, Watch: the key with the tempo | 2 |
@@ -41,5 +78,5 @@ They stay while a finger is on one of them, while a scene waits for its bar, and
 - `play.open()` and `play.close()` go in and out. `doors()` at the end of the file is how vdo does it.
 - Needed beside it: `src/play/play.css`, the colours of `.strip-frame` in `src/strip/strip.css`, and the font of the page.
 - **One film at a time:** Play draws through the worker of `host`, and uses its sound. A second `Play` on the page is not possible.
-- While it is open it listens to the keyboard of the whole window: 1 to 8, Q W E R, H, the space bar, Escape. A wrapper with keys of its own has to keep still.
+- While it is open it listens to the keyboard of the whole window: 1 to 8, Q W E R, H, L, the space bar, Escape. A wrapper with keys of its own has to keep still.
 - The limit of the flashes is in the worker (`src/engine/calm.ts`), so it goes along by itself.

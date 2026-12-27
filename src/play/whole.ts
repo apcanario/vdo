@@ -7,6 +7,9 @@ import type { Shell } from '../shell/shell.ts';
 const SIGN = { full: 'M4 9.5V4h5.5M14.5 4H20v5.5M20 14.5V20h-5.5M9.5 20H4v-5.5', controls: 'M3 7h9M18 7h3M3 17h3M12 17h9M12 4h6v6h-6zM6 14h6v6H6z' };
 export const sign = (of: keyof typeof SIGN) => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', SIGN[of]); s.append(p); return s; };
 
+/** The sign of the key Loop, flat too: a ring, a disc while it records, a square that stops it. play.css shows the one of the state. */
+export const loopSign = () => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); for (const [cls, d] of [['ring', 'M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z'], ['stop', 'M5 5h14v14H5z']]) { const p = document.createElementNS(N, 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); s.append(p); } return s; };
+
 export class Whole {
   on = false; private left = () => {}; /** A step of the history that Back takes, and no other page. */ private step = false; private mine = false;
   /** The first time only: this file is loaded in the worker too, where there is no page. */ private heard = false;
