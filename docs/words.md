@@ -43,6 +43,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Making | making |  |
 | Cancel | cancel |  |
 | Making … %, … s to go | toGo |  |
+| Making … %, … min to go | toGoLong |  |
 | On | on | yes |
 | Off | off | yes |
 | Kept | kept | yes |
@@ -173,7 +174,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Format | format | yes |
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
-| 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
+| 8 s, 15 s, 30 s, 60 s, 5 min | seconds: steps |  |
 | Beat 4 % faster, so the loop is clean | seconds: line under it |  |
 | Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |

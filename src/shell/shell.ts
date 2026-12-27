@@ -266,8 +266,8 @@ export class Shell {
     const many = r.m.out ? r.m.out.line(r.s).split(', ').length : 1; return [{ name: W.file, act: many > 1 ? W.saveAll(many) : W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
   }
   private async files(): Promise<File[] | null> {
-    if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
-    try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; this.say(gone > 1500 && d > 0 ? W.toGo(Math.round(d / n * 100), Math.ceil(gone * (n - d) / d / 1000)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
+    if (this.busy) return null; const r = this.run; this.late = null; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
+    try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; const left = Math.ceil(gone * (n - d) / d / 1000), done = Math.round(d / n * 100); this.say(gone > 1500 && d > 0 ? left < 100 ? W.toGo(done, left) : W.toGoLong(done, Math.ceil(left / 60)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
     catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); }
   }
   private async save() { const l = await this.files(); if (!l) return; const app = native(); if (app) { if (await this.hand(() => app.save(l))) this.say(W.saved(l.map(f => f.name).join(', '))); return; } for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
@@ -277,7 +277,9 @@ export class Shell {
   private show(l: File[]) { const p = l.filter(f => /^(image|video)\//.test(f.type)); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const film = f.type.startsWith('video/'), i = film ? el('video') : el('img'), u = URL.createObjectURL(f); i.src = u; if (i instanceof HTMLVideoElement) { i.controls = i.loop = i.playsInline = true; i.setAttribute('aria-label', f.name); } else i.alt = f.name; b.append(i); } }
   private async shareIt() {
     const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; const app = native(); if (app) { await this.hand(() => app.share(l)); return; } if (!canShare(l)) { this.say(W.noShare); return; }
-    try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) { if ((e as Error).name === 'NotAllowedError' && !was) { this.late = { of, files: l }; this.say(W.ready); } }
+    try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) { const why = (e as Error).name; /* the sheet was closed: another tap opens it with the same film */ if (why === 'AbortError') { this.late = { of, files: l }; return; } if (why !== 'NotAllowedError') { this.say(W.wrong); return; } if (!was) { this.late = { of, files: l }; this.say(W.ready); return; }
+      // not a matter of the tap: a browser may refuse a large file. What was made is saved, not thrown away
+      for (const f of l) saveFile(f, 60000); this.say(W.saved(l.map(f => f.name).join(', '))); }
   }
   /** The thing of this app goes into another one, which opens where a person sees it. */
   async send(m: Mirror, kind: Gift['kind']) {

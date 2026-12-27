@@ -10,7 +10,7 @@ import { EFFECTS, type Effect } from '../../effects/index.ts';
 import { FIRST, GROUNDS, palettesOn, wear } from '../../themes/grounds.ts';
 import { THEMES } from '../../themes/index.ts';
 
-export const SOURCES = ['none', 'beat', 'mic', 'file'] as const, LENGTHS = [8, 15, 30, 60] as const, FORMATS = ['screen', '9:16', '4:5', '1:1', '16:9'] as const;
+export const SOURCES = ['none', 'beat', 'mic', 'file'] as const, LENGTHS = [8, 15, 30, 60, 300] as const, FORMATS = ['screen', '9:16', '4:5', '1:1', '16:9'] as const;
 export type Source = typeof SOURCES[number]; export type Format = typeof FORMATS[number];
 export interface Work {
   theme: string; /** The same seed gives the same walk. */ seed: number; /** The scene that it begins with. */ scene: string; /** One more each time a person asks for a scene. */ call: number; /** Where it begins, when it does not begin at the start of that scene: what was on the screen when it was kept. */ from: Place | null;
