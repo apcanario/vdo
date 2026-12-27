@@ -54,6 +54,7 @@ export function links(from: Visit, a: Scene, b: Scene, r: Pick<Rules, 'colours' 
 export class Walk {
   piece: Piece; /** Beats since the piece began. */ at = 0; /** How many visits before this one. */ step = 0; /** Loops of this visit that are done. */ round = 0; /** Beats since the start. */ total = 0;
   /** A film that closes: from so many beats on it goes home, to its first visit. */ home: { after: number; visit: Visit; /** Its length, when that is known, and where its clock begins: the clock goes on, turns round, and is there again. */ whole?: number; t?: number; /** The round that is on when it begins: it ends in the same one. */ first?: Piece } | null = null;
+  /** Play: the moment, in beats since the start, at which the scene that was asked for has to stand. Until then each piece goes as fast as that needs. */ by: number | null = null;
   /** The clock of the film, in seconds of a life. */ t = 0; /** Seconds of the watch since this scene began to come. */ stood = 0;
   private theme: Theme; private rules: () => Rules; private queue: Piece[] = []; private last: number[] = []; private want: Want | null = null; private later: { want: Want; soon: () => number } | null = null; private turned = -1e9; private rate = 1; private through: Door | '' = '';
   constructor(theme: Theme, rules: () => Rules, from: Visit | Place) { this.theme = theme; this.rules = rules; if ('row' in from) { this.piece = from.row[0]; this.queue = from.row.slice(1); this.at = from.at; this.step = from.step; this.round = from.round; this.t = from.t ?? 0; this.stood = from.stood ?? 0; } else this.piece = this.begun(this.loop(from)); }
@@ -97,12 +98,18 @@ export class Walk {
   }
   /** Takes back what has been asked for, when this visit is still on and has not begun to leave: then it stays. */
   stay(visit: Visit): boolean { const p = this.piece; if (p.kind !== 'loop' || JSON.stringify(p.visit) !== JSON.stringify(visit)) return false; this.want = this.later = null; return true; }
+  /** How fast it has to go to be there in time (`by`): the way home, the door out and the door in share what is left. */
+  private paced() {
+    const p = this.piece, left = this.by! - this.total, q = this.quick; if (p.kind === 'loop' && !this.want && !this.later) { this.by = null; return; } if (left < 1e-6) { this.by = null; return; }
+    if (p.kind === 'loop') { /* the end of the way home is a fixed moment: a share of what is left would never get there, and nothing would be left for the doors */ if (this.want) this.rate = (this.rate < 0 ? -this.at : p.beats - this.at) / Math.max(left - 2 * q, 1e-6); return; }
+    this.rate = (p.beats - this.at + (this.want ? p.kind === 'in' ? 2 * q : q : this.queue.reduce((n, w) => n + (w.kind === 'loop' ? 0 : w.beats), 0))) / left;
+  }
   /** Time goes on, in beats. */
   go(beats: number) {
     if (this.later && this.total - this.turned >= CALM / this.rules().long) this.next(this.later.want, this.later.soon);
     let left = beats; for (let n = 0; n < 1e5; n++) {
       if (this.at === 0 && this.piece.kind === 'loop' && this.leaves()) { this.leave(); continue; }
-      const need = (this.rate < 0 ? -this.at : this.piece.beats - this.at) / this.rate; if (left < need - 1e-9) { this.at += left * this.rate; this.pass(left); return; } left = Math.max(0, left - need); this.pass(need); this.done();
+      if (this.by !== null) this.paced(); const need = (this.rate < 0 ? -this.at : this.piece.beats - this.at) / this.rate; if (left < need - 1e-9) { this.at += left * this.rate; this.pass(left); return; } left = Math.max(0, left - need); this.pass(need); this.done();
       if (left <= 0 && !(this.at === 0 && this.piece.kind === 'loop' && this.leaves())) return;
     }
   }

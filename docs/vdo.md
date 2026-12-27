@@ -28,7 +28,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 A draft, not approved. The same film, played by hand: `src/play/`. Watch is the app as it was; the button Play in its top row goes over, Watch comes back, and the film goes on in both directions.
 - `film.ts`: the film while it is played. `page.ts`, `play.css`: the page; how it is laid out and what another wrapper has to give it: `docs/play.md`. `beat.ts`: the bar, taps, the tempo by ear. `hand.ts`: the fingers as numbers. `loop.ts`: a bar of them that is recorded and repeats. `mix.ts`: held effects. `output.ts`: the second window. `display.ts`, `screen.ts`: the TV on a cable, from the Android app (`docs/play-output.md`). `banks.ts`: eight scenes in a bank.
 - **The answer of a theme** is `touch.ts` in its folder (`Answer` in `engine/types.ts`): `look`, the place of the finger as amounts, and `hand`, the picture with the hand in it. Swiss swells and is pulled like cloth, Phosphor flies to the finger and turns round it, Brutalist is shoved away, Liquid is drawn along and gets rings of ink. With no hand each picture is the one of before.
-- A hand that lets go swings back and stands still on a beat. With Hold on it stays, and so do the effects, until Hold goes off. Where a finger went a mark is left for about a bar: discs in Swiss, light in Phosphor, blocks in Brutalist, drops in Liquid. The pad that is on, hit again, is a blow. A pad comes in on the bar: the loop runs home in the two beats before it, a door has two beats, so the change is one bar.
+- A hand that lets go swings back and stands still on a beat. With Hold on it stays, and so do the effects, until Hold goes off. Where a finger went a mark is left for about a bar: discs in Swiss, light in Phosphor, blocks in Brutalist, drops in Liquid. The pad that is on, hit again, is a blow. A new scene stands on the bar: `tell` in `film.ts` starts three beats before it, and `Walk.by` makes the loop, the door out and the door in share what is left, whatever the tempo does meanwhile. Colours wait as a `Tint`, those of a scene too.
 - **Loop** records one bar of the hand and repeats it. What a person sees and what each other key does meanwhile: `docs/play.md`. It keeps the hand as it stood at each step, by its beat in the bar and in halves of the pad, so tempo, scene, theme and the shape of the screen change nothing in it. `Fingers.play` lays it into the same hand that a live finger has, so a theme knows nothing of it. It has its own place in the bar and runs after the bar when that moves (`moved`). It is in `save()` of the film, so the TV has it too; it is **not** in the state, so Keep, Export and Watch do not know it. With no recorded bar the film is the same as before: `node tools/same.mjs` in two versions gives the same number.
 - **The light** is held by `engine/calm.ts` in the worker: it looks at each picture and lets it come only so far that no large area flashes more than twice in a second.
 
@@ -86,7 +86,7 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 ## Liquid, the theme of ink on water
 - Seen from above, in flat colours: no light side, no gloss. A picture is a list of acts (`water.ts`): a drop fell, a comb was drawn, an eddy turned. Each has an exact way back, so a point asks from the last act to the first where it came from (`shader.ts`). No simulation; the area of an ink never changes.
-- Seven scenes: Tunnel, Waves and Smoke in `more.ts`, Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
+- Eight scenes, one for each pad: Tunnel, Waves, Smoke and Cells (drops so close that each has the sides of its neighbours, with rings that run inwards; `node tools/minutes.mjs liquid ink-cells` shows its five minutes) in `more.ts`, Contour lines (lines of height round slow hills), Ink drops (ink and clear water in turn push the rings before them aside), Combed ink (lines that combs draw into waves), Stream (a stream round a stone, with eddies that let go on one side and then on the other).
 - A change is one more act: a drop so large that it pushes the old picture out of the frame. So every scene has every state, and a state is the same for all.
 - `free`: a door can begin at any moment of a loop, so Next never rewinds the water.
 - Slow drives over minutes hang on `Ctx.life`. Twelve moments of five minutes, one row for each scene: `liquid-life.jpg`.
@@ -181,6 +181,7 @@ A scene stays for minutes, so it has to change by itself and stay itself. How to
 
 | Liquid | |
 |---|---|
+| Cells | They get many and few, long and round; the net between them is a hair or a wide gap; full ones open into rings and close again |
 | Contour lines | Hills grow out of the plain, wander, meet in a ring and part; lines get many and few, hair-thin and heavy |
 
 ### How it is measured

@@ -1,6 +1,6 @@
 # Similars: a scene of one theme, and what another theme makes of it
 
-They are in the lists since 25 December 2026. The switch `SIMILARS` in `src/themes/similars.ts` takes all six out again.
+They are in the lists since 25 December 2026. The switch `SIMILARS` in `src/themes/similars.ts` takes all six out again, and Cells of Liquid with them: it has no relative, but stands in the same list.
 
 ![Each new scene at four moments, beside its relative](similars.jpg)
 
