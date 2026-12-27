@@ -6,6 +6,7 @@ import type { Entry, Theme } from '../../engine/types.ts';
 import { join, MOST, type Behind } from '../../engine/past.ts';
 import { first } from '../../engine/walk.ts';
 import { chance } from '../../engine/chance.ts';
+import { bar, type Bar } from '../../play/repeat.ts';
 import { EFFECTS, type Effect } from '../../effects/index.ts';
 import { FIRST, GROUNDS, palettesOn, wear } from '../../themes/grounds.ts';
 import { THEMES } from '../../themes/index.ts';
@@ -18,6 +19,7 @@ export interface Work {
   palette: string; /** The ground under it, by its id: 'own' is the one of the palette. */ ground: string; /** It was kept before there were more than the first palettes: it goes on among those. */ first: boolean; /** 1 or 2 colours on the paper. */ inks: 1 | 2; /** The walk goes to other colours too. */ wander: boolean; /** How far the colours go over the minutes; 0 keeps them. */ drift: number; /** The scenes that may come. */ pool: string[];
   source: Source; react: number; bass: number; middle: number; high: number; /** How long a sound is seen. */ hold: number; format: Format;
   /** The effect that Strength is for, or 'none'. It stays chosen at 0. */ effect: Effect | 'none'; /** The effects that lie over it, each 0 to 100. */ over: Record<Effect, number>; /** How much of the sound reaches them. */ kick: number;
+  /** The bar of a hand that Loop has recorded in Play: it repeats. Not there: none, as in every film from before there was one. */ bar?: Bar;
 }
 export interface Desk { /** The scene stays, whatever Evolve says. */ held: boolean; frames: 30 | 60; sound: boolean; seconds: number; /** The film closes. */ closed: boolean;
   /** What was on when Next was tapped, by the `call` of the film then: Undo goes back to it. */ left: { call: number; visit: Visit }[] }
@@ -54,10 +56,10 @@ export function read(raw: unknown): St {
     old = (v: unknown) => t.scenes.some(q => q.id === v) ? undefined : t.entries.find(e => e.was?.includes(v as string)), entry = old(w0.scene) ?? (w0.scene === undefined ? t.entries.find(e => e.was?.includes(w0.preset as string)) : undefined), w: Record<string, unknown> = entry ? { drift: W.drift, ...of(entry), ...w0, scene: entry.scene } : w0, ids = t.scenes.map(s => s.id), pool = Array.isArray(w.pool) ? ids.filter(i => (w.pool as unknown[]).includes(i)) : walked(t),
     // a state from before scenes had a life: its Evolve meant something else
     evolve = w.drift === undefined && w.evolve !== 0 ? W.evolve : num(w.evolve, 0, 100, W.evolve);
-  return {
+  const hand = bar(w.bar); return {
     work: { theme, seed: num(w.seed, 0, 1e9, W.seed), scene: one(w.scene, ids, ids.includes(W.scene) ? W.scene : ids[0]), call: num(w.call, 0, 1e9, 0), from: place(w.from, t), evolve, speed: num(w.speed, 0, 100, W.speed), density: num(w.density, 0, 100, W.density), size: num(w.size, 0, 100, W.size), trail: num(w.trail, 0, 100, W.trail),
       palette: one(w.palette, t.palettes.map(p => p.id), t.palettes[0].id), ground: one(w.ground, GROUNDS.map(g => g.id), 'own'), first: typeof w.first === 'boolean' ? w.first : t.palettes.slice(0, FIRST).some(p => p.id === w.palette), inks: w.inks === 1 ? 1 : 2, wander: w.wander === true, drift: num(w.drift, 0, 100, W.drift), pool: pool.length ? pool : walked(t), source: one(w.source, SOURCES, W.source), react: num(w.react, 0, 100, W.react), bass: num(w.bass, 0, 100, W.bass), middle: num(w.middle, 0, 100, W.middle), high: num(w.high, 0, 100, W.high), hold: num(w.hold, 0, 100, W.hold), format: one(w.format, FORMATS, W.format),
-      effect: one(w.effect, EFFECTS.map(e => e.id), 'none' as Effect | 'none'), over: Object.fromEntries(EFFECTS.map(e => [e.id, num(thing(w.over)[e.id], 0, 100, 0)])) as Work['over'], kick: num(w.kick, 0, 100, W.kick) },
+      effect: one(w.effect, EFFECTS.map(e => e.id), 'none' as Effect | 'none'), over: Object.fromEntries(EFFECTS.map(e => [e.id, num(thing(w.over)[e.id], 0, 100, 0)])) as Work['over'], kick: num(w.kick, 0, 100, W.kick), ...(hand ? { bar: hand } : {}) },
     desk: { held: d.held === true, frames: d.frames === 60 ? 60 : 30, sound: d.sound !== false, seconds: one(d.seconds, LENGTHS, 15), closed: d.closed !== false, left: (Array.isArray(d.left) ? d.left as Desk['left'] : []).filter(l => Number.isInteger(thing(l).call) && seat(l.visit, t)).slice(-LEFT) },
   };
 }

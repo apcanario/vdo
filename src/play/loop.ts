@@ -9,7 +9,7 @@ export interface Hand {
   x: number; y: number; /** A finger came down: a blow. */ hit?: 1; /** Another finger leads from here. */ lead?: 1; /** Beats that it has been there. */ held: number;
   /** Two fingers have turned the picture: where, radians, how many times nearer. */ two?: [x: number, y: number, turn: number, zoom: number];
 }
-interface Moment { /** Beats from the start of the bar. */ at: number; hand: Hand | null }
+export interface Moment { /** Beats from the start of the bar. */ at: number; hand: Hand | null }
 const between = (a: number, b: number, k: number) => a + (b - a) * k;
 export class Loop {
   state: LoopState = 'off'; /** The beat on which it begins to record. */ at = 0; /** Its own place in the bar, in beats. */ pos = 0;
@@ -18,6 +18,8 @@ export class Loop {
   /** The one key: it waits for the bar; again, in whatever state: it ends. */
   tap(beat: number) { if (this.state !== 'off') { this.end(); return; } this.state = 'waits'; this.empty = false; this.at = nextBar(beat); this.pos = this.slip = 0; this.l = []; this.i = -1; }
   end() { this.state = 'off'; this.l = []; this.i = -1; }
+  /** What it has recorded. */ get moments(): readonly Moment[] { return this.l; }
+  /** A bar that was recorded before repeats, from this place in it. */ load(l: Moment[], pos: number) { this.state = 'repeats'; this.l = l; this.i = -1; this.pos = pos; this.slip = 0; this.empty = false; }
   /** How far the wait or the bar has gone, 0 to 1. */
   part(beat: number) { return Math.max(0, Math.min(1, this.state === 'waits' ? 1 - (this.at - beat) / BAR : this.pos / BAR)); }
   /** The bar stands `d` beats farther: `beat` is the new place. */

@@ -60,8 +60,19 @@ What is recorded: one finger or two, where they are, when they come down and go 
 | Beat | the repeat goes on, on the beat that is heard |
 | the second window, the TV on the cable | they show the same. The cable may come or go meanwhile |
 | the page is hidden for a moment | the repeat stands, and goes on. A recording does too, and its finger has let go there |
-| Watch | it ends. When Play opens again there is none |
-| Keep, Export | they are in Watch: **a recorded bar is not kept with a film**, and no film that was kept knows of one |
+| Watch | the repeat goes on there, from the same place in the bar. When Play opens again it is still there, and its key says `Stop`. A bar that only waits or is being recorded is over |
+| Keep, Export | **a recorded bar is kept with the film and is in the exported file**. A film that was kept before opens as it was |
+
+### In Watch, in what is kept, in the file
+![A film that was kept with a recorded bar, before and now](kept-bar.png)
+
+The ring is the finger that was recorded; it is not in the film. `node tools/kept-bar.mjs <a dist of the version before>` makes the picture.
+
+- **To take it away:** Play, Loop (it says `Stop`), Watch. Undo takes the way through Play back as one step. Watch has no key for it.
+- Another scene, another theme and Next keep it, as in Play.
+- An export begins where the film is, with the bar at its place. In a film that closes the bar goes round a whole number of times, so the end is the beginning; a film that goes to other scenes on its way can be no whole number of bars long, and then the bar goes a little faster or slower.
+- With the sound Beat the drum stands under the finger as it did in Play.
+- The limit of the flashes holds here too, in Watch and in the file, and over the join of a loop.
 
 Over the bar line a finger that was held glides from its last place to its first one, in about a third of a second, with no blow.
 

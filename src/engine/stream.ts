@@ -1,11 +1,11 @@
 // The film from a worker. The page says what to draw (a few numbers) and shows what has come; the shader works beside it, so the finger never
 // waits for a picture, however slow the phone is. Where a browser has no such worker, `ready` stays false and the page draws itself.
-import { Calm } from './calm.ts';
+import { Calm, type Held } from './calm.ts';
 import { Glass } from './glass.ts';
 import { Light } from './light.ts';
 import type { Frame, Theme } from './types.ts';
 
-interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number; /** It is seen as soon as it is drawn: its flashes are counted in the time of the person, and not in that of the film, which can run after a delay. */ seen?: boolean } }
+interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number; /** It is seen as soon as it is drawn: its flashes are counted in the time of the person, and not in that of the film, which can run after a delay. */ seen?: boolean; /** Which hold it belongs to (`Calm.begin`): at a new one nobody has looked at what is on the screen. */ hold?: number } }
 type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number; much?: number } | { none: true } | { /** The worker runs. Its first picture can still take seconds: the shader is made for it. */ here: true };
 /** How sharp the film is drawn: 1 is each pixel of the screen. A machine that needs longer than a frame gets fewer pixels, so the film stays fluid; one that has time to spare gets more again. */
 export class Pace {
@@ -34,8 +34,8 @@ export class Stream {
   get ready() { if (this.failed) return false; if (this.now || !this.asked) return true; return !(this.late ||= performance.now() - this.asked > (this.here ? SLOWEST : SILENT)); }
   private send(a: Ask) { this.busy = true; this.asked ||= performance.now(); this.worker!.postMessage(a); }
   /** Shows the newest picture that is there, and asks for this one. */
-  flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) {
-    if (this.now) g.drawImage(this.now, 0, 0, w, h); this.ask(w, h, f, theme);
+  flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string, /** The light is held: this is on the screen. */ held?: Held, live?: Ask['live']) {
+    const p = held?.there ? held.canvas : this.now; if (p) g.drawImage(p, 0, 0, w, h); this.ask(w, h, f, theme, live);
   }
   /** The glass of a theme is made before it is asked for: that takes a moment. */ warm(theme: string, f: Frame) { this.worker?.postMessage({ warm: theme, f }); }
   ask(w: number, h: number, f: Frame, theme: string, live?: Ask['live']) {
@@ -49,6 +49,6 @@ export const glassFor = (t: Theme): Glass | Light => t.light ? new Light(t) : ne
 export function serve(themes: Theme[]) {
   const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null, here = false; const calm = new Calm(); addEventListener('message', (e: MessageEvent<Ask & { warm?: string }>) => {
     const q = e.data; if (!here && (q.warm || q.glass)) { here = true; postMessage({ here } satisfies Come); } if (q.warm) { try { let g = all.get(q.warm); if (!g) all.set(q.warm, g = glassFor(themes.find(t => t.id === q.warm)!)); g.draw(8, 8, q.f); } catch { /* it is made when it is needed */ } return; } if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
-    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const much = q.live && calm.look(c, q.live.seen ? performance.now() / 1000 : q.live.t, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
+    const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const now = q.live?.seen ? performance.now() / 1000 : q.live?.t ?? 0; if (q.live?.hold) calm.begin(q.live.hold, now); const much = q.live && calm.look(c, now, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
   });
 }

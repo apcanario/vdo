@@ -21,9 +21,9 @@ export function join(row: Piece[], of: number[]): Pick<Behind, 'row' | 'of'> {
 }
 let films = 0; const neat = (m: Mark): Mark => ({ piece: m.piece, u: Math.round(m.u * 1e6) / 1e6, t: Math.round(m.t * 1e4) / 1e4 });
 export class Past {
-  private film = ++films; private step = 0; private marks: Mark[] = []; private rows: Float32Array[] = []; private part = 0; private draw: (m: Mark) => Float32Array;
-  /** `long`: seconds of a beat. `draw`: the numbers of a moment, with the values of now. */
-  constructor(theme: Theme, from: Place, long: number, draw: (m: Mark) => Float32Array) {
+  private film = ++films; private step = 0; private marks: Mark[] = []; private rows: Float32Array[] = []; private part = 0; private draw: (m: Mark, ahead: number) => Float32Array;
+  /** `long`: seconds of a beat. `draw`: the numbers of a moment, with the values of now; `ahead`: seconds from where the film stood when it was asked to go on (`go`) to that moment, less than 0 for those that are over. */
+  constructor(theme: Theme, from: Place, long: number, draw: (m: Mark, ahead: number) => Float32Array) {
     this.draw = draw; const b = from.past; if (b) { let i = 0; b.row.forEach((piece, k) => { for (let n = 0; n < b.of[k]; n++) this.marks.push({ piece, u: b.u[i], t: b.t?.[i] ?? from.t ?? 0 }), i++; }); this.part = b.part; }
     else for (let k = MOST - 1; k >= 0; k--) this.marks.push(neat(before(theme, from.row[0], from.at, k * STEP / long, (from.t ?? 0) - k * STEP)));
   }
@@ -31,9 +31,9 @@ export class Past {
   get behind(): Behind { return { ...join(this.marks.map(m => m.piece), this.marks.map(() => 1)), u: this.marks.map(m => m.u), t: this.marks.map(m => m.t), part: this.part }; }
   /** Time goes on for walk and past together. `each`: called before each step is drawn, with the seconds since the last call. */
   go(walk: Walk, seconds: number, long: number, step = STEP, each?: (left: number) => void) {
-    let left = seconds; this.fill(); for (;;) { const need = (1 - this.part) * step; if (left < need - 1e-7) { walk.go(left / long); this.part += left / step; return; } walk.go(need / long); left = Math.max(0, left - need); this.part = 0; each?.(left); this.add({ piece: walk.piece, u: walk.u, t: walk.t }); }
+    let left = seconds; this.fill(); for (;;) { const need = (1 - this.part) * step; if (left < need - 1e-7) { walk.go(left / long); this.part += left / step; return; } walk.go(need / long); left = Math.max(0, left - need); this.part = 0; each?.(left); this.add({ piece: walk.piece, u: walk.u, t: walk.t }, seconds - left); }
   }
-  private fill() { if (this.rows.length < this.marks.length) this.rows = this.marks.map(m => this.draw(m)); }
-  private add(m: Mark) { const n = neat(m); this.marks.push(n); this.rows.push(this.draw(n)); if (this.marks.length > MOST) { this.marks.shift(); this.rows.shift(); } this.step++; }
+  private fill() { if (this.rows.length < this.marks.length) this.rows = this.marks.map((m, i, l) => this.draw(m, -(l.length - 1 - i + this.part) * STEP)); }
+  private add(m: Mark, ahead: number) { const n = neat(m); this.marks.push(n); this.rows.push(this.draw(n, ahead)); if (this.marks.length > MOST) { this.marks.shift(); this.rows.shift(); } this.step++; }
   trail(): Trail { this.fill(); const l = this.rows, n = l[0].length, list = new Float32Array(n * l.length); l.forEach((r, i) => list.set(r, i * n)); return { film: this.film, step: this.step, part: this.part, count: l.length, list }; }
 }

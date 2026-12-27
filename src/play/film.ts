@@ -1,6 +1,6 @@
 // The film while a hand plays it. It takes over from the film of Watch in the place where that one stands, and gives it back the same way. The hand,
 // the held effects and a scene that waits for the bar are laid into it; the picture itself is made by the same engine and in the same worker.
-import { inkOf, picture, type Look, type Triple } from '../engine/film.ts';
+import { inkOf, picture, type Triple } from '../engine/film.ts';
 import { Calm } from '../engine/calm.ts';
 import { Past, type Mark } from '../engine/past.ts';
 import type { Ears, Frame, Theme } from '../engine/types.ts';
@@ -14,6 +14,7 @@ import { BAR, Ear, nextBar, Taps } from './beat.ts';
 import { Fingers } from './hand.ts';
 import { Loop } from './loop.ts';
 import { HOLDS, laid, ready, type Hold } from './mix.ts';
+import { blow, handed, kept } from './repeat.ts';
 
 /** A scene that waits. `at`: the beat on which it stands. `told`: the walk knows it and is on its way; `door`: beats of each of its doors. `need`: beats that it still takes. */
 export interface Cue { theme: string; scene: string; at: number; told: boolean; need: number; door?: number; /** The film before it: until the way has left the old scene, Watch gets that. */ was?: St['work'] }
@@ -29,12 +30,15 @@ export type Act = ['size', w: number, h: number] | ['down', id: number, x: numbe
 /** An effect is there at once, and gone in so many seconds. */ const GONE = .05;
 /** Another size, with the picture that is on it: a new one can come over it in part. */
 export function resize(c: HTMLCanvasElement, w: number, h: number) { if (c.width === w && c.height === h) return; const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d', { alpha: false })!.drawImage(c, 0, 0); c.width = w; c.height = h; c.getContext('2d', { alpha: false })!.drawImage(o, 0, 0, w, h); }
+/** Half of a picture, in shorter sides. */ const halves = (w: number, h: number): [number, number] => { const m = Math.min(w, h); return [w / m / 2, h / m / 2]; };
 export class PlayFilm {
   s: St; readonly fingers = new Fingers(); readonly held = new Set<Hold>(); readonly taps = new Taps(); readonly ear = new Ear(); /** The bar of the hand that repeats. */ readonly loop = new Loop(); cue: Cue | null = null; /** One that was tapped when the walk was on its way to `cue`: it comes a bar later. */ private after: Cue | null = null; tint: Tint | null = null; /** Beats since the start of Play; a bar begins at each fourth. */ beat = 0; /** Seconds of a beat. */ long: number;
   /** Seconds since it began. The clock of everything here. */ t = 0; walk: Walk; private past: Past | null = null; private time = 0; private owe = 0; /** A person has tapped: the ear says nothing until another sound is chosen. */ private tapped = false; /** When the pad that is on was hit again. */ private hit = -9; private follower = new Follower(); private host: Host; private much: Record<Hold, number> = { glitch: 0, zoom: 0, invert: 0, freeze: 0 }; private eye = { x: 0, y: 0 };
   private shown: { density: number; size: number; trail: number; triple: Triple | null; was: Triple | null; fade: number }; private over: Strengths; private since = -9; private calm = new Calm(); private scratch: HTMLCanvasElement | null = null; private place: [number, number] = [2, 2]; /** Pictures shown, and those that the limit of the light held back in part. */ stats = { shown: 0, held: 0 };
   /** Shows a picture: so much of it over the last one. */ show: (p: CanvasImageSource, much: number) => void = () => {};
-  constructor(host: Host, s: St, saved?: Saved) { this.host = host; this.s = s; const from = saved?.from ?? host.moment; this.long = beatOf(s.work); const w = s.work; this.shown = { density: w.density / 100, size: w.size / 100, trail: w.trail / 100, triple: null, was: null, fade: 1 }; this.over = Object.fromEntries(EFFECTS.map(e => [e.id, w.over[e.id] / 100])); this.walk = this.fresh(from); if (saved) this.load(saved); }
+  constructor(host: Host, s: St, saved?: Saved) { this.host = host; this.s = s; const from = saved?.from ?? host.moment; this.long = beatOf(s.work); const w = s.work; this.shown = { density: w.density / 100, size: w.size / 100, trail: w.trail / 100, triple: null, was: null, fade: 1 }; this.over = Object.fromEntries(EFFECTS.map(e => [e.id, w.over[e.id] / 100])); this.walk = this.fresh(from); if (saved) this.load(saved); else if (w.bar) this.take(host); }
+  /** The recorded bar of the film goes on, with its hand where it is. From here on the loop has it, and not the state. */
+  private take(host: Host) { const b = host.repeat(this.s); if (!b) return; const { fingers, loop, t, beat } = b.now(...halves(...host.place), this.long); Object.assign(this.fingers, fingers.copy()); Object.assign(this.loop, loop); this.t = t; this.beat = beat; const { bar: _, ...work } = this.s.work; this.s = { ...this.s, work }; }
   /** The same film again, from its data. Both sides of a second screen begin like this, so they are the same to the last number. */
   save() { const { s, beat, long, t, time, owe, cue, after, tint, hit, tapped, much, eye, shown, over, since } = this, k = this.walk; return { s, plain: { beat, long, t, time, owe, cue, after, tint, hit, tapped, much, eye, shown, over, since }, held: [...this.held], fingers: { ...this.fingers }, taps: { ...this.taps }, ear: { ...this.ear }, follower: { ...this.follower }, loop: { ...this.loop }, walk: k.save(), from: { ...k.place, time, ...(this.past ? { past: this.past.behind } : {}) } as Place }; }
   private load(q: Saved) { Object.assign(this, q.plain); this.held.clear(); q.held.forEach(h => this.held.add(h)); Object.assign(this.fingers, q.fingers); Object.assign(this.taps, q.taps); Object.assign(this.ear, q.ear); Object.assign(this.follower, q.follower); Object.assign(this.loop, q.loop); this.walk.load(q.walk); }
@@ -69,8 +73,8 @@ export class PlayFilm {
     if (q) { const at = nextBar(beat, 0); q.at = q.at - beat + d < .5 && at - beat > 1 ? beat : at; } if (c && c.theme !== this.s.work.theme) c.at = nextBar(beat, 0); else if (c) { const at = Math.max(c.at, nextBar(beat, c.need * (c.told ? .5 : .7))); c.at = c.told && c.need <= 1 && at - beat > 1 + c.need ? beat + c.need : at; /* only when the doors have no more room, while the way is still in the old scene, are they shorter */ if (c.told && this.walk.piece.kind === 'loop' && c.at - beat < 2 * c.door! + .05) c.door = Math.max(.05, c.at - beat - .05) / 2; this.join(); } if (this.after) this.after.at = nextBar(this.cue!.at, LEAST); this.loop.moved(d, beat); }
   /** The state for Watch: the film as it stands. A scene that is on its way comes, with the colours that wait for it; while the way is still in the old scene that one stays as it was. What only waits is over. */
   get state(): St {
-    const k = this.walk, c = this.cue, gone = !!c?.told && !(k.piece.kind === 'loop' && k.waits), base = c?.told && !gone ? { ...c.was!, source: this.s.work.source } : this.s.work, w = gone && this.tint ? { ...base, palette: this.tint.palette, first: false } : base, place = k.place;
-    return { ...this.s, work: { ...w, scene: this.theme.scenes[gone ? place.row.at(-1)!.visit.scene : k.scene].id, speed: Math.max(0, Math.min(100, Math.round(100 * Math.log(60 / this.long / 40) / Math.log(4)))), from: JSON.parse(JSON.stringify({ ...place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) })) } };
+    const k = this.walk, c = this.cue, gone = !!c?.told && !(k.piece.kind === 'loop' && k.waits), base = c?.told && !gone ? { ...c.was!, source: this.s.work.source } : this.s.work, w = gone && this.tint ? { ...base, palette: this.tint.palette, first: false } : base, place = k.place, bar = kept(this.loop);
+    return { ...this.s, work: { ...w, scene: this.theme.scenes[gone ? place.row.at(-1)!.visit.scene : k.scene].id, speed: Math.max(0, Math.min(100, Math.round(100 * Math.log(60 / this.long / 40) / Math.log(4)))), from: JSON.parse(JSON.stringify({ ...place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) })), ...(bar ? { bar } : {}) } };
   }
 
   // ---- time ----
@@ -103,10 +107,10 @@ export class PlayFilm {
   // ---- the picture ----
   private ink() { const q = this.shown, of = inkOf(this.theme, paletteAt(this.s.work), this.s.work.drift / 100); return (l: Inks, t: number): Triple => { const to = of(l, t), k = q.fade * q.fade * (3 - 2 * q.fade), was = q.was; return q.triple = was && k < 1 ? to.map((c, i) => c.map((v, n) => was[i][n] + (v - was[i][n]) * k)) as Triple : to; }; }
   /** What is heard, and a finger that comes down is a blow, as a drum is. */
-  private ears(): Ears { const e = this.host.ears(this.follower.heard, this.s), age = this.t - this.fingers.struck; if (age > 1.5) return e; const k = Math.exp(-age * 5); return { ...e, bass: e.bass + (1 - e.bass) * .6 * k, ...(age < (e.age ?? 9) ? { beat: Math.max(.85, e.beat ?? 0), age } : {}) }; }
+  private ears(): Ears { return blow(this.host.ears(this.follower.heard, this.s), this.t - this.fingers.struck); }
   private of(m: Mark): Frame {
-    const [w, h] = this.place, t = this.theme, q = this.shown, base = { density: q.density, size: q.size, trail: q.trail }, hand = this.fingers.alive(this.t, this.beat, this.long) && t.play ? this.fingers.touch(this.t, this.beat, this.long) : null, look: Look = { ...(hand && t.play!.look?.(base, hand) || base), w, h, long: this.long, ears: this.ears(), t: m.t };
-    const f = picture(t, m.piece, m.u, look, this.ink()); return hand ? t.play!.hand(f, hand) : f;
+    const [w, h] = this.place, t = this.theme, q = this.shown, base = { density: q.density, size: q.size, trail: q.trail }, hand = this.fingers.alive(this.t, this.beat, this.long) ? this.fingers.touch(this.t, this.beat, this.long) : null;
+    return handed(t, base, hand, a => picture(t, m.piece, m.u, { ...a, w, h, long: this.long, ears: this.ears(), t: m.t }, this.ink()));
   }
   frame(): Frame {
     const [w, h] = this.place, m = Math.min(w, h), f = this.of({ piece: this.walk.piece, u: this.walk.u, t: this.walk.t }); if (this.past) f.trail = this.past.trail(); const two = this.fingers.turned(this.beat), t = this.fingers.touch(this.t, this.beat, this.long);

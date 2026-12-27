@@ -9,6 +9,7 @@ import './page/life.mjs';
 import './page/strip.mjs';
 import './page/play.mjs';
 import './page/loop.mjs';
+import './page/kept.mjs';
 import './page/bar.mjs';
 import './page/display.mjs';
 import './page/native.mjs';

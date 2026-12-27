@@ -1,0 +1,22 @@
+// The light of a film that closes: a player goes from its last picture to its first, so the flashes are counted over the join too.
+import { expect, test } from 'vitest';
+import { Calm } from './calm.ts';
+
+const N = 8, lin = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+/** Pictures of 8 x 8 points whose four quarters go up and down by chance; what is shown of them, for `n` pictures, and the light of each. `wild`: the share of the pictures that jump. */
+function shown(seed: number, n: number, fps: number, wild: number, calm: Calm | null) {
+  let a = seed; const luck = () => (a = a * 16807 % 2147483647) / 2147483647, on = new Float32Array(N * N * 4), q = [.5, .5, .5, .5], out: number[][] = []; for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 4; k++) q[k] = luck() < wild ? luck() : Math.max(0, Math.min(1, q[k] + (luck() - .5) * .1)); const px = Uint8ClampedArray.from({ length: N * N * 4 }, (_, o) => { const p = o >> 2, x = p % N, y = Math.floor(p / N); return q[+(x >= N / 2) + 2 * +(y >= N / 2)] * 255; }), much = calm ? calm.let(px, N, N, i / fps) : 1; for (let o = 0; o < on.length; o++) on[o] += (px[o] - on[o]) * (i ? much : 1);
+    const l = [0, 0, 0, 0, 0]; for (let p = 0; p < N * N; p++) { const v = lin(Math.round(on[p * 4]) / 255), x = p % N, y = Math.floor(p / N); l[0] += v / N / N; l[1 + +(x >= N / 2) + 2 * +(y >= N / 2)] += v / N / N * 4; } out.push(l); } return out;
+}
+/** The most flashes in a second, as the tests of the page count them. */
+const most = (l: number[][], fps: number) => { let top = 0; for (let k = 0; k < 5; k++) { let last = l[0][k], dir = 0, turns: number[] = []; l.forEach((q, i) => { const s = q[k] - last; if (Math.abs(s) >= .1) { const d = Math.sign(s); if (d !== dir) { dir = d; turns.push(i / fps); } last = q[k]; } else if (Math.sign(s) === dir) last = q[k]; turns = turns.filter(t => t >= i / fps - 1); top = Math.max(top, turns.length / 2); }); } return top; };
+
+test('a film that closes has at most two flashes in a second, over its join too, however wild its light is', () => {
+  let raw = 0, open = 0; for (const [n, fps, seeds] of [[90, 30, 60], [45, 15, 60], [240, 30, 20], [480, 60, 6]]) for (const wild of [.05, .2, .6, 1]) for (let seed = 1; seed <= seeds; seed++) {
+    const calm = new Calm().anew(0, n / fps), l = shown(seed * 77, n, fps, wild, calm); expect(most([...l, ...l, ...l], fps), `${n} at ${fps}, ${wild}, ${seed}`).toBeLessThanOrEqual(2); if (seed === 1) { const w = shown(seed * 77, n, fps, wild, null); raw = Math.max(raw, most(w, fps)); const o = shown(seed * 77, n, fps, wild, new Calm()); open = Math.max(open, most(o, fps)); }
+  } expect(raw, 'it had something to hold').toBeGreaterThan(4); expect(open).toBeLessThanOrEqual(2);
+}, 30000);
+test('a quiet film that closes is shown whole, to its last picture', () => { const c = new Calm().anew(0, 3); for (let i = 0; i < 90; i++) expect(c.let(new Uint8ClampedArray(256).fill(128 + 20 * Math.sin(i / 90 * Math.PI * 2)), 8, 8, i / 30)).toBe(1); });
+test('begun anew it counts what was on the screen as one turn', () => { const go = (c: Calm) => Array.from({ length: 6 }, (_, i) => +(c.let(new Uint8ClampedArray(256).fill(i % 2 ? 255 : 0), 8, 8, 5 + i / 30) === 1)).join(''); expect(go(new Calm())).toBe('111110'); expect(go(new Calm().anew(5)), 'one less').toBe('111101'); });
+test('two pictures of one hold that are on their way together begin it once; another hold begins again', () => { const c = new Calm(), hold = [1, 1, 1, 1, 1, 1, 2]; expect(hold.map((n, i) => { c.begin(n, 5 + i / 30); return +(c.let(new Uint8ClampedArray(256).fill(i % 2 ? 255 : 0), 8, 8, 5 + i / 30) === 1); }).join('')).toBe('1111011'); });

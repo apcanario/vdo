@@ -1,13 +1,17 @@
 // The film while it runs: time, the walk, the ear, and the values on their way to where a finger has put them.
 import { address } from '../../bench/page.ts';
 import type { Draw, Hand } from '../../contract.ts';
-import { inkOf, picture, type Look, type Triple } from '../../engine/film.ts';
+import { inkOf, picture, type Ink, type Look, type Triple } from '../../engine/film.ts';
 import type { Glass } from '../../engine/glass.ts';
 import type { Light } from '../../engine/light.ts';
 import { Past, type Mark } from '../../engine/past.ts';
 import { glassFor, Stream } from '../../engine/stream.ts';
 import { EFFECTS, over, type Clock, type Strengths } from '../../effects/index.ts';
-import type { Ears, Frame, Over } from '../../engine/types.ts';
+import { Calm, Held } from '../../engine/calm.ts';
+import { BAR } from '../../play/beat.ts';
+import { laid } from '../../play/mix.ts';
+import { blow, handed, Repeat, type Now } from '../../play/repeat.ts';
+import type { Ears, Frame, Over, Theme } from '../../engine/types.ts';
 import { Walk, type Inks, type Piece, type Place, type Visit } from '../../engine/walk.ts';
 import { Follower } from './ear.ts';
 import { Sounds } from './sound.ts';
@@ -28,15 +32,22 @@ export class Host {
   ears(e: Follower['heard'], s: St): Ears { const w = s.work, k = w.react / 100; return { bass: e.bass * k * w.bass / 100, high: e.high * k * w.high / 100, middle: Math.min(1, e.middle * 1.8) * k * w.middle / 100, beat: e.beat * k * w.bass / 100, age: e.age }; }
   glassOf(s: St): Glass | Light { const t = themeOf(s.work); let g = this.glass.get(t.id); if (!g) this.glass.set(t.id, g = glassFor(t)); return g; }
   private walkOf(s: St) { return this.walk ??= this.fresh(s, s.work.from ?? visit(s)); }
-  /** The effects of a moment, or nothing. */
-  over(s: St, k: Strengths, t: number, loop: number, ears: Ears, w: number, h: number): Over | undefined { const c: Clock = { seed: s.work.seed, t, loop, kick: s.work.kick / 100 }; return over(k, c, ears, w, h); }
-  private fresh(s: St, from: Place | Visit) { if ('row' in from) this.time = from.time ?? 0; const t = themeOf(s.work), k = new Walk(t, () => rules(this.s), from); this.past = t.light ? new Past(t, 'row' in from ? from : k.place, beatOf(s.work), m => this.numbers(m)) : null; return k; }
+  /** The effects of a moment, or nothing. `two`: a recorded bar turns the picture under them. */
+  over(s: St, k: Strengths, t: number, loop: number, ears: Ears, w: number, h: number, two?: Now['two']): Over | undefined { const c: Clock = { seed: s.work.seed, t, loop, kick: s.work.kick / 100 }; return two ? laid(k, c, ears, w, h, { glitch: 0, zoom: 0, invert: 0, freeze: 0 }, two, { x: 0, y: 0 }, 0) : over(k, c, ears, w, h); }
+  private bar: Repeat | null = null; /** What is on the screen while a bar repeats: a hand can make more flashes than the light may have (engine/calm.ts). */ private held: Held | null = null; private calm = new Calm(); /** How often the light has begun to be held. */ private holds = 0; /** What stood on the screen before them. */ private stood: HTMLCanvasElement | null = null;
+  /** The recorded bar of the film, where it is now. The music goes to its place in the bar, so a finger on the beat stays on it. */
+  repeat(s: St): Repeat | null { if (!s.work.bar) return this.bar = null; if (!this.bar) { const b = this.bar = new Repeat(s.work.bar), d = (b.beat - this.pos) % BAR; this.pos += d < 0 ? d + BAR : d; } return this.bar; }
+  /** The hand in a picture of w x h, so many seconds from now. */
+  handOf(b: Repeat | null, w: number, h: number, long: number, ahead = 0): Now | null { if (!b) return null; const m = Math.min(w, h); return b.now(w / m / 2, h / m / 2, long, ahead / long); }
+  /** The picture of a mark with the hand of that moment in it. */
+  with(t: Theme, m: Mark, look: Look, ink: Ink, hand: Now | null): Frame { if (!hand) return picture(t, m.piece, m.u, look, ink); const { density, size, trail = 0 } = look, ears = blow(look.ears, hand.age); return handed(t, { density, size, trail }, hand.touch, a => picture(t, m.piece, m.u, { ...look, ...a, ears }, ink)); }
+  private fresh(s: St, from: Place | Visit) { if ('row' in from) this.time = from.time ?? 0; const t = themeOf(s.work), k = new Walk(t, () => rules(this.s), from); this.past = t.light ? new Past(t, 'row' in from ? from : k.place, beatOf(s.work), (m, ahead) => this.numbers(m, ahead)) : null; return k; }
   private look(): Look { const [w, h] = this.place, q = this.shown; return { density: q.density, size: q.size, trail: q.trail, w, h, long: beatOf(this.s.work), ears: this.ears(this.ear.heard, this.s) }; }
-  private numbers(m: Mark) { return picture(themeOf(this.s.work), m.piece, m.u, { ...this.look(), t: m.t }, this.ink(this.s)).layers[0].numbers; }
+  private numbers(m: Mark, ahead: number) { const s = this.s; return this.with(themeOf(s.work), m, { ...this.look(), t: m.t }, this.ink(s), this.handOf(this.repeat(s), ...this.place, beatOf(s.work), ahead)).layers[0].numbers; }
   /** A picture that stands for itself, with what stands behind it. */
-  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), of = (m: Mark) => picture(t, m.piece, m.u, { long: beatOf(s.work), ...look, t: m.t }, ink), f = of({ piece: from.row[0], u: from.at / from.row[0].beats, t: from.t ?? 0 }); if (t.light && t.light.left(f.layers[0].numbers)) f.trail = new Past(t, from, beatOf(s.work), m => of(m).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h); return f; }
+  private alone(s: St, from: Place, look: Look, k: Strengths = {}): Frame { const t = themeOf(s.work), ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), long = look.long ?? beatOf(s.work), b = s.work.bar ? new Repeat(s.work.bar) : null, of = (m: Mark, ahead = 0) => this.with(t, m, { long, ...look, t: m.t }, ink, this.handOf(b, look.w, look.h, long, ahead)), f = of({ piece: from.row[0], u: from.at / from.row[0].beats, t: from.t ?? 0 }); if (t.light && t.light.left(f.layers[0].numbers)) f.trail = new Past(t, from, beatOf(s.work), (m, ahead) => of(m, ahead).layers[0].numbers).trail(); f.over = this.over(s, k, from.time ?? 0, 0, look.ears, look.w, look.h, b?.turns ? this.handOf(b, look.w, look.h, long)!.two : undefined); return f; }
   /** The state as it is on the screen, for Keep: opened again it begins there. */
-  seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: this.moment } }; }
+  seen(s: St): St { const k = this.walkOf(s), t = themeOf(s.work); return { ...s, work: { ...s.work, scene: t.scenes[k.scene].id, from: this.moment, ...(s.work.bar ? { bar: this.repeat(s)!.bar } : {}) } }; }
   /** Where the film is, for an export that begins there. */
   get moment(): Place { return { ...this.walkOf(this.s).place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) }; }
   /** Its scene as it is now. */
@@ -52,7 +63,7 @@ export class Host {
   }
   playing() { return this.on; }
   play(s: St) { this.s = s; this.begin(); void this.sound(); }
-  private begin() { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); this.on = true; this.last = 0; this.hand?.draw(); }
+  private begin() { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); if (!this.on && this.s.work.bar) { this.stood = this.shot(); this.held = null; } this.on = true; this.last = 0; this.hand?.draw(); }
   /** Play is closed: the film of the page goes on. */ resume() { this.begin(); }
   /** What goes out over the film goes with it: nothing lies over one that stands. */
   stop() { this.on = false; this.old = null; this.sounds.stop(); this.hand?.draw(); }
@@ -63,7 +74,9 @@ export class Host {
   private later = 0; /** The next change of the state is the one of Next. */ private asks = false;
   follow(s: St) {
     const was = this.s; this.s = s; if (was === s) return; const a = was.work, b = s.work, p = paletteAt(b);
-    if (a.theme !== b.theme) { this.change(); this.set(s); if (!this.on) this.hand?.draw(); return; }
+    // another recorded bar, or none any more. A new moment begins with its own place in the bar
+    if (a.bar !== b.bar && JSON.stringify(a.bar?.moves) !== JSON.stringify(b.bar?.moves)) this.bar = null;
+    if (a.theme !== b.theme) { if (b.from) this.bar = null; this.change(); this.set(s); if (!this.on) this.hand?.draw(); return; }
     if (p !== paletteAt(a) || a.inks !== b.inks || a.ground !== b.ground || a.first !== b.first) { this.shown.was = this.shown.triple; this.shown.fade = 0; if (a.inks !== b.inks) this.walk?.repaint(b.inks + 1); if (b.ground !== 'own') this.walk?.settle(); }
     const moment = a.from !== b.from && JSON.stringify(a.from) !== JSON.stringify(b.from);
     if (a.scene !== b.scene || a.call !== b.call || moment || a.seed !== b.seed) {
@@ -73,9 +86,9 @@ export class Host {
     if (!this.on) { this.set(s); this.past?.again(); } if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
   /** Another theme, or another moment: its film begins, and the last picture of the old one goes out over it. */
-  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; this.old = c && { c, left: 1 }; }
+  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; this.old = c && { c, left: 1 }; if (this.s.work.bar) this.stood = c; }
   /** The film begins again at the moment of the state (`from`), or with its scene when it has none; what was on the screen goes out over it. A film that stands stands there. */
-  again() { if (!this.s.work.from) this.time = 0; this.change(); this.set(this.s); this.hand?.draw(); }
+  again() { if (!this.s.work.from) this.time = 0; this.bar = null; this.change(); this.set(this.s); this.hand?.draw(); }
   /** What is on the screen, as a picture of its own. */
   private shot() { const from = this.canvas; if (!from) return null; const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.getContext('2d')!.drawImage(from, 0, 0); return c; }
   private canvas: HTMLCanvasElement | null = null;
@@ -88,7 +101,7 @@ export class Host {
   async choose(hand: Hand<St, Seen>) { const [f] = await hand.files('audio/*,video/mp4'); if (!f) return; try { await this.sounds.load(f); hand.put(s => ({ ...s, work: { ...s.work, source: 'file' } })); this.sounds.on = 'none'; this.begin(); await this.sound(); hand.say(f.name); } catch (e) { hand.say((e as Error).message); } hand.draw(); }
 
   private tick(moving: boolean) {
-    const s = this.s, now = performance.now() / 1000, wait = this.stream?.ready && !this.stream.count, dt = this.last && !wait ? Math.min(.1, now - this.last) : 0, long = beatOf(s.work); this.last = now; this.pos += dt / long; this.time += dt; { const k = this.walkOf(s); if (this.past) this.past.go(k, dt, long); else k.go(dt / long); } if (this.old && (this.old.left -= dt / .7) <= 0) this.old = null;
+    const s = this.s, now = performance.now() / 1000, wait = this.stream?.ready && !this.stream.count, dt = this.last && !wait ? Math.min(.1, now - this.last) : 0, long = beatOf(s.work); this.last = now; this.pos += dt / long; this.time += dt; { const k = this.walkOf(s); if (this.past) this.past.go(k, dt, long); else k.go(dt / long); this.repeat(s)?.go(dt / long); } if (this.old && (this.old.left -= dt / .7) <= 0) this.old = null;
     this.sounds.tick(this.pos, long, s.work.seed); this.ear.step(dt, this.sounds.hear(), s.work.hold / 100);
     const q = this.shown, k = moving ? 1 - Math.exp(-dt / .03) : 1 - Math.exp(-dt / .12), to = (a: number, b: number) => Math.abs(b - a) < .0015 ? b : a + (b - a) * k; q.density = to(q.density, s.work.density / 100); q.size = to(q.size, s.work.size / 100); q.trail = to(q.trail, s.work.trail / 100); for (const { id } of EFFECTS) q.over[id] = to(q.over[id] ?? 0, s.work.over[id] / 100); q.fade = Math.min(1, q.fade + dt / .45);
   }
@@ -99,14 +112,17 @@ export class Host {
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, this.alone(s, s.work.from ?? { row: [{ kind: 'loop', visit: visit(s), beats: 8 }], at: 0, step: 0, round: 0 }, { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, ears: SILENT }, strengths(s))); return null; }
     // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
     if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
-    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { ...this.look(), t: k.t }, this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
-    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id); } else ok = this.glassOf(s).copy(g, w, h, f);
+    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), b = this.repeat(s), hand = this.handOf(b, w, h, beatOf(s.work)), f = this.with(t, { piece: k.piece, u: k.u, t: k.t }, { ...this.look(), t: k.t }, this.ink(s), hand); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h, b?.turns ? hand!.two : undefined); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id, ...this.hold(!!b, w, h)); } else { ok = this.glassOf(s).copy(g, w, h, f); if (ok && b && this.on && !this.quiet) { const c = g.canvas as HTMLCanvasElement, q = this.keep(w, h), now = performance.now() / 1000; this.calm.begin(this.holds, now); q.put(c, w, h, this.calm.look(c, now)); g.drawImage(q.canvas, 0, 0); } }
     if (this.stream && !this.stream.ready) this.first = null;
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     if (this.old) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
+  /** While a bar repeats each picture comes only so far as the light may go. Else nothing stands between the worker and the page. */
+  private hold(on: boolean, w: number, h: number): [held?: Held, live?: { t: number; most: number; seen: boolean; hold: number }] { const p = this.stream!; if (!on) { if (this.held) this.held = p.live = null; return []; } const q = this.keep(w, h); p.live = (b, much) => { q.put(b, w, h, much); }; return [q, { t: this.time, most: 1, seen: true, hold: this.holds }]; }
+  private keep(w: number, h: number): Held { let q = this.held; if (!q) { q = this.held = new Held(); this.holds++; if (this.stood) q.put(this.stood, w, h, 1); } this.stood = null; return q; }
   /** For the tests and the contact picture: one moment of a piece, on any canvas. */
   still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> & { over?: Strengths; time?: number } = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, this.one(w, h, piece, u, more)); }
   private one(w: number, h: number, piece: Piece, u: number, { t, ...more }: Partial<Look> & { over?: Strengths; time?: number } = {}) { return this.alone(this.s, { row: [piece], at: u * piece.beats, step: 0, round: 0, t, time: more.time ?? 0 }, { density: .5, size: .5, trail: 0, ears: SILENT, ...more, w, h }, more.over); }
