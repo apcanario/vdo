@@ -1,7 +1,7 @@
 // The export: a film with its sound. Every picture is drawn for its own moment, however long that takes, so picture and sound cannot drift
 // apart. The browser encodes; mp4.ts writes the file: a short film in the memory, a long one in parts on the disk (disk.ts), with its sound read in
 // parts too (tape.ts). Only the microphone has to be recorded in its own time first.
-import type { Hand, Made } from '../../contract.ts';
+import type { Made } from '../../contract.ts';
 import { glassFor } from '../../engine/stream.ts';
 import { film, inkOf, picture } from '../../engine/film.ts';
 import { Past, STEP, type Mark } from '../../engine/past.ts';
@@ -12,7 +12,7 @@ import { host, NONE as BLIND, strengths } from './host.ts';
 import { frontOf, Writer, type Bit, type Track } from './mp4.ts';
 import { partOf, parts, Tape, type Read, type Snd, type Two } from './tape.ts';
 import type { Place } from '../../engine/walk.ts';
-import { beatOf, LENGTHS, paletteAt, rules, shapeOf, themeOf, type Seen, type St } from './types.ts';
+import { beatOf, LENGTHS, paletteAt, rules, shapeOf, themeOf, type St } from './types.ts';
 
 /** Draws picture i on its own canvas. */ interface Paint { canvas: HTMLCanvasElement; (i: number): void }
 type Tell = (done: number, of: number) => void;
@@ -176,9 +176,9 @@ async function awake(): Promise<() => void> {
 /** So often a film stands on the disk before it is saved. In the Android app a copy goes to the app and one from there to Downloads, while this one is still read. */ const copies = () => (globalThis as { Capacitor?: unknown }).Capacitor ? 3 : 1;
 /** Bytes on the disk for this film, with some to spare: an encoder does not keep its rate exactly, and a recording waits there too. */
 const need = (s: St, seconds = s.desk.seconds) => seconds * ((RATE(s.desk.frames) + SOUND) / 8 * 1.15 * copies() + (s.desk.sound && s.work.source === 'mic' ? (host.sounds.ctx?.sampleRate ?? 48000) * 8 : 0));
-/** Asks once if this browser can make a long film: it needs encoders that can be asked, for picture and sound, and a folder that it may write to. Without them the browser would hold all of it. */
-export async function ask(hand: Hand<St, Seen>): Promise<void> { if (asked || way() !== 'codecs') return; asked = true; const [slow, fast, sc] = await Promise.all([pictures(30, 1080, 1920), pictures(60, 1080, 1920), sounding()]); if (!slow || !sc) return; const f = await free(); place = { free: f, fast: !!fast }; draw = () => hand.draw(); draw(); document.addEventListener('visibilitychange', () => { if (!document.hidden) void again(); }); } let asked = false, draw = () => {};
-/** There can be room again: a film was taken away, here or by the person. */ async function again() { if (!place || running) return; const f = await free(); if (place.free !== f) { place.free = f; draw(); } }
+/** Nothing is drawn for the answer: the lengths are read when the export opens. Asks once if this browser can make a long film: it needs encoders that can be asked, for picture and sound, and a folder that it may write to. Without them the browser would hold all of it. */
+export async function ask(): Promise<void> { if (asked || way() !== 'codecs') return; asked = true; const [slow, fast, sc] = await Promise.all([pictures(30, 1080, 1920), pictures(60, 1080, 1920), sounding()]); if (!slow || !sc) return; const f = await free(); place = { free: f, fast: !!fast }; document.addEventListener('visibilitychange', () => { if (!document.hidden) void again(); }); } let asked = false;
+/** There can be room again: a film was taken away, here or by the person. */ async function again() { if (!place || running) return; place.free = await free(); }
 /** The lengths that can be made here, for the film of now. */
 export const lengths = (s: St) => LENGTHS.filter(n => n <= SHORT || fits(s, n)); const fits = (s: St, n: number) => typeof document === 'undefined' /* no page: the tools and the unit tests see all */ || !!place && (place.fast || s.desk.frames < 60) && place.free >= need(s, n);
 /** The film with a length that can be made here: one that was stored on another day, or with 30 pictures, may not be. */

@@ -17,7 +17,7 @@ export default mirror<Work, Desk, Seen>({
     { name: 'Sound', tabs: [{ name: 'Source', controls: ['source', 'file'] }, { name: 'React', controls: ['react', 'bass', 'middle', 'high', 'hold'] }] },
   ],
   menu: [], second: { name: 'Next', run: s => host.onward(s) }, keep: { name: 'Kept' }, undo: true,
-  meet: (_, hand) => { host.meet(hand); void ask(hand); },
+  meet: (_, hand) => { host.meet(hand); void ask(); },
   sound: { playing: () => host.playing(), play: s => host.play(s), stop: () => host.stop(), follow: s => host.follow(s), leave: () => host.leave() },
   work: {
     at: 'page', name: 'Film', shape: s => shapeOf(s.work), draw: d => host.draw(d),
