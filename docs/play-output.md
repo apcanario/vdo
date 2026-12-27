@@ -32,7 +32,7 @@ What the pages say (`src/play/display.ts`), JSON with the kind in `k`:
 - **In Watch there is no such key.** Watch has another film (`host.ts`) that cannot be taken step by step; it would need the same work again. The way there: Play, then Output.
 
 ## On a computer
-Output opens a second window that gets each picture from the first one, and the first one becomes the desk. Full screen: a tap on it. The first window must stay visible, because a browser stops a page that is covered. A page inside another page may not be allowed to open one; Play says so.
+Output opens a second window that gets each picture from the first one, and the first one becomes the desk. It begins with the picture that the first one has, and keeps it at another size, so it is not black while the limit of the flashes holds pictures back. Full screen: a tap on it. The first window must stay visible, because a browser stops a page that is covered. A page inside another page may not be allowed to open one; Play says so.
 
 ## Tried, measured, only read
 - **Tried** in Chromium with two real pages and a stand-in for the app: after touches with two fingers, effects, Hold, taps, scenes and the beat, all that the film knows is the same on both, to the last number, in all four themes. A page that is loaded again and a lost step begin anew.

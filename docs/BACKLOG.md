@@ -87,6 +87,10 @@ Measured on a machine made slow: the first picture after 5.4 to 19.2 s; the test
 How to make a machine slow in this way: start Chromium with `--gpu-launcher="taskset -c 1 nice -n 3"`, and a busy program on the same core. Slowing the page alone (`Emulation.setCPUThrottlingRate`) does not touch the process that draws.
 Open: the first picture of Phosphor itself still takes that long with no graphics chip. The neighbour test `phosphor: Keep has what is on the screen` waits for the same thing; at the speed at which this one was red it runs out of its 30 s as a whole. On GitHub it took 14 s.
 
+### 18-second-window · VD-22: the second window of Play was black for a moment (S)
+
+Quick presses of Invert, then Output: the window was black until the limit let a picture through again, 570 to 750 ms in Swiss. The pictures came in that time, but with a share of 0, and the new canvas under them was empty; each new size emptied it again. Now `out` in `src/play/page.ts` gives it the picture of the first window when it opens, and `show` in `src/play/output.ts` keeps what is there at a new size (`resize`, as the first window does). The limit itself is unchanged.
+
 ### 17-store · STORE: new pictures for the store (S)
 
 `npm run store`. `docs/play/frame.mjs` has the frame that all apps of the family share, `states.mjs` what each picture shows and its words, which stand word for word in `listing.md`. All pictures are upright: on its side the frame leaves the app a strip of 443 of 1296 points. A machine with no graphics chip draws the film with fewer pixels; the script keeps all of them, so the pictures are as sharp as on a phone.
