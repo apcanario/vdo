@@ -79,9 +79,13 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ### 22-slow-first-picture-in-tests · Tests that still give a slow first picture 9 s (S)
 
-Found with VD-30 (`backlog/21-late-frame.md`). On two busy cores 10 of 37 plain starts took more than 9 s for the first picture, 13.8 s at most. These still wait 9 s for it: `open` in `tests/page/vdo.mjs`, `tests/page/effects.mjs` and `tests/page/play.mjs` (all but the test of the whole screen), a start in `tests/page/display.mjs`, and two waits after a tap on Play in `tests/page/vdo.mjs`. Under that load they can be red with no fault in the app.
+Found with VD-30 (`backlog/21-late-frame.md`). On two busy cores 10 of 37 plain starts took more than 9 s for the first picture, 13.8 s at most. These still wait 9 s for it: `open` in `tests/page/vdo.mjs`, `tests/page/effects.mjs` and `tests/page/play.mjs` (all but the test of the whole screen), a start in `tests/page/display.mjs`, and two waits after a tap on Play in `tests/page/vdo.mjs`. So does `Keep has what is on the screen, after a new start` in the same file, after its new start; it has 60 s as a whole already. Under that load they can be red with no fault in the app.
 Most of them have 30 s as a whole, so `FIRST` (30 s, `tests/page/hand.mjs`) alone is not enough: the whole limit has to grow with it.
-Beside it, for a person: with less motion the page draws a standing film itself, and does not answer until the shader is there: 5 s on one full core with no graphics chip.
+
+### 23-still-film-in-the-page · A film that stands is drawn by the page, which does not answer until the shader is there (S)
+
+Found with VD-27 (`backlog/21-late-frame.md`). A film that plays is drawn in a worker. One that stands, as at a start with less motion, is drawn by the page itself, on the thread of the finger. With no graphics chip the shader of Phosphor with three effects took 5 s on one full core, and 7.9 to 12.4 s on half a core; in that time the page does not answer. Not measured on a real phone.
+A way: let the worker draw the first picture of a standing film too. That is a change of the app and not only of a test, so it is not in VD-27.
 
 ## Done
 
@@ -89,11 +93,12 @@ Beside it, for a person: with less motion the page draws a standing film itself,
 
 **The whole screen: the size.** After a change of mode the page gives the picture the size of its new place in its next frame. The test took the size right after the tap. When that frame came late it took the size of the mode before, 370 x 572 in place of 370 x 448, and then waited for a number that never came back. A person sees nothing of it: that frame is the first one that shows the new mode. Now the test waits until the mode is on and the picture has the size of its place.
 **The whole screen: the start.** The test ran out of the 9 s for the first picture of a plain start. The driver makes the shader then (`backlog/19-slow-start.md`). 37 starts on two busy cores, six at a time: all had their picture, after 3.9 to 13.8 s, 10 of them after more than 9 s. In this test the wait has 30 s now (`FIRST` in `tests/page/hand.mjs`).
-**Keep has the effects at their moment.** The first half, the wait after Play, was repaired before (`backlog/19-slow-start.md`). The second half was not: after the new start the film stands, so the page draws the kept picture itself and makes the shader again. On half a core that took 7.9 to 12.4 s, and the test gave it 9 s. It has 30 s now. Each shader is made once and drawn once there, so nothing in the app is done twice.
+**Keep has the effects at their moment.** The first half, the wait after Play, was repaired before (`backlog/19-slow-start.md`). The second half was not: after the new start the film stands, so the page draws the kept picture itself and makes the shader again. On half a core that took 7.9 to 12.4 s, and the test gave it 9 s. It has 30 s now. Each shader is made once and drawn once there, so nothing in the app is done twice. But the page does not answer in that time: that is a fault of the app, found here and left for `backlog/23-still-film-in-the-page.md`.
 The app is unchanged. Other tests still give a first picture 9 s: `backlog/22-slow-first-picture-in-tests.md`.
 To bring the faults of the whole screen every time: let `requestAnimationFrame` of the page come 900 ms late after Play is closed; and hold the first picture of the worker for 12 s.
 How to make a machine slow: put the whole browser on one core, with a busy program on it that has a session of its own (`setsid`), because the kernel shares the time out by session. `--gpu-launcher`, as `backlog/19` has it, did nothing here with Chromium 1243: the process that draws took a free core, and the old state was green too.
-Green, under load, Keep: 0 of 7 before `backlog/19`, 15 of 21 after it, 21 of 21 now. The whole screen: 19 of 26 before, 24 of 24 now (six at a time, all on two busy cores); with a late frame or a held picture 0 of 4 before, 4 of 4 now.
+Keep, each browser on half a core: green 0 of 7 before `backlog/19`, 15 of 21 after it, 21 of 21 in a row now.
+The whole screen, six at a time on two busy cores: 19 of 26 before, 24 of 24 in a row now. With a late frame or a held picture, with no load: 0 of 4 each before, 4 of 4 each now.
 
 ### 20-kept-moment · VD-29: a kept film opens at its moment, also while another one plays (S)
 
