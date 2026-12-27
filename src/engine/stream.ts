@@ -6,7 +6,7 @@ import { Light } from './light.ts';
 import type { Frame, Theme } from './types.ts';
 
 interface Ask { glass: string; f: Frame; w: number; h: number; /** For Play: the time in seconds, and how much of the new picture may come over the last one. The answer says how much of it (calm.ts). */ live?: { t: number; most: number; /** It is seen as soon as it is drawn: its flashes are counted in the time of the person, and not in that of the film, which can run after a delay. */ seen?: boolean } }
-type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number; much?: number } | { none: true };
+type Come = { picture: ImageBitmap; /** How long the drawing took, ms. */ ms: number; much?: number } | { none: true } | { /** The worker runs. Its first picture can still take seconds: the shader is made for it. */ here: true };
 /** How sharp the film is drawn: 1 is each pixel of the screen. A machine that needs longer than a frame gets fewer pixels, so the film stays fluid; one that has time to spare gets more again. */
 export class Pace {
   scale = 1; private mean = 0; private n = 0; /** Before the last step down: the scale, and what a picture took. */ private was: [number, number] | null = null; private useless = false;
@@ -21,15 +21,17 @@ export class Pace {
   private to(s: number) { this.scale = s; this.n = 0; }
 }
 const SLOW = 14, GOAL = 10, UP = .8, LEAST = .25;
+/** ms until the page draws itself: the worker says nothing; it is there and has no picture. The slowest first picture that was measured took 19 s (backlog/19). */ const SILENT = 4000, SLOWEST = 30000;
 export class Stream {
-  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0; /** Play shows each picture as soon as it is there. */ live: ((p: ImageBitmap, much: number) => void) | null = null;
+  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private here = false; /** It took too long, and the page draws: it goes on until there is a picture. */ private late = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0; /** Play shows each picture as soon as it is there. */ live: ((p: ImageBitmap, much: number) => void) | null = null;
   constructor(address: string) {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { this.failed = true; return; }
     try { this.worker = new Worker(address, { type: 'module' }); } catch { this.failed = true; return; }
-    this.worker.onmessage = (e: MessageEvent<Come>) => { if ('none' in e.data) { this.end(); return; } this.now?.close(); this.now = e.data.picture; this.busy = false; this.count++; this.pace.took(e.data.ms); this.live?.(this.now, e.data.much ?? 1); const n = this.next; this.next = null; if (n) this.send(n); }; this.worker.onerror = e => { e.preventDefault(); this.end(); };
+    this.worker.onmessage = (e: MessageEvent<Come>) => { if ('here' in e.data) { this.here = true; return; } if ('none' in e.data) { this.end(); return; } this.now?.close(); this.now = e.data.picture; this.busy = false; this.count++; this.pace.took(e.data.ms); this.live?.(this.now, e.data.much ?? 1); const n = this.next; this.next = null; if (n) this.send(n); }; this.worker.onerror = e => { e.preventDefault(); this.end(); };
   }
   private end() { this.failed = true; this.worker?.terminate(); this.worker = null; this.now?.close(); this.now = null; }
-  /** False: the page has to draw. */ get ready() { return !this.failed && !(this.asked && !this.now && performance.now() - this.asked > 4000); }
+  /** False: the page has to draw. Beside a worker that is only slow it would make the same shader once more, and stand still for as long: so one that has said that it is there gets more time. */
+  get ready() { if (this.failed) return false; if (this.now || !this.asked) return true; return !(this.late ||= performance.now() - this.asked > (this.here ? SLOWEST : SILENT)); }
   private send(a: Ask) { this.busy = true; this.asked ||= performance.now(); this.worker!.postMessage(a); }
   /** Shows the newest picture that is there, and asks for this one. */
   flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) {
@@ -45,8 +47,8 @@ export class Stream {
 export const glassFor = (t: Theme): Glass | Light => t.light ? new Light(t) : new Glass(t);
 /** The worker's side: `themes` are those that it can draw. */
 export function serve(themes: Theme[]) {
-  const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null; const calm = new Calm(); addEventListener('message', (e: MessageEvent<Ask & { warm?: string }>) => {
-    const q = e.data; if (q.warm) { try { let g = all.get(q.warm); if (!g) all.set(q.warm, g = glassFor(themes.find(t => t.id === q.warm)!)); g.draw(8, 8, q.f); } catch { /* it is made when it is needed */ } return; } if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
+  const all = new Map<string, Glass | Light>(); let c: OffscreenCanvas | null = null, here = false; const calm = new Calm(); addEventListener('message', (e: MessageEvent<Ask & { warm?: string }>) => {
+    const q = e.data; if (!here && (q.warm || q.glass)) { here = true; postMessage({ here } satisfies Come); } if (q.warm) { try { let g = all.get(q.warm); if (!g) all.set(q.warm, g = glassFor(themes.find(t => t.id === q.warm)!)); g.draw(8, 8, q.f); } catch { /* it is made when it is needed */ } return; } if (!q.glass) return; const say = (m: Come, t: Transferable[] = []) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, t);
     const t0 = performance.now(); try { let glass = all.get(q.glass); if (!glass) all.set(q.glass, glass = glassFor(themes.find(t => t.id === q.glass)!)); c ??= new OffscreenCanvas(q.w, q.h); if (c.width !== q.w || c.height !== q.h) { c.width = q.w; c.height = q.h; } glass.fit(q.w, q.h); if (!glass.copy(c.getContext('2d')!, q.w, q.h, q.f)) { say({ none: true }); return; } const much = q.live && calm.look(c, q.live.seen ? performance.now() / 1000 : q.live.t, q.live.most), picture = c.transferToImageBitmap(); say({ picture, ms: performance.now() - t0, much }, [picture]); } catch { say({ none: true }); }
   });
 }

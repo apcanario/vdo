@@ -10,7 +10,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/film.ts` | the picture of a moment, and a film with an end or one that closes |
 | `src/engine/glass.ts` | the pipe to the shader: one hidden WebGL 2 canvas for all pictures |
 | `src/engine/light.ts`, `past.ts` | the pipe for a theme of light with an echo, and what stands behind a picture |
-| `src/engine/stream.ts` | the film from a worker, so the page never waits for a picture |
+| `src/engine/stream.ts` | the film from a worker, so the page never waits for a picture. The first one can take seconds: the page keeps what stands there, and draws itself only when the worker says nothing for 4 s, or has no picture after 30 s |
 | `src/engine/paint.ts` | how far colours stand apart, a palette on another ground, light that becomes ink |
 | `src/effects/` | the effects over a finished picture: `index.ts` (how each stands at a moment), `shader.ts` (what it looks like), `pass.ts` (how it gets onto the picture) |
 | `src/themes/grounds.ts` | the grounds, and a theme as a film wears it |

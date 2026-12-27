@@ -25,3 +25,5 @@ export const some = (all, few) => SMALL ? few : all;
 export const slow = page => page.evaluate(small => { if (!small) return false; const gl = film.glassOf(vdo.run.s).canvas.getContext('webgl2'), x = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); }, SMALL);
 /** The same start each time: the seeds of a first design come from Math.random. */
 export const same = page => page.addInitScript(() => { let n = 20261225; Math.random = () => { n = Math.imul(n ^ n >>> 15, n | 1); n ^= n + Math.imul(n ^ n >>> 7, n | 61); return ((n ^ n >>> 14) >>> 0) / 4294967296; }; });
+/** Play was tapped: the worker makes the shader at its first drawing. With no graphics chip, on a processor made 5 to 10 times slower, that took 5.4 to 19.2 s for Phosphor; the limit is above that, and what it took is printed. */
+export const first = async (page, what) => { const t = Date.now(); await page.waitForFunction(() => film.stats.pictures > 0, null, { timeout: 30000 }); console.log(`${what}: the first picture after ${((Date.now() - t) / 1000).toFixed(1)} s`); };

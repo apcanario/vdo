@@ -19,7 +19,7 @@ const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-red
 export const NONE = 'This browser cannot draw the film: it has no WebGL 2';
 export class Host {
   /** For the tests. */ readonly parts = { Walk, Follower, Past, rules, themeOf, visit };
-  on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private past: Past | null = null; private glass = new Map<string, Glass | Light>(); /** The last picture of the theme before, while it goes out. */ private old: { c: HTMLCanvasElement; left: number } | null = null; private stream: Stream | null = null;
+  on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private past: Past | null = null; private glass = new Map<string, Glass | Light>(); /** The last picture of the theme before, while it goes out. */ private old: { c: HTMLCanvasElement; left: number } | null = null; private stream: Stream | null = null; /** The picture that stood there when the film began: it stays until the worker has its first one. */ private first: HTMLCanvasElement | null = null;
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; /** Seconds of the film, for the effects. */ private time = 0; private ear = new Follower(); private away = false;
   /** Width and height of the picture on the page, for a film in its shape. */ place: [number, number] = [1080, 1920];
   private shown: { density: number; size: number; trail: number; over: Strengths; /** The colours of the last picture, and those from which it goes over to new ones. */ triple: Triple | null; was: Triple | null; fade: number } = { density: .5, size: .5, trail: .6, over: {}, triple: null, was: null, fade: 1 };
@@ -52,7 +52,8 @@ export class Host {
   }
   playing() { return this.on; }
   play(s: St) { this.s = s; this.begin(); void this.sound(); }
-  private begin() { this.on = true; this.last = 0; this.hand?.draw(); }
+  private begin() { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); this.on = true; this.last = 0; this.hand?.draw(); }
+  /** Play is closed: the film of the page goes on. */ resume() { this.begin(); }
   stop() { this.on = false; this.sounds.stop(); this.hand?.draw(); }
   /** The page is away. A film without sound goes on when the person is back. */
   leave() { this.away = this.on && this.sounds.on === 'none'; this.on = false; this.sounds.rest(); }
@@ -70,7 +71,9 @@ export class Host {
     if (!this.on) { this.set(s); this.past?.again(); } if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
   /** Another theme: its film begins, and the last picture of the old one goes out over it. */
-  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const from = this.canvas; if (!this.on || !from) return; const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.getContext('2d')!.drawImage(from, 0, 0); this.old = { c, left: 1 }; }
+  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; if (c) this.old = { c, left: 1 }; }
+  /** What is on the screen, as a picture of its own. */
+  private shot() { const from = this.canvas; if (!from) return null; const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.getContext('2d')!.drawImage(from, 0, 0); return c; }
   private canvas: HTMLCanvasElement | null = null;
   /** Beats until a loop has run out when it is asked to: it ends on a beat. */
   soon(k: Walk, pos: number, long: number) { return Math.ceil(pos + Math.max(SOON, k.way * OUT) / long) - pos; }
@@ -93,7 +96,8 @@ export class Host {
     // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
     if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
     this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { ...this.look(), t: k.t }, this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
-    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) this.stream.flow(g, w, h, f, t.id); else ok = this.glassOf(s).copy(g, w, h, f);
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id); } else ok = this.glassOf(s).copy(g, w, h, f);
+    if (this.stream && !this.stream.ready) this.first = null;
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     if (this.old) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }

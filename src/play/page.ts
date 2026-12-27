@@ -147,5 +147,5 @@ export class Play {
 /** vdo mounts Play over its own wrapper, and the door stands in the top row of Watch. */
 export function doors(shell: Shell) {
   if (shell.m.id !== 'vdo') return; wide(shell); const out = shell.root.querySelector('.sf-out'); if (!out) return;
-  const play = new Play({ box: document.body, state: () => shell.run.s as St, open: () => { shell.root.hidden = true; }, close: work => { shell.root.hidden = false; shell.run.put(q => ({ ...q, work })); host.on = true; shell.run.settle(); door.focus({ preventScroll: true }); } }), door = key('play-door', P.play, () => play.open()); out.before(door); shell.top.unshift(door); Object.assign(globalThis, { play }); /* for the tests */
+  const play = new Play({ box: document.body, state: () => shell.run.s as St, open: () => { shell.root.hidden = true; }, close: work => { shell.root.hidden = false; shell.run.put(q => ({ ...q, work })); host.resume(); shell.run.settle(); door.focus({ preventScroll: true }); } }), door = key('play-door', P.play, () => play.open()); out.before(door); shell.top.unshift(door); Object.assign(globalThis, { play }); /* for the tests */
 }
