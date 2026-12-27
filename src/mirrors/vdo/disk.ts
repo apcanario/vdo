@@ -32,18 +32,19 @@ export async function open(): Promise<Disk> {
   };
 }
 
-/** The last film, which a person may still be saving. */ let done: { disk: Disk; at: number }[] = [];
-/** This one is finished: it stays until the next one begins. */ export const keep = (disk: Disk) => { done.push({ disk, at: Date.now() }); };
-/** Takes away what nobody needs any more: older films of this page, and all of pages that are gone. */
-export async function sweep(): Promise<void> {
-  const old = done.filter(d => Date.now() - d.at > STAY); done = done.filter(d => !old.includes(d)); for (const d of old) await d.disk.drop();
+/** The last film, which a person may still be saving. */ let done: { disk: Disk; size: number; at: number }[] = [];
+/** This one is finished: it stays until the next one begins. */ export const keep = (disk: Disk, size: number) => { done.push({ disk, size, at: Date.now() }); };
+/** Takes away the older films of this page: only when the next one begins. */
+async function clear(): Promise<void> { const old = done.filter(d => Date.now() - d.at > STAY); done = done.filter(d => !old.includes(d)); for (const d of old) await d.disk.drop(); }
+/** Takes away what pages that are gone have left. */
+async function sweep(): Promise<void> {
   const dir = await folder(), names: string[] = []; for await (const n of dir.keys()) names.push(n); // Chrome writes into a second file beside it, with an end behind the name
   const live = ((await navigator.locks.query()).held ?? []).map(l => l.name!); for (const n of names) if (!live.some(l => n.startsWith(l))) await dir.removeEntry(n).catch(() => {});
 }
-/** Bytes that a film can have here: 0 where the page has no such folder, or may not write in it. It is tried, not guessed: some browsers have the folder and refuse the file. */
-export async function free(): Promise<number> {
+/** Bytes that a film can have here: 0 where the page has no such folder, or may not write in it. It is tried, not guessed: some browsers have the folder and refuse the file. `begins`: the next film begins now, so older ones go; else they stay, and their room counts as free. */
+export async function free(begins = false): Promise<number> {
   try {
-    await sweep(); const d = await open(); try { d.write(0, new Uint8Array([1])); if ((await d.close()).size !== 1) return 0; } finally { await d.drop(); }
-    const e = await navigator.storage.estimate(); return Math.max(0, (e.quota ?? 0) - (e.usage ?? 0));
+    if (begins) await clear(); await sweep(); const d = await open(); try { d.write(0, new Uint8Array([1])); if ((await d.close()).size !== 1) return 0; } finally { await d.drop(); }
+    const e = await navigator.storage.estimate(); return Math.max(0, (e.quota ?? 0) - (e.usage ?? 0) + (begins ? 0 : done.reduce((n, d) => n + d.size, 0)));
   } catch { return 0; }
 }

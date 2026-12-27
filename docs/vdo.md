@@ -237,7 +237,7 @@ Above 60 s there is one length, 5 min: a scene lives for four and a half minutes
 - **The file is written in parts** into the private folder of the page (OPFS, `src/mirrors/vdo/disk.ts`). `mp4.ts` puts out half a second of picture and sound as soon as both are there and keeps only the numbers for the index. The index still stands before the data, in a room that is kept free for it, so a player begins at once. A film of up to 60 s is made in the memory, and its file is laid out as before.
 - **The sound is read in parts too** (`tape.ts`), 20 s each: the beat is computed, a file is cut, a recording waits on the disk. All of it at once would be 115 MB for five minutes, several times over.
 - **Where it cannot be made, 5 min is not on the control**, and a film that was stored with it has 60 s: a browser without WebCodecs (it would film its canvas and hold all of it), without an encoder for sound, without that folder (a private window, the page opened as a file), or with too little room: 480 MB, at 60 pictures a second 700 MB, with the microphone 115 MB more. The page tries to write there at its start; it does not guess. In the Android app the same is asked of the web view, with room for three copies: this one, the one of the app and the one in Downloads.
-- **What stays on the disk**: the film, until the next long one begins or the page opens again, because Save and Share may still read it. Stopped, no room, or an error: it is taken away at once and the page says so. A page that closed in the middle leaves its part to the next start. The folder belongs to all pages of one address, so each page holds a lock for its own files.
+- **What stays on the disk**: the film, until the next long one begins or the page opens again, because Save and Share may still read it. A person who leaves the page and comes back finds it there. Stopped, no room, or an error: it is taken away at once and the page says so. A page that closed in the middle leaves its part to the next start. The folder belongs to all pages of one address, so each page holds a lock for its own files.
 - The screen stays on while a film is made, where the browser allows it. In the background the browser slows the page down.
 - A browser may refuse to share a large file. Then the film is saved, not thrown away.
 
@@ -262,7 +262,7 @@ Phosphor, on the same machine:
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-- The memory while a film is made (Swiss, grain, the beat, one picture a second): 75 MB for 60 s, 52 MB for five minutes; before, 76 MB and 357 MB.
+- The memory while a film is made (Swiss, grain, the beat, one picture a second): 75 MB for 60 s, 52 MB for five minutes; before, 76 MB and 357 MB. One film of five minutes at its full size (1080 x 1920, 15 pictures a second, a file of 416 MB): the page held 23 MB at most, all processes of the browser stayed at 1.12 GB from 1 % to 99 %. It took 11 minutes with no graphics chip.
 - Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
 - At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
 

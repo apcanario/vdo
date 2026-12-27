@@ -159,11 +159,11 @@ export async function make(s: St, tell: Tell): Promise<Made[]> {
   if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false }; let shut = () => {}; const disks: Disk[] = [], film: Disk[] = []; host.hush(true); const sleep = await awake();
   try {
     // a long film goes to the disk. The older ones go away first (`free`), so what is left is known before anything is drawn
-    const far = held(s).desk.seconds > SHORT, disk = async () => { const d = await openDisk(); disks.push(d); return d; }; if (far) { place!.free = await free(); if (!fits(s, s.desk.seconds)) { setTimeout(again, STAY + 1000); throw new Error(NO_ROOM); } }
+    const far = held(s).desk.seconds > SHORT, disk = async () => { const d = await openDisk(); disks.push(d); return d; }; if (far) { place!.free = await free(true); if (!fits(s, s.desk.seconds)) { setTimeout(again, STAY + 1000); throw new Error(NO_ROOM); } }
     let cost = 0, took = 0; const whole = () => took + cost, { paint, n, fps, seconds, snd, w, h, end } = await reel(s, (d, of, drawing) => { took = of; cost = drawing; tell(d, whole()); }, disk); shut = end; cost = n * .03;
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step, far ? async () => { const d = await disk(); film.push(d); return d; } : null) : null) ?? (!far && typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
-    for (const d of film) { keep(d); disks.splice(disks.indexOf(d), 1); } return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];
+    for (const d of film) { keep(d, file.size); disks.splice(disks.indexOf(d), 1); } return [{ name: nameOf(s, seconds, file.type), type: file.type, bytes: file }];
   } finally { for (const d of disks) await d.drop(); sleep(); running = null; shut(); host.hush(false); }
 }
 /** A phone that goes to sleep makes no film: the screen stays on, also after the person has been away. Gives what ends it. */
