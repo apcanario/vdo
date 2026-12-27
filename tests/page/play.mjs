@@ -8,7 +8,7 @@ const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'], SHORT = { small: [3
 test.describe('Play', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = SIZES.phone, path = '/', more = {}) => {
-    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...(more.userAgent ? { userAgent: more.userAgent } : {}) }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin + path); await page.waitForFunction(() => film.on ? film.stats.pictures > 0 : vdo.run.settled, null, { timeout: FIRST });
+    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...(more.userAgent ? { userAgent: more.userAgent } : {}) }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin + path); await page.waitForFunction(() => film.on ? film.stats.pictures > 0 : vdo.run.settled, null, { timeout: more.first });
     await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); /* the slow machine of a test is no person who has gone: the keys stay, but where the test is about that */ if (!more.goes) await page.evaluate(() => { play.idle = () => false; }); const cdp = await c.newCDPSession(page);
     return { c, page, touch: (type, ...l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) }), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
@@ -94,7 +94,7 @@ test.describe('Play', () => {
   });
 
   test('the whole screen, in Watch and in Play: the picture has all of it and the film goes on; the square key, Back and Escape bring the rest back; and Play is there after Advanced too', async ({ browser }) => {
-    test.setTimeout(60000); const { page, end } = await open(browser), [w, h] = SIZES.phone, key = page.locator('#app .square'), box = () => page.locator('.stage canvas').boundingBox(), pos = () => page.evaluate(() => film.stats.pos), full = () => page.evaluate(() => !!document.fullscreenElement), away = () => page.evaluate(() => document.querySelector('.play').classList.contains('away'));
+    test.setTimeout(60000); const { page, end } = await open(browser, SIZES.phone, '/', { first: FIRST }), [w, h] = SIZES.phone, key = page.locator('#app .square'), box = () => page.locator('.stage canvas').boundingBox(), pos = () => page.evaluate(() => film.stats.pos), full = () => page.evaluate(() => !!document.fullscreenElement), away = () => page.evaluate(() => document.querySelector('.play').classList.contains('away'));
     /* The page gives the picture the size of its place in its next frame, which can come late: what is taken before that is the size of the mode before. */
     const fitted = async mode => { await expect(page.getByRole('radio', { name: mode })).toBeChecked(); await expect.poll(() => page.evaluate(() => { const f = vdo.run.fit(), b = vdo.run.stage.getBoundingClientRect(); return !!f && Math.abs(b.width - f.w) < .5 && Math.abs(b.height - f.h) < .5; }), `${mode}: the picture fills its place`).toBe(true); return box(); };
     await page.evaluate(() => play.close());
