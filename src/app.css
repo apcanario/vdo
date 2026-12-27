@@ -115,3 +115,15 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 [data-side=right] .stage, [data-side=left] .stage { padding: 24px; } @media (max-height: 500px) { [data-side=right] .stage, [data-side=left] .stage { padding: 8px; } }
 [data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; } [data-side=left] .toast { left: calc(50% + 168px); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* the desktop: no text under 14 px. Below 900 px nothing of this is there */
+@media (min-width: 900px) {
+  #app { --text-small: 14px; } #app .sf-sections button { font-size: 14px; }
+  /* a word that comes stands under the row of views, and the key lies on the picture, as far from both its edges */
+  #app:is([data-side=right], [data-side=left])[data-mode=advanced] .toast { top: 60px; }
+  #app:is([data-side=right], [data-side=left]):not(.whole) .square { right: 36px; bottom: 36px; } #app:is([data-side=right], [data-side=left]) .body:has(.square) .note { bottom: 96px; }
+  #app .over:not([hidden]) ~ .square { display: none; }
+  /* what only a screen reader hears scrolls with the panel */
+  #app .sf-body { position: relative; }
+}
+@media (min-width: 900px) and (max-height: 500px) { #app:is([data-side=right], [data-side=left]):not(.whole) .square { right: 24px; bottom: 24px; } }

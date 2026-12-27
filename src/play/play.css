@@ -86,3 +86,14 @@
 /* on its side with little room at the left: three keys in a row there, in three rows */
 .play.desk.lies.tight { grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(12, calc((max(410px, 47%) - 44px) / 12)); } .desk.lies.tight .play-place { grid-row-end: 3; } .play.desk.lies.tight .play-holds { grid-area: 3 / 1 / 5 / 4; grid-template-columns: repeat(3, 1fr); } .play.desk.lies.tight .play-loop { grid-area: 4 / 3 / 5 / 4; } .play.desk.lies.tight .play-tint { grid-area: 5 / 1 / 6 / 2; } .play.desk.lies.tight .play-out { grid-area: 5 / 2 / 6 / 3; } .play.desk.lies.tight .play-more .play-door { grid-area: 5 / 3 / 6 / 4; }
 @media (prefers-reduced-motion: reduce) { .play-hand, .play .play-tint { transition: none; } }
+
+/* the picture by keys: the frame says that it listens, the mark stands where the finger would be */
+.play-place canvas:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; } .play-place .mark { left: -7px; top: -7px; }
+/* the desktop: no text under 14 px. Below 900 px nothing of this is there */
+@media (min-width: 900px) {
+  #app .sf-top:has(.play-door) .sf-switch button { font-size: 14px; }
+  .play .play-note, .play .play-hand button, .play .play-theme :is(span, small), .play .pad span, .play .play-tap span, .play :is(.play-loop, .play-tint), .play .play-name { font-size: 14px; } .play .pad span { line-height: 15px; } .play .play-theme { min-width: 84px; }
+  .play.desk .play-banks button, .play.desk .pad span, .play.desk .play-tap span { font-size: 14px; } .play.desk .pad span { line-height: 16px; }
+  /* the word stands on the picture and not under the keys */
+  .play.desk.lies .play-note { grid-area: 1 / 1 / 4 / -13; }
+}

@@ -10,6 +10,19 @@ It has two layouts and changes between them by itself:
 
 ![Two screens](play-two.png)
 
+## With a mouse, and by keys
+| A finger | The mouse | The keys |
+|---|---|---|
+| on the picture: hold, drag | the left button: hold, drag | Tab to the picture, the arrows move a mark (Shift: long steps), Enter is the finger for as long as it is held |
+| two fingers, apart and together | the wheel; it lets go a moment after the last step, and with Hold it stays | |
+| two fingers that turn | the wheel sideways, or with Shift | |
+| an effect, for as long as it is held; to the next one without lifting | the same | Q W E R |
+| a swipe over the scenes | the same | Tab to the name of the theme, Enter |
+
+From 900 px on no text is under 14 px. `tests/page/desktop.mjs` holds it.
+
+![The desktop, before and now](desktop.png)
+
 ## On the bar: a scene, colours, the tempo
 ![A change beat by beat, before and now](bar.png)
 
