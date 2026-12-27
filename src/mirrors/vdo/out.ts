@@ -6,7 +6,7 @@ import { glassFor } from '../../engine/stream.ts';
 import { film, inkOf, picture } from '../../engine/film.ts';
 import { Past, STEP, type Mark } from '../../engine/past.ts';
 import { beat } from './beat.ts';
-import { free, keep, NO_ROOM, open as openDisk, type Disk } from './disk.ts';
+import { free, keep, NO_ROOM, open as openDisk, STAY, type Disk } from './disk.ts';
 import { Follower, listenTo, SIZE, type Bands } from './ear.ts';
 import { host, NONE as BLIND, strengths } from './host.ts';
 import { frontOf, Writer, type Bit, type Track } from './mp4.ts';
@@ -25,8 +25,8 @@ const NONE = 'This browser cannot make a film. A newer Chrome, Edge or Safari ca
 
 // ---- the sound of one loop ----
 const TAKER = `registerProcessor('take', class extends AudioWorkletProcessor { process([i]) { const l = i[0], r = i[1] ?? l; if (l) this.port.postMessage([currentTime, l.slice(), r.slice()]); return true; } })`;
-/** Records from the time `from(...)` says, for so many seconds. `put`: where what came belongs. */
-async function record(ctx: AudioContext, out: AudioNode, from: () => number, seconds: number, tell: (s: number) => void, put: (at: number, l: Float32Array, r: Float32Array) => void): Promise<void> {
+/** Records from the time `from(...)` says, for so many seconds. `put`: where what came belongs; `ready` throws when it could not be kept. */
+async function record(ctx: AudioContext, out: AudioNode, from: () => number, seconds: number, tell: (s: number) => void, put: (at: number, l: Float32Array, r: Float32Array) => void, ready: () => Promise<void> | void): Promise<void> {
   const rate = ctx.sampleRate, n = Math.ceil(seconds * rate), got: [number, Float32Array, Float32Array][] = []; let node: AudioNode, end = () => {};
   const quiet = ctx.createGain(); quiet.gain.value = 0; quiet.connect(ctx.destination);
   try { const u = URL.createObjectURL(new Blob([TAKER], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } const w = new AudioWorkletNode(ctx, 'take', { channelCount: 2, channelCountMode: 'explicit' }); w.port.onmessage = e => got.push(e.data); node = w; end = () => { w.port.onmessage = null; w.port.close(); }; }
@@ -35,7 +35,7 @@ async function record(ctx: AudioContext, out: AudioNode, from: () => number, sec
   try {
     while (to < n) {
       await wait(60); check(); for (const [t, a, b] of got.splice(0)) { const at = Math.round((t - t0) * rate); if (at + a.length <= 0) continue; const i = Math.max(0, -at), z = Math.min(a.length, n - at); if (z > i) put(at + i, a.subarray(i, z), b.subarray(i, z)); to = Math.max(to, at + a.length); dry = performance.now(); }
-      tell(Math.max(0, Math.min(seconds, ctx.currentTime - t0))); if (performance.now() - dry > 6000) throw new Error('The sound has stopped');
+      await ready(); tell(Math.max(0, Math.min(seconds, ctx.currentTime - t0))); if (performance.now() - dry > 6000) throw new Error('The sound has stopped');
     }
   } finally { out.disconnect(node); node.disconnect(); quiet.disconnect(); end(); }
 }
@@ -50,10 +50,10 @@ const TAIL = .4;
 async function soundOf(s: St, beats: number, long: number, tell: (s: number, of: number) => void, disk: () => Promise<Disk>): Promise<Snd | null> {
   const of = s.work.source, seconds = beats * long, whole = seconds + TAIL; if (of === 'none') return null; let raw: Read, rate = 48000;
   if (of === 'beat') { const all = Math.ceil(whole * rate); raw = parts(all, rate, async (from, count) => { const lead = Math.min(from, RING * rate), t0 = (from - lead) / rate, c = new OfflineAudioContext(2, lead + count, rate), g = c.createGain(); g.gain.value = .9; g.connect(c.destination); for (let n = Math.max(0, Math.ceil(t0 / long - 1e-9)); n * long < Math.min(whole, (from + count) / rate); n++) beat(c, g, s.work.seed, n % Math.max(1, Math.round(beats)), Math.max(0, n * long - t0), long); const b = await c.startRendering(); return [b.getChannelData(0).slice(lead), b.getChannelData(1).slice(lead)]; }); }
-  else if (of === 'file') { const f = host.sounds.file; if (!f) throw new Error('Choose a sound file first, or another sound'); const b = f.buffer, place = Math.floor(host.sounds.place * b.sampleRate), cut = (x: Float32Array, from: number, n: number) => Float32Array.from({ length: n }, (_, i) => x[(place + from + i) % x.length]); rate = b.sampleRate; raw = async (from, n) => { const l = cut(b.getChannelData(0), from, n); return [l, b.numberOfChannels > 1 ? cut(b.getChannelData(1), from, n) : l]; }; }
+  else if (of === 'file') { const f = host.sounds.file; if (!f) throw new Error('Choose a sound file first, or another sound'); const b = f.buffer, place = Math.floor(host.sounds.place * b.sampleRate), cut = (x: Float32Array, from: number, n: number) => Float32Array.from({ length: n }, (_, i) => x[(place + from + i) % x.length]); rate = b.sampleRate; raw = async (from, n) => { const l = cut(b.getChannelData(0), from, n); return [l, b.numberOfChannels > 1 ? cut(b.getChannelData(1), from, n) : l.slice()]; }; }
   else {
     const q = host.sounds; if (q.on !== 'mic') { if (!host.on) host.play(s); await q.start('mic', 0); } if (q.on !== 'mic' || !q.ctx || !q.out) throw new Error('The microphone is not open to this page'); const c = q.ctx; rate = c.sampleRate; const all = Math.ceil(whole * rate), tape = partOf(all, rate) < all ? new Tape(await disk(), rate) : null, l = new Float32Array(tape ? 0 : all), r = new Float32Array(tape ? 0 : all);
-    await record(c, q.out, () => c.currentTime + .05, whole, d => tell(d, whole), tape ? (at, a, b) => tape.put(at, a, b) : (at, a, b) => { l.set(a, at); r.set(b, at); }); raw = tape ? await tape.read() : parts(all, rate, async () => [l, r]);
+    await record(c, q.out, () => c.currentTime + .05, whole, d => tell(d, whole), tape ? (at, a, b) => tape.put(at, a, b) : (at, a, b) => { l.set(a, at); r.set(b, at); }, () => tape?.ready()); raw = tape ? await tape.read() : parts(all, rate, async () => [l, r]);
   }
   const n = Math.round(seconds * rate); if (!s.desk.closed) { const f = Math.min(n, Math.round(rate * .5)); return { rate, n, read: async (from, count) => { const o = await raw(from, count); for (const x of o) for (let i = Math.max(0, n - f - from); i < count; i++) { const left = n - 1 - from - i; x[i] = left < 0 ? 0 : left < f ? x[i] * (left / f) : x[i]; } return o; } }; }
   // the tail after the end, under the first moment
@@ -68,10 +68,10 @@ export function score(heard: Float32Array | Bands[] | null, rate: number, n: num
 /** The first sample that is looked at for picture i. */ const middle = (i: number, n: number, len: number) => Math.round(i / n * len) - SIZE / 2;
 /** The samples from there on. A film that closes has its end before its beginning, an open one silence. */ const around = (x: Float32Array, at: number, closed: boolean) => Float32Array.from({ length: SIZE }, (_, j) => closed ? x[((at + j) % x.length + x.length) % x.length] : x[at + j] ?? 0);
 /** The same from a sound that is read in parts. */
-async function bands(snd: Snd, n: number, closed: boolean): Promise<Bands[]> {
+async function bands(snd: Snd, n: number, closed: boolean, alive: () => void): Promise<Bands[]> {
   const len = snd.n, one = partOf(len, snd.rate), out: Bands[] = [];
   const mono = async (from: number, count: number) => { const x = new Float32Array(count); for (let i = 0; i < count;) { const at = closed ? ((from + i) % len + len) % len : from + i; if (at < 0) { i = -from; continue; } if (at >= len) break; const c = Math.min(count - i, len - at), [l, r] = await snd.read(at, c); for (let j = 0; j < c; j++) x[i + j] = (l[j] + r[j]) / 2; i += c; } return x; };
-  for (let from = 0; from < len; from += one) { const to = Math.min(len, from + one), x = await mono(from - SIZE, to - from + 2 * SIZE); for (let at; out.length < n && (at = middle(out.length, n, len)) + SIZE / 2 < to;) out.push(listenTo(x, at - from + SIZE, snd.rate)); await wait(); check(); }
+  for (let from = 0; from < len; from += one) { const to = Math.min(len, from + one), x = await mono(from - SIZE, to - from + 2 * SIZE); for (let at; out.length < n && (at = middle(out.length, n, len)) + SIZE / 2 < to;) out.push(listenTo(x, at - from + SIZE, snd.rate)); alive(); await wait(); check(); }
   return out;
 }
 
@@ -142,13 +142,15 @@ export function within(w: number, h: number): [number, number] { const k = Math.
 /** All that a film is made of, before a file is: its sound, and a hand that draws picture i. It can draw the one after the last too: in a film that closes that is the first one again. */
 export async function reel(s_: St, said: (done: number, of: number, drawing: number) => void = () => {}, disk: () => Promise<Disk> = openDisk) {
   const s = held(s_), t = themeOf(s.work), fps = s.desk.frames, [w, h] = size(s), here = host.moment, f = plan(s, here), long = f.long, seconds = f.beats * long, n = Math.round(seconds * fps), look = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, long }, ink = inkOf(t, paletteAt(s.work), s.work.drift / 100), glass = glassFor(t);
+  // before the first picture a long film takes seconds: the person hears of it from the beginning
+  let gone = 0; const alive = () => said(gone, gone, n * .03);
   try {
-    const snd = s.desk.sound && sounds(s) ? await soundOf(s, f.beats, long, (d, of) => said(d, of, n * .03), disk) : null, heard = score(snd && await bands(snd, n, s.desk.closed), snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
+    alive(); const snd = s.desk.sound && sounds(s) ? await soundOf(s, f.beats, long, (d, of) => { gone = of; said(d, of, n * .03); }, disk) : null, heard = score(snd && await bands(snd, n, s.desk.closed, alive), snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
     // a theme of light needs what stands behind the first picture. A film that closes has its own end there: it goes round once, unseen. The step fits the film a whole number of times
     let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (m: Mark, i: number) => picture(t, m.piece, m.u, { ...look, t: m.t, ears: host.ears(heard[i], s) }, ink);
     const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
     // in steps, for a long film takes a while
-    const steps = function* () { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, m => draw(m, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) { move(i, i + 1); yield; } walk = f.start(); } }, begin = () => { for (const _ of steps()) { /* all at once */ } }; { let since = performance.now(); for (const _ of steps()) if (performance.now() - since > 7) { await wait(); check(); since = performance.now(); } }
+    const steps = function* () { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, m => draw(m, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) { move(i, i + 1); yield; } walk = f.start(); } }, begin = () => { for (const _ of steps()) { /* all at once */ } }; { let since = performance.now(); for (const _ of steps()) if (performance.now() - since > 7) { alive(); await wait(); check(); since = performance.now(); } }
     const paint = ((i: number) => { if (i < at) begin(); move(at, i); at = i; const q = draw({ piece: walk.piece, u: walk.u, t: walk.t }, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i], s), w, h); if (!glass.draw(w, h, q)) throw new Error(BLIND); }) as Paint; paint.canvas = glass.canvas as HTMLCanvasElement;
     return { paint, n, fps, seconds, snd, w, h, end: () => glass.end() };
   } catch (e) { glass.end(); throw e; }
@@ -157,7 +159,7 @@ export async function make(s: St, tell: Tell): Promise<Made[]> {
   if (running) throw new Error('A film is being made already'); const can = way(); if (!can) throw new Error(NONE); running = { stop: false }; let shut = () => {}; const disks: Disk[] = [], film: Disk[] = []; host.hush(true); const sleep = await awake();
   try {
     // a long film goes to the disk. The older ones go away first (`free`), so what is left is known before anything is drawn
-    const far = held(s).desk.seconds > SHORT, disk = async () => { const d = await openDisk(); disks.push(d); return d; }; if (far) { place!.free = await free(); if (!fits(s, s.desk.seconds)) throw new Error(NO_ROOM); }
+    const far = held(s).desk.seconds > SHORT, disk = async () => { const d = await openDisk(); disks.push(d); return d; }; if (far) { place!.free = await free(); if (!fits(s, s.desk.seconds)) { setTimeout(again, STAY + 1000); throw new Error(NO_ROOM); } }
     let cost = 0, took = 0; const whole = () => took + cost, { paint, n, fps, seconds, snd, w, h, end } = await reel(s, (d, of, drawing) => { took = of; cost = drawing; tell(d, whole()); }, disk); shut = end; cost = n * .03;
     const since = performance.now(), step = (d: number) => { const gone = (performance.now() - since) / 1000; if (d > .05) cost = gone / d; tell(took + cost * d, whole()); };
     const file = (can === 'codecs' ? await codecs(paint, n, fps, seconds, snd, w, h, step, far ? async () => { const d = await disk(); film.push(d); return d; } : null) : null) ?? (!far && typeof MediaRecorder !== 'undefined' ? await recorder(paint, n, fps, seconds, snd, w, h, step) : null); if (!file) throw new Error(NONE); check();
@@ -171,10 +173,12 @@ async function awake(): Promise<() => void> {
 }
 /** The longest film that is made in the memory, in seconds. */ const SHORT = 60;
 /** For a long film: the bytes that it may take here, and if there can be 60 pictures in a second. Null: that is not known yet, or this browser cannot make one. */ let place: { free: number; fast: boolean } | null = null;
+/** So often a film stands on the disk before it is saved. In the Android app a copy goes to the app and one from there to Downloads, while this one is still read. */ const copies = () => (globalThis as { Capacitor?: unknown }).Capacitor ? 3 : 1;
 /** Bytes on the disk for this film, with some to spare: an encoder does not keep its rate exactly, and a recording waits there too. */
-const need = (s: St, seconds = s.desk.seconds) => seconds * ((RATE(s.desk.frames) + SOUND) / 8 * 1.15 + (s.desk.sound && s.work.source === 'mic' ? 48000 * 8 : 0));
+const need = (s: St, seconds = s.desk.seconds) => seconds * ((RATE(s.desk.frames) + SOUND) / 8 * 1.15 * copies() + (s.desk.sound && s.work.source === 'mic' ? (host.sounds.ctx?.sampleRate ?? 48000) * 8 : 0));
 /** Asks once if this browser can make a long film: it needs encoders that can be asked, for picture and sound, and a folder that it may write to. Without them the browser would hold all of it. */
-export async function ask(hand: Hand<St, Seen>): Promise<void> { if (asked || way() !== 'codecs') return; asked = true; const [slow, fast, sc] = await Promise.all([pictures(30, 1080, 1920), pictures(60, 1080, 1920), sounding()]); if (!slow || !sc) return; const f = await free(); if (f) { place = { free: f, fast: !!fast }; hand.draw(); } } let asked = false;
+export async function ask(hand: Hand<St, Seen>): Promise<void> { if (asked || way() !== 'codecs') return; asked = true; const [slow, fast, sc] = await Promise.all([pictures(30, 1080, 1920), pictures(60, 1080, 1920), sounding()]); if (!slow || !sc) return; const f = await free(); place = { free: f, fast: !!fast }; draw = () => hand.draw(); draw(); document.addEventListener('visibilitychange', () => { if (!document.hidden) void again(); }); } let asked = false, draw = () => {};
+/** There can be room again: a film was taken away, here or by the person. */ async function again() { if (!place || running) return; const f = await free(); if (place.free !== f) { place.free = f; draw(); } }
 /** The lengths that can be made here, for the film of now. */
 export const lengths = (s: St) => LENGTHS.filter(n => n <= SHORT || fits(s, n)); const fits = (s: St, n: number) => typeof document === 'undefined' /* no page: the tools and the unit tests see all */ || !!place && (place.fast || s.desk.frames < 60) && place.free >= need(s, n);
 /** The film with a length that can be made here: one that was stored on another day, or with 30 pictures, may not be. */

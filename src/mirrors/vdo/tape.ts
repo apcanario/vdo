@@ -18,6 +18,7 @@ export class Tape {
   private disk: Disk; private rate: number; private block: Float32Array<ArrayBuffer>; private at = 0;
   constructor(disk: Disk, rate: number) { this.disk = disk; this.rate = rate; this.block = new Float32Array(rate * 2); }
   put(at: number, l: Float32Array, r: Float32Array) { for (let i = 0; i < l.length; i++) { while (at + i >= this.at + this.rate) this.flush(); const q = at + i - this.at; if (q >= 0) { this.block[q * 2] = l[i]; this.block[q * 2 + 1] = r[i]; } } }
+  /** Throws in words when the disk took no more. */ ready() { return this.disk.room(); }
   private flush() { this.disk.write(this.at * 8, new Uint8Array(this.block.buffer)); this.at += this.rate; this.block = new Float32Array(this.rate * 2); }
   async read(): Promise<Read> { this.flush(); const f = await this.disk.close(); return async (from, count) => { const x = new Float32Array(await f.slice(from * 8, (from + count) * 8).arrayBuffer()), o: Two = [new Float32Array(count), new Float32Array(count)]; for (let i = 0; i < x.length >> 1; i++) { o[0][i] = x[i * 2]; o[1][i] = x[i * 2 + 1]; } return o; }; }
 }

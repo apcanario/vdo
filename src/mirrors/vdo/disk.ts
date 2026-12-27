@@ -3,7 +3,7 @@
 // holds a lock for each file that it needs, and a file without one is from a page that is gone.
 const FOLDER = 'vdo-films';
 /** Bytes that may wait for the disk. Above this the film waits. */ const MOST = 4e6;
-/** So long a file stays at least after it is done, ms: the wrapper may still be saving it. */ const STAY = 60000;
+/** So long a file stays at least after it is done, ms: the wrapper may still be saving it. */ export const STAY = 60000;
 export const NO_ROOM = 'There is no room for this film here. No file was made', NO_DISK = 'The film could not be written here. No file was made';
 
 export interface Disk {
@@ -20,15 +20,15 @@ const hold = (name: string) => new Promise<() => void>((ok, no) => { navigator.l
 const words = (e: unknown) => new Error((e as Error)?.name === 'QuotaExceededError' ? NO_ROOM : NO_DISK);
 
 export async function open(): Promise<Disk> {
-  const name = `vdo-film-${crypto.randomUUID()}`, free = await hold(name); let dir: FileSystemDirectoryHandle, file: FileSystemFileHandle, out: FileSystemWritableFileStream;
-  try { dir = await folder(); file = await dir.getFileHandle(name, { create: true }); out = await file.createWritable(); } catch (e) { free(); throw words(e); }
+  const name = `vdo-film-${crypto.randomUUID()}`, free = await hold(name); let dir: FileSystemDirectoryHandle | undefined, file: FileSystemFileHandle, out: FileSystemWritableFileStream;
+  try { dir = await folder(); file = await dir.getFileHandle(name, { create: true }); out = await file.createWritable(); } catch (e) { await dir?.removeEntry(name).catch(() => {}); free(); throw words(e); }
   let held = 0, bad: Error | null = null, last: Promise<void> = Promise.resolve(), wake = () => {}, shut = false;
   return {
     get held() { return held; },
     write(at, data) { held += data.length; last = last.then(async () => { if (!bad) await out.write({ type: 'write', position: at, data: data as Uint8Array<ArrayBuffer> }); }).catch(e => { bad ??= words(e); }).then(() => { held -= data.length; wake(); }); },
     async room() { while (held > MOST && !bad) await new Promise<void>(r => { wake = r; }); if (bad) throw bad; },
     async close() { await last; if (bad) throw bad; try { shut = true; await out.close(); return await file.getFile(); } catch (e) { throw words(e); } },
-    async drop() { await last; try { if (!shut) await out.abort(); } catch { /* it is closed */ } try { await dir.removeEntry(name); } catch { /* the next start takes it away */ } free(); },
+    async drop() { await last; try { if (!shut) await out.abort(); } catch { /* it is closed */ } try { await dir!.removeEntry(name); } catch { /* the next start takes it away */ } free(); },
   };
 }
 
