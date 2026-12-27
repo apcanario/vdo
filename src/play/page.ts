@@ -106,7 +106,7 @@ export class Play {
   /** The film begins anew from its own data, here and on the TV: from now on both take the same steps. */
   private begin() { const f = this.film; if (!f) return null; const q = JSON.parse(JSON.stringify(f.save())) as ReturnType<PlayFilm['save']>, n = this.film = new PlayFilm(host, q.s, JSON.parse(JSON.stringify(q))); n.seen = f.seen; n.show = f.show; n.stats = f.stats; this.acts = []; return q; }
   /** The key: the display on the cable, where there is one, or else a second window. */
-  private out() { if (this.display.there) { this.display.toggle(); return; } if (this.output.on) this.output.close(); else if (this.output.open(NAME)) this.say(P.outputOn); else this.say(P.noWindow); this.layout(); this.paint(); }
+  private out() { if (this.display.there) { this.display.toggle(); return; } if (this.output.on) this.output.close(); else if (this.output.open(NAME)) { /* at once: while the limit of the flashes holds pictures back, no next one fills it */ const c = this.picture; this.output.show(c, 1, ...(this.output.size() ?? [c.width, c.height] as const)); this.say(P.outputOn); } else this.say(P.noWindow); this.layout(); this.paint(); }
 
   private fingers() {
     // the picture is the pad: what the finger does there happens at the same place on the other screen. Beside it the nearest edge counts
