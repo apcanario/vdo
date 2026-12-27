@@ -20,7 +20,7 @@ for (const theme of THEMES) for (const seconds of [1.3, 26.1, 100.7]) test(`${th
   b.h.again(); expect(b.h.on).toBe(true); expect(plain(b.h.moment)).toEqual(kept.work.from);
 });
 test('again: a film that has no moment of its own begins with its scene, one that stands goes on standing, and one that was on its way with Next stays', () => {
-  const s = lively(THEMES[0]), a = film(s); a.go(40); a.h.again(); void a.h.now; expect(a.h.stats).toMatchObject({ kind: 'loop', scene: s.work.scene, u: 0, t: 0, step: 0 }); expect(a.h.on).toBe(true);
+  const s = lively(THEMES[0]), a = film(s); a.go(40); a.h.again(); void a.h.now; expect(a.h.moment.time, 'the effects begin again too').toBe(0); expect(a.h.stats).toMatchObject({ kind: 'loop', scene: s.work.scene, u: 0, t: 0, step: 0 }); expect(a.h.on).toBe(true);
   const b = film(s, false); b.go(40); const kept: St = { ...s, work: plain(b.h.seen(s)).work }; b.go(9); b.h.again(); void b.h.now; expect(b.h.stats).toMatchObject({ scene: s.work.scene, t: 0 }); expect(b.h.on).toBe(false); b.follow(kept); expect(plain(b.h.moment)).toEqual(kept.work.from); expect(b.h.on).toBe(false);
   const c = film(kept); c.go(2); const n = c.h.onward(kept); c.follow(n); c.h.again(); expect(plain(c.h.moment)).toEqual(kept.work.from); c.go(1); expect(c.h.now.scene).toBe(kept.work.from!.row[0].visit.scene);
 });
@@ -29,7 +29,11 @@ test('only a new moment begins again: no moment walks there, the same one in ano
   // a scene without a moment, as it is picked: through a door
   const picked: St = { ...s, work: { ...s.work, scene: THEMES[0].scenes.find(q => q.id !== s.work.scene)!.id, call: 1 } }, b = film(s); b.go(9.4); const was = plain(b.h.moment); b.follow(picked); expect(plain(b.h.moment)).toEqual(was);
   // a new start reads each step of Undo by itself, so what is one moment is then two objects
-  const c = film(kept); c.go(4.2); const at = plain(c.h.moment); c.follow({ ...kept, work: { ...plain(kept.work), density: 20 } }); expect(plain(c.h.moment)).toEqual(at);
+  const c = film(kept); c.go(4.2); const at = plain(c.h.moment); c.follow({ ...kept, work: { ...plain(kept.work), density: 20 } }); expect(plain(c.h.moment)).toEqual(at); c.go(20); expect(c.h.stats, 'and it does not leave').toMatchObject({ step: at.step, kind: 'loop' });
   const d = film(kept); d.go(4.2); const on = plain(d.h.now), next = d.h.onward(kept); d.follow(next); expect(plain(d.h.now)).toEqual(on); d.follow({ ...next, work: plain(kept.work) }); d.go(20); expect(plain(d.h.now), 'it had not left, so it stays').toEqual(on);
   d.follow(d.h.onward(kept)); d.go(20); expect(plain(d.h.now)).not.toEqual(on); const away = plain(d.h.moment); d.follow({ ...next, work: plain(kept.work) }); expect(plain(d.h.moment), 'no cut').toEqual(away); d.go(20); expect(d.h.now).toMatchObject({ scene: on.scene, v: on.v });
+});
+test('the picture that goes out over a new beginning goes with the film: nothing lies over one that stands', () => {
+  const s = lively(THEMES[0]), a = film(s); a.go(9); const kept: St = { ...s, work: plain(a.h.seen(s)).work }, old = (h: Host) => (h as unknown as { old: unknown }).old;
+  for (const end of ['stop', 'leave', 'hush', 'again'] as const) { const b = film(s), of = b.h as unknown as { shot(): unknown }; b.go(3); of.shot = () => ({}); b.follow(kept); expect(old(b.h), 'it goes out').not.toBe(null); if (end === 'hush') b.h.hush(true); else if (end === 'again') { b.h.on = false; b.h.again(); } else b.h[end](); expect(old(b.h), end).toBe(null); }
 });

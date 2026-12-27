@@ -277,7 +277,7 @@ GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes
 How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
 ## A kept film is opened
-It stands at the moment that was kept, also while another film plays: a new `from` in the state is a new beginning, as another theme is, and the last picture of the old film goes out over it. `host.again()` begins once more at the moment of the state. A scene that a person picks has no such moment: the film goes there through a door. `kept-opened.png` shows it.
+It stands at the moment that was kept, also while another film plays, and so does Undo to a state that began at such a moment: a new `from` in the state is a new beginning, as another theme is, and the last picture of the old film goes out over it. `host.again()` begins once more at the moment of the state. A scene that a person picks has no such moment: the film goes there through a door. `kept-opened.png` shows it.
 
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
@@ -285,4 +285,5 @@ It stands at the moment that was kept, also while another film plays: a new `fro
 - When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
 - The microphone, AAC, Safari, Firefox and a real phone were not seen.
 - An export of the microphone takes the length of the film first, then the time to draw it.
+- The kept film that is open already does not begin again when it is tapped once more. After Next it comes through a door, at the start of its scene (`backlog/20-kept-moment.md`).
 - On a phone the picture is redrawn at up to three times the size of the page; how fast that is on an old one is open (`backlog/06-real-phone.md`).
