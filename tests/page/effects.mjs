@@ -1,7 +1,7 @@
 // The effects over the film, in pixels: nothing at 0, the same film each time, no more flashes than the film itself may have, and in time.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { first, hand, same, SMALL, slow, some } from './hand.mjs';
+import { FIRST, first, hand, same, SMALL, slow, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor'], ALL = ['grain', 'glitch', 'bokeh', 'film', 'tape', 'print', 'glow'];
 test.describe('effects', () => {
@@ -77,7 +77,7 @@ test.describe('effects', () => {
 
   test('Keep has the effects at their moment: after a new start the same picture stands there', async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser, 'phosphor', { reducedMotion: 'reduce' }), main = page.locator('.sf-acts .main'), all = () => page.evaluate(() => { const c = vdo.run.stage; return Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 13 === 0)); }); await page.evaluate(() => vdo.run.put(s => ({ ...s, work: { ...s.work, ground: 'paper', over: { ...s.work.over, film: 90, grain: 80, bokeh: 60 } } }))); await all(); /* the picture that stands is drawn: what is measured now is the film alone */ await main.tap(); await first(page, 'phosphor, three effects'); await page.waitForFunction(() => film.stats.pictures > 3); await main.tap(); await expect(main).toHaveText('Play'); await h.wait(100); const a = await all();
-    await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => vdo.run.settled); const z = await all(); expect(z.length).toBe(a.length); expect(z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0)).toBeLessThanOrEqual(4); await end();
+    await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept'); await h.choose('vdo:kept'); await h.still(); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); /* the film stands, so the page draws it itself, and makes the shader for it once more: 7.9 to 12.4 s on a slow machine */ await page.waitForFunction(() => vdo.run.settled, null, { timeout: FIRST }); const z = await all(); expect(z.length).toBe(a.length); expect(z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0)).toBeLessThanOrEqual(4); await end();
   });
 
   for (const theme of some(THEMES, ['phosphor'])) test(`@alone ${theme}, two effects at 390: the film stays in time, and the finger comes first`, async ({ browser }) => {
