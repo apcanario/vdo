@@ -95,12 +95,6 @@ Found by a fresh review of VD-9, moved here with VD-9.2. A scene of the same the
 
 Found with VD-9.3, and in the version before it too. `Sounds.next` is the number of the next beat that sounds. Watch counts its beats from the start of the film, Play begins at 0. So when Play opens over a film that has run for 15 beats, the next beat that sounds is the 15th of Play: measured, `next` 15 at beat 2.3. The way back to Watch has the same fault the other way round. `tick` puts `next` right only when it lies behind. A way: also when it lies more than two beats ahead.
 
-### 26-output-test-at-its-limit · A test of Output is red at times (S)
-
-Found with VD-9.3. "Output while the limit of the flashes holds the picture back" compares the two windows in 8 x 8 points and asks for less than 12 of 255. On a busy machine with no graphics chip it was red in 2 of 10 runs of the version before (13 and 15) and in 4 of 10 of VD-9.3 (12 to 18). A cause to look at first: two pictures of different size are made small in one step, so a point beside an edge can fall on the other side of it, and which film is on when the test stops the clock is not always the same. Do not make the limit wider.
-
-Seen again with DT-7, on GitHub (EPYC 9V74), once in seven runs: 12 where less than 12 is asked. In the same run a second test that measures in the same way was red, "the second window comes and goes" in `tests/page/loop.mjs`: 16 where less than 16 is asked. Each passed 10 of 10 runs on another machine, with DT-7 and without it. Repair both.
-
 ### 27-below-900 · Two faults of the desktop are there below 900 px too (S)
 
 Found with DT-7, which changes no picture below 900 px.
@@ -125,11 +119,9 @@ Two causes, by the code and the pictures:
 
 A way: `resume` gets the last picture of Play as what stood there, and the turns of its last second. Do not make the limit wider.
 
-### 32-two-tests-on-the-slowest-machine · Two tests are red at times on the slowest machine of GitHub (S)
+### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S)
 
-Found with DT-7. The commit before had the same app and the same two tests, and was green.
-1. "the memory of the page: no more for minutes than for one minute" (`five.mjs`) may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a test of its own for each length, or a film that is drawn quicker.
-2. "Output: a second window has the picture and nothing else" (`play.mjs`) reads the shape of the picture on the desk one time, 16:9 is asked. The page changes to the desk with its next step, so on a slow machine it was read before: 1.44, the shape of the page. A way: ask until it is there (`expect.poll`), with the same number.
+Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
 
 ## Done
 
@@ -140,6 +132,12 @@ Found and repaired with DT-7. "swiss, flashes: a wild bar makes at most two in a
 The test of Watch asks more than before: from the first moment, in the place of another film that stands and of one that plays, and the picture of that film counts. It holds 2 in all themes, three runs each. In Swiss and Liquid the two films differ much in light, so there it is red when the count of the old picture is taken out of `Calm.begin`.
 
 A trap: the part "without the limit" draws on a canvas of its own, and the film takes the last canvas that it drew on for the screen. Watch after it was measured at 2.5 and 3 flashes, which is a fault of the test: in the app the film of the page is drawn on the stage alone. So that part comes last. When Play closes, the film does begin from a picture that is not on the screen: `backlog/31`.
+
+### 26-output-test-at-its-limit · A test of Output is red at times (S)
+
+Found with VD-9.3. "Output while the limit of the flashes holds the picture back" compares the two windows in 8 x 8 points and asks for less than 12 of 255. On a busy machine with no graphics chip it was red in 2 of 10 runs of the version before (13 and 15) and in 4 of 10 of VD-9.3 (12 to 18). A cause to look at first: two pictures of different size are made small in one step, so a point beside an edge can fall on the other side of it, and which film is on when the test stops the clock is not always the same. Do not make the limit wider.
+
+Repaired with DT-7, where GitHub showed it twice, and a second test that measured in the same way ("the second window comes and goes" in `tests/page/loop.mjs`). The cause: two canvases of different size were compared in 64 single points, and beside an edge such points differ. Over 150 moments they differ by up to 21 in the version before and 30 in DT-7; at 12 or more in 20 and 21 of the 150. The means of the same 8 x 8 fields differ by 2 at most in both: the windows show the same picture. Both tests take the means now (`fields` in `tests/page/hand.mjs`), and the limit is stricter: less than 6, before 12 and 16. 12 runs of 12 are green; with a fifth of the old picture left in the window on purpose the first test is red.
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)
 

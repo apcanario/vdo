@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { FIRST, same, some } from './hand.mjs';
+import { FIRST, fields, same, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'], SHORT = { small: [360, 640], phone: [390, 844], side: [1024, 768] }, SIZES = { small: [360, 640], phone: [390, 844], large: [412, 780], lies: [850, 390], side: [1024, 768], wide: [1180, 820] };
 test.describe('Play', () => {
@@ -133,26 +133,25 @@ test.describe('Play', () => {
 
   test('Output: a second window has the picture and nothing else, in its own shape, and follows the first', async ({ browser }) => {
     const { c, page, end } = await open(browser, SIZES.wide); await sign(page); const [out] = await Promise.all([c.waitForEvent('page'), page.locator('.play-out').tap()]); await out.setViewportSize({ width: 640, height: 360 }); await expect.poll(() => out.evaluate(() => { const q = document.querySelector('canvas'); return Math.round(q.width / q.height * 100); })).toBe(178); expect(await out.evaluate(() => document.body.children.length)).toBe(1);
-    const shape = await page.locator('.play canvas').boundingBox(); expect(shape.width / shape.height).toBeCloseTo(16 / 9, 1);
+    await expect.poll(async () => { const b = await page.locator('.play canvas').boundingBox(); return Math.abs(b.width / b.height - 16 / 9); }, { message: 'the desk comes with the next step' }).toBeLessThan(.05);
     await page.evaluate(() => { play.film.hold('invert', true); }); const mean = p => p.evaluate(() => { const q = document.querySelector('.play canvas, body > canvas'), s = document.createElement('canvas'); s.width = s.height = 8; const g = s.getContext('2d'); g.drawImage(q, 0, 0, 8, 8); return [...g.getImageData(0, 0, 8, 8).data].reduce((a, v) => a + v, 0) / 256; }); await page.waitForTimeout(500); expect(await page.evaluate(() => document.querySelector('.play').classList.contains('desk')), 'the desk, as with a TV').toBe(true); await page.evaluate(() => cancelAnimationFrame(play.frame)); await page.waitForTimeout(400); expect(Math.abs(await mean(page) - await mean(out))).toBeLessThan(6); await page.evaluate(() => play.tick(performance.now())); await out.close(); await expect(page.locator('.play-out')).toHaveAttribute('aria-pressed', 'false'); await end();
   });
 
   test('Output while the limit of the flashes holds the picture back: the second window has the picture of the first at once, and keeps it at another size', async ({ browser }) => {
-    const { c, page, end } = await open(browser, SIZES.wide); await sign(page);
-    // the test takes the steps, so the limit counts in the time of the film. `step` gives how much of its picture was let through; `apart`: the largest distance of the two screens in 8 x 8 points, 0 to 255
+    const { c, page, end } = await open(browser, SIZES.wide); await sign(page); await fields(page);
+    // the test takes the steps, so the limit counts in the time of the film. `step` gives how much of its picture was let through; `apart`: the largest distance of the two screens in 8 x 8 fields, 0 to 255
     await page.evaluate(() => cancelAnimationFrame(play.frame)); await page.waitForFunction(() => !film.pipe.busy); /* the last picture that was asked for is there */
     await page.evaluate(() => {
       const f = play.film, show = f.show; f.seen = false; let now = play.last, much = 1, came = () => {}; f.show = (p, m) => { show(p, m); much = m; came(); };
       globalThis.step = async (ms = 1000 / 60) => { const next = new Promise(ok => { came = ok; }); play.tick(now += ms); cancelAnimationFrame(play.frame); await next; return much; };
-      globalThis.small = c => { const s = document.createElement('canvas'); s.width = s.height = 8; const g = s.getContext('2d'); g.drawImage(c, 0, 0, 8, 8); return [...g.getImageData(0, 0, 8, 8).data].filter((_, i) => i % 4 < 3); };
-      globalThis.apart = () => { const a = small(play.picture), b = small(play.output.c); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); };
+      globalThis.apart = () => { const a = fields(play.picture), b = fields(play.output.c); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); };
     });
     const held = await page.evaluate(async () => { for (let i = 0; i < 12; i++) { play.press('invert', i % 2 === 0); let all = true; for (let k = 0; k < 3; k++) if (await step()) all = false; if (all) return true; } return false; }); expect(held, 'quick presses of Invert: the limit gives nothing of a picture').toBe(true);
-    expect(await page.evaluate(() => Math.max(...small(play.picture))), 'the first window has a picture that is not black').toBeGreaterThan(150);
-    const [out] = await Promise.all([c.waitForEvent('page'), page.locator('.play-out').tap()]); expect(await page.evaluate(() => apart()), 'before the next picture').toBeLessThan(12);
-    const more = () => page.evaluate(async () => { const l = []; for (let i = 0; i < 3; i++) l.push([await step(), apart()]); return l; }), same = (l, when) => { for (const [much, far] of l) { expect(much, `${when}: still held back`).toBe(0); expect(far, when).toBeLessThan(12); } }; same(await more(), 'the next pictures');
+    expect(await page.evaluate(() => Math.max(...fields(play.picture))), 'the first window has a picture that is not black').toBeGreaterThan(150);
+    const [out] = await Promise.all([c.waitForEvent('page'), page.locator('.play-out').tap()]); expect(await page.evaluate(() => apart()), 'before the next picture').toBeLessThan(6);
+    const more = () => page.evaluate(async () => { const l = []; for (let i = 0; i < 3; i++) l.push([await step(), apart()]); return l; }), same = (l, when) => { for (const [much, far] of l) { expect(much, `${when}: still held back`).toBe(0); expect(far, when).toBeLessThan(6); } }; same(await more(), 'the next pictures');
     await out.setViewportSize({ width: 640, height: 360 }); await expect.poll(() => page.evaluate(() => play.output.size())).toEqual([640, 360]); same(await more(), 'at another size'); expect(await page.evaluate(() => [play.output.c.width, play.output.c.height])).toEqual([640, 360]);
-    expect(await page.evaluate(async () => { for (let i = 0; i < 80; i++) if (await step(100) === 1) return apart(); return 'never'; }), 'the limit lets go, and both have the new picture').toBeLessThan(12); await end();
+    expect(await page.evaluate(async () => { for (let i = 0; i < 80; i++) if (await step(100) === 1) return apart(); return 'never'; }), 'the limit lets go, and both have the new picture').toBeLessThan(6); await end();
   });
 
   test('a phone has no Output: there a second window would hide the first one', async ({ browser }) => { const { page, end } = await open(browser, SIZES.phone, '/', { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36' }); await sign(page); await expect(page.locator('.play-out')).toBeHidden(); await expect(page.locator('.play-more').getByRole('button', { name: 'Watch' })).toBeVisible(); await end(); });
