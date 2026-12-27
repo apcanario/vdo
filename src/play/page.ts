@@ -143,7 +143,7 @@ export class Play {
       if (!this.film || e.ctrlKey || e.metaKey || e.altKey) return; const z = e.shiftKey ? .1 : .02, d = ({ ArrowLeft: [-z, 0], ArrowRight: [z, 0], ArrowUp: [0, -z], ArrowDown: [0, z] } as Record<string, number[]>)[e.key];
       if (d) { e.preventDefault(); x = Math.max(0, Math.min(1, x + d[0])); y = Math.max(0, Math.min(1, y + d[1])); show(); if (held) go('move'); } else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat && !held) { held = true; show(); go('down'); } }
     });
-    c.addEventListener('keyup', e => { if (e.key === 'Enter') lift(); }); c.addEventListener('blur', () => { lift(); mark.remove(); }); this.place.addEventListener('pointerdown', () => mark.remove());
+    c.addEventListener('keyup', e => { if (e.key === 'Enter') lift(); }); c.addEventListener('blur', () => { lift(); mark.remove(); }); /* a hand on the picture takes over: no frame round it */ this.place.addEventListener('pointerdown', () => c.blur());
   }
   /** On a keyboard: 1 to 8 the pads, Q W E R the effects, H Hold, L the bar of the hand, C the colours, the space bar the tempo, + and - one more and one less, Escape back. */
   private keys = (e: KeyboardEvent) => {

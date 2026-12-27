@@ -109,6 +109,10 @@ Found with DT-7, which changes no picture below 900 px.
 
 Found with DT-7. One finger on the picture has keys (the arrows and Enter), and a mouse has the wheel for two. By keys alone the picture cannot come nearer or turn. The keys + and - are the tempo already, so it needs others.
 
+### 29-second-pinch · With Hold on, a second pinch begins with a small step back (S)
+
+Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
+
 ## Done
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)
