@@ -171,6 +171,13 @@ test.describe('vdo', () => {
     const z = await all(), far = z.reduce((n, v, i) => Math.max(n, Math.abs(v - a[i])), 0); expect(z.length).toBe(a.length); expect(far, `${at.kind} ${at.scene}: of 255`).toBeLessThanOrEqual(theme === 'swiss' ? 0 : 2); const still = await look(page); await main.tap(); await first(page, `${theme}, after the new start`); await moves(page, still); await end();
   });
 
+  for (const theme of some(THEMES, ['swiss', 'phosphor'])) test(`${theme}: a kept thing that is opened while another film plays stands at its moment at once, and plays on from there`, async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, end } = await open(browser, [390, 844]); await wear(page, theme); await first(page, theme); await page.waitForFunction(() => film.stats.t > 1.5); await page.getByRole('button', { name: /^Keep/ }).tap(); await expect(page.locator('.toast')).toHaveText('Kept');
+    // another scene of the same theme, on its way or there already
+    const r = await page.evaluate(async () => { const c = vdo.run.control('scene'), kept = vdo.run.kept[0], other = c.steps(vdo.run.s).findIndex(q => q.id !== kept.scene && !q.off); vdo.run.put(s => c.set(s, other, null)); await new Promise(ok => setTimeout(ok, 2500)); const before = film.stats; vdo.run.openKept(0); const m = film.moment; return { before: [before.scene, before.t], kept: JSON.stringify(kept.from), at: JSON.stringify(m), t: kept.from.t, on: film.on }; });
+    expect(r.at, `it was in ${r.before}`).toBe(r.kept); expect(r.on).toBe(true); await page.waitForFunction(t => film.stats.t > t + .3, r.t); expect((await stats(page)).t, 'from its moment, and not from another one').toBeLessThan(r.t + 20); await h.still(); await end();
+  });
+
   test('the beat sounds and moves the picture; a file is asked for; no microphone is said in words', async ({ browser }) => {
     const { page, h, main, end } = await open(browser); await h.choose('source'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); expect((await h.state()).work.source).toBe('beat'); await page.waitForFunction(() => film.stats.on === 'beat' && film.stats.audio === 'running' && film.stats.ears.bass > .2);
     await main.tap(); expect((await stats(page)).on).toBe('none'); await main.tap(); await page.waitForFunction(() => film.stats.on === 'beat');

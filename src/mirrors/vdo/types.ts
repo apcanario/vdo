@@ -3,7 +3,7 @@ import type { State } from '../../contract.ts';
 import type { Place, Rules, Visit } from '../../engine/walk.ts';
 import type { Piece } from '../../engine/walk.ts';
 import type { Entry, Theme } from '../../engine/types.ts';
-import { MOST, type Behind } from '../../engine/past.ts';
+import { join, MOST, type Behind } from '../../engine/past.ts';
 import { first } from '../../engine/walk.ts';
 import { chance } from '../../engine/chance.ts';
 import { EFFECTS, type Effect } from '../../effects/index.ts';
@@ -45,7 +45,7 @@ function place(raw: unknown, theme: Theme): Place | null {
   const p = thing(raw), row = Array.isArray(p.row) ? p.row as Piece[] : [], n = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0, last = row.at(-1);
   const good = (q: Piece) => { const v = thing(q).visit, s = seat(v, theme) && theme.scenes[v.scene]; return !!s && n(q.beats) && q.beats > 0 && (q.was === undefined || slots(q.was)) && (q.kind === 'loop' || ((q.kind === 'in' || q.kind === 'out') && !!q.door && !!s.doors[q.door])); };
   /** What stood behind it, when all of it can be drawn. */
-  const past = (): { past?: Behind } => { const b = thing(p.past) as Partial<Behind>, share = (v: unknown) => n(v) && (v as number) <= 1; return theme.light && Array.isArray(b.row) && b.row.every(good) && Array.isArray(b.of) && b.of.length === b.row.length && b.of.every(i => Number.isInteger(i) && i > 0) && Array.isArray(b.u) && b.u.length > 0 && b.u.length <= MOST && b.u.every(share) && b.of.reduce((x, i) => x + i, 0) === b.u.length && share(b.part) ? { past: { row: b.row, of: b.of, u: b.u, ...(Array.isArray(b.t) && b.t.length === b.u.length && b.t.every(v => Number.isFinite(v)) ? { t: b.t } : {}), part: b.part! } } : {}; };
+  const past = (): { past?: Behind } => { const b = thing(p.past) as Partial<Behind>, share = (v: unknown) => n(v) && (v as number) <= 1; return theme.light && Array.isArray(b.row) && b.row.every(good) && Array.isArray(b.of) && b.of.length === b.row.length && b.of.every(i => Number.isInteger(i) && i > 0) && Array.isArray(b.u) && b.u.length > 0 && b.u.length <= MOST && b.u.every(share) && b.of.reduce((x, i) => x + i, 0) === b.u.length && share(b.part) ? { past: { ...join(b.row, b.of), u: b.u, ...(Array.isArray(b.t) && b.t.length === b.u.length && b.t.every(v => Number.isFinite(v)) ? { t: b.t } : {}), part: b.part! } } : {}; };
   return last && last.kind === 'loop' && row.length < 9 && row.every(good) && n(p.at) && (p.at as number) <= row[0].beats && n(p.step) && n(p.round) ? { row, at: p.at as number, step: p.step as number, round: p.round as number, ...(n(p.t) ? { t: p.t as number } : {}), ...(n(p.stood) ? { stood: p.stood as number } : {}), ...(n(p.time) ? { time: p.time as number } : {}), ...past() } : null;
 }
 export function read(raw: unknown): St {

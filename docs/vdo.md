@@ -70,7 +70,7 @@ The last picture comes back a little larger, turned, weaker and in the other col
 2. It fades, so after 84 steps at most (2.8 s) nothing of a step can be seen. A picture is therefore a function of its last 84 steps and of nothing older.
 3. `Past` holds these steps, and each picture carries their numbers with it. Who draws it can begin with black and gets the same picture. A glass that has the step before draws only the new one.
 4. At a beginning that nobody knows, the scene has gone round before (`before` in `past.ts`).
-5. Keep stores where the last 84 steps stood. A film that closes goes round once unseen, so its own end stands behind its first picture; its step fits its length a whole number of times.
+5. Keep stores where the last 84 steps stood. Steps in the same piece name it once (`join`). A film that closes goes round once unseen, so its own end stands behind its first picture; its step fits its length a whole number of times.
 Measured: drawn from black a point differs by at most 1 of 255. The same film again: 0.
 The echo is drawn with 200 px on its shorter side in every film, also in one of 1080. It is soft anyway, and a machine without a graphics chip keeps up.
 What Keep does not know: a slider that moved in the last 2.8 seconds, and the sound. The kept picture has the values of now and is silent, as in Swiss.
@@ -276,11 +276,14 @@ The numbers of the whole run go into the text of the pull request: how many test
 GitHub's machine has two cores and no graphics chip: a drawing of Phosphor takes 20 to 35 ms there, however small it is, and 2 here. So the film cannot be in time there, and the short run asks for the finger alone. A new test that draws much gets few pictures in the short run (`some` in `tests/page/hand.mjs`); no limit is another one there. The whole run alone has: the export of Swiss, Brutalist and Liquid, a long film of five minutes and an open one (the short run has one loop of two minutes), Next through the scenes, five minutes of all themes but Brutalist, and most of Phosphor: drawn from nothing, the light on its way and at 60 pictures a second, jumps, the ends of the controls. The gate runs the page tests in six parts, `page-1` to `page-4` and, for the tests `@alone`, `page-alone-1` and `page-alone-2` (one worker each); together they are `npm run page`, and `tests/split.test.mjs` says when a part is missing (a change of `.agent/gate.toml` alone starts no test on GitHub: run `npm test` here for it). It stops each part at 600 s.
 How the whole run could be shared out over eight machines, and what that costs: `docs/plans/split.md`.
 
+## A kept film is opened
+It stands at the moment that was kept, also while another film plays, and so does Undo to a state that began at such a moment: a new `from` in the state is a new beginning, as another theme is, and the last picture of the old film goes out over it. `host.again()` begins once more at the moment of the state. A scene that a person picks has no such moment: the film goes there through a door. `kept-opened.png` shows it.
+
 ## Known, and left
 - Next in Phosphor lets a flight run home fast, or back: it looks like a rush.
 - High notes are not seen for a moment around the home of a loop, for the reason above.
 - When a film of Phosphor stands and a slider moves, all steps of the echo are drawn again. On a machine without a graphics chip that takes about 0.3 s.
 - The microphone, AAC, Safari, Firefox and a real phone were not seen.
 - An export of the microphone takes the length of the film first, then the time to draw it.
-- When a kept film is opened while another one plays, it comes on the next beats at the start of its scene. After a new start it stands exactly as it was kept.
+- The kept film that is open already does not begin again when it is tapped once more. After Next it comes through a door, at the start of its scene (`backlog/20-kept-moment.md`).
 - On a phone the picture is redrawn at up to three times the size of the page; how fast that is on an old one is open (`backlog/06-real-phone.md`).

@@ -15,6 +15,10 @@ export function before(theme: Theme, p: Piece, at: number, back: number, clock =
   const t = at - back; if (t >= 0) return { piece: p, u: t / p.beats, t: clock }; if (p.kind === 'in') return { piece: p, u: 0, t: clock };
   const beats = theme.scenes[p.visit.scene].beats, u = t / beats; return { piece: { kind: 'loop', visit: p.visit, beats }, u: u - Math.floor(u), t: clock };
 }
+/** Neighbours that are equal are one piece, also when they are two objects: those before the beginning are made one for each mark (`before`), and so were they stored once. */
+export function join(row: Piece[], of: number[]): Pick<Behind, 'row' | 'of'> {
+  const l: Piece[] = [], n: number[] = []; row.forEach((p, i) => { const q = l.at(-1); if (q && (q === p || JSON.stringify(q) === JSON.stringify(p))) n[n.length - 1] += of[i]; else { l.push(p); n.push(of[i]); } }); return { row: l, of: n };
+}
 let films = 0; const neat = (m: Mark): Mark => ({ piece: m.piece, u: Math.round(m.u * 1e6) / 1e6, t: Math.round(m.t * 1e4) / 1e4 });
 export class Past {
   private film = ++films; private step = 0; private marks: Mark[] = []; private rows: Float32Array[] = []; private part = 0; private draw: (m: Mark) => Float32Array;
@@ -24,7 +28,7 @@ export class Past {
     else for (let k = MOST - 1; k >= 0; k--) this.marks.push(neat(before(theme, from.row[0], from.at, k * STEP / long, (from.t ?? 0) - k * STEP)));
   }
   /** The last moments again with the values of now: for a film that stands. */ again() { this.rows = []; this.film = ++films; }
-  get behind(): Behind { const row: Piece[] = [], of: number[] = []; for (const m of this.marks) if (row.at(-1) === m.piece) of[of.length - 1]++; else { row.push(m.piece); of.push(1); } return { row, of, u: this.marks.map(m => m.u), t: this.marks.map(m => m.t), part: this.part }; }
+  get behind(): Behind { return { ...join(this.marks.map(m => m.piece), this.marks.map(() => 1)), u: this.marks.map(m => m.u), t: this.marks.map(m => m.t), part: this.part }; }
   /** Time goes on for walk and past together. `each`: called before each step is drawn, with the seconds since the last call. */
   go(walk: Walk, seconds: number, long: number, step = STEP, each?: (left: number) => void) {
     let left = seconds; this.fill(); for (;;) { const need = (1 - this.part) * step; if (left < need - 1e-7) { walk.go(left / long); this.part += left / step; return; } walk.go(need / long); left = Math.max(0, left - need); this.part = 0; each?.(left); this.add({ piece: walk.piece, u: walk.u, t: walk.t }); }

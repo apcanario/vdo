@@ -20,3 +20,10 @@ test('before a beginning that nobody knows the scene has gone round, and what co
   const loop = { kind: 'loop' as const, visit: from, beats: t.scenes[0].beats }; expect(before(t, loop, 1, 2).u).toBeCloseTo((loop.beats - 1) / loop.beats); expect(before(t, { ...loop, kind: 'out', door: 'one', beats: 3 }, 1, 2)).toEqual({ piece: loop, u: (loop.beats - 1) / loop.beats, t: 0 }); expect(before(t, { ...loop, kind: 'in', door: 'one', beats: 3 }, 1, 2).u).toBe(0);
 });
 test('after the steps that are kept nothing can be seen of an older picture, at each length of the echo', () => { for (let e = 0; e <= 1; e += .05) { const n = new Float32Array(t.size * 4); n[27] = e; expect(t.light!.left(n) ** MOST).toBeLessThan(1 / 255); } });
+test('what is kept has a piece once, however many marks stand in it: also in the first seconds, where the marks before the beginning are made one by one', () => {
+  for (const seconds of [0, .4, 1.3, 2.7, 9]) { const w = new Walk(t, () => rules, from), p = make(w); p.go(w, seconds, LONG); const b = p.behind; expect(b.row.length, `${seconds} s`).toBeLessThanOrEqual(3); b.row.forEach((q, i) => { if (i) expect(q).not.toEqual(b.row[i - 1]); }); expect(b.of.reduce((n, i) => n + i, 0)).toBe(MOST); }
+});
+test('what was kept before with a piece for each mark opens with the same marks in the same order, and is kept again as the short one', () => {
+  for (const seconds of [0, .4, 1.3, 2.7, 9]) { const w = new Walk(t, () => rules, from), p = make(w); p.go(w, seconds, LONG); const b = p.behind, long = { ...b, row: b.row.flatMap((q, i) => Array.from({ length: b.of[i] }, () => ({ ...q }))), of: b.u.map(() => 1) }, place = JSON.parse(JSON.stringify({ ...w.place, past: long })), q = make(new Walk(t, () => rules, place), place);
+    expect(near(p.trail().list, q.trail().list)).toBe(0); expect(JSON.stringify(q.behind)).toBe(JSON.stringify(b)); }
+});
