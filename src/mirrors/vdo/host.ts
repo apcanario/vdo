@@ -52,7 +52,8 @@ export class Host {
   }
   playing() { return this.on; }
   play(s: St) { this.s = s; this.begin(); void this.sound(); }
-  private begin() { if (!this.on && !this.stream?.count) this.first = this.shot(); this.on = true; this.last = 0; this.hand?.draw(); }
+  private begin() { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); this.on = true; this.last = 0; this.hand?.draw(); }
+  /** Play is closed: the film of the page goes on. */ resume() { this.begin(); }
   stop() { this.on = false; this.sounds.stop(); this.hand?.draw(); }
   /** The page is away. A film without sound goes on when the person is back. */
   leave() { this.away = this.on && this.sounds.on === 'none'; this.on = false; this.sounds.rest(); }
@@ -95,7 +96,8 @@ export class Host {
     // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
     if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
     this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), f = picture(t, k.piece, k.u, { ...this.look(), t: k.t }, this.ink(s)); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
-    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) g.drawImage(this.first, 0, 0, w, h); this.stream.flow(g, w, h, f, t.id); } else ok = this.glassOf(s).copy(g, w, h, f);
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id); } else ok = this.glassOf(s).copy(g, w, h, f);
+    if (this.stream && !this.stream.ready) this.first = null;
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     if (this.old) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }

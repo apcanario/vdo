@@ -21,15 +21,17 @@ export class Pace {
   private to(s: number) { this.scale = s; this.n = 0; }
 }
 const SLOW = 14, GOAL = 10, UP = .8, LEAST = .25;
+/** ms until the page draws itself: the worker says nothing; it is there and has no picture. The slowest first picture that was measured took 19 s (backlog/19). */ const SILENT = 4000, SLOWEST = 30000;
 export class Stream {
-  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private here = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0; /** Play shows each picture as soon as it is there. */ live: ((p: ImageBitmap, much: number) => void) | null = null;
+  private worker: Worker | null = null; private busy = false; private next: Ask | null = null; private now: ImageBitmap | null = null; private failed = false; private here = false; /** It took too long, and the page draws: it goes on until there is a picture. */ private late = false; private asked = 0; readonly pace = new Pace(); private kind = ''; /** Pictures that have come. */ count = 0; /** Play shows each picture as soon as it is there. */ live: ((p: ImageBitmap, much: number) => void) | null = null;
   constructor(address: string) {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') { this.failed = true; return; }
     try { this.worker = new Worker(address, { type: 'module' }); } catch { this.failed = true; return; }
     this.worker.onmessage = (e: MessageEvent<Come>) => { if ('here' in e.data) { this.here = true; return; } if ('none' in e.data) { this.end(); return; } this.now?.close(); this.now = e.data.picture; this.busy = false; this.count++; this.pace.took(e.data.ms); this.live?.(this.now, e.data.much ?? 1); const n = this.next; this.next = null; if (n) this.send(n); }; this.worker.onerror = e => { e.preventDefault(); this.end(); };
   }
   private end() { this.failed = true; this.worker?.terminate(); this.worker = null; this.now?.close(); this.now = null; }
-  /** False: the page has to draw. Only a worker that says nothing is given up: beside one that is slow the page would make the same shader once more, and stand still for as long. */ get ready() { return !this.failed && !(this.asked && !this.here && !this.now && performance.now() - this.asked > 4000); }
+  /** False: the page has to draw. Beside a worker that is only slow it would make the same shader once more, and stand still for as long: so one that has said that it is there gets more time. */
+  get ready() { if (this.failed) return false; if (this.now || !this.asked) return true; return !(this.late ||= performance.now() - this.asked > (this.here ? SLOWEST : SILENT)); }
   private send(a: Ask) { this.busy = true; this.asked ||= performance.now(); this.worker!.postMessage(a); }
   /** Shows the newest picture that is there, and asks for this one. */
   flow(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, w: number, h: number, f: Frame, theme: string) {
