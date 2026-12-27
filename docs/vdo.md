@@ -202,6 +202,7 @@ A person has two choices: a theme (how all is drawn), and in it a scene (what on
 ## Colours and grounds
 - A palette has three colours: ground, form, accent. Some are one colour in two strengths. The control Ground puts another ground under any of them.
 - A form stands at least 3 to 1 from a ground that was picked, an accent 2 to 1, and the two look unlike. A colour that does not read there gives its place to another one of the palette; only then its lightness changes, never its hue; a yellow or orange that would turn to mud becomes white or black (`on` in `paint.ts`). `colours.test.ts` looks at every pair.
+- Where two palettes would then look alike, one can say its form and accent for that ground by hand (`on` in a palette). The others still see it as it was worked out (`plain`), so their drift does not change.
 - With "Own" a form may take the place of the ground, as before. A ground that was picked stays the ground (`firm` in the walk).
 - A theme of light on a light ground turns round: each element takes light away, as an ink does. It goes by the ground alone (`inked`), so while a ground goes over to another one the picture goes with it.
 - **The first eight palettes of a theme keep their places.** A kept film names its colours by their places. One from before the others came has `first`: it goes on among those eight, until a person picks a colour or a ground.

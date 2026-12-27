@@ -178,11 +178,17 @@ const Moire: Scene = {
 };
 
 // ---- One ----
+/** Density in One. At .5 it is one circle in two halves. Below, the second half gets smaller, and at 0 one half is left. Above, the eye goes back and the same circle stands two across, and at 1 three: all of them live as one. */
+const crowd = (c: Ctx, k: number) => {
+  const s = Math.max(0, Math.min(2, (c.density - .5) * 4)); if (s <= 0) return null; const i = s < 1 ? 0 : 1, t = soft(s - i), a = i ? grid(c, 2) : { pitch: WIDE, x: 0, y: 0 }, b = grid(c, i + 2);
+  // in a door the eye goes to the one in the middle
+  return { much: Math.min(1, s * 2.5) * k, pitch: zoom(WIDE, zoom(a.pitch, b.pitch, t), k), x: mix(a.x, b.x, t) * k, y: mix(a.y, b.y, t) * k, small: zoom(1, zoom(i ? .5 : 1, 1 / (i + 2), t), k) };
+};
 /** The circle cut in two. k: how much of its life is in it; 0 is the whole circle. */
 const halves = (c: Ctx, k: number, turn = 0, open = 0, point = 1, to?: number): Layer[] => {
-  const L = c.life, e = energy(L), base = radius(c), wide = mix(base, base * mix(.66, 1.6, e ** 1.5) * (1 + .26 * wave(L, 41, .05)), k), R = to ? zoom(wide, to, 1 - k) : wide, a = (c.v[0] < .5 ? 0 : Math.PI / 4) + (TAU * L / 97 + .7 * wave(L, 41)) + turn, slide = 1.05 * soft(clamp(tide(L, 63, .6) * 2 - .75)) * (L % 126 < 63 ? 1 : -1) * k * R, d = (open + .5 * tide(L, 47, .1) ** 1.5) * k * R, X = .15 * wave(L, 43, .2) * k * c.w, Y = .18 * wave(L, 59, .1) * k * c.h, small = 1 - .62 * soft(clamp(tide(L, 89, .5) * 2.2 - .9)) * k, w = TAU * L / 19 + turn, far = mix(1.02, 1.35, tide(L, 29)), P = mix(.14, .42, tide(L, 53, .5)) * point;
-  return [...[1, -1].map(s => ({ pitch: WIDE, alone: true, how: s > 0 ? 'over' as const : 'join' as const, x: X + (cos(a) * d - sin(a) * slide * .5) * s, y: Y + (sin(a) * d + cos(a) * slide * .5) * s, a: { ...only(c), r: R * (s > 0 ? 1 : small) / WIDE, form: 'half' as const, turn: a + (s > 0 ? 0 : Math.PI) }, ink: c.ink[1] })),
-    { pitch: WIDE, alone: true, x: X * .5 + cos(w) * Math.min(R, .36) * far, y: Y * .5 + sin(w) * Math.min(R * 1.3, .5) * far, a: { r: Math.min(R, .4) * P / WIDE, bass: .5 }, ink: c.ink[2] }];
+  const L = c.life, e = energy(L), base = radius(c), many = crowd(c, k), pitch = many?.pitch ?? WIDE, near = many?.small ?? 1, few = c.density < .5 ? soft(Math.max(0, c.density * 2)) : 1, full = mix(base, base * mix(.66, 1.6, e ** 1.5) * (1 + .26 * wave(L, 41, .05)), k), wide = many ? Math.min(full * near, .46 * pitch) : full, R = to ? zoom(wide, to, 1 - k) : wide, a = (c.v[0] < .5 ? 0 : Math.PI / 4) + (TAU * L / 97 + .7 * wave(L, 41)) + turn, /* many close while they turn, and swell less with the bass: else the halves go over their neighbours and off them again, and the picture flashes */ tight = many ? 1 - many.much * clamp(open * 2) : 1, slide = 1.05 * soft(clamp(tide(L, 63, .6) * 2 - .75)) * (L % 126 < 63 ? 1 : -1) * k * R * tight, d = (open + .5 * tide(L, 47, .1) ** 1.5) * k * R * tight, X = .15 * wave(L, 43, .2) * k * c.w * near * near, Y = .18 * wave(L, 59, .1) * k * c.h * near * near, less = 1 - .62 * soft(clamp(tide(L, 89, .5) * 2.2 - .9)) * k, small = many ? mix(less, 1, many.much) : few < 1 ? less * mix(1, few, k) : less, /* the accent stays one, and goes through all of the picture */ way = many ? full : R, heart = many ? Math.min(full, .4) * Math.sqrt(near) : Math.min(R, .4), w = TAU * L / 19 + turn, far = mix(1.02, 1.35, tide(L, 29)), P = mix(.14, .42, tide(L, 53, .5)) * point;
+  return [...[1, -1].map(s => ({ pitch, alone: !many, how: s > 0 ? 'over' as const : 'join' as const, x: X + (many?.x ?? 0) + (cos(a) * d - sin(a) * slide * .5) * s, y: Y + (many?.y ?? 0) + (sin(a) * d + cos(a) * slide * .5) * s, a: { ...only(c), ...(many ? { bass: .22 - .11 * many.much } : {}), r: R * (s > 0 ? 1 : small) / pitch, form: 'half' as const, turn: a + (s > 0 ? 0 : Math.PI) }, ink: c.ink[1] })),
+    { pitch: WIDE, alone: true, x: X * .5 + cos(w) * Math.min(way, .36) * far, y: Y * .5 + sin(w) * Math.min(way * 1.3, .5) * far, a: { r: heart * P / WIDE, bass: .5 }, ink: c.ink[2] }];
 };
 const One: Scene = {
   id: 'one', name: 'Half circles', beats: 8,

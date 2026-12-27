@@ -31,7 +31,7 @@ export interface Scene {
   /** u 0: home. u 1: the state. Played backwards it is the way in. */ doors: Partial<Record<Door, (u: number, c: Ctx) => Frame>>;
   /** The home is this state already: no way to go. */ home?: Door; /** It cannot hold minutes: it comes only when a person asks for it. */ aside?: boolean;
 }
-export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string] }
+export interface Palette { id: string; name: string; /** Paper, ink and accent, as #rrggbb. */ colours: [string, string, string]; /** Ink and accent on a ground with this id, where the ones that are worked out would look like another palette. */ on?: Record<string, [string, string]>; /** On such a ground: the ones that are worked out. The palettes that are related to it go on to these, so a film with one of them keeps its colours. */ plain?: [string, string, string] }
 /** How a scene begins when a person picks it. One for each scene. */
 export interface Entry { scene: string; /** The names that it had when it was a list of its own: what was stored with one still opens. */ was?: string[]; seed: number; palette: string; inks: 1 | 2; speed: number; density: number; size: number; trail?: number; /** It goes on to other colours. */ wander?: boolean; pool: string[] }
 export interface Theme {

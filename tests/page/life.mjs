@@ -4,6 +4,7 @@ import { serve } from 'toolkit/verify';
 import { hand, same, SMALL, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
+/** Density, Size and Speed between the ends, for a scene where others come in there: One flashed more in between than at its ends. */ const BETWEEN = { one: [[63, 50, 100], [60, 100, 100], [66, 100, 100], [60, 100, 60], [69, 100, 60], [88, 50, 60]] };
 /** Scenes that have no life of their own yet. */ const LATER = {};
 test.describe('five minutes', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
@@ -39,14 +40,14 @@ test.describe('five minutes', () => {
   });
   // each scene alone, at the ends of Density, Size and Speed, at the peak of its life, silent and with a hard beat
   for (const theme of some(THEMES, THEMES.filter(t => t !== 'phosphor'))) for (const part of some([0, 1, 2], [0])) test(`${theme}: at most two flashes in a second in each scene, at the ends of Density, Size and Speed, part ${part + 1} of 3`, async ({ browser }) => {
-    test.setTimeout(120000); const { page, end } = await open(browser, theme), r = await page.evaluate(async ([part, more, corners, sounds]) => {
+    test.setTimeout(120000); const { page, end } = await open(browser, theme), r = await page.evaluate(async ([part, more, corners, sounds, between]) => {
       const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 32, h = 46, fps = 30, S = 4, W0 = w * fps, base = vdo.run.s, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), bad = [], t = themeOf(base.work); let top = 0, films = 0;
-      for (const [scene, q] of t.scenes.entries()) { if (scene % 3 !== part) continue; for (const corner of corners) for (const sound of sounds) { const [density, size, speed] = [1, 2, 4].map(b => corner & b ? 100 : 0), s = { ...base, work: { ...base.work, density, size, speed, evolve: 0, react: 100, bass: 100, middle: 100, high: 100, seed: 5 + corner + more } }; vdo.run.put(() => s); film.stop();
+      for (const [scene, q] of t.scenes.entries()) { if (scene % 3 !== part) continue; for (const [corner, own] of [...corners.map(c => [c]), ...(between[q.id] ?? []).map((l, i) => [i, l])]) for (const sound of sounds) { const [density, size, speed] = own ?? [1, 2, 4].map(b => corner & b ? 100 : 0), s = { ...base, work: { ...base.work, density, size, speed, evolve: 0, react: 100, bass: 100, middle: 100, high: 100, seed: 5 + corner + more } }; vdo.run.put(() => s); film.stop();
         const from = visit(s), W = new Walk(t, () => rules(s), { row: [{ kind: 'loop', visit: { ...from, scene, shift: 0 }, beats: q.beats }], at: 0, step: 0, round: corner, t: 60 + corner * 21 }), f = new Follower(), list = []; let now = { bass: 0, high: 0 }; const roll = film.roll(w, h, W, { density: density / 100, size: size / 100, trail: .6 }, () => now), long = 60 / (40 * 4 ** (speed / 100));
         for (let i = 0; i < S * fps; i++) { f.step(1 / fps, sound ? (i / fps / long % 1 < .3 ? [-8, -18, -14, -6] : [-70, -70, -70, -70]) : null, s.work.hold / 100); if (sound) now = film.ears(f.heard, s); list.push(roll.next(1 / fps)); }
         const d = film.sheet(w, h, fps, list), areas = [0, 1, 2, 3, 4].map(() => ({ last: null, dir: 0, turns: [] })); films++; let most = 0; for (let i = 0; i < S * fps; i++) { const X = i % fps * w, Y = Math.floor(i / fps) * h, sum = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((Y + y) * W0 + X + x) * 4, l = .2126 * lin[d[o]] + .7152 * lin[d[o + 1]] + .0722 * lin[d[o + 2]], k = 1 + +(x >= w / 2) + 2 * +(y >= h / 2); sum[0] += l; n[0]++; sum[k] += l; n[k]++; }
           areas.forEach((a, k) => { const v = sum[k] / n[k]; a.last ??= v; const step = v - a.last; if (Math.abs(step) >= .1) { const dir = Math.sign(step); if (dir !== a.dir) { a.dir = dir; a.turns.push(i / fps); } a.last = v; } else if (Math.sign(step) === a.dir) a.last = v; while (a.turns.length && a.turns[0] < i / fps - 1) a.turns.shift(); most = Math.max(most, a.turns.length / 2); }); }
         top = Math.max(top, most); if (most > 2) bad.push(`${q.id}, density ${density}, size ${size}, speed ${speed}, ${sound ? 'beat' : 'silent'}: ${most}`); } await new Promise(r => setTimeout(r)); }
-      return { bad, top, films }; }, [part, +(process.env.SEED ?? 0), some([0, 1, 2, 3, 4, 5, 6, 7], [7]), some([false, true], [true])]); console.log(`${theme}: ${r.films} films at the ends of the controls: at most ${r.top} flashes in a second`); expect(r.films).toBeGreaterThan(SMALL ? 1 : 15); expect(r.bad).toEqual([]); await end();
+      return { bad, top, films }; }, [part, +(process.env.SEED ?? 0), some([0, 1, 2, 3, 4, 5, 6, 7], [7]), some([false, true], [true]), BETWEEN]); console.log(`${theme}: ${r.films} films at the ends of the controls: at most ${r.top} flashes in a second`); expect(r.films).toBeGreaterThan(SMALL ? 1 : 15); expect(r.bad).toEqual([]); await end();
   });
 });

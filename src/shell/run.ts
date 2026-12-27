@@ -14,8 +14,8 @@ export interface House {
   save(): void;
   /** Height in device px of a picture that is made ahead, or of a kept one. */ small(why: 'ahead' | 'kept'): number;
 }
-/** One step back: the work before it, or the kept list before a deletion. */
-export type Back = { work: unknown } | { kept: unknown[]; at: number };
+/** One step back: the work before it, the kept list before a deletion, or the place in the list before a Keep, which is the last one of it. */
+export type Back = { work: unknown } | { kept: unknown[]; at: number } | { last: number };
 export interface Stored { s: State; kept: unknown[]; undo?: Back[] }
 const STEPS = 60, STORED = 20, KEPT = 500, AHEAD = 28, SMALL = 200;
 
@@ -30,7 +30,7 @@ export class Run {
   readonly hand: Hand<State, unknown>;
   constructor(m: Mirror, house: House, was?: Partial<Stored>) {
     this.m = m; this.house = house; this.bench = new Bench(m); this.s = was?.s ? m.read(was.s) : m.start(); this.kept = (was?.kept ?? []).map(k => m.read({ work: k, desk: this.s.desk }).work); this.keptAt = Math.max(0, this.kept.length - 1);
-    const whole = (w: unknown) => m.read({ work: w, desk: this.s.desk }).work; this.undo = (Array.isArray(was?.undo) ? was.undo : []).flatMap((u): Back[] => u && 'work' in u ? [{ work: whole(u.work) }] : u && Array.isArray(u.kept) ? [{ kept: u.kept.map(whole), at: Number(u.at) || 0 }] : []);
+    const whole = (w: unknown) => m.read({ work: w, desk: this.s.desk }).work; this.undo = (Array.isArray(was?.undo) ? was.undo : []).flatMap((u): Back[] => !u ? [] : 'work' in u ? [{ work: whole(u.work) }] : 'last' in u ? [{ last: Number(u.last) || 0 }] : Array.isArray(u.kept) ? [{ kept: u.kept.map(whole), at: Number(u.at) || 0 }] : []);
     for (const c of m.controls) { if (this.by.has(c.id)) throw new Error(`${m.id}: two controls ${c.id}`); this.by.set(c.id, c); }
     this.stage.setAttribute('role', 'img');
     const run = this;
@@ -48,18 +48,18 @@ export class Run {
   put(f: (s: State) => State, as?: string) {
     const was = this.s, s = f(was); if (s === was || (s.work === was.work && s.desk === was.desk)) return;
     this.s = s; const work = s.work !== was.work;
-    if (work && !this.moving && !(as && as === this.as)) this.step(was.work);
+    if (work && !this.moving && !(as && as === this.as)) this.step({ work: was.work });
     if (work && !this.moving) this.as = as ?? null;
     this.m.sound?.follow(s); if (work || this.m.work.at === 'page' || this.look(was) !== this.look(s)) this.draw();
     this.house.changed(work ? 'work' : 'desk'); this.house.save();
   }
   /** What tells one picture from another: the work, and how it is looked at. A view is no work, but its picture is another one, and has other words. */
   private look(s: State) { return JSON.stringify([s.work, this.m.work.words(s), this.m.work.shape(s)]); }
-  private step(work: unknown) { this.undo.push({ work }); if (this.undo.length > STEPS) this.undo.shift(); }
+  private step(b: Back) { this.undo.push(b); if (this.undo.length > STEPS) this.undo.shift(); }
   begin() { if (this.moving) return; this.moving = true; this.as = null; this.held = this.s.work; }
-  end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step(this.held); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
+  end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step({ work: this.held }); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
   back(): boolean {
-    const b = this.undo.pop(); if (!b) return false; this.as = null; if ('kept' in b) { this.kept = b.kept; this.keptAt = b.at; this.house.changed('kept'); this.house.save(); return true; }
+    const b = this.undo.pop(); if (!b) return false; this.as = null; if (!('work' in b)) { if ('last' in b) this.kept.pop(); else this.kept = b.kept; this.keptAt = 'last' in b ? b.last : b.at; this.house.changed('kept'); this.house.save(); return true; }
     this.s = { ...this.s, work: b.work }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
   /** Undo can take it back. */
   fresh() { this.put(() => this.m.start()); }
@@ -68,7 +68,7 @@ export class Run {
   keep(): 'kept' | 'already' | 'full' {
     const now = this.m.now?.(this.s) ?? this.s, t = JSON.stringify(now.work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
     if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
-    this.kept.push(now.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
+    this.step({ last: this.keptAt }); this.as = null; this.kept.push(now.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
   }
   /** The kept one at the point is the one on the screen. */
   get shows() { return JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
