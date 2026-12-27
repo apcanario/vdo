@@ -24,7 +24,7 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 3. Full is only in Advanced, and a bar with Close stays under it. The wrapper does so for each app.
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.
 5. Colour on the strip has only names, in Advanced only colours.
-6. Density does nothing in the scene One.
+6. Done (VD-14): Density in the scene One. At 0 one half circle, at 50 the circle in two halves as before, at 100 the same circle three across. Not even: from 50 to about 64 the circle only gets smaller, the first neighbours come after that; from 0 to 50 the second half grows. A quicker start gains about 4 points, in the range where the flashes were hardest to hold. `docs/density-one.png`; the tests are `src/themes/swiss/one.test.ts`.
 7. Moire is the weakest scene: fine lines with no focus. Sheet and Lift fill the whole picture and leave no empty space.
 8. On a tablet the word Sound stands below the edge of the words at the start; they slide.
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.
@@ -50,7 +50,7 @@ Repaired after the review: Strength that lost its effect at 0 or went to another
 
 0. Done: more than two flashes a second in Swiss with Density and Size at 100. The test `at the ends of Density, Size and Speed` in `tests/page/life.mjs` holds it, for each scene of each theme.
 1. Done: a film is exactly as long as it was asked for; its beat gets a little faster or slower. Open: Simple does not say by how much, Advanced does.
-2. On a strong ground several palettes of Swiss look nearly alike: black and cream are what reads there.
+2. Done for black and cream (VD-14): on Yellow, Orange, Pink, Red, Green, Blue and Violet eight palettes (Red, Black, Yellow, Night, Carbon, Tangerine, Kraft, Cinema) were black with cream or nearly so. Where one looked like another it now shows a colour of its own, by hand (`on` in `src/themes/swiss/colours.ts`): 30 pairs of a palette and a ground. `docs/strong-grounds.png`. Open: palettes that are near to each other in a colour, not in black and cream: Blue, Riviera and Olive on Red and Green; Clay and Petrol on Red; Cobalt, Ultra and Blue on Orange; Cobalt and Ultra on Pink; Green and Bottle on Orange and Pink; Blue, Olive, Plum and Petrol on Blue and Violet. Red and Night are nearly the same on the light and the dark grounds, which are not strong ones and are not touched. With Colour drift a palette still goes over to a related one for a while, as before.
 3. Phosphor on Orange: most palettes become dark brown or dark green. An ink on orange has little room.
 4. Old film with Glitch: scratches and dust split into colours too, as if the film had been sent as a video. Kept so.
 5. The view Kept shows a film that the panel under it does not change. The wrapper does so.
@@ -75,7 +75,7 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 2. Ball, Halftone and Moire have no accent: a third colour would give them a point to look at.
 3. A change from One to Lift, asked for by hand, has only an empty screen as a way. A state that both share would be better.
 4. The longest export is 60 seconds, a scene lives for more than four minutes. A longer film needs a file that is written in parts: at 11 Mbit/s five minutes are 400 MB.
-5. Undo cannot take back a Keep. The wrapper does so.
+5. Done (VD-14): Undo takes back a Keep. The contract did not change. The wrapper of the suite is another one and is not looked at here.
 
 ## Done
 

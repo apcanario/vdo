@@ -13,7 +13,7 @@ export const GROUNDS: Ground[] = [
 export const FIRST = 8;
 /** All palettes of a theme on a ground. */
 const all = new Map<string, Palette[]>();
-export function palettesOn(t: Theme, ground: string): Palette[] { const g = GROUNDS.find(g => g.id === ground)?.colour; if (!g) return t.palettes; const key = `${t.id} ${ground}`; let l = all.get(key); if (!l) all.set(key, l = t.palettes.map(p => on(p, g, !!t.light))); return l; }
+export function palettesOn(t: Theme, ground: string): Palette[] { const g = GROUNDS.find(g => g.id === ground)?.colour; if (!g) return t.palettes; const key = `${t.id} ${ground}`; let l = all.get(key); if (!l) all.set(key, l = t.palettes.map(p => { const own = p.on?.[ground], plain = on(p, g, !!t.light); return own ? { ...p, colours: [g, ...own], plain: plain.colours } : plain; })); return l; }
 /** The theme with these colours. The same words give the same thing. */
 const worn = new Map<string, Theme>();
 export function wear(t: Theme, ground: string, first: boolean): Theme { if (ground === 'own' && !first) return t; const key = `${t.id} ${ground} ${first}`; let w = worn.get(key); if (!w) { const l = palettesOn(t, ground); worn.set(key, w = { ...t, palettes: first ? l.slice(0, FIRST) : l }); } return w; }
