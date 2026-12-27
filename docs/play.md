@@ -14,8 +14,8 @@ It has two layouts and changes between them by itself:
 | A finger | The mouse | The keys |
 |---|---|---|
 | on the picture: hold, drag | the left button: hold, drag | Tab to the picture, the arrows move a mark (Shift: long steps), Enter is the finger for as long as it is held |
-| two fingers, apart and together | the wheel; it lets go a moment after the last step, and with Hold it stays | |
-| two fingers that turn | the wheel sideways, or with Shift | |
+| two fingers, apart and together | the wheel; it lets go a moment after the last step, and with Hold it stays | not by keys |
+| two fingers that turn | the wheel sideways, or with Shift | not by keys |
 | an effect, for as long as it is held; to the next one without lifting | the same | Q W E R |
 | a swipe over the scenes | the same | Tab to the name of the theme, Enter |
 

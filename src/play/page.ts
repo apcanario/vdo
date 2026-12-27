@@ -131,8 +131,8 @@ export class Play {
   private wheel(c: HTMLElement, at: (e: WheelEvent) => [number, number]) {
     const IDS = [-2, -3], START = .1; let apart = 0, turn = 0, end = 0; const lift = () => { if (!apart) return; apart = 0; for (const id of IDS) this.act('up', id); };
     c.addEventListener('wheel', e => {
-      if (!this.film) return; e.preventDefault(); const [x, y] = at(e), by = e.deltaMode === 1 ? 33 : 1, two = (what: 'down' | 'move') => IDS.forEach((id, i) => { const s = i ? apart : -apart; this.act(what, id, at_(x + Math.cos(turn) * s), at_(y + Math.sin(turn) * s)); });
-      if (!apart) { apart = START; turn = 0; two('down'); } apart = Math.max(START / 4, Math.min(START * 4, apart * Math.exp(-e.deltaY * by / (e.ctrlKey ? 60 : 400)))); turn -= e.deltaX * by / 400; two('move'); clearTimeout(end); end = window.setTimeout(lift, 250);
+      if (!this.film) return; e.preventDefault(); const [x, y] = at(e), by = e.deltaMode === 1 ? 33 : 1, /* with Shift some browsers give the way sideways, others do not */ side = e.shiftKey && !e.deltaX, dx = side ? e.deltaY : e.deltaX, dy = side ? 0 : e.deltaY, two = (what: 'down' | 'move') => IDS.forEach((id, i) => { const s = i ? apart : -apart; this.act(what, id, at_(x + Math.cos(turn) * s), at_(y + Math.sin(turn) * s)); });
+      if (!apart) { apart = START; turn = 0; two('down'); } apart = Math.max(START / 4, Math.min(START * 4, apart * Math.exp(-dy * by / (e.ctrlKey ? 60 : 400)))); turn -= dx * by / 400; two('move'); clearTimeout(end); end = window.setTimeout(lift, 250);
     }, { passive: false });
   }
   /** The picture has the focus: the arrows move a mark, with Shift in long steps, and Enter is the finger, for as long as it is held. The same as in Watch. */

@@ -101,9 +101,13 @@ Found with VD-9.3. "Output while the limit of the flashes holds the picture back
 
 ### 27-below-900 · Two faults of the desktop are there below 900 px too (S)
 
-Found with DT-7, which changes nothing below 900 px.
+Found with DT-7, which changes no picture below 900 px.
 1. In Advanced, the view Kept: the square key for the whole screen stands over the kept films. The rule in `play.css` that hides it (`.over:not([hidden]) ~ .square`) is weaker than the one that shows it (`#app .square`). On the desktop it is repaired in `app.css`.
 2. Play with two screens, a phone on its side: the word "The picture is in the other window" stands in the middle of the page, so the keys cover its end. On the desktop it stands on the picture.
+
+### 28-two-fingers-by-keys · Two fingers in Play cannot be played by keys (S)
+
+Found with DT-7. One finger on the picture has keys (the arrows and Enter), and a mouse has the wheel for two. By keys alone the picture cannot come nearer or turn. The keys + and - are the tempo already, so it needs others.
 
 ## Done
 

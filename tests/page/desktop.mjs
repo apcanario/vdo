@@ -38,7 +38,7 @@ test.describe('the desktop', () => {
     await page.locator('.views button', { hasText: 'Kept' }).click(); await look('Kept'); await expect(page.locator('.square')).toBeHidden(); await page.locator('.views button').first().click();
     // the key lies on the picture, as far from its two edges
     const c = await page.locator('.stage canvas').boundingBox(), q = await page.locator('.square').boundingBox(), right = c.x + c.width - q.x - q.width; expect(right).toBeGreaterThan(8); expect(Math.abs(right - (c.y + c.height - q.y - q.height))).toBeLessThan(1.5);
-    await page.locator('.sf-out').click(); await look('Export in Advanced'); expect((await page.locator('.square').boundingBox()).x, 'nothing of the key looks out beside the sheet').toBeGreaterThanOrEqual((await page.locator('.sheet').boundingBox()).x); await end();
+    await page.locator('.sf-out').click(); await look('Export in Advanced'); expect((await page.locator('.square').boundingBox()).x, 'nothing of the key looks out beside the sheet').toBeGreaterThanOrEqual((await page.locator('.sheet').boundingBox()).x); await page.keyboard.press('Escape'); await page.locator('.views button', { hasText: 'Full' }).click(); await look('Full'); await end();
   });
 
   for (const size of SIZES) test(`${size[0]}: every page of Play is whole, with no text under 14 px`, async ({ browser }) => {
@@ -47,6 +47,12 @@ test.describe('the desktop', () => {
     await page.locator('.play-tint').click(); await look('the colours'); await page.locator('.play-sign').click(); await look('the tempo');
     const [other] = await Promise.all([c.waitForEvent('page'), page.locator('.play-out').click()]); await page.waitForFunction(() => document.querySelector('.play.desk')); await look('the desk'); const note = await page.locator('.play-note').boundingBox(), place = await page.locator('.play-place').boundingBox(); expect(note.x).toBeGreaterThanOrEqual(place.x); expect(note.x + note.width, 'the word stands on the picture, not under the keys').toBeLessThanOrEqual(place.x + place.width);
     await page.locator('.play-tint').click(); await look('the colours of the desk'); await other.close(); await end();
+  });
+
+  for (const size of [[390, 844], [899, 800]]) test(`${size[0]}: below 900 px the sizes and places are the old ones`, async ({ browser }) => {
+    const { page, end } = await open(browser, size), read = l => page.evaluate(l => Object.fromEntries(l.map(([q, k]) => [q, getComputedStyle(document.querySelector(q))[k]])), l);
+    await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await read([['.hint', 'fontSize'], ['.sf-sections button', 'fontSize'], ['.square', 'bottom'], ['.sf-body', 'position']])).toEqual({ '.hint': '13px', '.sf-sections button': '13px', '.square': '20px', '.sf-body': 'static' }); expect(await read([['.square', 'right']])).toEqual({ '.square': '16px' });
+    const wide = size[0] > size[1]; await play(page); expect(await read([['.play-loop', 'fontSize'], ['.pad span', 'fontSize'], ['.play-theme small', 'fontSize']])).toEqual({ '.play-loop': '11px', '.pad span': wide ? '13px' : '11px', '.play-theme small': '10px' }); await end();
   });
 
   test('the mouse on the strip: a drag moves it, and the other button does nothing', async ({ browser }) => {
@@ -66,16 +72,18 @@ test.describe('the desktop', () => {
     const { page, end } = await open(browser, SIZES[1]); await play(page); await hears(page); const turned = () => page.evaluate(() => { const f = play.film; return f.fingers.turned(f.beat); });
     await page.mouse.move(500, 300); await page.mouse.down(); await page.mouse.move(700, 300, { steps: 3 }); expect(await page.evaluate(() => play.film.fingers.on)).toBe(true); await page.mouse.up(); expect((await did(page)).map(a => a[0])).toEqual(expect.arrayContaining(['down', 'move', 'up'])); expect(await page.evaluate(() => play.film.fingers.on)).toBe(false);
     await page.locator('.play-holds button', { hasText: 'Hold' }).click(); await page.mouse.move(500, 300); for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100); await expect.poll(async () => (await turned()).zoom).toBeGreaterThan(1.3); await page.mouse.wheel(200, 0); await expect.poll(async () => Math.abs((await turned()).turn)).toBeGreaterThan(.2);
+    // with Shift the wheel turns, also in a browser that leaves the way in deltaY; it comes no nearer
+    const a = await turned(); await page.evaluate(() => document.querySelector('.play-place').dispatchEvent(new WheelEvent('wheel', { deltaY: 200, shiftKey: true, clientX: 500, clientY: 300, bubbles: true, cancelable: true }))); await expect.poll(async () => Math.abs((await turned()).turn - a.turn)).toBeGreaterThan(.2); expect((await turned()).zoom).toBeCloseTo(a.zoom, 1);
     // the wheel rests: both fingers go, and Hold keeps what they did; without it the picture swings back
-    await expect.poll(async () => (await did(page)).filter(a => a[0] === 'up').length).toBe(2); expect((await turned()).zoom).toBeGreaterThan(1.3); await page.locator('.play-holds button', { hasText: 'Hold' }).click(); await expect.poll(async () => (await turned()).zoom).toBe(1);
+    await expect.poll(async () => (await did(page)).filter(a => a[0] === 'up').length).toBeGreaterThanOrEqual(2); await expect.poll(() => page.evaluate(() => play.film.fingers.pair)).toBe(null); expect((await turned()).zoom).toBeGreaterThan(1.3); await page.locator('.play-holds button', { hasText: 'Hold' }).click(); await expect.poll(async () => (await turned()).zoom).toBe(1);
     const g = await page.locator('.play-holds button').nth(0).boundingBox(), z = await page.locator('.play-holds button').nth(1).boundingBox(), held = () => page.evaluate(() => [...play.film.held]); await page.mouse.move(g.x + 9, g.y + 9); await page.mouse.down(); expect(await held()).toEqual(['glitch']); await page.mouse.move(z.x + 9, z.y + 9); expect(await held()).toEqual(['zoom']); await page.mouse.up(); expect(await held()).toEqual([]);
-    await end();
+    const p = await page.locator('.play-pads').boundingBox(), bank = () => page.evaluate(() => play.bank.name), was = await bank(); await page.mouse.move(p.x + 700, p.y + 20); await page.mouse.down(); await page.mouse.move(p.x + 500, p.y + 20, { steps: 3 }); await page.mouse.up(); expect(await bank(), 'a swipe over the scenes').not.toBe(was); await end();
   });
 
   test('Play by keys: Tab reaches the picture, the arrows move a mark, Enter is the finger', async ({ browser }) => {
     const { page, end } = await open(browser, SIZES[1]); await play(page); await hears(page); const focus = () => page.evaluate(() => document.activeElement.matches('.play-place canvas')); for (let i = 0; i < 40 && !await focus(); i++) await page.keyboard.press('Tab'); expect(await focus()).toBe(true); expect(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)).toBe('solid');
     await page.keyboard.press('ArrowRight'); await expect(page.locator('.play-place .mark')).toBeVisible(); await page.keyboard.down('Enter'); expect(await page.evaluate(() => play.film.fingers.on)).toBe(true); await page.keyboard.press('Shift+ArrowUp'); await page.keyboard.up('Enter'); const l = await did(page), down = l.find(a => a[0] === 'down'), move = l.find(a => a[0] === 'move'); expect(down[2]).toBeGreaterThan(0); expect(move[3]).toBeGreaterThan(down[3]); expect(l.at(-1)[0]).toBe('up'); expect(await page.evaluate(() => play.film.fingers.on)).toBe(false);
     // the keys of Play still work there, and a mouse that takes over leaves no frame round the picture
-    await page.keyboard.press('3'); expect((await did(page)).some(a => a[0] === 'call')).toBe(true); await page.mouse.click(400, 300); await expect(page.locator('.play-place .mark')).toHaveCount(0); await end();
+    await page.keyboard.press('3'); expect((await did(page)).some(a => a[0] === 'call')).toBe(true); await page.mouse.click(400, 300); await expect(page.locator('.play-place .mark')).toHaveCount(0); await page.keyboard.press('Tab'); await page.mouse.click(400, 300); expect(await page.evaluate(() => getComputedStyle(document.querySelector('.play-place canvas')).outlineStyle)).toBe('none'); await end();
   });
 });
