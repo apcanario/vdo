@@ -49,14 +49,17 @@ test.describe('Loop, kept', () => {
       const o = {}, w = { palette: 'black', density: 80, size: 90 }; stand(WILD, w, { frames: 30, closed }); const q = await film.reel(vdo.run.s), m = meter(30); for (let i = 0; i < q.n * (closed ? 2 : 1); i++) { if (closed && i % q.n === 0 && i) { /* the player begins again: the same pictures once more */ for (const [k, c] of o.first.entries()) o[name] = m(c, i + k); break; } q.paint(i); o[name] = m(q.paint.canvas, i); if (closed && i < 36) { const c = document.createElement('canvas'); c.width = c.height = 60; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(q.paint.canvas, 0, 0, 60, 60); (o.first ??= []).push(c); } if (i % 4 === 0) await new Promise(r => setTimeout(r)); } q.end(); return o[name]; }, [name, closed]);
     console.log(`${theme}, a wild bar: at most ${r} flashes in a second in ${closed ? 'a loop' : 'an open film'}`); expect(r).toBeLessThanOrEqual(2); await end();
   });
-  for (const theme of some(THEMES, ['swiss'])) test(`${theme}, flashes: a wild bar makes at most two in a second in Watch @alone`, async ({ browser }) => {
-    test.setTimeout(150000); const { page, end } = await open(browser, theme); const r = await page.evaluate(() => {
-      // without the limit the same bar makes more
-      const o = {}, w = { palette: 'black', density: 80, size: 90 }; stand(WILD, w); const s = vdo.run.s, b = film.repeat(s), m = meter(30), c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'), t = film.parts.themeOf(s.work); for (let i = 0; i < 90; i++) { film.draw({ g, w: 120, h: 120, s, for: 'work' }); o.raw = m(c, i); film.now; b.go(1 / 30 / .375); } return o; });
-      // the film stands there first, with its own picture: this is about the bar, and not about the change from the film before (backlog/31)
-      await page.evaluate(() => stand(WILD, { palette: 'black', density: 80, size: 90 })); await page.waitForFunction(() => vdo.run.settled); await page.waitForTimeout(1000);
-      const seen = await page.evaluate(async () => { film.play(vdo.run.s); const from = performance.now(), m = meter(1000); let top = 0, n = 0; while (performance.now() - from < 6000) { await new Promise(r => requestAnimationFrame(r)); top = m(vdo.run.stage, performance.now() - from); n++; } return { top, n, bar: film.repeat(vdo.run.s).beat }; });
-    console.log(`${theme}, a wild bar: at most ${seen.top} flashes in a second in Watch (${seen.n} pictures); without the limit ${r.raw}`); expect(seen.bar).toBeGreaterThan(4); expect(seen.top).toBeLessThanOrEqual(2); await end();
+  // Brutalist in the short run too: it is the one that goes red when the picture before is not counted
+  for (const theme of some(THEMES, ['swiss', 'brutalist'])) test(`${theme}, flashes: a wild bar makes at most two in a second in Watch, from the first moment in the place of another film @alone`, async ({ browser }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser, theme);
+    // Watch, as it is seen: each picture that stands on the stage, in the time of a person. The first one that counts is the one of the film before, which stands, or plays on until the new one comes
+    for (const plays of [false, true]) {
+      const seen = await page.evaluate(async plays => { const w = { palette: 'black', density: 80, size: 90 }; stand(null, { palette: 'black', density: 20, size: 30 }); if (plays) film.play(vdo.run.s); await new Promise(r => setTimeout(r, 1500)); const from = performance.now(), m = meter(1000); let top = m(vdo.run.stage, 0), n = 0; const stop = film.stop; if (plays) film.stop = () => {}; stand(WILD, w); film.stop = stop; film.play(vdo.run.s); while (performance.now() - from < 6000) { await new Promise(r => requestAnimationFrame(r)); top = m(vdo.run.stage, performance.now() - from); n++; } return { top, n, bar: film.repeat(vdo.run.s).beat }; }, plays);
+      console.log(`${theme}, a wild bar: at most ${seen.top} flashes in a second in Watch (${seen.n} pictures), where another film ${plays ? 'played' : 'stood'}`); expect(seen.bar).toBeGreaterThan(4); expect(seen.top).toBeLessThanOrEqual(2);
+    }
+    // without the limit the same bar makes more. This comes last: it draws on a canvas of its own, and the film would take that one for the screen
+    const raw = await page.evaluate(() => { stand(WILD, { palette: 'black', density: 80, size: 90 }); const s = vdo.run.s, b = film.repeat(s), m = meter(30), c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'); let top = 0; for (let i = 0; i < 90; i++) { film.draw({ g, w: 120, h: 120, s, for: 'work' }); top = m(c, i); film.now; b.go(1 / 30 / .375); } return top; });
+    console.log(`${theme}, a wild bar: ${raw} without the limit`); await end();
   });
 
   test('the file: a film with a bar goes into it, and a player opens it @alone', async ({ browser }) => {
