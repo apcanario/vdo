@@ -95,6 +95,10 @@ Found by a fresh review of VD-9, moved here with VD-9.2. A scene of the same the
 
 Found with VD-9.3, and in the version before it too. `Sounds.next` is the number of the next beat that sounds. Watch counts its beats from the start of the film, Play begins at 0. So when Play opens over a film that has run for 15 beats, the next beat that sounds is the 15th of Play: measured, `next` 15 at beat 2.3. The way back to Watch has the same fault the other way round. `tick` puts `next` right only when it lies behind. A way: also when it lies more than two beats ahead.
 
+### 26-output-test-at-its-limit · A test of Output is red at times (S)
+
+Found with VD-9.3. "Output while the limit of the flashes holds the picture back" compares the two windows in 8 x 8 points and asks for less than 12 of 255. On a busy machine with no graphics chip it was red in 2 of 10 runs of the version before (13 and 15) and in 4 of 10 of VD-9.3 (12 to 18). A cause to look at first: two pictures of different size are made small in one step, so a point beside an edge can fall on the other side of it, and which film is on when the test stops the clock is not always the same. Do not make the limit wider.
+
 ## Done
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)

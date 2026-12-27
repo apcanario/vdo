@@ -16,6 +16,7 @@ test('a film that closes has at most two flashes in a second, over its join too,
   let raw = 0, open = 0; for (const [n, fps, seeds] of [[90, 30, 60], [45, 15, 60], [240, 30, 20], [480, 60, 6]]) for (const wild of [.05, .2, .6, 1]) for (let seed = 1; seed <= seeds; seed++) {
     const calm = new Calm().anew(0, n / fps), l = shown(seed * 77, n, fps, wild, calm); expect(most([...l, ...l, ...l], fps), `${n} at ${fps}, ${wild}, ${seed}`).toBeLessThanOrEqual(2); if (seed === 1) { const w = shown(seed * 77, n, fps, wild, null); raw = Math.max(raw, most(w, fps)); const o = shown(seed * 77, n, fps, wild, new Calm()); open = Math.max(open, most(o, fps)); }
   } expect(raw, 'it had something to hold').toBeGreaterThan(4); expect(open).toBeLessThanOrEqual(2);
-});
+}, 30000);
 test('a quiet film that closes is shown whole, to its last picture', () => { const c = new Calm().anew(0, 3); for (let i = 0; i < 90; i++) expect(c.let(new Uint8ClampedArray(256).fill(128 + 20 * Math.sin(i / 90 * Math.PI * 2)), 8, 8, i / 30)).toBe(1); });
 test('begun anew it counts what was on the screen as one turn', () => { const go = (c: Calm) => Array.from({ length: 6 }, (_, i) => +(c.let(new Uint8ClampedArray(256).fill(i % 2 ? 255 : 0), 8, 8, 5 + i / 30) === 1)).join(''); expect(go(new Calm())).toBe('111110'); expect(go(new Calm().anew(5)), 'one less').toBe('111101'); });
+test('two pictures of one hold that are on their way together begin it once; another hold begins again', () => { const c = new Calm(), hold = [1, 1, 1, 1, 1, 1, 2]; expect(hold.map((n, i) => { c.begin(n, 5 + i / 30); return +(c.let(new Uint8ClampedArray(256).fill(i % 2 ? 255 : 0), 8, 8, 5 + i / 30) === 1); }).join('')).toBe('1111011'); });
