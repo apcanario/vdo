@@ -5,7 +5,7 @@ size: S
 state: done
 blocked_by: []
 touches: src/engine/stream.ts, src/mirrors/vdo/host.ts, src/play/page.ts, tests/page/effects.mjs, tests/page/vdo.mjs, tests/page/hand.mjs
-needs_pedro:
+needs_pedro: what stands there on a start that has no picture before it (the first opening, Play, the TV)
 place: C-cloud
 model:
 done_when: the test "Keep has the effects at their moment" is green, many times in a row, on a machine made so slow that it was red before, and what was wrong in the page is repaired
