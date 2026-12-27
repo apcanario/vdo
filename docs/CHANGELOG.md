@@ -41,7 +41,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
-- Play, Output: the second window has the picture as soon as it opens. After quick presses of an effect it was black for up to 0.75 s while the first window had its picture, and black or too dark after another size of the window. The limit of the flashes is unchanged. VD-22 · 2026-12-27 · 06:04 to TIME UTC · MIN min.
+- Play, Output: the second window has the picture as soon as it opens. After quick presses of an effect it was black for up to 0.75 s while the first window had its picture, and black or too dark after another size of the window. The limit of the flashes is unchanged. VD-22 · 2026-12-27 · 06:04 to 06:26 UTC · 22 min.
 - The limit of the flashes in Play let a picture pass each time the film got more or less sharp: with quick hands on an effect up to 5 flashes in a second came through on a slow machine. It now looks at every picture, and counts in the time of the person.
 - The button Play was gone after a visit to Advanced, until the page was loaded again.
 - The export: a film is exactly as long as it was asked for (8 s could become 6 to 24 s); "Screen" has the shape of the screen in Advanced too, where it was nearly square; the film stands while the export is open; no switch for a sound that is not there. `docs/export-panel.png` shows the panel before and now.
