@@ -1,4 +1,5 @@
 // The built page in Chromium: what a person does, with real touches, at the sizes of a phone and of a tablet on its side.
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
 import { hand, same } from './page/hand.mjs';
@@ -80,6 +81,13 @@ test('Privacy policy: one link, in the settings alone, by keyboard too; none on 
   await page.context().route(to, r => r.fulfill({ contentType: 'text/html', body: 'the page' })); const [other] = await Promise.all([page.context().waitForEvent('page'), page.keyboard.press('Enter')]); await other.waitForURL(to); await other.close();
   await page.keyboard.press('Escape'); await none('after the settings'); await page.getByRole('button', { name: 'The whole screen' }).tap(); await none('on the whole screen'); await page.keyboard.press('Escape'); await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await none('in Play');
   const tv = await page.context().newPage(); await tv.goto(`${site.origin}/index.html#output`); await tv.waitForFunction(() => globalThis.screen_); await expect(tv.locator('a'), 'on the second screen').toHaveCount(0); await end();
+});
+
+test('the built pages reserve the rights: the mark one time in the head of each, and the words of the owner on the privacy page', async ({ page }) => {
+  const read = file => page.evaluate(html => { const d = new DOMParser().parseFromString(html, 'text/html'); return { marks: [...d.querySelectorAll('meta[name="tdm-reservation"]')].map(m => [m.parentElement.localName, m.content]), parts: [...d.querySelectorAll('h2')].map(h => [h.textContent, h.nextElementSibling.textContent]) }; }, readFileSync(`dist/${file}`, 'utf8'));
+  for (const file of ['index.html', 'privacy.html', 'vdo.html']) expect((await read(file)).marks, file).toEqual([['head', '1']]);
+  const { parts } = await read('privacy.html'); expect(parts.map(p => p[0]).slice(-3)).toEqual(['Changes', 'Copyright', 'Contact']);
+  expect(parts.at(-2)[1]).toBe('All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.');
 });
 
 test('Simple and Advanced: the option and its value stay, and the focus comes back', async ({ browser }) => {
