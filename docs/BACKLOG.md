@@ -113,11 +113,15 @@ Found with DT-7. One finger on the picture has keys (the arrows and Enter), and 
 
 Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
 
-### 30-wild-bar-at-its-time · The test of the wild bar is red when GitHub gives a slower machine (S)
+### 31-flash-at-a-change-of-film · The first picture of another film is not counted by the limit of the flashes (S)
 
-Found with DT-7. "swiss, flashes: a wild bar makes at most two in a second" may take 150 s. On GitHub it took 100 to 114 s in the three runs before, and in two runs of DT-7 it came to its end with no answer. In those two the other heavy tests of the same part were slower too, 1.3 to 1.7 times, and the one log of each kind that names the processor names another one (AMD EPYC 9V74, not 9V45). On one machine, side by side, the version before and DT-7 need the same: 45 to 46 s. A way: the loop, the open film and Watch as tests of their own, so each has its own time. Do not ask less of it.
+Found with DT-7; the version before has it too, in 6 of 6 runs. Swiss, palette black, Density 80, Size 90, the bar WILD of `tests/page/kept.mjs`: put this film in the place of another one and play it in the same moment. In Watch 2.5 flashes in a second are measured, and the limit is 2. The half that is too much is the step from the old picture to the first new one, 6 to 28 ms after the start. When the film stands there with its own picture before it plays, there are 2. By the look of it the worker that holds the limit does not know the picture on the page; that is not checked. Do not make the limit wider.
 
 ## Done
+
+### 30-wild-bar-at-its-time · The test of the wild bar was red when GitHub gave a slower machine (S)
+
+Found and repaired with DT-7. "swiss, flashes: a wild bar makes at most two in a second" was one test of 150 s for a loop, an open film and Watch. It is new since VD-9.3 and was green in its three runs, on the two faster processors (AMD EPYC 9V45, Intel Xeon 6973P-C). On EPYC 9V74 and 7763 it came to its end with no answer, in four of four runs of DT-7. On one machine, side by side, the version before and DT-7 need the same time to 0.2 s. Now they are three tests of 150 s each, with the same films, the same pictures and the same limit of two flashes.
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)
 

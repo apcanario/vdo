@@ -2,7 +2,7 @@
 id: 30-wild-bar-at-its-time
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: tests/page/kept.mjs
 needs_pedro:
@@ -12,5 +12,5 @@ done_when: the test takes less than 100 s on the slower machine of GitHub, and a
 claim:
 ---
 
-# The test of the wild bar is red when GitHub gives a slower machine
-Found with DT-7. "swiss, flashes: a wild bar makes at most two in a second" may take 150 s. On GitHub it took 100 to 114 s in the three runs before, and in two runs of DT-7 it came to its end with no answer. In those two the other heavy tests of the same part were slower too, 1.3 to 1.7 times, and the one log of each kind that names the processor names another one (AMD EPYC 9V74, not 9V45). On one machine, side by side, the version before and DT-7 need the same: 45 to 46 s. A way: the loop, the open film and Watch as tests of their own, so each has its own time. Do not ask less of it.
+# The test of the wild bar was red when GitHub gave a slower machine
+Found and repaired with DT-7. "swiss, flashes: a wild bar makes at most two in a second" was one test of 150 s for a loop, an open film and Watch. It is new since VD-9.3 and was green in its three runs, on the two faster processors (AMD EPYC 9V45, Intel Xeon 6973P-C). On EPYC 9V74 and 7763 it came to its end with no answer, in four of four runs of DT-7. On one machine, side by side, the version before and DT-7 need the same time to 0.2 s. Now they are three tests of 150 s each, with the same films, the same pictures and the same limit of two flashes.
