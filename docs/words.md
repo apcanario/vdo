@@ -197,6 +197,12 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | File | file | yes |
 | Tap | tap | yes |
 | Full | full | yes |
+| Slower by one | slower |  |
+| Faster by one | faster |  |
+| Colour | colour | yes |
+| Colours. … | colours |  |
+| Colours, on the bar | coloursOf |  |
+| Colours. … waits for the bar | coloursWait |  |
 | Tempo …. Tap in time | tempo |  |
 | Themes, eight scenes each | bank |  |
 | …. Other themes | themes |  |

@@ -87,6 +87,10 @@ Most of them have 30 s as a whole, so `FIRST` (30 s, `tests/page/hand.mjs`) alon
 Found with VD-27 (`backlog/21-late-frame.md`). A film that plays is drawn in a worker. One that stands, as at a start with less motion, is drawn by the page itself, on the thread of the finger. With no graphics chip the shader of Phosphor with three effects took 5 s on one full core, and 7.9 to 12.4 s on half a core; in that time the page does not answer. Not measured on a real phone.
 A way: let the worker draw the first picture of a standing film too. That is a change of the app and not only of a test, so it is not in VD-27.
 
+### 24-theme-on-the-bar · Another theme in Play is a dissolve (M)
+
+Found by a fresh review of VD-9, moved here with VD-9.2. A scene of the same theme goes through a door and stands on the bar. A scene of another theme begins on the bar and comes over the last picture in 0.35 s: two pictures lie over each other, which no other change of the app does. Two themes have two shaders, so a door that both share does not exist. A way to look at: the full screen of one colour, which every scene can reach (`cover`, `clear`), as the state that both share.
+
 ## Done
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)

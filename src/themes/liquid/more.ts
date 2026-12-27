@@ -53,22 +53,43 @@ const Smoke = make({
   },
 });
 
-export const MORE: Scene[] = [Tunnel, Waves, Smoke];
+// ---- Cells: drops of ink so close that each has the sides of its neighbours; clear water is only a net between them, and rings run inwards in some ----
+const Cells = make({
+  id: 'ink-cells', name: 'Cells', beats: 12, states: ['one', 'dots'],
+  at(t, c, beats) {
+    const L = c.life, full = energy(L), feed = push(c), a = t / beats * TAU, way = TAU * L / 211 + c.v[2] * 3, many = 3.1 * 2 ** ((c.density - .5) * 1.5) * among(L, [1, 1.7, .62, 1.25], 57, 21, 0, true);
+    return { acts: [], thing: { kind: 6, n: [
+      many, 3 * c.v[0] + L / 31, 7 * c.v[1] + .8 * wave(L, 73), a,
+      .18 + .2 * full, clamp(.075 * 2 ** ((.5 - c.size) * 2.6) * 2 ** (1.2 * wave(L, 47)) * (1 - .55 * feed), .012, .24), 5.2 * among(L, [1, .6, 1.5, .8], 43, 17, 0, true), t / beats * 3,
+      cos(way), sin(way), 2 ** (.75 * wave(L, 89, c.v[3])), mix(.3, .95, tide(L, 67, .05)),
+      .72 - .2 * wave(L, 109), mix(.35, .62, tide(L, 53)), TAU * L / 37, 0] }, warp: .02 + .05 * tide(L, 97) * full, fine: 2.6, round: a };
+  },
+});
+
+export const MORE: Scene[] = [Tunnel, Waves, Smoke, Cells];
 export const MORE_ENTRIES: Entry[] = [
   { scene: 'ink-tunnel', seed: 53, palette: 'magma', inks: 2, speed: 38, density: 50, size: 50, pool: ['ink-tunnel', 'contour', 'surf', 'drops'] },
   { scene: 'surf', seed: 66, palette: 'lagoon', inks: 2, speed: 35, density: 50, size: 50, pool: ['surf', 'eddies', 'comb', 'ink-smoke'] },
   { scene: 'ink-smoke', seed: 78, palette: 'petrol', inks: 2, speed: 32, density: 50, size: 50, pool: ['ink-smoke', 'drops', 'contour', 'surf'] },
+  { scene: 'ink-cells', seed: 91, palette: 'syrup', inks: 2, speed: 35, density: 50, size: 50, pool: ['ink-cells', 'drops', 'contour', 'ink-tunnel'] },
 ];
 /** Their part of the shader. It says how much ink is at the point p, and which one: `ink`, `hue`.
  *  3, rings: where the eye is, how many, how far they have come | lobes: how deep, how many, how wound up, turned | a sway, turned; how wide a thin one is and a broad one | the eye: radius; half the way between the two that it can part into
  *  4, sheets: direction and how many, how far; how deep their edges are | how fine, how sharp, two slow drifts | foam: how wide, how far behind, how much
- * *  5, threads: direction, how far apart, 0 or half of it | how wide, how many lines beside it, the other ink in it, a drift | a sway, how wide a line is, how far the lines reach */
+ *  5, threads: direction, how far apart, 0 or half of it | how wide, how many lines beside it, the other ink in it, a drift | a sway, how wide a line is, how far the lines reach
+ *  6, cells: how many, where, a round of their way | how far each goes on it, the net: how wide, rings: how many, how far they have come | direction and how much they are pulled long, how many have rings | how many have the first ink, how wide a ring is, a slow round */
 export const MORE_SHADER = /* glsl */`if(l.x>2.5){vec4 A=L[6],B=L[7],C=L[8],D=L[9];
     if(l.x<3.5){float r=length(p-A.xy);vec2 e=p-A.xy*exp(-1.7*r);vec2 g=e+D.zw;e-=D.zw;float y=.25*log((dot(e,e)+1e-9)*(dot(g,g)+1e-9)),u=atan(e.y,e.x),v=atan(g.y,g.x),x=y*A.z-A.w+B.x*cos(ceil(B.y*.5)*u+floor(B.y*.5)*v+B.z*y+B.w)+C.x*cos(u-C.y),m=wide(x)+1e-5,id=mod(floor(x),12.),k=luck(id+.5);
       ink=cover(abs(fract(x)-.5)*2.,k>.45?C.w:C.z*(.6+k),m);hue=step(.72,luck(id+7.3));float R=(x+A.w)/A.z,i=clamp(.5-(R-D.x)/wide(R),0.,1.);ink=mix(ink,1.,i);hue=mix(hue,1.,i);}
     else if(l.x<4.5){float x=dot(p,A.xy)+A.z,u=dot(p,vec2(-A.y,A.x))/length(A.xy),m=wide(x)+.4*A.w*B.x*wide(u)+1e-5;ink=0.;
       for(int j=1;j>-2;j--){float k=floor(x)+float(j),id=mod(k,6.),z=mix(.6,1.5,luck(id+6.1)),a=u*B.x*z+luck(id+.3)*6.28+B.z*(luck(id+4.1)-.5)*4.,b=u*B.x*2.3*z+luck(id+9.7)*6.28+B.w*(luck(id+2.6)-.5)*5.,s=luck(id+8.8)<B.y?.7*sqrt(abs(sin(a))+1e-4)+.3*sqrt(abs(sin(b))+1e-4):.72*(.5-.5*cos(a*1.15))+.28*(.5-.5*cos(b*.85+a)),g=k+A.w*s*mix(.3,1.15,luck(id+5.4))-x,in_=clamp(.5+g/m,0.,1.);
         float q=mod(id,3.),I=q<.5?1.:q<1.5?0.:1.,H=q<1.5?0.:1.,f=max(cover(abs(g-C.y),C.x,m),cover(abs(g-C.y*2.1),C.x*.45,m)*step(.3,C.z));f=max(f,cover(abs(g),C.x*.6,m)*(1.-I));I=mix(I,1.-I,f);ink=mix(ink,I,in_);hue=mix(hue,H,in_);}}
+    else if(l.x>5.5){vec2 q=vec2(dot(p,C.xy),dot(p,vec2(-C.y,C.x))*C.z)*A.x+A.yz,n=floor(q),f=q-n,g=vec2(0),near=vec2(0);float d=9.,sum=0.,m=max(wide(q.x),wide(q.y))*.8;
+      #define SEAT(c) (vec2(.5)+B.x*sin(6.2832*vec2(luck(mod(c.x,64.)+mod(c.y,64.)*61.),luck(mod(c.x,64.)*67.+mod(c.y,64.)+.37))+vec2(A.w+D.z,A.w*2.-D.z)))
+      for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 h=vec2(i,j),c=n+h,r=h+SEAT(c)-f;float e=dot(r,r);if(e<d){d=e;near=r;g=h;}}
+      for(int j=-2;j<3;j++)for(int i=-2;i<3;i++){vec2 h=g+vec2(i,j),c=n+h,r=h+SEAT(c)-f,e=r-near;if(dot(e,e)>1e-5)sum+=exp(-22.*dot(.5*(near+r),normalize(e)));}
+      // how far it is to the side of the cell, and round in its corners
+      vec2 c=n+g;float s=-log(sum+1e-20)/22.-B.y,k=luck(mod(c.x,64.)*3.7+mod(c.y,64.)*41.3);ink=clamp(.5+s/m,0.,1.);ink*=cover(abs(fract(s*B.z*(.7+.6*k)-B.w*(k<.5?1.:2.)+k)-.5)*2.,mix(1.,D.y,smoothstep(0.,.08,C.w-fract(k*7.3))),m*B.z*1.6);hue=smoothstep(D.x-.03,D.x+.03,k);}
     else{vec2 q=vec2(p.x*A.x+p.y*A.y,p.y*A.x-p.x*A.y);float X=q.x/A.z+A.w,k=floor(X+.5),x=abs((X-k)*A.z-.07*sin(q.y*3.1-B.w)-.03*sin(C.x*2.+q.y*5.)),w=B.x*(1.+.35*sin(q.y*4.3-B.w*1.7+k)),v=(x-w)*B.y*4.,m=wide(v)+1e-5,f=floor(v),r=cover(abs(fract(v)-.5)*2.,C.y,m);
       ink=max(clamp(.5-v/m,0.,1.),v>0.&&x<w+C.z?r*step(f,2.5):0.);hue=clamp(.5+(B.z*w-x)*B.y*4./m,0.,1.);}
   }else `;
