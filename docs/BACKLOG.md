@@ -79,6 +79,13 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 19-slow-start · VD-27: a slow start of the film: the page stood still and the picture was gone (S)
+
+The test never came as far as the new start: it ran out of its 9 s at the first Play, while it waited for the pictures of the film. The driver makes the shader of a theme at its first drawing. With no graphics chip that takes 1.5 s for Phosphor on a quiet machine, and several times that on GitHub, beside another test. After 4 s with no picture the page took the worker for dead and drew too: the same shader once more, on the thread of the finger. It stood still for 1.8 to 5.5 s. In all that time, on any machine, the picture was empty, because each frame wipes it.
+Now the worker says at once that it is there, and only a worker that says nothing for 4 s is given up. The picture that stands stays until the film has its first one (`docs/slow-start.png`). A kept thing did come back after a new start, also on the slow machine.
+How to make a machine slow in this way: start Chromium with `--gpu-launcher="taskset -c 1 nice -n 3"`, and a busy program on the same core. Slowing the page alone (`Emulation.setCPUThrottlingRate`) does not touch the process that draws.
+Open: the first picture of Phosphor itself still takes that long with no graphics chip. The neighbour test `phosphor: Keep has what is on the screen` waits for the same thing; at the speed at which this one was red it runs out of its 30 s as a whole. On GitHub it took 14 s.
+
 ### 17-store · STORE: new pictures for the store (S)
 
 `npm run store`. `docs/play/frame.mjs` has the frame that all apps of the family share, `states.mjs` what each picture shows and its words, which stand word for word in `listing.md`. All pictures are upright: on its side the frame leaves the app a strip of 443 of 1296 points. A machine with no graphics chip draws the film with fewer pixels; the script keeps all of them, so the pictures are as sharp as on a phone.

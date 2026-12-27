@@ -41,6 +41,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo began as a copy of a wrapper with other apps in it. It is one app now: the name opens the settings, and the strip has no change of app.
 
 ### Fixed
+- Play on a slow device: the page no longer stands still while the first picture of the film is made, and the picture that was there stays until then, where it was empty before. `docs/slow-start.png`. The test `Keep has the effects at their moment`, red on GitHub in most runs, waits for that first picture with a limit that was measured. VD-27 · 2026-12-27 · 06:36 to READY UTC · DUR min.
 - The limit of the flashes in Play let a picture pass each time the film got more or less sharp: with quick hands on an effect up to 5 flashes in a second came through on a slow machine. It now looks at every picture, and counts in the time of the person.
 - The button Play was gone after a visit to Advanced, until the page was loaded again.
 - The export: a film is exactly as long as it was asked for (8 s could become 6 to 24 s); "Screen" has the shape of the screen in Advanced too, where it was nearly square; the film stands while the export is open; no switch for a sound that is not there. `docs/export-panel.png` shows the panel before and now.
