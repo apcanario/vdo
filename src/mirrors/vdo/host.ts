@@ -65,13 +65,15 @@ export class Host {
     if (a.theme !== b.theme) { this.change(); this.set(s); if (!this.on) this.hand?.draw(); return; }
     if (p !== paletteAt(a) || a.inks !== b.inks || a.ground !== b.ground || a.first !== b.first) { this.shown.was = this.shown.triple; this.shown.fade = 0; if (a.inks !== b.inks) this.walk?.repaint(b.inks + 1); if (b.ground !== 'own') this.walk?.settle(); }
     if (a.scene !== b.scene || a.call !== b.call || a.from !== b.from || a.seed !== b.seed) {
-      // Next has asked the walk itself; Undo after it goes back to what was on the screen then
-      if (this.asks) { /* it goes there already */ } else { const old = undone(was, s), k = this.walk; if (old && k && k.stay(old)) { /* it had not left */ } else if (this.on) this.next({ visit: old ?? { ...visit(s), shift: undefined } }); else this.walk = old ? this.fresh(s, old) : null; }
+      // Next has asked the walk itself; a new moment is a new beginning, and the same one in another object is none; Undo after Next goes back to what was on the screen then
+      if (this.asks) { /* it goes there already */ } else if (b.from && JSON.stringify(b.from) !== JSON.stringify(a.from)) this.again(); else { const old = undone(was, s), k = this.walk; if (old && k && k.stay(old)) { /* it had not left */ } else if (this.on) this.next({ visit: old ?? { ...visit(s), shift: undefined } }); else this.walk = old ? this.fresh(s, old) : null; }
       this.asks = false; }
     if (!this.on) { this.set(s); this.past?.again(); } if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
-  /** Another theme: its film begins, and the last picture of the old one goes out over it. */
+  /** Another theme, or another moment: its film begins, and the last picture of the old one goes out over it. */
   private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; if (c) this.old = { c, left: 1 }; }
+  /** The film begins again at the moment of the state (`from`), or with its scene when it has none; what was on the screen goes out over it. A film that stands stands there. */
+  again() { this.change(); this.set(this.s); this.hand?.draw(); }
   /** What is on the screen, as a picture of its own. */
   private shot() { const from = this.canvas; if (!from) return null; const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.getContext('2d')!.drawImage(from, 0, 0); return c; }
   private canvas: HTMLCanvasElement | null = null;
