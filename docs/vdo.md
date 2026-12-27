@@ -262,7 +262,7 @@ Phosphor, on the same machine:
 - Ten minutes with changes by hand: the memory of the page 3.7 to 4.0 MB, 133 scenes.
 - Swiss: 9360 pictures from before and after Phosphor came, no pixel differs. `tests/swiss.test.mjs` holds its numbers.
 
-- The memory while a film is made (Swiss, grain, the beat, one picture a second): 75 MB for 60 s, 52 MB for five minutes; before, 76 MB and 357 MB. One film of five minutes at its full size (1080 x 1920, 15 pictures a second, a file of 416 MB): the page held 23 MB at most, all processes of the browser stayed at 1.12 GB from 1 % to 99 %. It took 11 minutes with no graphics chip.
+- The memory while a film is made (Swiss, grain, the beat, one picture a second): 75 MB for 60 s, 36 to 52 MB for five minutes; before, 76 MB and 357 MB. One film of five minutes at its full size (1080 x 1920, 15 pictures a second, a file of 416 MB): the page held 23 MB at most, all processes of the browser stayed at 1.12 GB from 1 % to 99 %. It took 11 minutes with no graphics chip.
 - Held for five minutes, with the clock given: any two of 15 moments of Tunnel, Smoke, Constellations and Swarm differ by more than 8 of 255 in the mean; at home the seam is under 0.25.
 - At 60 pictures a second the light of no scene beats with the steps of the echo by more than 1.2 %.
 
