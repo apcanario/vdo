@@ -209,6 +209,15 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Invert | invert |  |
 | Freeze | freeze |  |
 | Hold | hold | yes |
+| Loop | loop |  |
+| Wait | loopWait |  |
+| Rec | loopRec | yes |
+| Stop | loopStop | yes |
+| Loop. Records one bar of your finger, then repeats it | loopOff |  |
+| Loop waits for the bar. Tap to cancel | loopWaits |  |
+| Loop records this bar. Tap to cancel | loopRecords |  |
+| Loop repeats. Tap to stop | loopRepeats |  |
+| No finger in that bar, so nothing repeats | loopNone |  |
 | …, on | on |  |
 | …, waits for the bar | waits |  |
 | The picture. Put a finger on it and move. Two fingers turn it and bring it nearer | picture |  |

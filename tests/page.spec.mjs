@@ -8,6 +8,7 @@ import './page/effects.mjs';
 import './page/life.mjs';
 import './page/strip.mjs';
 import './page/play.mjs';
+import './page/loop.mjs';
 import './page/display.mjs';
 import './page/native.mjs';
 import './page/five.mjs';

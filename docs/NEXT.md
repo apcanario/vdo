@@ -2,7 +2,8 @@
 
 NEXT: the owner plays with Play on a phone (the button Play in the top row), with a finger on the picture, for each theme, and says what stays. Beside it: the five minutes of the scenes (Evolve at 50). Then `backlog/11-after-five-minutes.md`.
 Play: `docs/vdo.md`, "Play"; its page, new: the picture is the whole screen, the keys go away, a square key brings them back (`docs/play.md`, `docs/wake-key.png`); the big screen: `docs/play-output.md`. Output: a second window on a computer; on a phone the TV on a cable, and only with one. Its web part (`src/play/display.ts`, `screen.ts`) is tested with a stand-in; the native part is `DisplayPlugin.java`. Both have to hold 60 pictures on a real phone, which is not seen yet.
-Play, open, from a fresh review: record and repeat a bar of finger moves; colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; a theme change is a dissolve.
+VD-9, the first of five parts is there: Loop records a bar of the finger and repeats it (`docs/play.md`, `docs/loop.png`, `docs/loop.gif`). For the owner: a look at the picture before the merge, then a finger on a real phone. Not seen: a real phone, a real TV. Next: one of the four parts below; C-cloud, any model.
+Play, open, the other four parts of VD-9: colours on the bar; the tempo by one more or less; the new shape stands about two beats after the bar; four empty pads in Liquid. Also open, from a fresh review: a theme change is a dissolve.
 Where: main has VDO-1 to VDO-6, the new Tunnel and Play over the whole screen, also on a TV; the faults of the export (`backlog/08`, `09`) come as their own pull request, with `docs/export-panel.png`; any model
 Notes: written for a reader who knows nothing of what came before.
 
