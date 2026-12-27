@@ -115,15 +115,25 @@ Found with DT-7. One finger on the picture has keys (the arrows and Enter), and 
 
 Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
 
+### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
+
+Found in the review of DT-7 and measured there; older, it came with VD-9.3. The limit is two flashes in a second. With the bar WILD of `tests/page/kept.mjs`, measured on the picture of Play for 1.2 s and then on the stage of Watch: Brutalist 4, 4, 4; Swiss 2.5, 3, 4; Swiss with other colours chosen in Play 2.5, 3, 4. A quiet bar was not measured.
+
+Two causes, by the code and the pictures:
+1. While Play is open the stage keeps the picture from before Play. `Host.begin`, called by `resume`, takes that picture as the one on the screen (`stood`), and it is shown until the worker has a new one. In Swiss with other colours the light goes 104, 181, 70 of 255 in two frames.
+2. The turns of the light in the last second of Play are not known to the limit of Watch, which begins anew and counts one.
+
+A way: `resume` gets the last picture of Play as what stood there, and the turns of its last second. Do not make the limit wider.
+
 ## Done
 
 ### 30-wild-bar-at-its-time · The test of the wild bar was red when GitHub gave a slower machine (S)
 
 Found and repaired with DT-7. "swiss, flashes: a wild bar makes at most two in a second" was one test of 150 s for a loop, an open film and Watch. It is new since VD-9.3 and was green in its three runs, on the two faster processors (AMD EPYC 9V45, Intel Xeon 6973P-C). On EPYC 9V74 and 7763 it came to its end with no answer, in four of four runs of DT-7. On one machine, side by side, the version before and DT-7 need the same time to 0.2 s. Now they are three tests of 150 s each, with the same films, the same pictures and the same limit of two flashes. On the EPYC 9V74 the loop and the open film took 1.3 min each.
 
-The test of Watch asks more than before: from the first moment, in the place of another film that stands and of one that plays, and the picture of that film counts. It holds 2 in all themes, three runs each. With the count of the old picture taken out of `Calm.begin` it is red in Brutalist, so the short run has that theme too.
+The test of Watch asks more than before: from the first moment, in the place of another film that stands and of one that plays, and the picture of that film counts. It holds 2 in all themes, three runs each. In Swiss and Liquid the two films differ much in light, so there it is red when the count of the old picture is taken out of `Calm.begin`.
 
-A trap: the part "without the limit" draws on a canvas of its own, and the film takes the last canvas that it drew on for the screen. Watch after it was measured at 2.5 and 3 flashes, which no person can see: the page draws the film on the stage alone. So that part comes last.
+A trap: the part "without the limit" draws on a canvas of its own, and the film takes the last canvas that it drew on for the screen. Watch after it was measured at 2.5 and 3 flashes, which is a fault of the test: in the app the film of the page is drawn on the stage alone. So that part comes last. When Play closes, the film does begin from a picture that is not on the screen: `backlog/31`.
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)
 
