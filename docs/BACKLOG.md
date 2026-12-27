@@ -79,6 +79,15 @@ Repaired after the review: Evolve that did not say a time on the strip, a beat t
 
 ## Done
 
+### 21-late-frame · VD-30: the test of the whole screen was red at times, for two reasons (S)
+
+**The size.** After a change of mode the page gives the picture the size of its new place in its next frame. The test took the size right after the tap. When that frame came late it took the size of the mode before, 370 x 572 in place of 370 x 448, and then waited for a number that never came back. A person sees nothing of it: that frame is the first one that shows the new mode. Now the test waits until the mode is on and the picture has the size of its place.
+**The start.** The test ran out of the 9 s for the first picture of a plain start. The driver makes the shader then (`backlog/19-slow-start.md`). 37 starts on two busy cores, six at a time: all had their picture, after 3.9 to 13.8 s, 10 of them after more than 9 s. This wait has the limit of the other first pictures now, 30 s (`FIRST` in `tests/page/hand.mjs`). All tests of `play.mjs` start there.
+The app is unchanged.
+To bring each fault every time: let `requestAnimationFrame` of the page come 900 ms late after Play is closed; and hold the first picture of the worker for 12 s.
+VD-27, `Keep has the effects at their moment`, was repaired before (`backlog/19-slow-start.md`); it is only proved again here.
+How to make a machine slow: put the whole browser on one core, with a busy program on it that has a session of its own (`setsid`), because the kernel shares the time out by session. `--gpu-launcher`, as `backlog/19` has it, did nothing here with Chromium 1243: the process that draws took a free core.
+
 ### 20-kept-moment · VD-29: a kept film opens at its moment, also while another one plays (S)
 
 **The moment.** A state with a new `from` was a wish to the walk: the film that played went through a door, to the start of the scene of the kept one. Now it is a new beginning, as with another theme: the film stands at the kept moment at once, and the last picture of the old one goes out over it in 0.7 s (`docs/kept-opened.png`). `host.again()` begins again at the moment of the state, or with its scene when it has none; a film that stands goes on standing.

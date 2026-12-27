@@ -2,13 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { same, some } from './hand.mjs';
+import { FIRST, same, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'], SHORT = { small: [360, 640], phone: [390, 844], side: [1024, 768] }, SIZES = { small: [360, 640], phone: [390, 844], large: [412, 780], lies: [850, 390], side: [1024, 768], wide: [1180, 820] };
 test.describe('Play', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = SIZES.phone, path = '/', more = {}) => {
-    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...(more.userAgent ? { userAgent: more.userAgent } : {}) }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin + path); await page.waitForFunction(() => film.on ? film.stats.pictures > 0 : vdo.run.settled);
+    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...(more.userAgent ? { userAgent: more.userAgent } : {}) }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin + path); await page.waitForFunction(() => film.on ? film.stats.pictures > 0 : vdo.run.settled, null, { timeout: FIRST });
     await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); /* the slow machine of a test is no person who has gone: the keys stay, but where the test is about that */ if (!more.goes) await page.evaluate(() => { play.idle = () => false; }); const cdp = await c.newCDPSession(page);
     return { c, page, touch: (type, ...l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) }), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
@@ -95,9 +95,11 @@ test.describe('Play', () => {
 
   test('the whole screen, in Watch and in Play: the picture has all of it and the film goes on; the square key, Back and Escape bring the rest back; and Play is there after Advanced too', async ({ browser }) => {
     test.setTimeout(60000); const { page, end } = await open(browser), [w, h] = SIZES.phone, key = page.locator('#app .square'), box = () => page.locator('.stage canvas').boundingBox(), pos = () => page.evaluate(() => film.stats.pos), full = () => page.evaluate(() => !!document.fullscreenElement), away = () => page.evaluate(() => document.querySelector('.play').classList.contains('away'));
+    /* The page gives the picture the size of its place in its next frame, which can come late: what is taken before that is the size of the mode before. */
+    const fitted = async mode => { await expect(page.getByRole('radio', { name: mode })).toBeChecked(); await expect.poll(() => page.evaluate(() => { const f = vdo.run.fit(), b = vdo.run.stage.getBoundingClientRect(); return !!f && Math.abs(b.width - f.w) < .5 && Math.abs(b.height - f.h) < .5; }), `${mode}: the picture fills its place`).toBe(true); return box(); };
     await page.evaluate(() => play.close());
     for (const mode of ['Simple', 'Advanced']) for (const way of ['key', 'back', 'Escape']) {
-      await page.getByRole('radio', { name: mode }).tap(); const small = await box(), a = await page.evaluate(() => [film.stats.scene, film.stats.step, vdo.run.undo.length, vdo.run.s.desk.held]), t = await pos(); await key.tap(); await expect.poll(box, `${mode}: all of the screen`).toEqual({ x: 0, y: 0, width: w, height: h }); await expect.poll(full, 'without the bars of the browser').toBe(true); await page.waitForTimeout(300); const t1 = await pos(); expect(t1 > t && t1 - t < 6, 'it goes on').toBe(true);
+      await page.getByRole('radio', { name: mode }).tap(); const small = await fitted(mode), a = await page.evaluate(() => [film.stats.scene, film.stats.step, vdo.run.undo.length, vdo.run.s.desk.held]), t = await pos(); await key.tap(); await expect.poll(box, `${mode}: all of the screen`).toEqual({ x: 0, y: 0, width: w, height: h }); await expect.poll(full, 'without the bars of the browser').toBe(true); await page.waitForTimeout(300); const t1 = await pos(); expect(t1 > t && t1 - t < 6, 'it goes on').toBe(true);
       expect(await page.evaluate(() => { const o = new Set(); for (let y = 2; y < innerHeight; y += 9) for (let x = 2; x < innerWidth; x += 9) o.add(document.elementFromPoint(x, y).className || document.elementFromPoint(x, y).tagName); return [...o].sort(); }), 'nothing else is seen or touched').toEqual(['CANVAS', 'square']);
       if (way === 'key') await key.tap(); else if (way === 'back') await page.goBack(); else await page.evaluate(() => document.exitFullscreen()); /* Escape is taken by the browser itself while its bars are away */
       await expect.poll(box, way).toEqual(small); await expect.poll(full).toBe(false); expect(await page.evaluate(() => [film.stats.scene, film.stats.step, vdo.run.undo.length, vdo.run.s.desk.held]), 'the way back changes nothing').toEqual(a); expect(await page.evaluate(() => vdo.m.id)).toBe('vdo');
