@@ -16,8 +16,8 @@ import { Loop } from './loop.ts';
 import { HOLDS, laid, ready, type Hold } from './mix.ts';
 
 /** A scene that waits. `at`: the beat on which it stands. `told`: the walk knows it and is on its way; `door`: beats of each of its doors. `need`: beats that it still takes. */
-export interface Cue { theme: string; scene: string; at: number; told: boolean; need: number; door?: number }
-/** Colours that wait. `at`: the beat on which they come. */ export interface Tint { palette: string; at: number; /** They are those of the scene that comes, so they come with it. */ scene?: true }
+export interface Cue { theme: string; scene: string; at: number; told: boolean; need: number; door?: number; /** The film before it: until the way has left the old scene, Watch gets that. */ was?: St['work'] }
+/** Colours that wait. `at`: the beat on which they come. */ export interface Tint { palette: string; at: number }
 /** Something that a hand or a key does. It is all that changes the film from outside, so a second film that gets the same ones at the same steps is the same film. */
 export type Act = ['size', w: number, h: number] | ['down', id: number, x: number, y: number] | ['move', id: number, x: number, y: number] | ['up', id: number] | ['none'] | ['call', theme: string, scene: string] | ['hold', h: Hold, on: boolean] | ['tap'] | ['pace', by: number] | ['tint', palette: string] | ['loop'] | ['stay'] | ['release'] | ['source', of: Source] | ['warm', theme: string];
 /** The low, the middle, the high part and all of what is heard, in dB, or nothing. */ export type Heard = Bands | null;
@@ -51,21 +51,27 @@ export class PlayFilm {
   }
   /** A pad: its scene waits for the bar. The same pad again, or the scene that is on: nothing waits any more. */
   call(theme: string, scene: string) {
-    const c = this.waiting, on = this.on, same = (q: { theme: string; scene: string } | null) => !!q && q.theme === theme && q.scene === scene; if (same(on) && !c) { this.hit = this.fingers.struck = this.t; return; } if (same(c) || same(on)) { if (this.cue?.told) this.after = same(on) && !same(c) ? { theme, scene, at: this.cue.at + BAR, told: false, need: LEAST } : null; else this.cue = null; return; }
-    if (this.cue?.told) this.after = { theme, scene, at: this.cue.at + BAR, told: false, need: LEAST }; else this.cue = { theme, scene, at: theme === this.s.work.theme ? nextBar(this.beat, LEAST) : nextBar(this.beat), told: false, need: LEAST }; if (theme !== this.s.work.theme) this.warm(theme);
+    const c = this.waiting, on = this.on, same = (q: { theme: string; scene: string } | null) => !!q && q.theme === theme && q.scene === scene; if (same(on) && !c) { this.hit = this.fingers.struck = this.t; return; } if (same(c) || same(on)) { if (this.cue?.told) this.after = same(on) && !same(c) ? { theme, scene, at: this.cue.at + BAR, told: false, need: LEAST } : null; else { this.cue = null; if (this.tint) this.tint.at = nextBar(this.beat); } return; }
+    if (this.cue?.told) this.after = { theme, scene, at: this.cue.at + BAR, told: false, need: LEAST }; else this.cue = { theme, scene, at: theme === this.s.work.theme ? nextBar(this.beat, LEAST) : nextBar(this.beat), told: false, need: LEAST }; this.join(); if (theme !== this.s.work.theme) this.warm(theme);
   }
   /** The pad that waits, and the one that is on. */ get waiting(): Cue | null { return this.after ?? this.cue; }
   get on() { const w = this.walk; return { theme: this.s.work.theme, scene: this.theme.scenes[this.cue?.told ? w.scene : w.goal].id }; }
   hold(h: Hold, on: boolean) { if (on) this.held.add(h); else this.held.delete(h); }
   /** The colours of a palette of this theme wait for the bar. The same ones again, or those that are on: none wait any more. */
-  colour(palette: string) { const now = this.s.work.palette; this.tint = palette === this.tint?.palette || palette === now || !this.theme.palettes.some(p => p.id === palette) ? null : { palette, at: nextBar(this.beat) }; }
+  colour(palette: string) { const now = this.s.work.palette; this.tint = palette === this.tint?.palette || palette === now || !this.theme.palettes.some(p => p.id === palette) ? null : { palette, at: nextBar(this.beat) }; this.join(); }
+  /** A scene of this theme and colours that both wait come together. */ private join() { const c = this.cue; if (this.tint && c && c.theme === this.s.work.theme) this.tint.at = c.at; }
   /** The tempo by so many more or less, from a whole number to a whole number. As a tap it is stronger than the ear, and the bar stays where it is. */
   pace(by: number) { this.tapped = true; this.long = 60 / Math.max(40, Math.min(160, Math.round(60 / this.long) + by)); }
   tap() { const { long, beat } = this.taps.tap(this.t), was = this.beat; if (long) { this.tapped = true; this.long = long; this.at(Math.round((was - beat) / BAR) * BAR + beat); } else if (beat === 0) this.at(Math.round(was / BAR) * BAR); }
   /** The bar stands at another place. What waits waits for its bar, and the film itself goes on where it is. */
-  private at(beat: number) { const d = beat - this.beat; if (Math.abs(d) < 1e-6) return; this.beat = beat; const c = this.cue; if (c) c.at = nextBar(beat, c.theme === this.s.work.theme ? c.need * .7 : 0); if (this.tint) this.tint.at = this.tint.scene && c ? c.at : nextBar(beat, 0); if (this.after) this.after.at = this.cue!.at + BAR; this.loop.moved(d, beat); }
-  /** The state for Watch: the film as it stands. */
-  get state(): St { const w = this.s.work, k = this.walk; return { ...this.s, work: { ...w, scene: this.theme.scenes[k.scene].id, ...(this.tint?.scene ? { palette: this.tint.palette, first: false } : {}), speed: Math.max(0, Math.min(100, Math.round(100 * Math.log(60 / this.long / 40) / Math.log(4)))), from: JSON.parse(JSON.stringify({ ...k.place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) })) } }; }
+  private at(beat: number) { const d = beat - this.beat; if (Math.abs(d) < 1e-6) return; this.beat = beat; const c = this.cue, q = this.tint;
+    // the bar has gone over something that was nearly there: it ends its way now, and does not wait a whole bar more
+    if (q) { const at = nextBar(beat, 0); q.at = q.at - beat + d < .5 && at - beat > 1 ? beat : at; } if (c && c.theme !== this.s.work.theme) c.at = nextBar(beat, 0); else if (c) { const at = Math.max(c.at, nextBar(beat, c.need * (c.told ? .5 : .7))); c.at = c.told && c.need <= 1 && at - beat > 1 + c.need ? beat + c.need : at; /* the doors share what is left, while the way is still in the old scene */ if (c.told && this.walk.piece.kind === 'loop') c.door = Math.min(c.door!, (c.at - beat) / (this.theme.free ? 2 : 3)); this.join(); } if (this.after) this.after.at = nextBar(this.cue!.at, LEAST); this.loop.moved(d, beat); }
+  /** The state for Watch: the film as it stands. A scene that is on its way comes, with the colours that wait for it; while the way is still in the old scene that one stays as it was. What only waits is over. */
+  get state(): St {
+    const k = this.walk, c = this.cue, gone = !!c?.told && !(k.piece.kind === 'loop' && k.waits), base = c?.told && !gone ? c.was! : this.s.work, w = gone && this.tint ? { ...base, palette: this.tint.palette, first: false } : base, place = k.place;
+    return { ...this.s, work: { ...w, scene: this.theme.scenes[gone ? place.row.at(-1)!.visit.scene : k.scene].id, speed: Math.max(0, Math.min(100, Math.round(100 * Math.log(60 / this.long / 40) / Math.log(4)))), from: JSON.parse(JSON.stringify({ ...place, time: this.time, ...(this.past ? { past: this.past.behind } : {}) })) } };
+  }
 
   // ---- time ----
   private go(dt: number, b: Heard) {
@@ -75,7 +81,7 @@ export class PlayFilm {
     const c = this.cue, own = !!c && c.theme === this.s.work.theme; this.walk.by = null; if (c && !h) { const left = c.at - this.beat; if (!own) { if (left < 1e-6) this.enter(c); } else {
       if (!c.told && left <= LEAD) this.tell(c, left); if (c.told) { /* from the start of this step, in beats of the walk */ this.walk.by = this.walk.total + (left + dt / long) * (dt > 0 ? d / dt : 1); c.need = Math.max(0, left); if (left < 1e-6) { this.cue = this.after; this.after = null; } } } }
     // the scene stands: when the bar comes too near for what is still to go, it is the bar after
-    if (c && h && own) while (c.at - this.beat < c.need * .7) { c.at += BAR; if (this.tint?.scene) this.tint.at = c.at; if (this.after) this.after.at += BAR; }
+    if (c && h && own) while (c.at - this.beat < c.need * .7) { c.at += BAR; this.join(); if (this.after) this.after.at += BAR; }
     const q0 = this.tint; if (q0 && q0.at - this.beat < 1e-6) { this.tint = null; this.shown.was = this.shown.triple; this.shown.fade = 0; this.s = { ...this.s, work: { ...this.s.work, palette: q0.palette, first: false } }; }
     // the scene stands in a freeze, and its echo goes on: so a finger draws in the light that stands
     if (this.past) this.past.go(h ? { piece: this.walk.piece, u: this.walk.u, t: this.walk.t, go() {} } as unknown as Walk : this.walk, h ? dt : d, long); else this.walk.go(d / long);
@@ -86,7 +92,7 @@ export class PlayFilm {
   }
   /** The way to the next scene begins, so that it stands on the bar. Its colours come on the bar too, but not where a person has chosen others for it. */
   private tell(c: Cue, left: number) {
-    const s = this.s, free = !!this.theme.free, n = pick(s, c.scene), { palette, first } = s.work; c.told = true; c.door = left / (free ? 2 : 3); this.s = { ...n, work: { ...n.work, palette, first } }; if (!this.tint && (palette !== n.work.palette || first)) this.tint = { palette: n.work.palette, at: c.at, scene: true };
+    const s = this.s, free = !!this.theme.free, n = pick(s, c.scene), { palette, first } = s.work; c.told = true; c.was = s.work; c.door = left / (free ? 2 : 3); this.s = { ...n, work: { ...n.work, palette, first } }; if (!this.tint && (palette !== n.work.palette || first)) this.tint = { palette: n.work.palette, at: c.at };
     this.walk.next(free ? { scene: visit(this.s).scene } : { visit: { ...visit(this.s), shift: undefined } }, () => c.door!);
   }
   /** The bar is here, and with it another theme: it comes over the last picture. */

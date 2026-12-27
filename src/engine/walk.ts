@@ -101,7 +101,7 @@ export class Walk {
   /** How fast it has to go to be there in time (`by`): the way home, the door out and the door in share what is left. */
   private paced() {
     const p = this.piece, left = this.by! - this.total, q = this.quick; if (p.kind === 'loop' && !this.want && !this.later) { this.by = null; return; } if (left < 1e-6) { this.by = null; return; }
-    if (p.kind === 'loop') { if (this.want) this.rate = this.rate < 0 ? -this.at / Math.max(left - 2 * q, left / 5) : (p.beats - this.at) / Math.max(left - 2 * q, left / 5); return; }
+    if (p.kind === 'loop') { /* the end of the way home is a fixed moment: a share of what is left would never get there, and nothing would be left for the doors */ if (this.want) this.rate = (this.rate < 0 ? -this.at : p.beats - this.at) / Math.max(left - 2 * q, 1e-6); return; }
     this.rate = (p.beats - this.at + (this.want ? p.kind === 'in' ? 2 * q : q : this.queue.reduce((n, w) => n + (w.kind === 'loop' ? 0 : w.beats), 0))) / left;
   }
   /** Time goes on, in beats. */

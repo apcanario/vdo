@@ -19,13 +19,13 @@ It has two layouts and changes between them by itself:
 
 | Meanwhile | What happens |
 |---|---|
-| a scene waits for the same bar | it comes in the colours that were chosen. Else a scene brings its own; to keep the ones of now, touch them while it is on its way |
+| a scene waits too | both come on the same bar, whichever was touched first, and the scene has the colours that were chosen. Else a scene brings its own; to keep the ones of now, touch them while it is on its way |
 | the scene after that | it brings its own colours again |
 | another theme | what waits is gone: it has other palettes |
-| Freeze | the scene stands and does not change; colours come on their bar all the same. A scene that was on its way stands on a bar after Freeze |
-| Watch, Keep | the film goes on in these colours |
+| Freeze | the scene stands and does not change; colours alone come on their bar all the same. A scene that waits or is on its way stands on a bar after Freeze, and its colours with it |
+| Watch, Keep | the film goes on in the colours that are on. A scene that has left the old one goes along, with its colours; what still waits is over |
 
-**The tempo by one.** Behind the tempo, on both sides of Tap: - and +. Each touch is one beat in a minute, between 40 and 160, and the bar stays where it is. As a tap it is stronger than the ear.
+**The tempo by one.** Behind the tempo, on both sides of Tap: - and +. Each touch is one beat in a minute, between 40 and 160, and the bar stays where it is. As a tap it is stronger than the ear. Watch has 101 steps of Speed for these 121 tempos, so on the way back some are one off (117 becomes 116).
 
 ![The keys, before and now](bar-keys.png)
 
