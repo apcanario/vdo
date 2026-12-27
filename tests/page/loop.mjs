@@ -37,7 +37,7 @@ test.describe('Loop', () => {
     const { page, key, state, touch, end } = await open(browser), hold = page.locator('.play-holds button', { hasText: 'Hold' }); for (const k of [key, hold]) { const b = await k.boundingBox(); await touch('touchStart', [b.x + 20, b.y + 20]); await page.waitForTimeout(1100); await touch('touchEnd'); await page.waitForTimeout(150); } expect(await state()).not.toBe('off'); await expect(hold).toHaveAttribute('aria-pressed', 'true'); await end();
   });
 
-  test('meanwhile: a live finger, two fingers, the effects, Hold, tempo, scene, theme and Beat; Watch ends it', async ({ browser }) => {
+  test('meanwhile: a live finger, two fingers, the effects, Hold, tempo, scene, theme and Beat; Watch goes on with it', async ({ browser }) => {
     test.setTimeout(60000); const { page, state, end } = await open(browser); await mine(page); const r = await page.evaluate(() => {
       const o = {}, f = globalThis.f; one(); to(2); o.plays = [hand(), !!f.frame().hand, f.fingers.live]; to(.8); o.between = f.fingers.on;
       to(2); play.act('down', 9, .3, -.4); steps(30); o.live = [hand(), f.fingers.live]; play.act('up', 9); to(2); o.after = [hand(), f.fingers.live];
@@ -50,8 +50,9 @@ test.describe('Loop', () => {
     for (const q of [r.plays[0], r.after[0], r.holdAlone, r.holdOff, r.tempo[1], r.scene[0], r.phosphor[0], r.brutalist[0], r.liquid[0], r.minutes[0]]) near(q); expect([r.tempo[0], r.tempo[2]]).toEqual([150, true]); expect(r.scene.slice(1)).toEqual([true, true]); for (const t of ['phosphor', 'brutalist', 'liquid']) expect(r[t].slice(1)).toEqual([t, true]); expect(r.minutes[1]).toBe(true);
     // on the page again: a sound, and the page hidden for a moment
     await page.evaluate(() => { play.last = 0; play.tick(performance.now()); }); await page.locator('.play-sign').tap(); await page.locator('.play-more button', { hasText: 'Beat' }).tap(); await expect.poll(() => page.evaluate(() => film.sounds.on)).toBe('beat'); expect(await state()).toBe('repeats'); await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); expect(await state(), 'after the page was hidden').toBe('repeats');
-    // Watch: it is over, nothing of it is in the film that is kept, and Play begins without one
-    await page.locator('.play-more').getByRole('button', { name: 'Watch' }).tap(); await expect(page.locator('.play')).toHaveCount(0); expect(await page.evaluate(() => /"hand"|"hits"/.test(JSON.stringify(vdo.run.s)))).toBe(false); await page.locator('#app .play-door').tap(); expect(await state()).toBe('off'); await expect(page.locator('.play-loop')).toHaveText('Loop'); await end();
+    // Watch: it goes on there, and Play has it again; one touch there stops it, and then it is not in the film any more
+    const watch = async () => { await page.locator('.play-sign').tap(); await page.locator('.play-more').getByRole('button', { name: 'Watch' }).tap(); await expect(page.locator('.play')).toHaveCount(0); return page.evaluate(() => vdo.run.s.work.bar?.moves.length ?? 0); };
+    await page.locator('.play-more').getByRole('button', { name: 'Watch' }).tap(); await expect(page.locator('.play')).toHaveCount(0); expect(await page.evaluate(() => vdo.run.s.work.bar.moves.length)).toBeGreaterThan(3); await page.locator('#app .play-door').tap(); expect(await state()).toBe('repeats'); await expect(page.locator('.play-loop')).toHaveText('Stop'); await page.locator('.play-loop').tap(); expect(await state()).toBe('off'); await expect(page.locator('.play-loop')).toHaveText('Loop'); expect(await watch()).toBe(0); await page.locator('#app .play-door').tap(); expect(await state()).toBe('off'); await end();
   });
 
   test('the second window comes and goes: the repeat goes on, and the window shows the picture with it', async ({ browser }) => {

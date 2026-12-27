@@ -3,7 +3,8 @@
 // parts too (tape.ts). Only the microphone has to be recorded in its own time first.
 import type { Made } from '../../contract.ts';
 import { glassFor } from '../../engine/stream.ts';
-import { film, inkOf, picture } from '../../engine/film.ts';
+import { Calm, Held } from '../../engine/calm.ts';
+import { film, inkOf } from '../../engine/film.ts';
 import { Past, STEP, type Mark } from '../../engine/past.ts';
 import { beat } from './beat.ts';
 import { free, keep, NO_ROOM, open as openDisk, STAY, type Disk } from './disk.ts';
@@ -12,6 +13,8 @@ import { host, NONE as BLIND, strengths } from './host.ts';
 import { frontOf, Writer, type Bit, type Track } from './mp4.ts';
 import { partOf, parts, Tape, type Read, type Snd, type Two } from './tape.ts';
 import type { Place } from '../../engine/walk.ts';
+import { BAR } from '../../play/beat.ts';
+import { Repeat } from '../../play/repeat.ts';
 import { beatOf, LENGTHS, paletteAt, rules, shapeOf, themeOf, type St } from './types.ts';
 
 /** Draws picture i on its own canvas. */ interface Paint { canvas: HTMLCanvasElement; (i: number): void }
@@ -48,8 +51,8 @@ const TAIL = .4;
 /** Seconds that a part of the beat begins early: no sound of it is longer. */ const RING = 2;
 /** The sound of a film: `beats` long, each of `long` seconds. `disk`: for a recording that is long. */
 async function soundOf(s: St, beats: number, long: number, tell: (s: number, of: number) => void, disk: () => Promise<Disk>): Promise<Snd | null> {
-  const of = s.work.source, seconds = beats * long, whole = seconds + TAIL; if (of === 'none') return null; let raw: Read, rate = 48000;
-  if (of === 'beat') { const all = Math.ceil(whole * rate); raw = parts(all, rate, async (from, count) => { const lead = Math.min(from, RING * rate), t0 = (from - lead) / rate, c = new OfflineAudioContext(2, lead + count, rate), g = c.createGain(); g.gain.value = .9; g.connect(c.destination); for (let n = Math.max(0, Math.ceil(t0 / long - 1e-9)); n * long < Math.min(whole, (from + count) / rate); n++) beat(c, g, s.work.seed, n % Math.max(1, Math.round(beats)), Math.max(0, n * long - t0), long); const b = await c.startRendering(); return [b.getChannelData(0).slice(lead), b.getChannelData(1).slice(lead)]; }); }
+  const of = s.work.source, seconds = beats * long, whole = seconds + TAIL, /* with a recorded bar the beat stands where it stood under the finger */ on = s.work.bar ? host.repeat(s)!.bar.at : 0; if (of === 'none') return null; let raw: Read, rate = 48000;
+  if (of === 'beat') { const all = Math.ceil(whole * rate); raw = parts(all, rate, async (from, count) => { const lead = Math.min(from, RING * rate), t0 = (from - lead) / rate, c = new OfflineAudioContext(2, lead + count, rate), g = c.createGain(); g.gain.value = .9; g.connect(c.destination); for (let n = Math.ceil(Math.max(0, t0) / long + on - 1e-9); (n - on) * long < Math.min(whole, (from + count) / rate); n++) beat(c, g, s.work.seed, n % Math.max(1, Math.round(beats)), Math.max(0, (n - on) * long - t0), long); const b = await c.startRendering(); return [b.getChannelData(0).slice(lead), b.getChannelData(1).slice(lead)]; }); }
   else if (of === 'file') { const f = host.sounds.file; if (!f) throw new Error('Choose a sound file first, or another sound'); const b = f.buffer, place = Math.floor(host.sounds.place * b.sampleRate), cut = (x: Float32Array, from: number, n: number) => Float32Array.from({ length: n }, (_, i) => x[(place + from + i) % x.length]); rate = b.sampleRate; raw = async (from, n) => { const l = cut(b.getChannelData(0), from, n); return [l, b.numberOfChannels > 1 ? cut(b.getChannelData(1), from, n) : l.slice()]; }; }
   else {
     const q = host.sounds; if (q.on !== 'mic') { if (!host.on) host.play(s); await q.start('mic', 0); } if (q.on !== 'mic' || !q.ctx || !q.out) throw new Error('The microphone is not open to this page'); const c = q.ctx; rate = c.sampleRate; const all = Math.ceil(whole * rate), tape = partOf(all, rate) < all ? new Tape(await disk(), rate) : null, l = new Float32Array(tape ? 0 : all), r = new Float32Array(tape ? 0 : all);
@@ -147,11 +150,18 @@ export async function reel(s_: St, said: (done: number, of: number, drawing: num
   try {
     alive(); const snd = s.desk.sound && sounds(s) ? await soundOf(s, f.beats, long, (d, of) => { gone = of; said(d, of, n * .03); }, disk) : null, heard = score(snd && await bands(snd, n, s.desk.closed, alive), snd?.rate ?? 48000, n, seconds, s.work.hold / 100, s.desk.closed, 1);
     // a theme of light needs what stands behind the first picture. A film that closes has its own end there: it goes round once, unseen. The step fits the film a whole number of times
-    let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), draw = (m: Mark, i: number) => picture(t, m.piece, m.u, { ...look, t: m.t, ears: host.ears(heard[i], s) }, ink);
-    const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); };
+    let walk = f.start(), at = 0, past: Past | null = null, clock = 0; const step_ = seconds / Math.round(seconds / STEP), bar0 = s.work.bar && host.repeat(s)!.bar;
+    // the bar of a hand goes round a whole number of times in a film that closes: where the film is no whole number of bars long, it goes a little faster or slower
+    const pace = bar0 && s.desk.closed ? Math.max(1, Math.round(f.beats / BAR)) * BAR / f.beats : 1; let bar = bar0 ? new Repeat(bar0) : null; const handAt = (ahead = 0) => host.handOf(bar, w, h, long / pace, ahead), draw = (m: Mark, i: number, ahead = 0) => host.with(t, m, { ...look, t: m.t, ears: host.ears(heard[i], s) }, ink, handAt(ahead));
+    const move = (from: number, to: number) => { const by = (to - from) / n; if (past) past.go(walk, by * seconds, long, step_, left => { clock = Math.floor(((to / n) * seconds - left) / seconds * n + 1e-6); }); else walk.go(by * f.beats); bar?.go(by * f.beats * pace); };
     // in steps, for a long film takes a while
-    const steps = function* () { walk = f.start(); at = 0; if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, m => draw(m, clock).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) { move(i, i + 1); yield; } walk = f.start(); } }, begin = () => { for (const _ of steps()) { /* all at once */ } }; { let since = performance.now(); for (const _ of steps()) if (performance.now() - since > 7) { alive(); await wait(); check(); since = performance.now(); } }
-    const paint = ((i: number) => { if (i < at) begin(); move(at, i); at = i; const q = draw({ piece: walk.piece, u: walk.u, t: walk.t }, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i], s), w, h); if (!glass.draw(w, h, q)) throw new Error(BLIND); }) as Paint; paint.canvas = glass.canvas as HTMLCanvasElement;
+    const whole = (i: number) => { const q = draw({ piece: walk.piece, u: walk.u, t: walk.t }, i); if (past) q.trail = past.trail(); q.over = host.over(s, strengths(s), i / n * seconds, s.desk.closed ? seconds : 0, host.ears(heard[i], s), w, h, bar?.turns ? handAt()!.two : undefined); if (!glass.draw(w, h, q)) throw new Error(BLIND); };
+    // a hand can make more flashes than the light may have: then each picture comes only so far as it may (engine/calm.ts). 
+    const light = bar0 ? { calm: new Calm(), held: new Held() } : null, hold = (i: number) => { const c = glass.canvas as HTMLCanvasElement; light!.held.put(c, w, h, light!.calm.look(c, i / n * seconds)); };
+    const steps = function* () {
+      walk = f.start(); at = 0; if (bar0) bar = new Repeat(bar0); light?.calm.anew(s.desk.closed ? 0 : null, s.desk.closed ? seconds : 0); light?.held.anew(); if (!t.light) return; clock = 0; past = new Past(t, s.desk.closed ? walk.place : { ...walk.place, past: here.past }, long, (m, ahead) => draw(m, clock, ahead).layers[0].numbers); if (s.desk.closed) { for (let i = 0; i < n; i++) { move(i, i + 1); yield; } walk = f.start(); if (bar0) bar = new Repeat(bar0); }
+    }, begin = () => { for (const _ of steps()) { /* all at once */ } }; { let since = performance.now(); for (const _ of steps()) if (performance.now() - since > 7) { alive(); await wait(); check(); since = performance.now(); } }
+    const paint = ((i: number) => { if (i < at) begin(); move(at, i); at = i; whole(i); if (light) hold(i); }) as Paint; paint.canvas = light?.held.canvas ?? glass.canvas as HTMLCanvasElement;
     return { paint, n, fps, seconds, snd, w, h, end: () => glass.end() };
   } catch (e) { glass.end(); throw e; }
 }

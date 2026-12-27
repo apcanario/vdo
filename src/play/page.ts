@@ -142,7 +142,7 @@ export class Play {
     this.panel(null); this.root.classList.add('away'); this.wake(); this.paint(); this.display.start(); this.frame = requestAnimationFrame(this.tick); this.sign.focus({ preventScroll: true });
   }
   close() {
-    const f = this.film; if (!f) return; this.stay(false); cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; whole.leave(); this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(f.state.work);
+    const f = this.film; if (!f) return; this.stay(false); const { work } = f.state; /* before the end: it stops the bar that repeats, and the film keeps it */ cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; whole.leave(); this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(work);
   }
   private tick = (now: number) => {
     const f = this.film; if (!f) return; this.frame = requestAnimationFrame(this.tick); const dt = this.last && !f.waits ? Math.min(.1, (now - this.last) / 1000) : 0; this.last = now; this.layout(); const [w, h] = this.size(); if (w < 2 || h < 2) return; { const m = Math.min(w, h), pad: [number, number] = [w / m / 2, h / m / 2], d = seconds(dt), b = heard(host.sounds.hear()); if (f.fingers.pad[0] !== pad[0] || f.fingers.pad[1] !== pad[1]) this.act('size', ...pad); const a = this.acts; this.acts = []; host.sounds.tick(f.beat + d / f.long, f.long, f.s.work.seed); this.display.step(d, b, a); f.tick(d, b, w, h); if (this.steps++ % this.display.every === 0) f.draw(this.display.less); } this.paint(); if (!this.root.classList.contains('away') && this.idle(performance.now())) this.rest();
