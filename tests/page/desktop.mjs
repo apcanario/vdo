@@ -25,13 +25,11 @@ test.describe('the desktop', () => {
 
   for (const size of SIZES) test(`${size[0]}: every page of Watch is whole, with no text under 14 px`, async ({ browser }) => {
     test.setTimeout(60000); const { page, look, bad, end } = await open(browser, size); await look('Simple');
-    // the figures and words that are drawn on the strip, for each thing that it sets
-    bad.push(...await page.evaluate(() => { const s = vdo.f.strip, g = s.g, fill = g.fillText.bind(g), l = new Set(); let on = ''; g.fillText = (t, ...a) => { const z = parseFloat(g.font.match(/([\d.]+)px/)[1]); if (z < 14) l.add(`${on}: "${t}" is drawn with ${z} px`); fill(t, ...a); }; for (const theme of vdo.run.control('theme').steps(vdo.run.s)) { vdo.run.put(q => ({ ...q, work: { ...q.work, theme: theme.id } })); vdo.f.refresh(); s.words.forEach((w, i) => { on = w.k; s.pos = s.cur = i; s.draw(); }); } g.fillText = fill; return [...l]; })); await page.reload(); await page.waitForFunction(() => vdo.run.settled || film.on, null, { timeout: FIRST });
+    // the figures and words that are drawn on the strip, for each thing that it sets. Its column is as wide on each desktop: one size is enough
+    if (size === SIZES[0]) { bad.push(...await page.evaluate(() => { const s = vdo.f.strip, g = s.g, fill = g.fillText.bind(g), l = new Set(); let on = ''; g.fillText = (t, ...a) => { const z = parseFloat(g.font.match(/([\d.]+)px/)[1]); if (z < 14) l.add(`${on}: "${t}" is drawn with ${z} px`); fill(t, ...a); }; for (const theme of vdo.run.control('theme').steps(vdo.run.s)) { vdo.run.put(q => ({ ...q, work: { ...q.work, theme: theme.id } })); vdo.f.refresh(); s.words.forEach((w, i) => { on = w.k; s.pos = s.cur = i; s.draw(); }); } g.fillText = fill; return [...l]; })); await page.reload(); await page.waitForFunction(() => vdo.run.settled || film.on, null, { timeout: FIRST }); }
     await page.locator('.sf-out').click(); await look('Export'); await page.locator('.sf-out').click(); await page.locator('.sf-name').click(); await look('Settings'); await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^Keep/ }).click();
-    // Advanced opens at the thing that the strip had, and the frame stands still
-    for (const k of await page.evaluate(() => vdo.f.strip.words.map(w => w.k).filter(k => !k.startsWith('vdo:')))) { await page.evaluate(k => vdo.f.strip.choose(k), k); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); await look(`Advanced from ${k}`); await page.getByRole('radio', { name: 'Simple' }).click(); }
-    await page.evaluate(() => vdo.f.strip.choose('ground')); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await page.evaluate(() => { const b = document.querySelector('.sf-body').getBoundingClientRect(), r = document.querySelector('[data-control=ground]').getBoundingClientRect(); return r.top >= b.top - 1 && r.top + 40 < b.bottom; }), 'the ground is in sight').toBe(true);
+    await page.getByRole('radio', { name: 'Advanced' }).click();
     for (const s of await page.evaluate(() => vdo.m.sections.map(s => s.name))) { const b = page.locator('.sf-sections button', { hasText: s }); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); await page.evaluate(() => { document.querySelectorAll('.rest').forEach(d => { d.open = true; }); }); await look(s); }
     // a word that comes does not lie on the views; Kept has no key for the picture that it hides
     await page.evaluate(() => vdo.say('Kept')); const t = await page.locator('.toast').boundingBox(), v = await page.locator('.views').boundingBox(); expect(t.y).toBeGreaterThanOrEqual(v.y + v.height);
@@ -39,6 +37,12 @@ test.describe('the desktop', () => {
     // the key lies on the picture, as far from its two edges
     const c = await page.locator('.stage canvas').boundingBox(), q = await page.locator('.square').boundingBox(), right = c.x + c.width - q.x - q.width; expect(right).toBeGreaterThan(8); expect(Math.abs(right - (c.y + c.height - q.y - q.height))).toBeLessThan(1.5);
     await page.locator('.sf-out').click(); await look('Export in Advanced'); expect((await page.locator('.square').boundingBox()).x, 'nothing of the key looks out beside the sheet').toBeGreaterThanOrEqual((await page.locator('.sheet').boundingBox()).x); await page.keyboard.press('Escape'); await page.locator('.views button', { hasText: 'Full' }).click(); await look('Full'); await end();
+  });
+
+  for (const size of SIZES) test(`${size[0]}: Advanced opens at the thing that the strip had, and the frame stands still`, async ({ browser }) => {
+    test.setTimeout(60000); const { page, look, end } = await open(browser, size);
+    for (const k of await page.evaluate(() => vdo.f.strip.words.map(w => w.k).filter(k => !k.startsWith('vdo:')))) { await page.evaluate(k => vdo.f.strip.choose(k), k); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); await look(`Advanced from ${k}`); await page.getByRole('radio', { name: 'Simple' }).click(); }
+    await page.evaluate(() => vdo.f.strip.choose('ground')); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await page.evaluate(() => { const b = document.querySelector('.sf-body').getBoundingClientRect(), r = document.querySelector('[data-control=ground]').getBoundingClientRect(); return r.top >= b.top - 1 && r.top + 40 < b.bottom; }), 'the ground is in sight').toBe(true); await end();
   });
 
   for (const size of SIZES) test(`${size[0]}: every page of Play is whole, with no text under 14 px`, async ({ browser }) => {
