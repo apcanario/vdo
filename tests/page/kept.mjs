@@ -117,7 +117,7 @@ test.describe('Loop, kept', () => {
     for (const q of l) { expect(q.more, 'the film goes on').toBeGreaterThan(5); expect(q.bar).toBe(['open', 'quick', 'export'].includes(what)); expect(q.top).toBeLessThanOrEqual(2); } await end();
   });
   test('a calm bar and calm fingers: Play begins black at once, nothing of a picture is held back, and after it nothing stands between the film and the page @alone', async ({ browser }) => {
-    test.setTimeout(90000); const { page, end } = await open(browser, 'swiss'); await edges(page); const go = (what, bar) => page.evaluate(([what, bar]) => edge(what, bar === 'calm' ? CALM : null), [what, bar]);
+    test.setTimeout(90000); const { page, end } = await open(browser, 'swiss'); await edges(page); expect(await page.evaluate(() => { play.open(); const w = play.picture.style.width; play.close(); return w; }), 'the first time that Play opens its picture has a size at once: one that is on its way can come before the first step').toBe('390px'); const go = (what, bar) => page.evaluate(([what, bar]) => edge(what, bar === 'calm' ? CALM : null), [what, bar]);
     for (const bar of ['calm', 'none']) { const o = await go('open', bar); expect(o.next[1], 'black').toBe(0); expect(o.held).toBe(0); expect(o.top).toBeLessThanOrEqual(2); const c = await go('close', bar); expect(c.next[0], 'the first picture of Watch is the last one of Play').toBeLessThan(3); expect(c.held).toBe(0); expect(c.top).toBeLessThanOrEqual(2); expect(c.ends, 'the hold ends').toBeGreaterThan(1000); } await end();
   });
   test('a calm bar: when Play closes nothing of a picture is held back, and the first one of Watch is the last one of Play @alone', async ({ browser }) => {

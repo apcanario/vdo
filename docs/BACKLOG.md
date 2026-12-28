@@ -113,6 +113,19 @@ Found by reading, in the review of DT-7; older than it, and not seen on a screen
 
 Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
 
+### 34-flash-at-stop · Stop in Watch with a wild bar: more flashes than the limit (S)
+
+Found and measured with VD-34; older. The limit is two flashes in a second. With the bar WILD of `tests/page/kept.mjs`, six times each, 1.2 s before and 2.2 s after:
+
+1. **Stop.** Swiss up to 2.5, Brutalist 2.5. By the code: the film that stands is drawn with no limit, so where the light was held back the whole picture comes at once.
+2. **Stop, and Play again after 60 ms.** Swiss up to 4, Brutalist 3. By the code: `Host.begin` starts a new hold, which forgets the turns of the last second.
+
+Ways: the held picture stands after Stop, until a value changes, as with an export; and `begin` goes on with the hold when the last one is younger than 1.1 s.
+
+By the code, and not measured: the page on the TV (`src/play/screen.ts`) is black until its film begins, and the limit there does not know of that black. `Calm.black` is there for it.
+
+## Done
+
 ### 33-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S)
 
 Found and measured with VD-33; both are older. The limit is two flashes in a second. VD-33 holds it where Play closes with a recorded bar, and these two are beside that. Measured with the bar WILD of `tests/page/kept.mjs`, on the version before VD-33 and after it:
@@ -122,7 +135,27 @@ Found and measured with VD-33; both are older. The limit is two flashes in a sec
 
 Not measured: a film with a wild bar on the stage from which one goes to a film with none (a kept one, Undo, another theme). By the code it is the same as the second one. An export that begins while a wild bar plays: the picture that then stands on the stage is drawn without the limit.
 
-## Done
+#### Done with VD-34
+Measured again on the version before, six times each and at other places in the bar, the most flashes in a second:
+
+| | Swiss | Brutalist | now, all four themes |
+|---|---|---|---|
+| Play opens over a wild bar | 3 | 3 | 2 |
+| Play opens and closes at once | not measured | 3 | 2 |
+| Play closes, Loop was stopped just before | 3.5 | 3 | 2 |
+| from a film with a wild bar to one with none | 3.5 | 3.5 | 2 |
+| Undo, from a film with a wild bar to one with none | 3 | 3 | 2 |
+| an export begins and ends while a wild bar plays | 3 | 3 | 2 |
+| Play opens, on a browser where the page itself draws | not measured | 4.5 | 2 (Brutalist) |
+
+In Phosphor the bar makes no flashes. In Liquid the version before was not measured.
+
+One fault in four places: something came on the screen that the limit did not know of, or it forgot the last second too early.
+- **The black of Play.** Tested alone: with the picture of the stage in the place of the black, and nothing else changed, 16 openings were at 2. Now the limit is told of the black (`Calm.black`), as a step of the light like each other one. Play begins black as before. Only where the black itself would be a flash too many, the picture of the stage stands until the first one of Play comes (`Calm.room`). What stands there on a start is still a question for the owner (VD-27).
+- **No bar any more.** The light is held on until the film has come whole for 1.1 s, as long as the limit looks back; then nothing stands between the film and the page again (`Host.came`).
+- **An export.** The picture that a person sees is the one that stands, and not a new one with no limit.
+
+A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. A place in Watch itself is still over it, and older: `backlog/34`.
 
 ### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
 

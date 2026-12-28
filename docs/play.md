@@ -87,6 +87,7 @@ The ring is the finger that was recorded; it is not in the film. `node tools/kep
 - With the sound Beat the drum stands under the finger as it did in Play.
 - The limit of the flashes holds here too, in Watch and in the file, and over the join of a loop.
 - When Play closes, Watch begins with the last picture of Play, and the limit goes on counting: what flashed in the last second of Play is not forgotten (`docs/play-closes.png`).
+- When Play opens it begins black, and the limit counts that black too. Where it would be a flash too many, the last picture of Watch stands until the first one of Play is there (`docs/play-opens.png`). When no bar repeats any more, the light is held until the film has come whole for 1.1 s.
 
 Over the bar line a finger that was held glides from its last place to its first one, in about a third of a second, with no blow.
 
