@@ -16,9 +16,13 @@ claim:
 Found in the suite, with VD-34 in it and also before it: on a page that was just opened the light of the stage turned five times in about half a second. The limit is two flashes in a second. With VD-35 up to 3 was measured here, in 10 of 28 pages.
 
 ## Done with VD-35
-Two causes. Each was shown in a log of the worker beside what a person sees, and each has a test that is red with the fault put back.
+Four causes, and each has a test that is red with the fault put back:
 
-1. **What the film turned before the bar was not known.** A film with no bar has no limit, so nobody looked at it. When a bar came into it the limit began at zero and took one turn for all that was before. On a fresh page the first picture of the film without the bar is often still on its way then, and that makes two. Now the worker keeps the last 1.1 s small and reads them when a hold begins.
-2. **An old picture came over a still.** When a film is stopped the page can draw a still by itself. A picture that was asked for before that came back later and was shown over it when the film went on, and the limit counted the two in the other order. It was seen with the sheet of the export in the first second, before this change too (1 of 8). Now that picture is not shown.
+1. **What the film turned before the bar was not known.** A film with no bar has no limit, so nobody looked at it. When a bar came into it the limit began at zero and took one turn for all that was before. On a fresh page the first picture of the film without the bar is often still on its way then, and that makes two. This is the fault that the suite saw.
+2. **An old picture came over a still** that the page had drawn while the film was stopped, and the limit counted the two in the other order. Seen with the sheet of the export in the first second.
+3. **A picture that nobody saw was counted**, so a turn was dated too early.
+4. **The first turn of a hold was measured from the first picture only**, and not from the top to the bottom.
 
-The guess that the worker counts a turn too early was tested and is not the cause. The numbers of all moments: `docs/flashes.md`. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: a real phone; the black of the page on the TV, `backlog/34`.
+2 to 4 were found by measuring the other moments. They are older, and each was seen in a few pages of a hundred.
+
+The guess that the worker counts a turn when it makes a picture and the page shows it later was tested, and is not the cause. The numbers of all moments: `docs/flashes.md`. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: a real phone; the black of the page on the TV, `backlog/34`.

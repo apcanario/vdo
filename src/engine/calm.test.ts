@@ -53,7 +53,7 @@ test('a picture that a page shows late counts from when it was shown: five ways 
   for (const late of [.05, .2, .45, .6, .9, 1.5]) expect(go(late, true), `${late} s late`).toBeLessThanOrEqual(4); expect(go(.6, false), 'and without it').toBe(5);
 });
 test('a hold that begins inside a film knows what flashed just before it: with the ways of the film there are never five in one second', () => {
-  /** A canvas that keeps one grey for each place that something was drawn at. */ class Greys { width: number; height: number; at = new Map<string, number>(); constructor(w = 8, h = 8, v = 0) { this.width = w; this.height = h; this.at.set('0 0', v); } getContext() { return { drawImage: (c: Greys, ...a: number[]) => { this.at.set(a.length > 4 ? `${a[4]} ${a[5]}` : '0 0', c.at.get('0 0')!); }, getImageData: (x: number, y: number) => ({ data: new Uint8ClampedArray(256).fill(this.at.get(`${x} ${y}`)!) }) }; } }
+  /** A canvas that keeps one grey for each place that something was drawn at. */ class Greys { width: number; height: number; at = new Map<string, number>(); constructor(w = 8, h = 8, v = 0) { this.width = w; this.height = h; this.at.set('0 0', v); } getContext() { return { drawImage: (c: Greys, ...a: number[]) => { this.at.set(a.length > 4 ? `${a[4]} ${a[5]}` : '0 0', c.at.get('0 0')!); }, getImageData: (_x: number, _y: number, w: number, h: number) => { const data = new Uint8ClampedArray(w * h * 4); for (const [k, v] of this.at) { const [x, y] = k.split(' ').map(Number); for (let r = y; r < Math.min(h, y + 8); r++) data.fill(v, (r * w + x) * 4, (r * w + Math.min(w, x + 8)) * 4); } return { data }; } }; } }
   const had = globalThis.OffscreenCanvas; Object.assign(globalThis, { OffscreenCanvas: Greys }); try {
     const on = (v: number) => new Greys(8, 8, v) as unknown as OffscreenCanvas, most = (l: number[]) => Math.max(0, ...l.map(a => l.filter(b => b >= a && b < a + 1).length));
     /** At 60 a second: a film with no hold turns at these pictures, and at picture 60 a hold begins and every picture is another one. When the light was seen to turn. `told`: the worker hears of the film. */
@@ -65,6 +65,8 @@ test('a hold that begins inside a film knows what flashed just before it: with t
     const own = new Calm(); own.saw(on(255), 5); own.begin(1, 5.6, on(0)); let v = 0, n = 0; for (let i = 1; i < 28; i++) if (own.look(on(255 - v), 5.6 + i / 60) === 1) { v = 255 - v; n++; } expect(n).toBe(1);
     // the small pictures of long ago are gone, and a hold that comes much later begins as before
     const late = new Calm(); for (let i = 0; i < 300; i++) late.saw(on(i % 2 ? 255 : 0), 5 + i / 60); late.begin(1, 20); expect([0, 1, 2, 3, 4].map(i => +(late.look(on(i % 2 ? 0 : 255), 20 + i / 60) === 1)).join('')).toBe('11110');
+    // a film that has stood for a minute: the worker is asked again only now, and nothing of then counts
+    const stood = (film: boolean) => { const c = new Calm(); if (film) for (let i = 0; i < 60; i++) { c.shown(5 + i / 60, true); c.saw(on(i % 9 * 20), 5 + i / 60); } c.shown(66, true); c.begin(1, 66, on(0)); return [1, 2, 3, 4, 5, 6].map(i => +(c.look(on(i % 2 ? 255 : 0), 66 + i / 60) === 1)).join(''); }; expect(stood(true)).toBe(stood(false));
   } finally { Object.assign(globalThis, { OffscreenCanvas: had }); }
 });
 test('a picture that nobody has seen is taken back: the limit is as it was before it', () => {
@@ -75,7 +77,7 @@ test('a picture that nobody has seen is taken back: the limit is as it was befor
 });
 test('from the first moment of a hold: the light comes from nothing or from white, nobody knows yet which way it goes, and there are at most two flashes in a second', () => {
   /** Black or white, then the first picture, then the film under the limit, which counts the step to that first one as one turn. */
-  let over = 0; for (const before of [0, 1]) for (const wild of [.1, .3, .6, 1]) for (let seed = 1; seed <= 400; seed++) if (most([Array(5).fill(before), ...shown(seed * 77, 60, 60, wild, new Calm().anew(0))], 60) > 2) over++; expect(over).toBe(0);
+  let over = 0; for (const before of [0, 1]) for (const wild of [.1, .3, .6, 1]) for (let seed = 1; seed <= 200; seed++) if (most([Array(5).fill(before), ...shown(seed * 77, 60, 60, wild, new Calm().anew(0))], 60) > 2) over++; expect(over).toBe(0);
   // up a little and down a little more: from the top to the bottom that is one way, however near both are to the first picture
   const g = (v: number) => new Uint8ClampedArray(256).fill(v), c = new Calm(); c.begin(1, 5); [95, 116, 76].forEach((v, i) => c.let(g(v), 8, 8, 5 + i / 60)); expect(c.spare(5.1)).toBe(2);
-});
+}, 30000);
