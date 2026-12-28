@@ -38,12 +38,12 @@ test('a new hold looks first at what is on the screen: the first picture that fa
 test('a black that the page puts on the screen is told one time, and each picture after it has so much less room', () => {
   const grey = (v: number) => new Uint8ClampedArray(256).fill(v), come = (c: Calm, from: number, n = 6) => Array.from({ length: n }, (_, i) => +(c.let(grey((from + i) % 2 ? 255 : 0), 8, 8, 5 + (from + i) / 30) === 1)).join('');
   // the light goes up, then the page is black: that is one way down more, and it counts
-  const c = new Calm(); c.let(grey(0), 8, 8, 5); c.let(grey(255), 8, 8, 5.01); expect(c.room(5.01)).toBe(true); c.black(1, 5.02); c.black(1, 5.02); expect(come(c, 1), 'up, down, and no third way').toBe('110101');
+  const c = new Calm(); c.let(grey(0), 8, 8, 5); c.let(grey(255), 8, 8, 5.01); expect(c.room(5.01)).toBe(true); c.put(1, 5.02, null); c.put(1, 5.02, null); expect(come(c, 1), 'up, down, and no third way').toBe('110101');
   // nothing was looked at before: what stood there counts as one, the black is there, and the first picture is a step
-  const none = new Calm(); none.begin(3, 5); none.black(2, 5); expect(come(none, 1)).toBe('111010');
+  const none = new Calm(); none.begin(3, 5); none.put(2, 5, null); expect(come(none, 1)).toBe('111010');
 });
 test('there is room for black as long as it is no turn too many', () => {
   const grey = (v: number) => new Uint8ClampedArray(256).fill(v), c = new Calm(); for (let i = 0; i < 4; i++) c.let(grey(i % 2 ? 255 : 0), 8, 8, 5 + i / 30); expect(c.room(5.1), 'three ways, and it is light: the way down is the fourth').toBe(true);
   c.let(grey(0), 8, 8, 5.14); expect(c.room(5.14), 'it is black').toBe(true); c.let(grey(255), 8, 8, 5.2); expect(c.room(5.2), 'the fifth way did not come, so it is still black').toBe(true);
-  const up = new Calm(); for (let i = 1; i < 6; i++) up.let(grey(i % 2 ? 255 : 0), 8, 8, 5 + i / 30); expect(up.room(5.2), 'light, and four ways are gone').toBe(false); expect(up.room(6.4), 'they are forgotten').toBe(true);
+  const up = new Calm(); for (let i = 1; i < 6; i++) up.let(grey(i % 2 ? 255 : 0), 8, 8, 5 + i / 30); expect(up.room(5.2), 'light, and four ways are gone').toBe(false); expect(up.spare(5.2)).toBe(0); expect(up.room(6.4), 'they are forgotten').toBe(true); expect(up.spare(6.4)).toBe(4);
 });

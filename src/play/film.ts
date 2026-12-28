@@ -121,10 +121,10 @@ export class PlayFilm {
   /** Time goes on by `dt` seconds, with what is heard. The picture of this moment is made, also when nobody draws it: the colours of the next change begin with it. */
   tick(dt: number, b: Heard, w: number, h: number) { const m = Math.min(w, h); this.place = [w, h]; this.fingers.w = w / m / 2; this.fingers.h = h / m / 2; this.go(dt, b); this.gone += dt; this.made = this.frame(); }
   /** A person looks at it while it runs; a test that takes its own steps does not. */ seen = false;
-  /** The pictures of the worker come to this film. */ takes() { this.host.pipe.live = (b, much) => { this.stats.shown++; if (much < 1) this.stats.held++; this.show(b, much); }; }
+  /** The pictures of the worker come to this film. */ takes() { this.host.pipe.live = (b, much, _, room) => { this.host.heard(room); this.stats.shown++; if (much < 1) this.stats.held++; this.show(b, much); }; }
   /** Draws the picture of now. `less`: with so much of the px. */
   draw(less = 1) {
-    const f = this.made; if (!f) return; const [W, H] = this.place, w = Math.max(2, Math.round(W * less)), h = Math.max(2, Math.round(H * less)), most = this.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1, p = this.host.pipe, /* the hold of Watch goes on: one that begins behind it would forget the turns of now */ live = { t: this.t, most, seen: this.seen, hold: this.host.holds, black: this.host.blacks }; this.gone = 0;
+    const f = this.made; if (!f) return; const [W, H] = this.place, w = Math.max(2, Math.round(W * less)), h = Math.max(2, Math.round(H * less)), most = this.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1, p = this.host.pipe, /* the hold of Watch goes on: one that begins behind it would forget the turns of now */ live = { t: this.t, most, seen: this.seen, hold: this.host.holds, puts: this.host.puts }; this.gone = 0;
     if (p.ready) { this.takes(); p.ask(w, h, f, this.theme.id, live); return; }
     const c = this.scratch ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } if (!this.host.glassOf(this.s).copy(c.getContext('2d')!, w, h, f)) return; this.stats.shown++; this.show(c, this.calm.look(c, this.seen ? performance.now() / 1000 : this.t, most));
   }

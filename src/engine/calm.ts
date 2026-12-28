@@ -36,11 +36,14 @@ export class Calm {
   /** How far its light has gone since it turned. */ private step(a: Area, l: number) { if (!a.ends) return l - a.last; const up = l - a.ends[0], down = l - a.ends[1]; return up > -down ? up : down; }
   /** Near the end of a film that closes: is there still room for a turn at this moment (`turn`), or only for the last one to go on until now, before the turns of the beginning come again? */
   private free(a: Area, t: number, turn: boolean) { const R = this.round; if (!R || t <= R - SPAN || t >= R) return true; const l = [...(turn ? a.turns : a.turns.slice(0, -1)), t, R + a.join, ...a.begun.map(b => b + R)]; return l.every((_, i) => !(l[i + TURNS] - l[i] < SPAN)); }
-  private blacks = 0;
-  /** The page has made the screen black at `t`, whole and at once, and nobody could hold it back: from here on that is what the next picture comes over. `n`: which black it is; it is told with each picture, and counts one time. */
-  black(n: number, t: number) { if (n === this.blacks) return; this.blacks = n; if (!this.now.length) { this.let(new Uint8Array(256), 8, 8, t); return; } this.forget(t); const l = this.was.map(() => 0); this.count(l, t); this.was = l; this.now.fill(0); }
+  private puts = 0; /** The next picture is on the screen already. */ private sure = false;
+  /** The page has put something on the screen at `t`, whole and at once, and nobody could hold it back: a picture, or black (null). From here on the next picture comes over that. `n`: which one it is, from 1 up; it is told with more than one picture, and counts one time. */
+  put(n: number, t: number, p: Picture | null) {
+    if (n <= this.puts) return; this.puts = n; if (!this.now.length) { if (p) this.look(p, t); else this.let(new Uint8Array(256), 8, 8, t); return; } this.forget(t); if (p) { this.sure = true; this.look(p, t); this.sure = false; return; } const l = this.was.map(() => 0); this.count(l, t); this.was = l; this.now.fill(0);
+  }
   /** May the screen become black now, or is that one turn too many? */
   room(t: number) { this.forget(t); return this.may(this.was.map(() => 0), t); }
+  /** So many more times may the light turn now, in the area with the least room. */ spare(t: number) { this.forget(t); return TURNS - Math.max(0, ...this.areas.map(a => a.turns.length)); }
   private forget(t: number) { for (const a of this.areas) while (a.turns.length && a.turns[0] < t - SPAN) a.turns.shift(); }
   /** Is this light no turn too many? */
   private may(l: number[], t: number) { return this.areas.every((a, i) => { if (a.stays !== undefined) return Math.abs(l[i] - a.stays) < STEP * .1; const s = this.step(a, l[i]); return Math.abs(s) < STEP || Math.sign(s) === a.dir || (a.turns.length < TURNS && this.free(a, t, true)); }); }
@@ -51,7 +54,7 @@ export class Calm {
     if (this.now.length !== px.length || this.across !== w) { const old = this.now, W = this.across, H = old.length / 4 / W, n = this.now = new Float32Array(px.length); for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) { const q = (Math.floor((y + .5) * H / h) * W + Math.floor((x + .5) * W / w)) * 4; n[o] = old[q]; n[o + 1] = old[q + 1]; n[o + 2] = old[q + 2]; n[o + 3] = old[q + 3]; } this.across = w; this.was = this.light(n, w, h, 1); }
     this.forget(t);
     this.areas.forEach((a, i) => { if (this.free(a, t, false)) delete a.stays; else a.stays ??= this.was[i]; });
-    let k = most, l = this.light(px, w, h, k); if (!this.may(l, t)) { k = 0; for (const p of PARTS) { l = this.light(px, w, h, p * most); if (this.may(l, t)) { k = p * most; break; } } if (!k) l = this.was; }
+    let k = most, l = this.light(px, w, h, k); if (!this.sure && !this.may(l, t)) { k = 0; for (const p of PARTS) { l = this.light(px, w, h, p * most); if (this.may(l, t)) { k = p * most; break; } } if (!k) l = this.was; }
     this.count(l, t); this.was = l; const n = this.now; if (k === 1) n.set(px); else if (k) for (let i = 0; i < n.length; i++) n[i] += (px[i] - n[i]) * k; return k;
   }
   /** This light is on the screen now. */
