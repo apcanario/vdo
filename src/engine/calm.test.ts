@@ -25,3 +25,13 @@ test('a hold that goes on forgets no turn, also when it has another number; wher
   const on = new Calm(); expect(go(on, 0), 'four turns, and no room for a fifth').toBe('111110'); on.goOn(3, 5.2).begin(3, 5.2); expect(go(on, 6), 'still none: only the light that is there already comes').toBe('101010');
   const anew = new Calm(); go(anew, 0); anew.begin(3, 5.2); expect(go(anew, 6), 'a new hold has forgotten them').toBe('111101'); const none = new Calm().goOn(3, 5); none.begin(3, 5); expect(go(none, 0)).toBe('111101');
 });
+test('an old picture goes out by its share: as much of it is left as was asked for, also when most pictures are left out, and the next one begins whole', () => {
+  for (const each of [1, 6]) { const c = new Calm(); for (let round = 0; round < 2; round++) { let old = 1; for (let i = each; i <= 42; i += each) { const left = Math.max(0, 1 - i / 42); old *= 1 - c.share(left); expect(old, `one in ${each}, ${i}`).toBeCloseTo(left, 9); } expect(c.share(0), 'nothing goes out any more').toBe(1); } }
+});
+test('a new hold looks first at what is on the screen: the first picture that fades in over it comes in part', () => {
+  /** A canvas of one grey, for a place with no page. */ class Grey { width = 8; height = 8; v = 0; constructor(_w?: number, _h?: number, v = 0) { this.v = v; } getContext() { return { drawImage: (c: Grey) => { this.v = c.v; }, getImageData: () => ({ data: new Uint8ClampedArray(256).fill(this.v) }) }; } }
+  const had = globalThis.OffscreenCanvas; Object.assign(globalThis, { OffscreenCanvas: Grey }); try {
+    const on = (v: number) => new Grey(8, 8, v) as unknown as OffscreenCanvas, c = new Calm(); c.begin(1, 5, on(255)); expect(c.look(on(0), 5, c.share(.95))).toBeCloseTo(.05, 9);
+    const bare = new Calm(); bare.begin(1, 5); expect(bare.look(on(0), 5, bare.share(.95)), 'with nothing there before it is the first one').toBe(1);
+  } finally { Object.assign(globalThis, { OffscreenCanvas: had }); }
+});
