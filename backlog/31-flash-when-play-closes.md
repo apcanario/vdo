@@ -2,7 +2,7 @@
 id: 31-flash-when-play-closes
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: src/mirrors/vdo/host.ts, src/play/page.ts, src/engine/calm.ts, tests/page/kept.mjs
 needs_pedro:
@@ -20,3 +20,12 @@ Two causes, by the code and the pictures:
 2. The turns of the light in the last second of Play are not known to the limit of Watch, which begins anew and counts one.
 
 A way: `resume` gets the last picture of Play as what stood there, and the turns of its last second. Do not make the limit wider.
+
+## Done with VD-33
+Both causes were tested one at a time, on the running page. With only the picture of Play put on the stage first: up to 3.5. With only the turns not forgotten: up to 3. With both: 2. There was a third one, seen when the film is kept as Play closes and is opened: the old picture went out over the held one, where the limit does not see it, and that gave 2.5.
+
+- `Host.resume` gets the last picture of Play, and the hold of the light goes on (`Calm.goOn`); Play says to the worker which hold it is in.
+- While a bar repeats, a picture that goes out lies under the limit and not over it (`Host.comes`).
+- The exported file was at 2 before too: it is drawn for itself, with a limit of its own. It has a test now that begins with a bar from Play.
+
+The limit is the same: two flashes, .07, four turns, 1.1 s. Two places beside this one are still over it: `backlog/33`.

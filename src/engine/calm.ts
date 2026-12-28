@@ -27,6 +27,8 @@ export class Calm {
   private hold = 0;
   /** The pictures of a film whose light is held say which hold they belong to: a new one begins anew, one time, however many of its pictures are on their way. */
   begin(hold: number, t: number) { if (hold !== this.hold) { this.hold = hold; this.anew(t); } }
+  /** This hold goes on from pictures that were on the screen until now and are counted here already: nothing is forgotten, and nothing begins anew. When none has been looked at, something else was there (`anew`). */
+  goOn(hold: number, t: number): this { this.hold = hold; return this.now.length ? this : this.anew(t); }
   /** How far its light has gone since it turned. */ private step(a: Area, l: number) { if (!a.ends) return l - a.last; const up = l - a.ends[0], down = l - a.ends[1]; return up > -down ? up : down; }
   /** Near the end of a film that closes: is there still room for a turn at this moment (`turn`), or only for the last one to go on until now, before the turns of the beginning come again? */
   private room(a: Area, t: number, turn: boolean) { const R = this.round; if (!R || t <= R - SPAN || t >= R) return true; const l = [...(turn ? a.turns : a.turns.slice(0, -1)), t, R + a.join, ...a.begun.map(b => b + R)]; return l.every((_, i) => !(l[i + TURNS] - l[i] < SPAN)); }

@@ -1,8 +1,8 @@
-// A film that was kept with a recorded bar of Loop: it repeats in Watch, after a new start and in the exported film; a film with none is what it was; the light stays within its limit.
+// A film that was kept with a recorded bar of Loop: it repeats in Watch, after a new start and in the exported film; a film with none is what it was; the light stays within its limit, also when Play closes.
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { hand, same, some } from './hand.mjs';
+import { fields, hand, same, some } from './hand.mjs';
 
 const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
 test.describe('Loop, kept', () => {
@@ -13,6 +13,7 @@ test.describe('Loop, kept', () => {
     await page.evaluate(theme => {
       const k = vdo.run.control('theme'); vdo.run.put(s => k.set(s, k.steps(s).findIndex(t => t.id === theme), null));
       /** A drag from beat 1 to beat 3. */ globalThis.DRAG = { at: .5, moves: [[0], [1, -.7, .3, 0, 3], [2, .1, -.4, 1, 0], [2.95, .7, .4, 1.95, 0], [3]] };
+      /** A finger that rests and glides a little: nothing that the limit of the light holds back. */ globalThis.CALM = { at: .5, moves: [[0, -.2, .1, 1, 0], [2, .2, -.1, 3, 0], [4, -.2, .1, 5, 0]] };
       /** Taps as fast as they go, at far places, and two fingers that go in and out. */ globalThis.WILD = { at: .5, moves: [...Array.from({ length: 24 }, (_, i) => [[i / 8, i % 2 ? .9 : -.9, i % 4 < 2 ? .9 : -.9, 0, 3], [i / 8 + .06]]).flat(), ...Array.from({ length: 9 }, (_, i) => [3 + i / 9, .1, .1, i / 9, i ? 0 : 3, 0, 0, i % 2 ? .8 : -.8, i % 2 ? 2.5 : .5])] };
       globalThis.stand = (bar, w = {}, d = {}) => { film.stop(); vdo.run.put(s => { const { bar: _, ...work } = s.work; return { work: { ...work, evolve: 0, speed: 100, format: '1:1', call: work.call + 1, from: { row: [{ kind: 'loop', visit: { scene: 0, inks: [0, 1, 2], v: [.1, .62, .3, .8] }, beats: 8 }], at: 2, step: 0, round: 0, t: 20, time: 5 }, ...w, ...(bar ? { bar } : {}) }, desk: { ...s.desk, seconds: 3, frames: 15, closed: true, ...d } }; }); };
       const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
@@ -23,6 +24,16 @@ test.describe('Loop, kept', () => {
     }, theme);
     return { page, h: await hand(page), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
+
+  /** `closing`: a film with this bar plays, Play opens and closes over it, and every picture that a person sees is measured: 1.2 s of Play, then `look` ms of the stage. `tint`: which other colours are chosen in Play. `keep`: so many ms after the close the film is kept and that one is opened. */
+  const closes = page => fields(page).then(() => page.evaluate(() => { globalThis.closing = async (bar, { wait = 0, tint = 0, keep = 0, look = 2200 } = {}) => {
+    const sleep = n => new Promise(r => setTimeout(r, n)), /* behind all that the page draws in this frame */ frame = async () => { await sleep(0); await new Promise(r => requestAnimationFrame(r)); }, off = (a, b) => { let v = 0; for (let i = 0; i < a.length; i++) v += Math.abs(a[i] - b[i]); return v / a.length; };
+    play.close(); stand(bar, { palette: 'black', density: 80, size: 90 }); film.play(vdo.run.s); await sleep(700); play.open(); const before = fields(vdo.run.stage); play.idle = () => false; while (play.film.stats.shown < 2) await sleep(20); await sleep(1200);
+    if (tint) { const f = play.film, l = play.palettes.map(q => q.p.id).filter(p => p !== f.s.work.palette); f.act(['tint', l[tint * 3 % l.length]]); while (f.tint) await sleep(20); } await sleep(wait);
+    const m = meter(1000), from = performance.now(), now = () => performance.now() - from; let top = 0, opened = false; while (now() < 1200) { await frame(); top = m(play.picture, now()); }
+    const last = fields(play.picture), much = [], hold = film.hold; film.hold = function (...a) { const o = hold.apply(this, a), p = this.stream, live = p.live; if (live && !live.seen) { p.live = (b, k) => { much.push(k); live(b, k); }; p.live.seen = true; } return o; };
+    play.close(); const at = now(), first = fields(vdo.run.stage), beat = film.repeat(vdo.run.s)?.beat; top = m(vdo.run.stage, at); while (now() < at + look) { await frame(); if (keep && !opened && now() > at + keep) { opened = vdo.run.keep() === 'kept'; vdo.run.openKept(vdo.run.kept.length - 1); } top = m(vdo.run.stage, now()); } film.hold = hold;
+    return { top, opened, last: off(first, last), before: off(before, last), bar: beat === undefined ? 0 : keep ? 9 : film.repeat(vdo.run.s).beat - beat, whole: much.length > 5 && much.every(k => k === 1) }; }; }));
 
   test('recorded in Play with a real finger, kept in Watch, opened after a new start: the same picture with the hand in it, and it repeats', async ({ browser }) => {
     test.setTimeout(90000); const { page, h, end } = await open(browser, 'swiss'); await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await page.evaluate(() => { play.idle = () => false; }); await page.locator('.play-loop').tap(); await page.waitForFunction(() => play.film.loop.state === 'records'); await h.t('touchStart', 100, 300); for (let i = 1; i <= 12; i++) { await h.t('touchMove', 100 + i * 15, 300 - i * 6); await h.wait(60); } await h.t('touchEnd'); await page.waitForFunction(() => play.film.loop.state === 'repeats');
@@ -61,6 +72,26 @@ test.describe('Loop, kept', () => {
     // without the limit the same bar makes more. This comes last: it draws on a canvas of its own, and the film would take that one for the screen
     const raw = await page.evaluate(() => { stand(WILD, { palette: 'black', density: 80, size: 90 }); const s = vdo.run.s, b = film.repeat(s), m = meter(30), c = document.createElement('canvas'); c.width = c.height = 120; const g = c.getContext('2d'); let top = 0; for (let i = 0; i < 90; i++) { film.draw({ g, w: 120, h: 120, s, for: 'work' }); top = m(c, i); film.now; b.go(1 / 30 / .375); } return top; });
     console.log(`${theme}, a wild bar: ${raw} without the limit`); await end();
+  });
+
+  // Play closes with the bar, as a person sees it: 1.2 s of the picture of Play, then the stage. Four closes at other places in the bar, and with other colours chosen in Play. After the last one the film is kept at once and opened, and it goes into a file
+  for (const [theme, tint] of some(THEMES.flatMap(t => [[t, false], [t, true]]), [['brutalist', false], ['swiss', true]])) test(`${theme}, flashes: Play closes with a wild bar${tint ? ' and other colours' : ''}: at most two in a second, and the picture from before Play is not seen @alone`, async ({ browser }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
+    const l = []; for (let i = 0; i < 4; i++) l.push(await page.evaluate(([i, tint]) => closing(WILD, { wait: i * 130, tint: tint ? i + 1 : 0 }), [i, tint])); console.log(`${theme}, Play closes with a wild bar${tint ? ' and other colours' : ''}: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture is ${l.map(q => q.last.toFixed(1)).join(', ')} of 255 from the last of Play, and that of before ${l.map(q => q.before.toFixed(1)).join(', ')}`);
+    for (const q of l) { expect(q.bar, 'the bar goes on').toBeGreaterThan(2); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the first picture of Watch is the last one of Play').toBeLessThan(3); } if (theme !== 'phosphor') expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(8); await end();
+  });
+  for (const theme of some(THEMES, ['swiss'])) test(`${theme}, flashes: a wild bar that Play gave back is kept at once and opened: at most two in a second @alone`, async ({ browser }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
+    const l = []; for (let i = 0; i < 4; i++) l.push(await page.evaluate(i => closing(WILD, { wait: i * 130, keep: 150 + i * 250 }), i)); console.log(`${theme}, kept as Play closes, and opened: at most ${l.map(q => q.top).join(', ')} flashes in a second`); for (const q of l) { expect(q.opened).toBe(true); expect(q.top).toBeLessThanOrEqual(2); } await end();
+  });
+  for (const theme of some(THEMES, ['brutalist'])) for (const closed of [true, false]) test(`${theme}, flashes: a wild bar that Play gave back makes at most two in a second in the exported film, ${closed ? 'a loop, over its join too' : 'an open one'} @alone`, async ({ browser }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page); await page.evaluate(() => closing(WILD, { wait: 200, look: 0 }));
+    const r = await page.evaluate(async closed => { vdo.run.put(s => ({ ...s, desk: { ...s.desk, seconds: 3, frames: 30, closed } })); film.hush(true); const q = await film.reel(vdo.run.s), m = meter(30), first = []; let top = 0; for (let i = 0; i < q.n; i++) { q.paint(i); top = m(q.paint.canvas, i); if (closed && i < 36) { const c = document.createElement('canvas'); c.width = c.height = 60; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(q.paint.canvas, 0, 0, 60, 60); first.push(c); } if (i % 4 === 0) await new Promise(r => setTimeout(r)); } first.forEach((c, i) => { top = m(c, q.n + i); }); const n = q.n; q.end(); film.hush(false); return { top, n, bar: !!vdo.run.s.work.bar }; }, closed);
+    console.log(`${theme}, the bar that Play gave back, as a file: at most ${r.top} flashes in a second in ${closed ? 'a loop' : 'an open film'}`); expect(r.bar).toBe(true); expect(r.n).toBe(90); expect(r.top).toBeLessThanOrEqual(2); await end();
+  });
+  test('a calm bar: when Play closes nothing of a picture is held back, and the first one of Watch is the last one of Play @alone', async ({ browser }) => {
+    test.setTimeout(90000); const { page, end } = await open(browser, 'swiss'); await closes(page); const l = []; for (let i = 0; i < 2; i++) l.push(await page.evaluate(i => closing(CALM, { wait: i * 400 }), i));
+    for (const q of l) { expect(q.whole, 'each picture comes whole').toBe(true); expect(q.last).toBeLessThan(3); expect(q.top).toBeLessThanOrEqual(2); } await end();
   });
 
   test('the file: a film with a bar goes into it, and a player opens it @alone', async ({ browser }) => {

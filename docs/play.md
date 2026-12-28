@@ -86,6 +86,7 @@ The ring is the finger that was recorded; it is not in the film. `node tools/kep
 - An export begins where the film is, with the bar at its place. In a film that closes the bar goes round a whole number of times, so the end is the beginning; a film that goes to other scenes on its way can be no whole number of bars long, and then the bar goes a little faster or slower.
 - With the sound Beat the drum stands under the finger as it did in Play.
 - The limit of the flashes holds here too, in Watch and in the file, and over the join of a loop.
+- When Play closes, Watch begins with the last picture of Play, and the limit goes on counting: what flashed in the last second of Play is not forgotten (`docs/play-closes.png`).
 
 Over the bar line a finger that was held glides from its last place to its first one, in about a third of a second, with no blow.
 
