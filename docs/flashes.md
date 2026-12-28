@@ -17,7 +17,9 @@ The guess in the task was that the worker counts a turn when it makes a picture,
 3. The worker takes a picture back that was not shown (`Calm.back`). One that came just before a stop is shown before the still, and a film that goes on goes on from it (`Host.stands`, `Host.begin`).
 4. Until the first turn the limit measures from the darkest and from the lightest (`way` in `Calm`).
 
-A calm bar looks as before.
+A calm bar looks as before. A wild one begins as before, and in its first second more of its pictures come only in part, because the limit needs it:
+
+![A page just opened, a wild bar, before and now](fresh-bar.png)
 
 ## How it was measured
 A new browser for each page, four side by side on a machine with four cores and no graphics chip, and the bar WILD of `tests/page/kept.mjs`. Every picture that stands on the stage (or in Play, while that is open) is looked at, from the first one on, by two meters: the one of the tests, which takes 60 x 60 points, and one that takes 360 x 360. They agreed on every page that was over. The pages of "before" were looked at with the first one, most of them. The time before the change goes from 60 to 1660 ms, so it falls before, into and after the first picture of the worker, and the bar begins at another place each time. The test `fresh` in `tests/page/kept.mjs` does the same.
