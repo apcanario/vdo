@@ -20,18 +20,59 @@ The guess in the task was that the worker counts a turn when it makes a picture,
 A calm bar looks as before.
 
 ## How it was measured
-A new browser for each page, four side by side on a machine with four cores and no graphics chip, and the bar WILD of `tests/page/kept.mjs`. Every picture that stands on the stage (or in Play, while that is open) is looked at, from the first one on, by two meters: the one of the tests, which takes 60 x 60 points, and one that takes 360 x 360. They said the same each time. The time before the change goes from 60 to 1660 ms, so it falls before, into and after the first picture of the worker, and the bar begins at another place each time. The test `fresh` in `tests/page/kept.mjs` does the same.
+A new browser for each page, four side by side on a machine with four cores and no graphics chip, and the bar WILD of `tests/page/kept.mjs`. Every picture that stands on the stage (or in Play, while that is open) is looked at, from the first one on, by two meters: the one of the tests, which takes 60 x 60 points, and one that takes 360 x 360. They agreed on every page that was over. The pages of "before" were looked at with the first one, most of them. The time before the change goes from 60 to 1660 ms, so it falls before, into and after the first picture of the worker, and the bar begins at another place each time. The test `fresh` in `tests/page/kept.mjs` does the same.
 
-### The fault, Brutalist
-"Over" is the number of pages with more than two flashes in a second.
+### The fault
+"Over" is the number of pages with more than two flashes in a second. "Now" is the version of this change. A wild bar comes into a film that runs, or a film with a wild bar plays at once.
 
 | | before: over | the most | now: over | the most |
 |---|---|---|---|---|
-| a wild bar comes into the film, 390 px | 10 of 28 | 3 | 0 of 60 | 2 |
-| the same, 1440 px | 3 of 28 | 2.5 | 0 of 60 | 2 |
-| the same, 390 px, two cores for four browsers | not measured | | 0 of 20 | 2 |
-| the same, 1440 px, two cores for four browsers | not measured | | 0 of 20 | 2 |
-| a film with a wild bar plays at once, 390 px | 0 of 8 | 2 | 0 of 60 | 2 |
-| the same, 1440 px | not measured | | 0 of 60 | 2 |
+| Brutalist, 390 px, the bar comes into the film | 10 of 28 | 3 | 0 of 60 | 2 |
+| Brutalist, 1440 px, the same | 3 of 28 | 2.5 | 0 of 60 | 2 |
+| Brutalist, 390 px, the same, two cores for the four browsers | not measured | | 0 of 60 | 2 |
+| Brutalist, 1440 px, the same, two cores for the four browsers | not measured | | 0 of 60 | 2 |
+| Brutalist, 390 px, the film plays at once | 0 of 8 | 2 | 0 of 60 | 2 |
+| Brutalist, 1440 px, the same | not measured | | 0 of 60 | 2 |
+| Swiss, 390 px, the bar comes into the film | 13 of 20 | 3 | 0 of 20 | 2 |
+| Liquid, 390 px, the same | 0 of 20 | 2 | 0 of 20 | 2 |
+| Phosphor, 390 px, the same | 0 of 20 | 0.5 | 0 of 20 | 0.5 |
 
-@@MOMENTS@@
+A wild bar that only plays on was watched for 55 s in each of eight pages with the version before, and in eight with a version on the way to this one: never over 2.
+
+### Every other moment where a film starts, stops or changes
+390 px. Each field: how many pages were over 2, and the most flashes in a second. Where there is a second pair, the moment was measured again with 60 pages, because it was over 2 in a few of a hundred on the way to this version. Unless the row says something else the film has a wild bar, and the moment comes 60 to 1660 ms after its start.
+
+| The moment | Brutalist, before | Brutalist, now | Swiss, now |
+|---|---|---|---|
+| a film with a wild bar plays at once | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| Stop, and Play at once | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| another film with a wild bar comes in its place | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| a film with no bar comes over it while it plays | 0 of 8, 1 | 0 of 8, 1 | 0 of 8, 1.5 |
+| the bar goes away, the film stays | 0 of 8, 1 | 0 of 8, 1 | 0 of 8, 1 |
+| the bar goes away, and is back after 0.4 s | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| the page Play opens | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| the page Play opens, and closes after 0.3 s | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| Stop, and the page Play opens | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| the page Play opens over a film with no bar | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 1.5 |
+| no bar: Next, and 0.3 s later the wild bar | 6 of 8, 3 | 0 of 8, 2 | 0 of 8, 2 |
+| no bar: Stop, the wild bar, Play, at once | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| no bar: Stop, a film with a wild bar, Play, 0.1 s between them | 0 of 8, 2 | 0 of 8, 2; 0 of 60, 2 | 0 of 8, 2 |
+| a film with a wild bar stands, then Play | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| another format: the stage has another shape | 0 of 8, 2 | 0 of 8, 2; 0 of 60, 2 | 0 of 8, 2 |
+| another theme | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| no bar: another theme, and 0.2 s later the wild bar | 3 of 8, 3 | 0 of 8, 2 | 0 of 8, 2 |
+| the page is hidden, and is back after 0.3 s | 1 of 8, 2.5 | 0 of 8, 2; 0 of 60, 2 | 0 of 8, 2 |
+| Keep, and the kept film is opened | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| no bar: Undo | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 1.5 |
+| the sheet of the export opens, and closes after 0.3 s | 1 of 8, 2.5 | 0 of 8, 2; 0 of 60, 2 | 0 of 8, 2 |
+| an export begins, and ends after 0.2 s | 0 of 8, 2 | 0 of 8, 2 | 0 of 8, 2 |
+| 2 s later: the page Play opens over a film with no bar | 0 of 8, 1.5 | 0 of 8, 1.5 | not measured |
+| 2 s later, no bar: Stop, the wild bar, Play | 0 of 8, 2 | 0 of 8, 2; 0 of 60, 2 | not measured |
+| 2 s later: the bar goes away and comes back | 0 of 8, 2 | 0 of 8, 2 | not measured |
+| 2 s later, no bar: the wild bar comes | 1 of 20, 2.5 | 0 of 8, 2 | not measured |
+| no worker, the page draws: the wild bar comes into the film | 0 of 8, 2 | 0 of 8, 2 | not measured |
+| no worker, the page draws: a film with a wild bar plays | 0 of 8, 2 | 0 of 8, 2 | not measured |
+
+Eight pages show a fault that comes in one of three, and not one that comes in one of fifty. The four causes above were found because a single page was over and was followed up.
+
+Not measured: a real phone, Safari, Firefox, and the page on the TV (`backlog/34`). Found by reading and not measured: `backlog/37`.
