@@ -73,3 +73,9 @@ test('a picture that nobody has seen is taken back: the limit is as it was befor
     if (extra) { step(0); c.back(); } /* the light goes on up and down from here: how often it may, and when */ return Array.from({ length: 80 }, (_, i) => { t = 5.2 + i / 60; return step(i % 2 ? 255 : 0); }).join('') + c.spare(t); };
   expect(after(true)).toBe(after(false)); const c = new Calm(); c.begin(1, 5); c.let(grey(0), 8, 8, 5); c.mark(); c.begin(2, 6); c.back(); c.mark(); expect(c.let(grey(255), 8, 8, 6)).toBe(1); c.back(); c.back(); expect(c.let(grey(255), 8, 8, 6), 'twice is no harm').toBe(1);
 });
+test('from the first moment of a hold: the light comes from nothing or from white, nobody knows yet which way it goes, and there are at most two flashes in a second', () => {
+  /** Black or white, then the first picture, then the film under the limit, which counts the step to that first one as one turn. */
+  let over = 0; for (const before of [0, 1]) for (const wild of [.1, .3, .6, 1]) for (let seed = 1; seed <= 400; seed++) if (most([Array(5).fill(before), ...shown(seed * 77, 60, 60, wild, new Calm().anew(0))], 60) > 2) over++; expect(over).toBe(0);
+  // up a little and down a little more: from the top to the bottom that is one way, however near both are to the first picture
+  const g = (v: number) => new Uint8ClampedArray(256).fill(v), c = new Calm(); c.begin(1, 5); [95, 116, 76].forEach((v, i) => c.let(g(v), 8, 8, 5 + i / 60)); expect(c.spare(5.1)).toBe(2);
+});

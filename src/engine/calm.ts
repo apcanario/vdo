@@ -8,7 +8,7 @@ const STEP = .07, TURNS = 4; export const SPAN = 1.1;
 /** Small pictures of a film that is not held: so many side by side and one over the other, and at least so many seconds apart. Together they are longer than SPAN. */ const COLS = 12, ROWS = 7, APART = 1 / 75;
 const LIGHT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 /** So much of the new picture, when not all of it can come. */ const PARTS = [.6, .3, .12];
-type Area = { last: number; dir: number; turns: number[]; /** For each of them: the picture that brought it. */ of: number[]; /** When it turned round in the first moments: a film that closes comes to them again. */ begun: number[]; /** Its light when there was no room left before the join: there it stays. */ stays?: number; /** The darkest and the lightest since the beginning, until it has turned: in a film that closes nobody knows from which side its light comes. */ ends?: [number, number]; /** Until when the step over the join can go on: it counts as a turn there. */ join: number };
+type Area = { last: number; dir: number; /** The darkest and the lightest until it turns for the first time: before that nobody knows which way it goes, and up a little and down a little more is one way from the top to the bottom. */ way: [number, number]; turns: number[]; /** For each of them: the picture that brought it. */ of: number[]; /** When it turned round in the first moments: a film that closes comes to them again. */ begun: number[]; /** Its light when there was no room left before the join: there it stays. */ stays?: number; /** The darkest and the lightest since the beginning, until it has turned: in a film that closes nobody knows from which side its light comes. */ ends?: [number, number]; /** Until when the step over the join can go on: it counts as a turn there. */ join: number };
 type Picture = OffscreenCanvas | HTMLCanvasElement | ImageBitmap;
 /** What a person sees while the light is held: so much of each picture over the last one. */
 export class Held {
@@ -46,7 +46,7 @@ export class Calm {
   share(left: number): number { if (left <= 0) { this.rest = 0; return 1; } const was = left > this.rest ? 1 : this.rest; this.rest = left; return 1 - left / was; }
   /** This hold goes on from pictures that were on the screen until now and are counted here already: nothing is forgotten, and nothing begins anew. When none has been looked at, something else was there (`anew`). */
   goOn(hold: number, t: number): this { this.hold = hold; return this.now.length ? this : this.anew(t); }
-  /** How far its light has gone since it turned. */ private step(a: Area, l: number) { if (!a.ends) return l - a.last; const up = l - a.ends[0], down = l - a.ends[1]; return up > -down ? up : down; }
+  /** How far its light has gone since it turned. */ private step(a: Area, l: number) { if (!a.ends && a.dir) return l - a.last; const [low, high] = a.ends ?? a.way, up = l - low, down = l - high; return up > -down ? up : down; }
   /** Near the end of a film that closes: is there still room for a turn at this moment (`turn`), or only for the last one to go on until now, before the turns of the beginning come again? */
   private free(a: Area, t: number, turn: boolean) { const R = this.round; if (!R || t <= R - SPAN || t >= R) return true; const l = [...(turn ? a.turns : a.turns.slice(0, -1)), t, R + a.join, ...a.begun.map(b => b + R)]; return l.every((_, i) => !(l[i + TURNS] - l[i] < SPAN)); }
   private puts = 0; /** The next picture is on the screen already. */ private sure = false;
@@ -66,7 +66,7 @@ export class Calm {
   /** px: w x h points of the new picture, four numbers for each. t: seconds. Gives how much of it may be shown, `most` at most. */
   let(px: ArrayLike<number>, w: number, h: number, t: number, most = 1): number {
     this.pic++; this.at = t;
-    if (!this.now.length) { this.now = Float32Array.from(px); this.across = w; this.was = this.light(px, w, h, 1); this.areas = this.was.map(last => ({ last, dir: 0, turns: this.from === null ? [] : [this.from], of: this.from === null ? [] : [0], begun: [], join: 0, ...(this.round ? { ends: [last, last] as [number, number] } : {}) })); return 1; }
+    if (!this.now.length) { this.now = Float32Array.from(px); this.across = w; this.was = this.light(px, w, h, 1); this.areas = this.was.map(last => ({ last, dir: 0, way: [last, last], turns: this.from === null ? [] : [this.from], of: this.from === null ? [] : [0], begun: [], join: 0, ...(this.round ? { ends: [last, last] as [number, number] } : {}) })); return 1; }
     // a picture of another size is no new beginning: a film that gets more or less sharp would pass unseen. What is on the screen is looked at in the new size
     if (this.now.length !== px.length || this.across !== w) { const old = this.now, W = this.across, H = old.length / 4 / W, n = this.now = new Float32Array(px.length); for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) { const q = (Math.floor((y + .5) * H / h) * W + Math.floor((x + .5) * W / w)) * 4; n[o] = old[q]; n[o + 1] = old[q + 1]; n[o + 2] = old[q + 2]; n[o + 3] = old[q + 3]; } this.across = w; this.was = this.light(n, w, h, 1); }
     this.forget(t);
@@ -76,7 +76,7 @@ export class Calm {
   }
   /** This light is on the screen now. */
   private count(l: number[], t: number) {
-    this.areas.forEach((a, i) => { if (a.stays !== undefined) return; const s = this.step(a, l[i]); if (a.ends && (l[i] < a.ends[0] || l[i] > a.ends[1])) { a.ends = [Math.min(a.ends[0], l[i]), Math.max(a.ends[1], l[i])]; if (Math.abs(s) < STEP) { a.turns = [a.join = t]; a.of = [this.pic]; } } if (Math.abs(s) >= STEP) { const d = Math.sign(s); if (d !== a.dir) { a.dir = d; delete a.ends; a.turns.push(t); a.of.push(this.pic); if (this.round && t < a.join + SPAN) a.begun.push(t); } a.last = l[i]; } else if (Math.sign(s) === a.dir) a.last = l[i]; else return;
+    this.areas.forEach((a, i) => { if (a.stays !== undefined) return; const s = this.step(a, l[i]); if (!a.dir) a.way = [Math.min(a.way[0], l[i]), Math.max(a.way[1], l[i])]; if (a.ends && (l[i] < a.ends[0] || l[i] > a.ends[1])) { a.ends = [Math.min(a.ends[0], l[i]), Math.max(a.ends[1], l[i])]; if (Math.abs(s) < STEP) { a.turns = [a.join = t]; a.of = [this.pic]; } } if (Math.abs(s) >= STEP) { const d = Math.sign(s); if (d !== a.dir) { a.dir = d; delete a.ends; a.turns.push(t); a.of.push(this.pic); if (this.round && t < a.join + SPAN) a.begun.push(t); } a.last = l[i]; } else if (Math.sign(s) === a.dir) a.last = l[i]; else return;
       // a turn is as young as the end of its way: who measures with another step sees it somewhere between its beginning and its end
       // One that is so slow that its turn is forgotten meanwhile is there again: who measures may see it only now
       const last = Math.max(0, a.turns.length - 1); a.turns[last] = t; a.of[last] = this.pic; });
