@@ -1,7 +1,7 @@
 // The key Loop in Play: a bar of a real finger is recorded and repeats; what each other key does meanwhile; its size, place, names and states.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { same, some } from './hand.mjs';
+import { fields, same, some } from './hand.mjs';
 
 const SIZES = { small: [360, 640], phone: [390, 844], large: [412, 780], lies: [850, 390], short: [480, 320], side: [1024, 768], wide: [1180, 820] };
 test.describe('Loop', () => {
@@ -57,7 +57,7 @@ test.describe('Loop', () => {
 
   test('the second window comes and goes: the repeat goes on, and the window shows the picture with it', async ({ browser }) => {
     const { page, key, state, when, touch, end } = await open(browser, SIZES.wide); await key.tap(); await when('records'); await touch('touchStart', [500, 300]); await page.waitForTimeout(700); await touch('touchEnd'); await when('repeats'); await page.locator('.play-sign').tap(); const [out] = await Promise.all([page.context().waitForEvent('page'), page.locator('.play-out').tap()]); await expect.poll(async () => { const b = await page.locator('.play canvas').boundingBox(); return Math.round(b.width / b.height * 10); }, { message: 'the desk' }).toBe(18); await expect(key).toBeVisible(); await page.waitForFunction(() => play.film.fingers.on);
-    await page.evaluate(() => cancelAnimationFrame(play.frame)); await page.waitForFunction(() => !film.pipe.busy); expect(await page.evaluate(() => { const small = c => { const s = document.createElement('canvas'); s.width = s.height = 8; const g = s.getContext('2d'); g.drawImage(c, 0, 0, 8, 8); return [...g.getImageData(0, 0, 8, 8).data]; }, a = small(play.picture), b = small(play.output.c); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); }), 'of 255').toBeLessThan(16); await page.evaluate(() => { play.last = 0; play.tick(performance.now()); }); await out.close(); await expect(page.locator('.play-out')).toHaveAttribute('aria-pressed', 'false'); const n = await page.evaluate(() => play.film.fingers.leads); await expect.poll(() => page.evaluate(() => play.film.fingers.leads)).toBeGreaterThan(n); expect(await state()).toBe('repeats'); await end();
+    await page.evaluate(() => cancelAnimationFrame(play.frame)); await page.waitForFunction(() => !film.pipe.busy); await fields(page); expect(await page.evaluate(() => { const a = fields(play.picture), b = fields(play.output.c); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); }), 'of 255').toBeLessThan(6); await page.evaluate(() => { play.last = 0; play.tick(performance.now()); }); await out.close(); await expect(page.locator('.play-out')).toHaveAttribute('aria-pressed', 'false'); const n = await page.evaluate(() => play.film.fingers.leads); await expect.poll(() => page.evaluate(() => play.film.fingers.leads)).toBeGreaterThan(n); expect(await state()).toBe('repeats'); await end();
   });
 
   test('the microphone: a tempo that is heard moves the bar, and the repeat goes with it', async ({ browser }) => {

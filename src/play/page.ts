@@ -123,9 +123,27 @@ export class Play {
   private fingers() {
     // the picture is the pad: what the finger does there happens at the same place on the other screen. Beside it the nearest edge counts
     this.place.addEventListener('pointerdown', () => { if (!this.more.hidden || !this.list.hidden || !this.tints.hidden) this.panel(null); });
-    const c = this.place, at = (e: PointerEvent): [number, number] => { const r = this.picture.getBoundingClientRect(), in_ = (v: number) => Math.max(0, Math.min(1, v)), [w, h] = this.film!.fingers.pad; return [at_((in_((e.clientX - r.x) / r.width) - .5) * 2 * w), at_((.5 - in_((e.clientY - r.y) / r.height)) * 2 * h)]; };
+    const c = this.place, at = (e: MouseEvent): [number, number] => { const r = this.picture.getBoundingClientRect(), in_ = (v: number) => Math.max(0, Math.min(1, v)), [w, h] = this.film!.fingers.pad; return [at_((in_((e.clientX - r.x) / r.width) - .5) * 2 * w), at_((.5 - in_((e.clientY - r.y) / r.height)) * 2 * h)]; };
     c.addEventListener('pointerdown', e => { const f = this.film; if (!f || e.button) return; e.preventDefault(); c.setPointerCapture(e.pointerId); this.act('down', e.pointerId, ...at(e)); }); c.addEventListener('pointermove', e => { if (this.film) this.act('move', e.pointerId, ...at(e)); });
-    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) c.addEventListener(end, e => { this.act('up', e.pointerId); }); this.root.addEventListener('contextmenu', e => e.preventDefault());
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) c.addEventListener(end, e => { this.act('up', e.pointerId); }); this.wheel(c, at); this.byKeys(); this.root.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  /** A mouse is one finger. The wheel is two, on both sides of the pointer: up and down they go apart and together, sideways (Shift) they turn. A moment after the last step they let go. */
+  private wheel(c: HTMLElement, at: (e: WheelEvent) => [number, number]) {
+    const IDS = [-2, -3], START = .1; let apart = 0, turn = 0, end = 0; const lift = () => { if (!apart) return; apart = 0; for (const id of IDS) this.act('up', id); };
+    c.addEventListener('wheel', e => {
+      if (!this.film) return; e.preventDefault(); const [x, y] = at(e), by = e.deltaMode === 1 ? 33 : 1, /* with Shift some browsers give the way sideways, others do not */ side = e.shiftKey && !e.deltaX, dx = side ? e.deltaY : e.deltaX, dy = side ? 0 : e.deltaY, two = (what: 'down' | 'move') => IDS.forEach((id, i) => { const s = i ? apart : -apart; this.act(what, id, at_(x + Math.cos(turn) * s), at_(y + Math.sin(turn) * s)); });
+      if (!apart) { apart = START; turn = 0; two('down'); } apart = Math.max(START / 4, Math.min(START * 4, apart * Math.exp(-dy * by / (e.ctrlKey ? 60 : 400)))); turn -= dx * by / 400; two('move'); clearTimeout(end); end = window.setTimeout(lift, 250);
+    }, { passive: false });
+  }
+  /** The picture has the focus: the arrows move a mark, with Shift in long steps, and Enter is the finger, for as long as it is held. The same as in Watch. */
+  private byKeys() {
+    const c = this.picture, mark = el('i', 'mark'), KEY = -1; let x = .5, y = .5, held = false; c.tabIndex = 0; const go = (what: 'down' | 'move') => { const [w, h] = this.film!.fingers.pad; this.act(what, KEY, at_((x - .5) * 2 * w), at_((.5 - y) * 2 * h)); }, lift = () => { if (held) { held = false; this.act('up', KEY); } };
+    const show = () => { if (!mark.parentNode) this.place.append(mark); const a = c.getBoundingClientRect(), b = this.place.getBoundingClientRect(); mark.style.transform = `translate(${a.x - b.x + x * a.width}px,${a.y - b.y + y * a.height}px)`; };
+    c.addEventListener('keydown', e => {
+      if (!this.film || e.ctrlKey || e.metaKey || e.altKey) return; const z = e.shiftKey ? .1 : .02, d = ({ ArrowLeft: [-z, 0], ArrowRight: [z, 0], ArrowUp: [0, -z], ArrowDown: [0, z] } as Record<string, number[]>)[e.key];
+      if (d) { e.preventDefault(); x = Math.max(0, Math.min(1, x + d[0])); y = Math.max(0, Math.min(1, y + d[1])); show(); if (held) go('move'); } else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat && !held) { held = true; show(); go('down'); } }
+    });
+    c.addEventListener('keyup', e => { if (e.key === 'Enter') lift(); }); c.addEventListener('blur', () => { lift(); mark.remove(); }); /* a hand on the picture takes over: no frame round it */ this.place.addEventListener('pointerdown', () => c.blur());
   }
   /** On a keyboard: 1 to 8 the pads, Q W E R the effects, H Hold, L the bar of the hand, C the colours, the space bar the tempo, + and - one more and one less, Escape back. */
   private keys = (e: KeyboardEvent) => {

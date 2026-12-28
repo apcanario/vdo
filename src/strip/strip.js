@@ -123,7 +123,7 @@ export class Strip {
       // between two figures of the scale the value itself stands in the middle; a figure that comes near makes room for it
       const [top, unit] = this.figure(w, now), half = this.long(top, z) / 2;
       for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), t = this.figure(w, v)[0], near = Math.max(z * (this.V ? 1.05 : 1.3), half + this.long(t, z) / 2 + 8 + (this.V && unit ? 16 : 0)); if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(t, this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
-      g.fillStyle = C.mark; this.text(top, this.V ? cc : mid, this.V ? mid : cc, z, 1e4); if (unit) { g.fillStyle = C.soft; this.text(unit, this.V ? cc : mid, (this.V ? mid : cc) + z * .36 + 12, 13, 1e4); }
+      g.fillStyle = C.mark; this.text(top, this.V ? cc : mid, this.V ? mid : cc, z, 1e4); if (unit) { g.fillStyle = C.soft; this.text(unit, this.V ? cc : mid, (this.V ? mid : cc) + z * .36 + 12, innerWidth < 900 ? 13 : 14, 1e4); }
     }
     g.restore();
   }
@@ -177,7 +177,7 @@ export class Strip {
     // a flick is a throw for the browser, which then takes the next tap on any button away
     noThrow(this.box, '.strip:not([data-up]) > *', true); noThrow(this.box, '.strip[data-up] > *', true);
     R.addEventListener('pointerdown', e => {
-      if (d) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
+      if (d || e.button) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
       if (w.pad) { this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }
       const run = this.spin && this.spin.w === w, at = w.p, goal = run && this.spin.tap ? this.spin.to : undefined; if (run) { this.spin = null; this.settle(w); w.p = at; } else this.end(); w.p ??= w.get(); d = { run, goal, id: e.pointerId, x: m(e), x0: m(e), w, p: w.p, v: 0, t: e.timeStamp, far: 0 }; this.held = true; this.kick();
     });
@@ -203,7 +203,7 @@ export class Strip {
       this.end(); const r = this.rng(w), v = w.get(), to = { ArrowRight: v + 1, ArrowUp: v + 1, ArrowLeft: v - 1, ArrowDown: v - 1, PageUp: v + w.every, PageDown: v - w.every, Home: r.lo, End: r.hi }[e.key]; if (to === undefined) return; e.preventDefault(); this.begin(w); this.glide(w, to, GO.key);
     });
     const L = this.line, lp = e => (this.V ? e.clientY : e.clientX) / z(); let h = null;
-    L.addEventListener('pointerdown', e => { if (h) return; L.setPointerCapture(e.pointerId); this.end(); this.slide = this.jump = null; h = this.h = { id: e.pointerId, x: lp(e), x0: lp(e), v: 0, t: e.timeStamp, far: 0 }; });
+    L.addEventListener('pointerdown', e => { if (h || e.button) return; L.setPointerCapture(e.pointerId); this.end(); this.slide = this.jump = null; h = this.h = { id: e.pointerId, x: lp(e), x0: lp(e), v: 0, t: e.timeStamp, far: 0 }; });
     L.addEventListener('pointermove', e => { if (!h || e.pointerId !== h.id) return; const x = lp(e), dx = x - h.x, dt = Math.max(1, e.timeStamp - h.t); h.far = Math.max(h.far, Math.abs(x - h.x0)); if (h.far < TAP) return; h.v = lerp(h.v, -dx / dt, 0.5); h.x = x; h.t = e.timeStamp; this.pos = clamp(this.pos - dx / (this.V ? 56 : 130), -0.25, this.words.length - 0.75); this.cur = Math.round(clamp(this.pos, 0, this.words.length - 1)); this.kick(); });
     const lift = e => {
       if (!h || e.pointerId !== h.id) return; const { far, v } = h; h = this.h = null; if (e.type === 'pointercancel') { this.slide = { to: this.cur }; return this.kick(); } const b = L.getBoundingClientRect(), x = (this.V ? e.clientY - b.top : e.clientX - b.left) / z();
@@ -260,9 +260,11 @@ export function frame(root, app, set = {}) {
     const to = open?.tab;
     root.dataset.mode = mode; root.dataset.side = isSide() ? (left ? 'left' : 'right') : 'no';
     if (mode === 'simple') { if (strip.box.parentNode !== low || low.children.length > 1) low.replaceChildren(strip.box); const L = app.options(); strip.set(L, L.some(w => w.k === chosen) ? chosen : L[0].k); chosen = strip.word.k; strip.size(); }
-    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) low.querySelector(`[data-tab="${CSS.escape(to)}"]`)?.scrollIntoView({ block: 'start' }); }
+    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) toGroup(to); }
     drawActs();
   }
+  /** Only the panel moves: `scrollIntoView` would push the whole frame up, too. A heading for the ear alone has no place of its own, so its group counts. */
+  function toGroup(name) { const b = low.querySelector('.sf-body'), h = low.querySelector(`[data-tab="${CSS.escape(name)}"]`), at = h?.classList.contains('sr') ? h.nextElementSibling : h; if (b && at) b.scrollTop += at.getBoundingClientRect().top - b.getBoundingClientRect().top; }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }
   function close(focus) { const s = open?.section; open = null; drawLow(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
   /** The chosen option and its value stay: Advanced opens where that option is, Simple comes back to it. */
