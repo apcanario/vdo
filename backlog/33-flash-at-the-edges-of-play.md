@@ -31,13 +31,19 @@ Measured again on the version before, six times each and at other places in the 
 | from a film with a wild bar to one with none | 3.5 | 3.5 | 2 |
 | Undo, from a film with a wild bar to one with none | 3 | 3 | 2 |
 | an export begins and ends while a wild bar plays | 3 | 3 | 2 |
+| the sheet of the export opens and closes, as a person does it | 3.5 | 3.5 | 2 |
+| Stop | 2.5 | 2.5 | 2 |
+| Stop, and Play (the film) again at once | 4 | 3 | 2 |
+| Stop, and Play (the page) opens at once | 4.5 | 4.5 | 2 |
 | Play opens, on a browser where the page itself draws | not measured | 4.5 | 2 (Brutalist) |
 
 In Phosphor the bar makes no flashes. In Liquid the version before was not measured.
 
-One fault in four places: something came on the screen that the limit did not know of, or it forgot the last second too early.
-- **The black of Play.** Tested alone: with the picture of the stage in the place of the black, and nothing else changed, 16 openings were at 2. Now the limit is told of the black (`Calm.black`), as a step of the light like each other one. Play begins black as before. Only where the black itself would be a flash too many, the picture of the stage stands until the first one of Play comes (`Calm.room`). What stands there on a start is still a question for the owner (VD-27).
-- **No bar any more.** The light is held on until the film has come whole for 1.1 s, as long as the limit looks back; then nothing stands between the film and the page again (`Host.came`).
-- **An export.** The picture that a person sees is the one that stands, and not a new one with no limit.
+The rows with Stop are new, from the review: the sheet of the export stops the film before the export begins, so without them a person was not helped there.
 
-A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. A place in Watch itself is still over it, and older: `backlog/34`.
+One fault in all of them: something came on the screen that the limit did not know of, or it forgot the last second too early.
+- **The black of Play.** Tested alone: with the picture of the stage in the place of the black, and nothing else changed, 16 openings were at 2. Now the limit is told of the black (`Calm.put`), as a step of the light like each other one. Play begins black as before. Only where the black itself would be a flash too many, the picture of the stage stands until the first one of Play comes (`Calm.room`). What stands there on a start is still a question for the owner (VD-27).
+- **No bar any more.** The light is held on until the film has come whole for 1.1 s, as long as the limit looks back; then nothing stands between the film and the page again (`Host.came`).
+- **Stop, and an export.** A film that stands was drawn with no limit, and one that went on forgot what was before. Now a picture that the page puts there by itself is told too (`Calm.put`). Where it would be a turn too many, the picture that a person sees stands (`Host.stands`), until it is another film.
+
+A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: the black of the page on the TV, `backlog/34`.
