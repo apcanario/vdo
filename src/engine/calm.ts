@@ -5,7 +5,6 @@
 /** What is looked at: so many points across and up, or each px of a smaller picture. Single points and no means: the mean of black and white lines is not the light that they give. */ export const MOST = 192;
 /** A change of light that counts, 0 to 1; how often it may turn round, two for each flash; in so many seconds. The tests measure the whole picture with .1 and 1 s; this looks at few points of it, so it has less room. */
 const STEP = .07, TURNS = 4; export const SPAN = 1.1;
-/** s: so late a picture can be. */ const LATE = .5;
 const LIGHT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 /** So much of the new picture, when not all of it can come. */ const PARTS = [.6, .3, .12];
 type Area = { last: number; dir: number; turns: number[]; /** For each of them: the picture that brought it. */ of: number[]; /** When it turned round in the first moments: a film that closes comes to them again. */ begun: number[]; /** Its light when there was no room left before the join: there it stays. */ stays?: number; /** The darkest and the lightest since the beginning, until it has turned: in a film that closes nobody knows from which side its light comes. */ ends?: [number, number]; /** Until when the step over the join can go on: it counts as a turn there. */ join: number };
@@ -46,8 +45,8 @@ export class Calm {
   room(t: number) { this.forget(t); return this.may(this.was.map(() => 0), t); }
   /** So many more times may the light turn now, in the area with the least room. */ spare(t: number) { this.forget(t); return TURNS - Math.max(0, ...this.areas.map(a => a.turns.length)); }
   private pic = 0;
-  /** The page asks for the next picture at `t`, so by now it has shown the last one, and a page that stood still only now: the turns of the last two count from here, and not from when they were made. A picture that was made longer ago than `LATE` was not late: nobody asked. */
-  shown(t: number) { for (const a of this.areas) a.of.forEach((n, i) => { if (n && n >= this.pic - 1 && t - a.turns[i] < LATE) a.turns[i] = Math.max(a.turns[i], t); }); }
+  /** The page asks for the next picture at `t`, so by now it has shown the last one, and a page that stood still only now: the turns of the last two count from here, and not from when they were made. After a pause in which nobody asked they count as new too: that is the safe side. */
+  shown(t: number) { for (const a of this.areas) a.of.forEach((n, i) => { if (n && n >= this.pic - 1) a.turns[i] = Math.max(a.turns[i], t); }); }
   private forget(t: number) { for (const a of this.areas) while (a.turns.length && a.turns[0] < t - SPAN) { a.turns.shift(); a.of.shift(); } }
   /** Is this light no turn too many? */
   private may(l: number[], t: number) { return this.areas.every((a, i) => { if (a.stays !== undefined) return Math.abs(l[i] - a.stays) < STEP * .1; const s = this.step(a, l[i]); return Math.abs(s) < STEP || Math.sign(s) === a.dir || (a.turns.length < TURNS && this.free(a, t, true)); }); }
