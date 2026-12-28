@@ -5,9 +5,9 @@ import { inkOf, picture, type Ink, type Look, type Triple } from '../../engine/f
 import type { Glass } from '../../engine/glass.ts';
 import type { Light } from '../../engine/light.ts';
 import { Past, type Mark } from '../../engine/past.ts';
-import { glassFor, Stream, type Live } from '../../engine/stream.ts';
+import { glassFor, Stream, type Live, type Put, type Room } from '../../engine/stream.ts';
 import { EFFECTS, over, type Clock, type Strengths } from '../../effects/index.ts';
-import { Calm, Held, MOST } from '../../engine/calm.ts';
+import { Calm, Held, MOST, SPAN } from '../../engine/calm.ts';
 import { BAR } from '../../play/beat.ts';
 import { laid } from '../../play/mix.ts';
 import { blow, handed, Repeat, type Now } from '../../play/repeat.ts';
@@ -22,9 +22,10 @@ const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-red
 /** Seconds until the walk goes on after Next, at least, and for a whole loop that runs home: faster, it would flicker. */ const SOON = .3, OUT = 1.5;
 export const NONE = 'This browser cannot draw the film: it has no WebGL 2';
 /** The last picture of Play, and what has looked at its light where the page itself draws. */ export interface Last { picture: HTMLCanvasElement; calm: Calm }
+/** What Play takes over. */ export interface Given { calm: Calm; /** The picture that stands on until the first one of Play: there is no room for black. Else Play begins black. */ stands: HTMLCanvasElement | null; /** The light was held, and it is held on. */ goes: boolean }
 /** A picture for the limit of the light, which looks at few points of it. Nothing is read back here. */ const small = (c: HTMLCanvasElement): ImageBitmap | undefined => { if (typeof OffscreenCanvas === 'undefined') return undefined; const o = new OffscreenCanvas(Math.min(MOST, c.width), Math.min(MOST, c.height)), g = o.getContext('2d', { alpha: false })!; g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, o.width, o.height); return o.transferToImageBitmap(); };
 export class Host {
-  /** For the tests. */ readonly parts = { Walk, Follower, Past, rules, themeOf, visit };
+  /** For the tests. */ readonly parts = { Walk, Follower, Past, Held, rules, themeOf, visit };
   on = false; readonly sounds = new Sounds(); private hand: Hand<St, Seen> | null = null; private s: St = start(); private walk: Walk | null = null; private past: Past | null = null; private glass = new Map<string, Glass | Light>(); /** The last picture of the theme before, while it goes out. */ private old: { c: HTMLCanvasElement; left: number } | null = null; private stream: Stream | null = null; /** The picture that stood there when the film began: it stays until the worker has its first one. */ private first: HTMLCanvasElement | null = null;
   /** Beats since the start: the music, which Next does not move. */ private pos = 0; private last = 0; /** Seconds of the film, for the effects. */ private time = 0; private ear = new Follower(); private away = false;
   /** Width and height of the picture on the page, for a film in its shape. */ place: [number, number] = [1080, 1920];
@@ -37,6 +38,27 @@ export class Host {
   /** The effects of a moment, or nothing. `two`: a recorded bar turns the picture under them. */
   over(s: St, k: Strengths, t: number, loop: number, ears: Ears, w: number, h: number, two?: Now['two']): Over | undefined { const c: Clock = { seed: s.work.seed, t, loop, kick: s.work.kick / 100 }; return two ? laid(k, c, ears, w, h, { glitch: 0, zoom: 0, invert: 0, freeze: 0 }, two, { x: 0, y: 0 }, 0) : over(k, c, ears, w, h); }
   private bar: Repeat | null = null; /** What is on the screen while a bar repeats: a hand can make more flashes than the light may have (engine/calm.ts). */ private held: Held | null = null; private calm = new Calm(); /** How often the light has begun to be held. */ holds = 0; /** What stood on the screen before them. */ private stood: HTMLCanvasElement | null = null; /** That is a picture of Play, whose light is counted already: the hold goes on. */ private goesOn = false;
+  /** Nothing makes flashes any more (the bar is gone, or Play), but those of the last second count still: the light is held on until the film has come whole for as long as the limit looks back. */ private tail = false; /** Since when each picture has come whole, s; 0: not yet. */ private whole = 0; /** Pictures up to this one can be of what was before. */ private from = 0;
+  /** What there is room for, after the last picture that came. */ private room: Room = { black: true, spare: 1 }; /** What the page has put on the screen by itself, for the limit, and how much of it. */ private told: Put[] = []; private n = 0; private toldAt = 0;
+  /** A picture has come under the limit. */ private came(much: number, n: number) { if (n <= this.from) return; const now = performance.now() / 1000; this.whole = much < 1 ? 0 : this.whole || now; this.tail = !this.whole || now - this.whole < SPAN; }
+  /** The page has put this on the screen, or black: a step of the light like each other one. */
+  private tell(p: HTMLCanvasElement | null) { const n = ++this.n, now = performance.now() / 1000; this.calm.put(n, now, p); this.told.push({ n, p: p && small(p) || null }); this.toldAt = this.stream?.count ?? 0; const spare = this.room.spare - 1; this.room = { black: spare > 0, spare }; }
+  /** For the worker, until it has surely heard of it: one picture is being made, one waits, and the third one brings it. */ get puts(): Put[] { if (this.told.length && (this.stream?.count ?? 0) >= this.toldAt + 3) this.told = []; return this.told; }
+  /** A picture came, here or in Play. */ heard(r?: Room) { if (r) this.room = r; }
+
+  /** The film was stopped at this second while its light was held. */ private stopped = 0; /** Its state is another one since then. */ private moved = false; /** The page has drawn it since then, with no limit. */ private bare = false; private due = 0;
+  /** There is a hold, or one that is about to go on. */ private get holding() { return !!this.held?.there || this.goesOn; }
+  private halt() { if (this.on) { this.stopped = performance.now() / 1000; this.moved = this.bare = false; } this.on = false; this.old = null; }
+  /** A film that does not run is drawn with no limit. Where that would be a turn too many the picture that a person sees stands, until it is another film; and that one waits until the last second is over. */
+  private stands(w: number, h: number): boolean {
+    const c = this.held; if (!c?.there) return false; if (this.on) return this.quiet; if (this.bare || (this.stream?.ready ? this.room.spare : this.calm.spare(performance.now() / 1000)) > 0) return false;
+    if (!this.moved && c.canvas.width === w && c.canvas.height === h) return true; const left = this.stopped + SPAN - performance.now() / 1000; if (left <= 0) return false; clearTimeout(this.due); this.due = window.setTimeout(() => { if (!this.on) this.hand?.draw(); }, left * 1000 + 20); return true;
+  }
+  /** Play opens: this film stands. Its picture begins black, as long as that is no flash too many: the black is a step of the light too, and the limit has to know of it. */
+  give(): Given {
+    const p = this.stream, now = performance.now() / 1000, goes = this.holding, late = !this.on && now - this.stopped > SPAN; if (!goes) { this.holds++; this.told = []; this.calm.begin(this.holds, now); } else if (!this.on && this.bare) this.tell(this.shot());
+    const black = !goes || late || (p?.ready ? this.room.black : this.calm.room(now)); this.on = this.goesOn = false; this.held = null; if (black) { p?.leave(); this.tell(null); } return { calm: this.calm, stands: black ? null : this.canvas, goes };
+  }
   /** The recorded bar of the film, where it is now. The music goes to its place in the bar, so a finger on the beat stays on it. */
   repeat(s: St): Repeat | null { if (!s.work.bar) return this.bar = null; if (!this.bar) { const b = this.bar = new Repeat(s.work.bar), d = (b.beat - this.pos) % BAR; this.pos += d < 0 ? d + BAR : d; } return this.bar; }
   /** The hand in a picture of w x h, so many seconds from now. */
@@ -65,17 +87,17 @@ export class Host {
   }
   playing() { return this.on; }
   play(s: St) { this.s = s; this.begin(); void this.sound(); }
-  private begin(last?: Last) { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); if (!this.on && this.s.work.bar) { this.stood = this.shot(last?.picture); this.held = null; this.goesOn = !!last; if (last) this.calm = last.calm.goOn(this.holds, performance.now() / 1000); } this.on = true; this.last = 0; this.hand?.draw(); }
+  private begin(last?: Last) { if (!this.on && (!this.stream || (this.stream.ready && !this.stream.count))) this.first = this.shot(); if (!this.on) { const goes = !!last || this.holding; if (!last && goes && this.bare) this.tell(this.shot()); this.held = null; this.bare = this.moved = false; clearTimeout(this.due); this.tail = goes; this.whole = 0; this.from = (this.stream?.count ?? 0) + 2; if (goes || this.s.work.bar) { this.stood = this.shot(last?.picture); this.goesOn = goes; if (last) this.calm = last.calm.goOn(this.holds, performance.now() / 1000); } } this.on = true; this.last = 0; this.hand?.draw(); }
   /** Play is closed: the film of the page goes on. `last`: from the picture that Play showed last. The page itself still has the one from before Play, and a person who saw that one again would see a flash more. */ resume(last?: Last) { this.begin(last); }
   /** What goes out over the film goes with it: nothing lies over one that stands. */
-  stop() { this.on = false; this.old = null; this.sounds.stop(); this.hand?.draw(); }
+  stop() { this.halt(); this.sounds.stop(); this.hand?.draw(); }
   /** The page is away. A film without sound goes on when the person is back. */
-  leave() { this.away = this.on && this.sounds.on === 'none'; this.on = false; this.old = null; this.sounds.rest(); }
+  leave() { this.away = this.on && this.sounds.on === 'none'; this.halt(); this.sounds.rest(); }
   private async sound() { const s = this.s; if (s.work.source === this.sounds.on) return; await this.sounds.start(s.work.source, this.pos); this.hand?.draw(); }
   private set(s: St) { this.shown = { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, over: strengths(s), triple: this.shown.triple, was: null, fade: 1 }; }
   private later = 0; /** The next change of the state is the one of Next. */ private asks = false;
   follow(s: St) {
-    const was = this.s; this.s = s; if (was === s) return; const a = was.work, b = s.work, p = paletteAt(b);
+    const was = this.s; this.s = s; if (was === s) return; const a = was.work, b = s.work; if (a !== b) this.moved = true; const p = paletteAt(b);
     // another recorded bar, or none any more. A new moment begins with its own place in the bar
     if (a.bar !== b.bar && JSON.stringify(a.bar?.moves) !== JSON.stringify(b.bar?.moves)) this.bar = null;
     if (a.theme !== b.theme) { if (b.from) this.bar = null; this.change(); this.set(s); if (!this.on) this.hand?.draw(); return; }
@@ -88,9 +110,9 @@ export class Host {
     if (!this.on) { this.set(s); this.past?.again(); } if (a.source !== b.source && this.on) { clearTimeout(this.later); this.later = window.setTimeout(() => { if (this.on) void this.sound(); }, 300); }
   }
   /** Another theme, or another moment: its film begins, and the last picture of the old one goes out over it. */
-  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; this.old = c && { c, left: 1 }; if (this.s.work.bar) { this.stood = c; this.goesOn = false; } }
+  private change() { this.walk = this.past = null; this.asks = false; this.shown.triple = null; const c = this.on ? this.shot() : null; this.old = c && { c, left: 1 }; if (this.s.work.bar) this.stood = c; }
   /** The film begins again at the moment of the state (`from`), or with its scene when it has none; what was on the screen goes out over it. A film that stands stands there. */
-  again() { if (!this.s.work.from) this.time = 0; this.bar = null; this.change(); this.set(this.s); this.hand?.draw(); }
+  again() { if (!this.s.work.from) this.time = 0; this.bar = null; this.change(); this.set(this.s); this.moved = true; this.hand?.draw(); }
   /** What is on the screen, as a picture of its own. */
   private shot(from = this.canvas) { if (!from) return null; const c = document.createElement('canvas'); c.width = from.width; c.height = from.height; c.getContext('2d')!.drawImage(from, 0, 0); return c; }
   private canvas: HTMLCanvasElement | null = null;
@@ -114,18 +136,18 @@ export class Host {
     if (why === 'kept') { this.glassOf(s).copy(g, w, h, this.alone(s, s.work.from ?? { row: [{ kind: 'loop', visit: visit(s), beats: 8 }], at: 0, step: 0, round: 0 }, { density: s.work.density / 100, size: s.work.size / 100, trail: s.work.trail / 100, w, h, ears: SILENT }, strengths(s))); return null; }
     // while an export runs the film stands: one picture is drawn once, and the export has the whole machine
     if (this.still_ && this.still_.width === w && this.still_.height === h) { g.drawImage(this.still_, 0, 0); return null; }
-    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), b = this.repeat(s), hand = this.handOf(b, w, h, beatOf(s.work)), f = this.with(t, { piece: k.piece, u: k.u, t: k.t }, { ...this.look(), t: k.t }, this.ink(s), hand); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h, b?.turns ? hand!.two : undefined); let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
-    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id, ...this.hold(!!b, w, h)); } else { ok = this.glassOf(s).copy(g, w, h, f); if (ok && b && this.on && !this.quiet) { const c = g.canvas as HTMLCanvasElement, q = this.keep(w, h), now = performance.now() / 1000; this.calm.begin(this.holds, now, q.canvas); q.put(c, w, h, this.calm.look(c, now, this.calm.share(this.left))); g.drawImage(q.canvas, 0, 0); } }
+    this.place = [w, h]; if (this.on && !this.quiet) this.tick(why === 'moving'); const k = this.walkOf(s), b = this.repeat(s), hand = this.handOf(b, w, h, beatOf(s.work)), f = this.with(t, { piece: k.piece, u: k.u, t: k.t }, { ...this.look(), t: k.t }, this.ink(s), hand); if (this.past) f.trail = this.past.trail(); f.over = this.over(s, this.shown.over, this.time, 0, this.ears(this.ear.heard, s), w, h, b?.turns ? hand!.two : undefined); const light = (!!b || this.tail) && this.on && !this.quiet; let ok = true; this.canvas = 'style' in g.canvas ? g.canvas : null;
+    if (this.on && !this.quiet && (this.stream ??= new Stream(address())).ready) { if (this.stream.count) this.first = null; else if (this.first) { const c = this.first, z = Math.max(w / c.width, h / c.height); g.drawImage(c, (w - c.width * z) / 2, (h - c.height * z) / 2, c.width * z, c.height * z); } this.stream.flow(g, w, h, f, t.id, ...this.hold(!!b, w, h)); } else if (this.stands(w, h)) g.drawImage(this.held!.canvas, 0, 0, w, h); /* the picture that a person sees stands, and no other one that the limit does not know */ else { ok = this.glassOf(s).copy(g, w, h, f); if (!light && this.holding) { if (this.on && !this.quiet) this.held = null; /* the hold is over: what it had on the screen is old from now on */ else this.bare = true; } if (ok && light) { if (b) { this.tail = true; this.whole = 0; } const c = g.canvas as HTMLCanvasElement, q = this.keep(w, h), now = performance.now() / 1000; this.calm.begin(this.holds, now, q.canvas); const much = this.calm.look(c, now, this.calm.share(this.left)); q.put(c, w, h, much); if (!b) this.came(much, Infinity); g.drawImage(q.canvas, 0, 0); } }
     if (this.stream && !this.stream.ready) this.first = null;
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
-    if (this.old && !(b && this.on && !this.quiet)) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
+    if (this.old && !light) { g.globalAlpha = Math.max(0, this.old.left); g.drawImage(this.old.c, 0, 0, w, h); g.globalAlpha = 1; }
     if (this.quiet) { const c = this.still_ = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(g.canvas, 0, 0); }
     return { scene: t.scenes[k.goal].id, note: !ok ? NONE : (s.work.source !== 'none' && this.sounds.note) || (s.desk.held && this.on ? 'Held. Tap the picture to go on' : '') };
   }
   /** How much of an old picture is there still. While the light is held it goes out under the limit, and not over it. */ private get left() { return Math.max(0, this.old?.left ?? 0); } /** For the worker: what stood on the screen when the hold began, until its first picture is there. */ private there: ImageBitmap | undefined;
-  /** While a bar repeats each picture comes only so far as the light may go. Else nothing stands between the worker and the page. */
-  private hold(on: boolean, w: number, h: number): [held?: Held, live?: Live] { const p = this.stream!; if (!on) { if (this.held) this.held = p.live = null; return []; } const q = this.keep(w, h); p.live = (b, much, seen) => { if (!seen) return; this.there = undefined; q.put(b, w, h, much); }; return [q, { t: this.time, most: 1, seen: true, hold: this.holds, there: this.there, left: this.left }]; }
-  private keep(w: number, h: number): Held { let q = this.held; if (!q) { q = this.held = new Held(); const on = !this.goesOn; if (on) this.holds++; this.goesOn = false; this.there = undefined; if (this.stood) { q.put(this.stood, w, h, 1); if (on) this.there = small(q.canvas); } } this.stood = null; return q; }
+  /** While a bar repeats, and a moment after it, each picture comes only so far as the light may go. Else nothing stands between the worker and the page. */
+  private hold(on: boolean, w: number, h: number): [held?: Held, live?: Live] { const p = this.stream!; if (on) { this.tail = true; this.whole = 0; /* one is being drawn, one can wait */ this.from = p.count + 2; } else if (!this.tail) { if (this.held) this.held = p.live = null; return []; } const q = this.keep(w, h); p.live = (b, much, seen, room) => { if (!seen) return; this.there = undefined; this.heard(room); q.put(b, w, h, much); this.came(much, p.count); if (!this.on) this.hand?.draw(); }; return [q, { t: this.time, most: 1, seen: true, hold: this.holds, there: this.there, left: this.left, puts: this.puts }]; }
+  private keep(w: number, h: number): Held { let q = this.held; if (!q) { q = this.held = new Held(); const on = !this.goesOn; if (on) { this.holds++; this.told = []; this.room = { black: true, spare: 2 }; } this.goesOn = false; this.there = undefined; if (this.stood) { q.put(this.stood, w, h, 1); if (on) this.there = small(q.canvas); } } this.stood = null; return q; }
   /** For the tests and the contact picture: one moment of a piece, on any canvas. */
   still(g: CanvasRenderingContext2D, w: number, h: number, piece: Piece, u: number, more: Partial<Look> & { over?: Strengths; time?: number } = {}, x = 0, y = 0) { const s = this.s; g.setTransform(1, 0, 0, 1, x, y); return this.glassOf(s).copy(g, w, h, this.one(w, h, piece, u, more)); }
   private one(w: number, h: number, piece: Piece, u: number, { t, ...more }: Partial<Look> & { over?: Strengths; time?: number } = {}) { return this.alone(this.s, { row: [piece], at: u * piece.beats, step: 0, round: 0, t, time: more.time ?? 0 }, { density: .5, size: .5, trail: 0, ears: SILENT, ...more, w, h }, more.over); }

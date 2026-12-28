@@ -124,7 +124,7 @@ test.describe('Play', () => {
 
   test('back to Watch: the film goes on from there, with one step of undo, and Watch before Play is what it was', async ({ browser }) => {
     const { page, end } = await open(browser), undo = await page.evaluate(() => vdo.run.undo.length); await bank(page, 'Liquid'); await page.locator('.pad').nth(2).tap(); await page.waitForFunction(() => !play.film.waiting && play.film.walk.piece.kind === 'loop'); const was = await page.evaluate(() => [play.film.s.work.theme, play.film.on.scene, play.film.walk.total]); await sign(page); await page.locator('.play-more').getByRole('button', { name: 'Watch' }).tap(); await page.waitForTimeout(300);
-    const r = await page.evaluate(() => ({ work: [vdo.run.s.work.theme, vdo.run.s.work.scene], on: film.on, undo: vdo.run.undo.length, stats: film.stats.scene, play: !!play.film, live: film.pipe.live })); expect(r).toEqual({ work: ['liquid', 'comb'], on: true, undo: undo + 1, stats: 'comb', play: false, live: null }); expect(was.slice(0, 2)).toEqual(['liquid', 'comb']); await page.getByRole('button', { name: 'Undo' }).tap(); await expect.poll(() => page.evaluate(() => vdo.run.s.work.theme)).toBe('swiss'); await end();
+    const r = await page.evaluate(() => ({ work: [vdo.run.s.work.theme, vdo.run.s.work.scene], on: film.on, undo: vdo.run.undo.length, stats: film.stats.scene, play: !!play.film })); expect(r).toEqual({ work: ['liquid', 'comb'], on: true, undo: undo + 1, stats: 'comb', play: false }); /* the light is held for a moment more: what flashed in the last second of Play counts still. Then nothing stands between the film and the page */ await expect.poll(() => page.evaluate(() => film.pipe.live === null && film.held === null), { timeout: 15000 }).toBe(true); expect(was.slice(0, 2)).toEqual(['liquid', 'comb']); await page.getByRole('button', { name: 'Undo' }).tap(); await expect.poll(() => page.evaluate(() => vdo.run.s.work.theme)).toBe('swiss'); await end();
   });
 
   test('the tempo by taps, and the keys of a keyboard', async ({ browser }) => {
@@ -142,7 +142,7 @@ test.describe('Play', () => {
     // the test takes the steps, so the limit counts in the time of the film. `step` gives how much of its picture was let through; `apart`: the largest distance of the two screens in 8 x 8 fields, 0 to 255
     await page.evaluate(() => cancelAnimationFrame(play.frame)); await page.waitForFunction(() => !film.pipe.busy); /* the last picture that was asked for is there */
     await page.evaluate(() => {
-      const f = play.film, show = f.show; f.seen = false; let now = play.last, much = 1, came = () => {}; f.show = (p, m) => { show(p, m); much = m; came(); };
+      const f = play.film, show = f.show; f.seen = false; /* another clock: a turn that was counted in the time of a person would never be forgotten in this one, so the limit begins anew */ film.holds++; let now = play.last, much = 1, came = () => {}; f.show = (p, m) => { show(p, m); much = m; came(); };
       globalThis.step = async (ms = 1000 / 60) => { const next = new Promise(ok => { came = ok; }); play.tick(now += ms); cancelAnimationFrame(play.frame); await next; return much; };
       globalThis.apart = () => { const a = fields(play.picture), b = fields(play.output.c); return Math.max(...a.map((v, i) => Math.abs(v - b[i]))); };
     });

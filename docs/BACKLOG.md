@@ -113,6 +113,16 @@ Found by reading, in the review of DT-7; older than it, and not seen on a screen
 
 Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
 
+### 34-black-on-the-tv · The page on the TV begins black, and its limit does not know (S)
+
+Found by reading, with VD-34; not measured. The page on the TV (`src/play/screen.ts`) is black until its film begins, and black again when Play is closed. The limit of the flashes there does not know of that black, so it could be one step of the light too many: the fault that Play itself had (`backlog/33`). A way: `screen.ts` tells it as `Host.give` does.
+
+### 35-fade-test-of-phosphor · A test of the fade is red at times in Phosphor (S)
+
+Found with VD-34, older: side by side, five runs of each of the three, 6 of 15 were red on the version before it and 6 of 15 on the new one. "phosphor: a film with a calm bar that is opened over ..." allows .3 of the whole change in one picture, .45 on a slow machine. The first picture of another moment took 190 to 320 ms on a machine with no graphics chip, and by then the old one has gone out by that much: 3.7 to 10.5 of 16 to 25. It runs in `npm run check` and not in the short run of GitHub. A question beside it: should the old picture begin to go out only when the first new one is there?
+
+## Done
+
 ### 33-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S)
 
 Found and measured with VD-33; both are older. The limit is two flashes in a second. VD-33 holds it where Play closes with a recorded bar, and these two are beside that. Measured with the bar WILD of `tests/page/kept.mjs`, on the version before VD-33 and after it:
@@ -122,7 +132,34 @@ Found and measured with VD-33; both are older. The limit is two flashes in a sec
 
 Not measured: a film with a wild bar on the stage from which one goes to a film with none (a kept one, Undo, another theme). By the code it is the same as the second one. An export that begins while a wild bar plays: the picture that then stands on the stage is drawn without the limit.
 
-## Done
+#### Done with VD-34
+Measured again on the version before, six times each and at other places in the bar, the most flashes in a second:
+
+| | Swiss | Brutalist | now, all four themes |
+|---|---|---|---|
+| Play opens over a wild bar | 3 | 3 | 2 |
+| Play opens and closes at once | not measured | 3 | 2 |
+| Play closes, Loop was stopped just before | 3.5 | 3 | 2 |
+| from a film with a wild bar to one with none | 3.5 | 3.5 | 2 |
+| Undo, from a film with a wild bar to one with none | 3 | 3 | 2 |
+| an export begins and ends while a wild bar plays | 3 | 3 | 2 |
+| the sheet of the export opens and closes, as a person does it | 3.5 | 3.5 | 2 |
+| Stop | 2.5 | 2.5 | 2 |
+| Stop, and Play (the film) again at once | 4 | 3 | 2 |
+| Stop, and Play (the page) opens at once | 4.5 | 4.5 | 2 |
+| Play opens, on a browser where the page itself draws | not measured | 4.5 | 2 (Brutalist) |
+
+In Phosphor the bar makes no flashes. In Liquid the version before was not measured.
+
+The rows with Stop are new, from the review: the sheet of the export stops the film before the export begins, so without them a person was not helped there.
+
+One fault in all of them: something came on the screen that the limit did not know of, or it forgot the last second too early.
+- **The black of Play.** Tested alone: with the picture of the stage in the place of the black, and nothing else changed, 16 openings were at 2. Now the limit is told of the black (`Calm.put`), as a step of the light like each other one. Play begins black as before. Only where the black itself would be a flash too many, the picture of the stage stands until the first one of Play comes (`Calm.room`). What stands there on a start is still a question for the owner (VD-27).
+- **No bar any more.** The light is held on until the film has come whole for 1.1 s, as long as the limit looks back; then nothing stands between the film and the page again (`Host.came`).
+- **Stop, and an export.** A film that stands was drawn with no limit, and one that went on forgot what was before. Now a picture that the page puts there by itself is told too (`Calm.put`). Where it would be a turn too many, the picture that a person sees stands (`Host.stands`), until it is another film.
+- **A picture that is shown late.** Found when the check of GitHub was red once (Play closes with other colours, 2.5). The limit looks back 1.1 s from when a picture was made, and a page that stands still shows it later, so five turns could be seen in one second. With stalls of 0.16 s put in on purpose: the version of VD-33 1 of 12, this one 2 of 12, and with the repair 0 of 14, and 0 of 6 with stalls of 0.6 s (0 of 52 with a first form of it, which did not reach past 0.5 s). The worker knows by the next request that the last picture is there, and counts from then (`Calm.shown`).
+
+A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: the black of the page on the TV, `backlog/34`.
 
 ### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
 
