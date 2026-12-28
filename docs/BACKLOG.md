@@ -121,7 +121,27 @@ Found by reading, with VD-34; not measured. The page on the TV (`src/play/screen
 
 Found with VD-34, older: side by side, five runs of each of the three, 6 of 15 were red on the version before it and 6 of 15 on the new one. "phosphor: a film with a calm bar that is opened over ..." allows .3 of the whole change in one picture, .45 on a slow machine. The first picture of another moment took 190 to 320 ms on a machine with no graphics chip, and by then the old one has gone out by that much: 3.7 to 10.5 of 16 to 25. It runs in `npm run check` and not in the short run of GitHub. A question beside it: should the old picture begin to go out only when the first new one is there?
 
+### 37-hold-right-after-a-hold · A bar that comes back in the moment when the light is let go (S)
+
+Found by reading, in the review of VD-35; older, and not measured. A hold of the light ends when the film has come whole for 1.1 s. When a new one begins before the worker has made one picture without a hold, `Calm.begin` forgets the turns of the one before and counts one. The window is one or two pictures wide. A way: keep the turns when the last look was less than 1.1 s ago. The test "another hold begins again" says today that they are forgotten.
+
 ## Done
+
+### 36-flash-on-a-fresh-page · A fresh page with a wild bar: 2.5 flashes in a second when the first pictures come (S)
+
+Found in the suite, with VD-34 in it and also before it: on a page that was just opened the light of the stage turned five times in about half a second. The limit is two flashes in a second. With VD-35 up to 3 was measured here, in 10 of 28 pages.
+
+#### Done with VD-35
+Four causes, and each has a test that is red with the fault put back:
+
+1. **What the film turned before the bar was not known.** A film with no bar has no limit, so nobody looked at it. When a bar came into it the limit began at zero and took one turn for all that was before. On a fresh page the first picture of the film without the bar is often still on its way then, and that makes two. This is the fault that the suite saw.
+2. **An old picture came over a still** that the page had drawn while the film was stopped, and the limit counted the two in the other order. Seen with the sheet of the export in the first second.
+3. **A picture that nobody saw was counted**, so a turn was dated too early.
+4. **The first turn of a hold was measured from the first picture only**, and not from the top to the bottom.
+
+2 to 4 were found by measuring the other moments. They are older, and each was seen in a few pages of a hundred.
+
+The guess that the worker counts a turn when it makes a picture and the page shows it later was tested, and is not the cause. The numbers of all moments: `docs/flashes.md`. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: a real phone; the black of the page on the TV, `backlog/34`.
 
 ### 33-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S)
 
