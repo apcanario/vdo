@@ -25,7 +25,8 @@ A way: `resume` gets the last picture of Play as what stood there, and the turns
 Both causes were tested one at a time, on the running page. With only the picture of Play put on the stage first: up to 3.5. With only the turns not forgotten: up to 3. With both: 2. There was a third one, seen when the film is kept as Play closes and is opened: the old picture went out over the held one, where the limit does not see it, and that gave 2.5.
 
 - `Host.resume` gets the last picture of Play, and the hold of the light goes on (`Calm.goOn`); Play says to the worker which hold it is in.
-- While a bar repeats, a picture that goes out lies under the limit and not over it (`Host.comes`).
+- While a bar repeats, a picture that goes out lies under the limit and not over it (`Calm.share`). A new hold looks first at what stands on the screen, so the first picture fades in too. The share is worked out in the worker, for the pictures that are made: on a slow machine requests are left out, and a share that was counted on the page was lost with them.
+- For a moment the last picture of Play stands in the shape of the stage, squeezed where the two differ. That is so with no bar too; the worker counts it in the same way.
 - The exported file was at 2 before too: it is drawn for itself, with a limit of its own. It has a test now that begins with a bar from Play.
 
 The limit is the same: two flashes, .07, four turns, 1.1 s. Two places beside this one are still over it: `backlog/33`.
