@@ -52,3 +52,16 @@ test('a picture that a page shows late counts from when it was shown: five ways 
   const grey = (v: number) => new Uint8ClampedArray(256).fill(v), go = (late: number, told: boolean) => { const c = new Calm(), seen = [5.1 + late]; c.let(grey(0), 8, 8, 5); c.let(grey(255), 8, 8, 5.1); let on = 255; for (let i = 0; i < 90; i++) { const t = 5.1 + late + i / 30; if (told) c.shown(t); const v = on ? 0 : 255; if (c.let(grey(v), 8, 8, t + .001) === 1) { on = v; seen.push(t + .001); } } return Math.max(...seen.map(a => seen.filter(b => b >= a && b < a + 1).length)); };
   for (const late of [.05, .2, .45, .6, .9, 1.5]) expect(go(late, true), `${late} s late`).toBeLessThanOrEqual(4); expect(go(.6, false), 'and without it').toBe(5);
 });
+test('a hold that begins inside a film knows what flashed just before it: with the ways of the film there are never five in one second', () => {
+  /** A canvas that keeps one grey for each place that something was drawn at. */ class Greys { width: number; height: number; at = new Map<string, number>(); constructor(w = 8, h = 8, v = 0) { this.width = w; this.height = h; this.at.set('0 0', v); } getContext() { return { drawImage: (c: Greys, ...a: number[]) => { this.at.set(a.length > 4 ? `${a[4]} ${a[5]}` : '0 0', c.at.get('0 0')!); }, getImageData: (x: number, y: number) => ({ data: new Uint8ClampedArray(256).fill(this.at.get(`${x} ${y}`)!) }) }; } }
+  const had = globalThis.OffscreenCanvas; Object.assign(globalThis, { OffscreenCanvas: Greys }); try {
+    const on = (v: number) => new Greys(8, 8, v) as unknown as OffscreenCanvas, most = (l: number[]) => Math.max(0, ...l.map(a => l.filter(b => b >= a && b < a + 1).length));
+    /** At 60 a second: a film with no hold turns at these pictures, and at picture 60 a hold begins and every picture is another one. When the light was seen to turn. `told`: the worker hears of the film. */
+    const go = (turns: number[], told: boolean, there?: OffscreenCanvas) => { const c = new Calm(), ways: number[] = []; let v = 0; for (let i = 0; i < 60; i++) { const t = 5 + i / 60; if (turns.includes(i)) { v = 255 - v; ways.push(t); } if (told) { c.shown(t, true); c.saw(on(v), t + .006); } } for (let i = 60; i < 240; i++) { const t = 5 + i / 60; c.shown(t); c.begin(1, t, there); const to = i % 2 ? 255 : 0; if (c.look(on(to), t + .006) === 1 && to !== v) { v = to; ways.push(t); } } return ways; };
+    for (const turns of [[20], [30, 40], [58, 59], [12, 30, 45], [20, 21, 22, 59], [3, 25, 50]]) { const l = go(turns, true); expect(most(l), `the film turns at ${turns}`).toBeLessThanOrEqual(4); expect(l.length, 'and the light is not shut off for good').toBeGreaterThan(turns.length + 4); }
+    expect(most(go([20, 21, 22, 59], false)), 'and when nobody tells it').toBeGreaterThan(4);
+    expect(go([], true).filter(t => t < 6.1).length, 'a film that was still leaves room for three, as before').toBe(3); expect(most(go([20], true, on(255)))).toBeLessThanOrEqual(4);
+    // the small pictures of long ago are gone, and a hold that comes much later begins as before
+    const late = new Calm(); for (let i = 0; i < 300; i++) late.saw(on(i % 2 ? 255 : 0), 5 + i / 60); late.begin(1, 20); expect([0, 1, 2, 3, 4].map(i => +(late.look(on(i % 2 ? 0 : 255), 20 + i / 60) === 1)).join('')).toBe('11110');
+  } finally { Object.assign(globalThis, { OffscreenCanvas: had }); }
+});
