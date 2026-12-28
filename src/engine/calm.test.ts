@@ -47,3 +47,9 @@ test('there is room for black as long as it is no turn too many', () => {
   c.let(grey(0), 8, 8, 5.14); expect(c.room(5.14), 'it is black').toBe(true); c.let(grey(255), 8, 8, 5.2); expect(c.room(5.2), 'the fifth way did not come, so it is still black').toBe(true);
   const up = new Calm(); for (let i = 1; i < 6; i++) up.let(grey(i % 2 ? 255 : 0), 8, 8, 5 + i / 30); expect(up.room(5.2), 'light, and four ways are gone').toBe(false); expect(up.spare(5.2)).toBe(0); expect(up.room(6.4), 'they are forgotten').toBe(true); expect(up.spare(6.4)).toBe(4);
 });
+test('a picture that a page shows late counts from when it was shown: five ways of the light never come in one second', () => {
+  const grey = (v: number) => new Uint8ClampedArray(256).fill(v), go = (told: boolean) => { const c = new Calm(); c.let(grey(0), 8, 8, 5); /* made at 5.1, and the page stands still for .2 s before it shows it */ c.let(grey(255), 8, 8, 5.1); if (told) c.shown(5.3); c.let(grey(0), 8, 8, 5.4); if (told) c.shown(5.42); c.let(grey(255), 8, 8, 5.6); if (told) c.shown(5.62); c.let(grey(0), 8, 8, 5.8); if (told) c.shown(5.82); return c.let(grey(255), 8, 8, 6.22); };
+  expect(go(false), 'the way at 5.1 is forgotten, and it was seen at 5.3').toBe(1); expect(go(true)).toBeLessThan(1);
+  // a film that nobody asked anything of for long: that is no picture that was late
+  const c = new Calm(); c.let(grey(0), 8, 8, 5); c.let(grey(255), 8, 8, 5.1); c.shown(20); expect(c.spare(20)).toBe(4);
+});
