@@ -2,12 +2,13 @@
 // much of it may come over the one before. Most of the time that is all of it. Where the light would turn round once too often, the last picture
 // stays, and the new one comes as soon as there is room for it. Nothing here knows why the light changes: a tap, an effect, a scene, a sound.
 
-/** What is looked at: so many points across and up, or each px of a smaller picture. Single points and no means: the mean of black and white lines is not the light that they give. */ const MOST = 192;
+/** What is looked at: so many points across and up, or each px of a smaller picture. Single points and no means: the mean of black and white lines is not the light that they give. */ export const MOST = 192;
 /** A change of light that counts, 0 to 1; how often it may turn round, two for each flash; in so many seconds. The tests measure the whole picture with .1 and 1 s; this looks at few points of it, so it has less room. */
 const STEP = .07, TURNS = 4, SPAN = 1.1;
 const LIGHT = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 /** So much of the new picture, when not all of it can come. */ const PARTS = [.6, .3, .12];
 type Area = { last: number; dir: number; turns: number[]; /** When it turned round in the first moments: a film that closes comes to them again. */ begun: number[]; /** Its light when there was no room left before the join: there it stays. */ stays?: number; /** The darkest and the lightest since the beginning, until it has turned: in a film that closes nobody knows from which side its light comes. */ ends?: [number, number]; /** Until when the step over the join can go on: it counts as a turn there. */ join: number };
+type Picture = OffscreenCanvas | HTMLCanvasElement | ImageBitmap;
 /** What a person sees while the light is held: so much of each picture over the last one. */
 export class Held {
   readonly canvas = document.createElement('canvas'); /** There is a picture on it. */ there = false;
@@ -26,7 +27,12 @@ export class Calm {
   anew(from: number | null = null, round = 0): this { this.now = new Float32Array(0); this.from = from; this.round = round; return this; }
   private hold = 0;
   /** The pictures of a film whose light is held say which hold they belong to: a new one begins anew, one time, however many of its pictures are on their way. */
-  begin(hold: number, t: number) { if (hold !== this.hold) { this.hold = hold; this.anew(t); } }
+  begin(hold: number, t: number, /** What is on the screen: the first picture comes over it, and the step to it is seen. */ there?: Picture) { if (hold !== this.hold) { this.hold = hold; this.anew(t); this.rest = 1; if (there) this.look(there, t); } }
+  private rest = 1;
+  /** An old picture goes out: `left` of it, 1 to 0, is to be there still when the next one is shown. Gives how much of that one covers it. It is asked for the pictures that are made, so one that was left out on a slow machine takes nothing away. More than the last time: another picture goes out. */
+  share(left: number): number { if (left <= 0) { this.rest = 0; return 1; } const was = left > this.rest ? 1 : this.rest; this.rest = left; return 1 - left / was; }
+  /** This hold goes on from pictures that were on the screen until now and are counted here already: nothing is forgotten, and nothing begins anew. When none has been looked at, something else was there (`anew`). */
+  goOn(hold: number, t: number): this { this.hold = hold; return this.now.length ? this : this.anew(t); }
   /** How far its light has gone since it turned. */ private step(a: Area, l: number) { if (!a.ends) return l - a.last; const up = l - a.ends[0], down = l - a.ends[1]; return up > -down ? up : down; }
   /** Near the end of a film that closes: is there still room for a turn at this moment (`turn`), or only for the last one to go on until now, before the turns of the beginning come again? */
   private room(a: Area, t: number, turn: boolean) { const R = this.round; if (!R || t <= R - SPAN || t >= R) return true; const l = [...(turn ? a.turns : a.turns.slice(0, -1)), t, R + a.join, ...a.begun.map(b => b + R)]; return l.every((_, i) => !(l[i + TURNS] - l[i] < SPAN)); }
@@ -45,7 +51,7 @@ export class Calm {
     this.was = l; const n = this.now; if (k === 1) n.set(px); else if (k) for (let i = 0; i < n.length; i++) n[i] += (px[i] - n[i]) * k; return k;
   }
   /** The same for a picture on a canvas. */
-  look(c: OffscreenCanvas | HTMLCanvasElement, t: number, most = 1): number {
+  look(c: Picture, t: number, most = 1): number {
     const w = Math.min(MOST, c.width), h = Math.min(MOST, c.height), s = this.small ??= new OffscreenCanvas(w, h); if (s.width !== w || s.height !== h) { s.width = w; s.height = h; }
     const g = s.getContext('2d', { willReadFrequently: false, alpha: false })!; g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, w, h); return this.let(g.getImageData(0, 0, w, h).data, w, h, t, most);
   }

@@ -109,6 +109,21 @@ Found with DT-7. One finger on the picture has keys (the arrows and Enter), and 
 
 Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
 
+### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S)
+
+Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
+
+### 33-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S)
+
+Found and measured with VD-33; both are older. The limit is two flashes in a second. VD-33 holds it where Play closes with a recorded bar, and these two are beside that. Measured with the bar WILD of `tests/page/kept.mjs`, on the version before VD-33 and after it:
+
+1. **Play opens over a wild bar.** From the stage to the picture of Play: Brutalist 2 to 3, Swiss 2 to 3. By the code: `Play.open` makes its picture black until the first one comes, and the limit in the worker does not know of the black. It thinks that the last picture of Watch is still there. A way: Play begins with the picture of the stage. What stands there on a start is a question for the owner too (VD-27 in `docs/NEXT.md`).
+2. **Play closes after wild light, and no bar repeats** (Loop was stopped just before). Brutalist 2 to 3, Swiss 2 to 3. By the code: with no bar nothing holds the light in Watch, so the turns of the last second of Play and those of the film come together. A way: Watch goes on holding the light for the 1.1 s that the limit looks back, then lets go.
+
+Not measured: a film with a wild bar on the stage from which one goes to a film with none (a kept one, Undo, another theme). By the code it is the same as the second one. An export that begins while a wild bar plays: the picture that then stands on the stage is drawn without the limit.
+
+## Done
+
 ### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
 
 Found in the review of DT-7 and measured there; older, it came with VD-9.3. The limit is two flashes in a second. With the bar WILD of `tests/page/kept.mjs`, measured on the picture of Play for 1.2 s and then on the stage of Watch: Brutalist 4, 4, 4; Swiss 2.5, 3, 4; Swiss with other colours chosen in Play 2.5, 3, 4. A quiet bar was not measured.
@@ -119,11 +134,15 @@ Two causes, by the code and the pictures:
 
 A way: `resume` gets the last picture of Play as what stood there, and the turns of its last second. Do not make the limit wider.
 
-### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S)
+#### Done with VD-33
+Both causes were tested one at a time, on the running page. With only the picture of Play put on the stage first: up to 3.5. With only the turns not forgotten: up to 3. With both: 2. There was a third one, seen when the film is kept as Play closes and is opened: the old picture went out over the held one, where the limit does not see it, and that gave 2.5.
 
-Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
+- `Host.resume` gets the last picture of Play, and the hold of the light goes on (`Calm.goOn`); Play says to the worker which hold it is in.
+- While a bar repeats, a picture that goes out lies under the limit and not over it (`Calm.share`). A new hold looks first at what stands on the screen, so the first picture fades in too. The share is worked out in the worker, for the pictures that are made: on a slow machine requests are left out, and a share that was counted on the page was lost with them.
+- For a moment the last picture of Play stands in the shape of the stage, squeezed where the two differ. That is so with no bar too; the worker counts it in the same way.
+- The exported file was at 2 before too: it is drawn for itself, with a limit of its own. It has a test now that begins with a bar from Play.
 
-## Done
+The limit is the same: two flashes, .07, four turns, 1.1 s. Two places beside this one are still over it: `backlog/33`.
 
 ### 30-wild-bar-at-its-time · The test of the wild bar was red when GitHub gave a slower machine (S)
 
