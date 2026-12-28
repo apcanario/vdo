@@ -61,6 +61,8 @@ test('a hold that begins inside a film knows what flashed just before it: with t
     for (const turns of [[20], [30, 40], [58, 59], [12, 30, 45], [20, 21, 22, 59], [3, 25, 50]]) { const l = go(turns, true); expect(most(l), `the film turns at ${turns}`).toBeLessThanOrEqual(4); expect(l.length, 'and the light is not shut off for good').toBeGreaterThan(turns.length + 4); }
     expect(most(go([20, 21, 22, 59], false)), 'and when nobody tells it').toBeGreaterThan(4);
     expect(go([], true).filter(t => t < 6.1).length, 'a film that was still leaves room for three, as before').toBe(3); expect(most(go([20], true, on(255)))).toBeLessThanOrEqual(4);
+    // the film was seen, then the page put something else there by itself, and nobody knows how it came to that: the step to it is one way, and one more is kept free for what was not seen
+    const own = new Calm(); own.saw(on(255), 5); own.begin(1, 5.6, on(0)); let v = 0, n = 0; for (let i = 1; i < 28; i++) if (own.look(on(255 - v), 5.6 + i / 60) === 1) { v = 255 - v; n++; } expect(n).toBe(1);
     // the small pictures of long ago are gone, and a hold that comes much later begins as before
     const late = new Calm(); for (let i = 0; i < 300; i++) late.saw(on(i % 2 ? 255 : 0), 5 + i / 60); late.begin(1, 20); expect([0, 1, 2, 3, 4].map(i => +(late.look(on(i % 2 ? 0 : 255), 20 + i / 60) === 1)).join('')).toBe('11110');
   } finally { Object.assign(globalThis, { OffscreenCanvas: had }); }

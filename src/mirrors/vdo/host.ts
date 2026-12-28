@@ -41,8 +41,8 @@ export class Host {
   /** Nothing makes flashes any more (the bar is gone, or Play), but those of the last second count still: the light is held on until the film has come whole for as long as the limit looks back. */ private tail = false; /** Since when each picture has come whole, s; 0: not yet. */ private whole = 0; /** Pictures up to this one can be of what was before. */ private from = 0;
   /** What there is room for, after the last picture that came. */ private room: Room = { black: true, spare: 1 }; /** What the page has put on the screen by itself, for the limit, and how much of it. */ private told: Put[] = []; private n = 0; private toldAt = 0;
   /** A picture has come under the limit. */ private came(much: number, n: number) { if (n <= this.from) return; const now = performance.now() / 1000; this.whole = much < 1 ? 0 : this.whole || now; this.tail = !this.whole || now - this.whole < SPAN; }
-  /** The page has put this on the screen, or black: a step of the light like each other one. */
-  private tell(p: HTMLCanvasElement | null) { const n = ++this.n, now = performance.now() / 1000; this.calm.put(n, now, p); this.told.push({ n, p: p && small(p) || null }); this.toldAt = this.stream?.count ?? 0; const spare = this.room.spare - 1; this.room = { black: spare > 0, spare }; }
+  /** The page has put this on the screen, or black: a step of the light like each other one. A picture that is still on its way was asked for before it and is shown no more: it would come over this one, and the limit counts them in the other order. */
+  private tell(p: HTMLCanvasElement | null) { this.stream?.leave(); const n = ++this.n, now = performance.now() / 1000; this.calm.put(n, now, p); this.told.push({ n, p: p && small(p) || null }); this.toldAt = this.stream?.count ?? 0; const spare = this.room.spare - 1; this.room = { black: spare > 0, spare }; }
   /** For the worker, until it has surely heard of it: one picture is being made, one waits, and the third one brings it. */ get puts(): Put[] { if (this.told.length && (this.stream?.count ?? 0) >= this.toldAt + 3) this.told = []; return this.told; }
   /** A picture came, here or in Play. */ heard(r?: Room) { if (r) this.room = r; }
 
@@ -57,7 +57,7 @@ export class Host {
   /** Play opens: this film stands. Its picture begins black, as long as that is no flash too many: the black is a step of the light too, and the limit has to know of it. */
   give(): Given {
     const p = this.stream, now = performance.now() / 1000, goes = this.holding, late = !this.on && now - this.stopped > SPAN; if (!goes) { this.holds++; this.told = []; this.calm.begin(this.holds, now); } else if (!this.on && this.bare) this.tell(this.shot());
-    const black = !goes || late || (p?.ready ? this.room.black : this.calm.room(now)); this.on = this.goesOn = false; this.held = null; if (black) { p?.leave(); this.tell(null); } return { calm: this.calm, stands: black ? null : this.canvas, goes };
+    const black = !goes || late || (p?.ready ? this.room.black : this.calm.room(now)); this.on = this.goesOn = false; this.held = null; if (black) this.tell(null); return { calm: this.calm, stands: black ? null : this.canvas, goes };
   }
   /** The recorded bar of the film, where it is now. The music goes to its place in the bar, so a finger on the beat stays on it. */
   repeat(s: St): Repeat | null { if (!s.work.bar) return this.bar = null; if (!this.bar) { const b = this.bar = new Repeat(s.work.bar), d = (b.beat - this.pos) % BAR; this.pos += d < 0 ? d + BAR : d; } return this.bar; }
