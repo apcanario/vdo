@@ -36,6 +36,11 @@ export class Calm {
     const last = this.seen.at(-1); if (last && t - last.made < APART) return; const r = this.reel ??= new OffscreenCanvas(COLS * MOST, ROWS * MOST), g = r.getContext('2d', { alpha: false })!, w = Math.min(MOST, c.width), h = Math.min(MOST, c.height), x = this.slot % COLS * MOST, y = Math.floor(this.slot / COLS) * MOST; this.slot = (this.slot + 1) % (COLS * ROWS);
     g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, c.width, c.height, x, y, w, h); this.seen.push({ x, y, w, h, t, made: t }); while (this.seen.length > COLS * ROWS || this.seen[0].t < t - SPAN) this.seen.shift();
   }
+  private old = new Float32Array(0); private kept: Partial<Calm> | null = null;
+  /** A picture is about to be looked at: from here `back` can take it away again. */
+  mark() { const n = this.now; if (this.old.length !== n.length) this.old = new Float32Array(n.length); this.old.set(n); const { across, was, from, round, hold, rest, puts, pic, at, slot } = this; this.kept = { across, was: [...was], from, round, hold, rest, puts, pic, at, slot, areas: this.areas.map(a => ({ ...a, turns: [...a.turns], of: [...a.of], begun: [...a.begun], ...(a.ends ? { ends: [...a.ends] as [number, number] } : {}) })), seen: this.seen.map(q => ({ ...q })) } as unknown as Partial<Calm>; }
+  /** The last picture was made and nobody has seen it: something else came on the screen before. Nothing of it counts. */
+  back() { if (this.kept) { Object.assign(this, this.kept); this.now = this.old.slice(); } this.kept = null; }
   private rest = 1;
   /** An old picture goes out: `left` of it, 1 to 0, is to be there still when the next one is shown. Gives how much of that one covers it. It is asked for the pictures that are made, so one that was left out on a slow machine takes nothing away. More than the last time: another picture goes out. */
   share(left: number): number { if (left <= 0) { this.rest = 0; return 1; } const was = left > this.rest ? 1 : this.rest; this.rest = left; return 1 - left / was; }

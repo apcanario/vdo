@@ -67,3 +67,9 @@ test('a hold that begins inside a film knows what flashed just before it: with t
     const late = new Calm(); for (let i = 0; i < 300; i++) late.saw(on(i % 2 ? 255 : 0), 5 + i / 60); late.begin(1, 20); expect([0, 1, 2, 3, 4].map(i => +(late.look(on(i % 2 ? 0 : 255), 20 + i / 60) === 1)).join('')).toBe('11110');
   } finally { Object.assign(globalThis, { OffscreenCanvas: had }); }
 });
+test('a picture that nobody has seen is taken back: the limit is as it was before it', () => {
+  const grey = (v: number) => new Uint8ClampedArray(256).fill(v), after = (extra: boolean) => {
+    const c = new Calm(); let t = 5; const step = (v: number) => { c.mark(); return +(c.let(grey(v), 8, 8, t += 1 / 60) === 1); }; c.begin(1, 5); step(120); step(255);
+    if (extra) { step(0); c.back(); } /* the light goes on up and down from here: how often it may, and when */ return Array.from({ length: 80 }, (_, i) => { t = 5.2 + i / 60; return step(i % 2 ? 255 : 0); }).join('') + c.spare(t); };
+  expect(after(true)).toBe(after(false)); const c = new Calm(); c.begin(1, 5); c.let(grey(0), 8, 8, 5); c.mark(); c.begin(2, 6); c.back(); c.mark(); expect(c.let(grey(255), 8, 8, 6)).toBe(1); c.back(); c.back(); expect(c.let(grey(255), 8, 8, 6), 'twice is no harm').toBe(1);
+});
