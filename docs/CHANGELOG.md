@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle. <!-- MP-1 · 2026-12-30 · 13:33 to 13:34 UTC · 1 min -->
 - The privacy page has the heading Copyright: all rights reserved, no training of AI on this work and no mining of it for text and data. The page and the app carry the mark `tdm-reservation` in their head, which says the same to a machine. `public/privacy.html`, `index.html`. <!-- PV-14 · 2026-12-27 · 19:58 to 19:59 UTC · 2 min -->
 - The privacy page has the promise of the owner: no data is ever gathered, and neither the app nor what is made with it trains AI or large language models. The app is unchanged. `public/privacy.html`. <!-- PV-2 · 2026-12-27 · 19:26 to 19:29 UTC · 4 min -->
 - A recorded bar of Loop is kept with the film: it repeats in Watch, in what is kept and in the exported file, on the beat and within the limit of the flashes. Before, it ended when Play closed. A film that was kept before opens unchanged, and a film with no bar is the same as before, to the pixel, also as a file. Also: the limit of the flashes counts a slow change of light that began more than a second ago. `docs/play.md`, `docs/vdo.md`, `docs/kept-bar.png`. VD-9.3 · 2026-12-27 · 17:04 to 18:16 UTC · 72 min.
