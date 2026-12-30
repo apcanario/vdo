@@ -18,6 +18,7 @@ Moving pictures that are generated. A film is a walk through scenes; each become
 | `src/engine/chance.ts` | chance that is the same for the same seed |
 | `src/themes/swiss/` | the theme: `scenes.ts`, `layer.ts` (how each cell stands at a moment), `shader.ts`, `colours.ts`, `entries.ts` |
 | `src/themes/phosphor/` | the theme of light: `shader.ts` (where each element stands), `scenes.ts`, `signs.ts`, `colours.ts`, `entries.ts` |
+| `src/look.ts`, `src/front/theme.ts`, `src/shell/rows.ts` | another theme for the whole app, and the named places: `docs/themes.md` |
 | `src/mirrors/vdo.ts` | vdo in the wrapper: strip, sections, what a tap does |
 | `src/mirrors/vdo/types.ts`, `controls.ts` | the state, and the controls |
 | `src/mirrors/vdo/host.ts` | the film while it runs |

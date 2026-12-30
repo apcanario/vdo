@@ -1,0 +1,40 @@
+/* The named places of rows.ts, for a theme that takes them (tools/themed.mjs puts this sheet under the sheet of the theme; the site of vdo has it not).
+   Here stands only where things are, that they scroll, and that nothing is under 44 px. Colours, letters and lines are of the theme. */
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+#app { height: 100dvh; box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-user-select: none; user-select: none; }
+.places, .places * { box-sizing: border-box; }
+.places [hidden], .places[hidden] { display: none !important; }
+.places p, .places h2, .places h3 { margin: 0; }
+.places { position: relative; display: grid; grid-template: "bar" auto "picture" minmax(0, 1fr) "own" auto "line" auto "tiles" auto "groups" auto "foot" auto / minmax(0, 1fr); overflow: hidden; }
+.places button { min-width: 44px; min-height: 44px; margin: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+.places button:disabled { cursor: default; }
+[data-slot=bar] { grid-area: bar; display: flex; align-items: stretch; }
+[data-slot=bar] .sf-name { flex: 1; min-width: 0; display: grid; place-items: center; }
+[data-slot=picture] { grid-area: picture; position: relative; min-height: 0; overflow: hidden; }
+[data-slot=own] { grid-area: own; display: flex; } [data-slot=own] > * { flex: 1 1 0; }
+[data-slot=line] { grid-area: line; min-width: 0; } [data-slot=tiles] { grid-area: tiles; min-width: 0; } [data-slot=groups] { grid-area: groups; min-width: 0; }
+[data-slot=foot] { grid-area: foot; display: flex; } [data-slot=main] { flex: 1; min-height: 60px !important; } [data-slot=second] { flex: none; min-width: 60px !important; }
+/* a row of choices scrolls to the side */
+.names, .places .chips { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .names > *, .places .chips > * { flex: 1 0 auto; }
+.places .ctl { display: flex; align-items: center; min-height: 44px; min-width: 0; } .places .ctl input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0 10px; touch-action: pan-y; } .places .ctl .chips { flex: 1; min-width: 0; }
+.places .l { padding: 0 10px; } .places:not([data-wide]) .fill .ctl-steps > .l, .places:not([data-wide]) .fill .ctl-mix > .l { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.places .ctl output { padding: 0 10px; } .places .hint { display: none; } .places .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.places .chips .dot { display: inline-block; width: 10px; height: 18px; } .places .switch i { display: none; }
+/* what lies over the picture */
+.places .body, .places .stage, .places .over { position: absolute; inset: 0; } .places .stage { display: grid; place-items: center; } .places canvas { display: block; }
+.places .note, .toast { position: absolute; z-index: 5; left: 10px; right: 10px; padding: 8px 10px; pointer-events: none; } .places .note { top: 10px; z-index: 1; grid-area: picture; } .toast { bottom: 45%; visibility: hidden; } .toast.on { visibility: visible; }
+.places .mark { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border: 2px solid; pointer-events: none; } .places .hop { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* the settings, the kept films and the export: a door from the right, between the bar and the foot */
+.places .sheet { grid-area: picture / 1 / groups / 2; z-index: 4; display: flex; flex-direction: column; min-height: 0; margin-left: 48px; } .places .sf-head { display: flex; align-items: center; justify-content: space-between; } .places .sheet-body { overflow-y: auto; min-height: 0; } .places .sheet .ctl { flex-wrap: wrap; } .places .sheet .over { position: static; }
+.places .sheet .go, .places .sheet a { display: flex; min-height: 44px; align-items: center; } .places[data-making] .sheet[data-is=export] .sheet-body > :not(.go) { pointer-events: none; }
+.kept { display: flex; flex-wrap: wrap; gap: 8px; } .kept .one { position: relative; } .kept canvas { width: 96px; height: 72px; object-fit: cover; } .kept .drop { position: absolute; right: 0; top: 0; }
+.places .full { position: fixed; inset: 0; z-index: 9; }
+/* the picture alone */
+.places.whole { display: block; } .places.whole > :not([data-slot=picture]) { display: none; } .places.whole [data-slot=picture] { height: 100%; }
+/* a large screen: three columns. The groups stand at the left, all controls of the open one at the right, the picture between them */
+.places[data-wide] { grid-template: "bar bar bar" auto "groups picture tiles" minmax(0, 1fr) "own own own" auto "foot foot foot" auto / 160px minmax(0, 1fr) 360px; } .places[data-wide] > [data-slot=line] { display: none; } .places[data-wide] > [data-slot=tiles] { overflow-y: auto; } .places[data-wide] > [data-slot=groups] .names { flex-direction: column; } .places[data-wide] > [data-slot=tiles] .chips { flex-wrap: wrap; } .places[data-wide] > [data-slot=tiles] .ctl { flex-wrap: wrap; } .places[data-wide] > .sheet { grid-area: picture / 3 / picture / 4; margin: 0; }
+/* a phone on its side: the picture at the left, the rows beside it */
+@media (max-height: 480px) and (min-width: 560px) {
+  .places { grid-template: "bar bar" auto "picture own" auto "picture line" auto "picture tiles" auto "picture groups" auto "picture ." minmax(0, 1fr) "picture foot" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .places .sheet { grid-area: own / 2 / 7 / 3; margin: 0; }
+}

@@ -2,6 +2,7 @@
 // export, the look. It knows only the contract; no word about an app stands here.
 import { canShare, save as saveFile } from '../../engines/file-out.js';
 import type { Control, Gift, Hand, Ink, Mirror, Other, Section, State, Text } from '../contract.ts';
+import { LOOK } from '../look.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { PRIVACY, W } from '../words.ts';
@@ -9,14 +10,17 @@ import { drawIcon } from './icons.ts';
 import { native } from './native.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
+import { rows } from './rows.ts';
 import { Run, spend, type Stored } from './run.ts';
 import { store, type Prefs } from './store.ts';
 
 type Extra = null | 'apps' | 'export';
 interface Tile { id: string; name: string; does: string; later?: string; mirror?: Mirror }
 const TILES: Tile[] = [...ORDER, ...MIRRORS.map(m => m.id).filter(id => !ORDER.includes(id))].flatMap((id): Tile[] => { const m = MIRRORS.find(x => x.id === id), d = DOORS.find(x => x.id === id); return m ? [{ id, name: m.name, does: m.does, mirror: m }] : d ? [d] : []; });
+/** The frame with named places (src/look.ts). */ const ROWS = LOOK.layout === 'rows';
 const KEPT = 'vdo:kept', SEND = 'vdo:send', APP = 'vdo:app', SIDE = 'vdo:side';
 
+/** Read in the page alone: this file is loaded in the worker too. */ const DAY = typeof matchMedia === 'undefined' ? { matches: false, addEventListener() {} } as unknown as MediaQueryList : matchMedia('(prefers-color-scheme: light)');
 const sum = (x: unknown) => { const t = JSON.stringify(x); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
 
 export class Shell {
@@ -28,12 +32,12 @@ export class Shell {
   constructor(root: HTMLElement) {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
-    this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
+    if (LOOK.mode === 'system') DAY.addEventListener('change', () => this.theme()); this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
     addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel && !this.f.strip.V /* at the side the panel never closes */) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
-    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
+    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip, [data-hands]' /* these hear every finger themselves */) && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); const l = this.lent; this.lend(null); this.lent = l; this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
@@ -64,7 +68,7 @@ export class Shell {
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
     const all = (s: Section, box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); };
-    this.f = frame(this.root, {
+    this.f = ROWS ? this.rows() : frame(this.root, {
       name: m.name, work: this.body, first, lead: this.lead(), top: this.top = [this.out()],
       options: () => this.options(), acts: () => this.acts(),
       before: w => { this.byHand = true; if (!w.k.startsWith('vdo:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
@@ -73,14 +77,36 @@ export class Shell {
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
+    if (ROWS) { const by = (k: string) => this.root.querySelector<HTMLElement>(`[data-slot] > [data-name=${k}]`) ?? el('button'); this.leadEl = by('menu'); this.outEl = by('out'); this.f.refresh(); }
     this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); m.meet?.(this.others(m), this.run.hand); this.repaintActs(); void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
     // an app that was open stands as it was left; a new one opens as the one before it
     const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
   }
+  /** The app in the named places: the keys by their names, and the groups. */
+  private rows(): Frame {
+    const m = this.run.m, at = (id: string) => { const c = this.run.control(id); return c && this.run.there(c) ? c : null; };
+    return rows(this.root, { work: this.body, first: LOOK.groups?.[0]?.controls[0] ?? m.first, groups: LOOK.groups ?? m.sections.map(s => ({ name: s.name, controls: s.tabs.flatMap(t => t.controls) })), words: { groups: W.sections, own: m.name, finer: W.tabs }, act: k => this.keyed(k), name: id => { const c = at(id); return c && this.run.name(c); }, fill: parts => this.fill(parts) });
+  }
+  /** Keys that a part beside the wrapper adds, such as the one of the pads. */ readonly keys = new Map<string, () => FrameAct>();
+  /** Something else has the places for now: this closes it. */ over_: (() => void) | null = null;
+  /** The export while it is open: the main key saves. */ private get saves() { return this.sheet?.dataset.is === 'export'; }
+  private keyed(k: string): FrameAct | null { const a = this.keyOf(k); return a && this.over_ && !this.keys.has(k) && !['name', 'menu', 'main'].includes(k) ? { ...a, off: true } : a; }
+  private keyOf(k: string): FrameAct | null {
+    const m = this.run.m, own = this.keys.get(k); if (own) { const a = own(); return { ...a, act: () => { this.shut(); a.act(); } }; }
+    if (k === 'name') return { name: LOOK.name ?? m.name, act() {} };
+    if (k === 'menu') return { name: W.menu, act: () => { this.over_?.(); if (this.sheet?.dataset.is === 'menu') this.shut(true); else this.menu(); } };
+    if (k === 'out') { const q = m.out; return q ? q.busy?.on(this.run.s) ? { name: this.busy ? W.cancel : W.stop, on: true, act: () => { q.busy!.stop(this.run.s); this.run.draw(); } } : { name: W.export, on: false, act: () => this.saves ? this.shut(true) : this.exports() } : null; }
+    if (k === 'see') return { name: W.full, act: () => { this.shut(); this.wide?.(); } };
+    if (k === 'main' && this.saves) { const t = this.targets()[0]; return { name: this.busy ? W.making : t.act, off: this.busy, act: () => void t.go() }; }
+    const l = this.acts(), a = k === 'main' ? l.find(a => a.main) : k === 'undo' ? l.find(a => a.name === W.undo) : k === 'keep' ? l.find(a => a.key === 'keep') : k === 'next' ? l.find(a => a.key === 'second') ?? null : undefined;
+    if (a) return { ...a, name: k === 'keep' ? W.keep : a.name, ...(k === 'main' ? { on: !!m.sound?.playing() } : {}) }; if (a === null) return null;
+    const c = this.run.control(k); if (c?.kind !== 'switch' || !this.run.there(c)) return null; const on = c.get(this.run.s, this.run.n); return { name: this.run.name(c), on, act: () => this.run.put(s => c.set(s, !on, this.run.n)) };
+  }
+  private recorded = false;
   private lead() { const b = el('button', 'sf-name'); b.append(el('span', '', this.run.m.name)); b.dataset.name = 'app'; b.setAttribute('aria-label', `${this.run.m.name}: ${W.menu}`); b.addEventListener('click', () => this.simple && TILES.length > 1 ? this.setExtra(this.extra === 'apps' ? null : 'apps') : this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.leadEl = b; }
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
   /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */
-  private busyOut() { const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? this.busy ? W.cancel : W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
+  private busyOut() { if (ROWS) { const on = !!this.m.out?.busy?.on(this.run.s); if (on && !this.recorded && this.saves && !this.busy) this.shut(true); this.recorded = on; return; } const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? this.busy ? W.cancel : W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
   /** The row at the top is made again with each change of mode, out of these. */ top: HTMLElement[] = [];
   private leadEl!: HTMLElement; private outEl!: HTMLElement;
 
@@ -96,7 +122,7 @@ export class Shell {
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'work' || why === 'desk') { this.byItself(); this.lend(this.m.hears?.(this.run.s) ?? null); }
     if (why === 'heard' || why === 'picture') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; if (this.note.textContent !== t || this.note.hidden === !!t) { this.note.textContent = t; this.note.hidden = !t; } } if (why === 'heard') { if (this.simple && !s.busy && s.word) this.refill(s.word); }
-    if (why === 'work' || why === 'desk') this.retab();
+    if (why === 'work' || why === 'desk') { if (ROWS) this.f.refresh(); else this.retab(); }
     if (why === 'picture') { if (this.m.sound && !s.busy) this.repaintActs(); if (!s.busy) this.busyOut(); this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
     s.kick();
   }
@@ -105,7 +131,7 @@ export class Shell {
   private retab() { const q = !this.simple && this.panel && this.at && this.m.sections.find(s => s.name === this.at!.section), k = q ? q.name + q.tabs.map(t => t.when?.(this.run.s) ?? true) : ''; if (k !== this.tabsKey && q && this.tabsKey.startsWith(q.name)) { this.tabsKey = k; const y = this.root.querySelector('.sf-body')?.scrollTop ?? 0; this.f.refresh(); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = y; } this.tabsKey = k; }
   private actsKey = '';
   /** The acts are drawn again only when a word or a state of them is another one. */
-  private repaintActs() { const k = JSON.stringify(this.acts().map(a => [a.name, a.on, a.off])); if (k !== this.actsKey) { this.actsKey = k; if (this.simple) this.f.refresh(); else this.actsIn(); } }
+  private repaintActs() { if (ROWS) { this.f?.refresh(); return; } const k = JSON.stringify(this.acts().map(a => [a.name, a.on, a.off])); if (k !== this.actsKey) { this.actsKey = k; if (this.simple) this.f.refresh(); else this.actsIn(); } }
   /** In Advanced a refresh of the frame would make the panel new under a finger: only the buttons change. */
   private actsIn() { const l = this.acts(), b = [...this.root.querySelectorAll<HTMLButtonElement>('.sf-acts button')]; l.forEach((a, i) => { const e = b[i]; if (!e) return; e.textContent = a.name; e.disabled = !!a.off; if (a.on !== undefined) e.setAttribute('aria-pressed', String(!!a.on)); }); }
 
@@ -183,12 +209,13 @@ export class Shell {
   private fill(parts: { box: HTMLElement; list: string[] }[]) { this.panel?.destroy(); const l = parts.map(q => panel(this.run, q.box, q.list)), p = this.panel = { sync: () => l.forEach(x => x.sync()), paint: () => l.forEach(x => x.paint()), destroy: () => l.forEach(x => x.destroy()) }; queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
   goControl(id: string) {
     if (this.f.strip.busy) return; // a finger is on the strip: nothing opens under it
-    this.shut(); if (this.simple) { const k = this.m.strip(this.run.s, this.f.strip.V).find(x => x === id || this.rowOf(x).some(r => this.rowOf(id).includes(r))); if (k) { this.f.options(k); return; } this.f.setMode('advanced'); }
+    this.shut(); if (ROWS) { this.f.options(id); return; } if (this.simple) { const k = this.m.strip(this.run.s, this.f.strip.V).find(x => x === id || this.rowOf(x).some(r => this.rowOf(id).includes(r))); if (k) { this.f.options(k); return; } this.f.setMode('advanced'); }
     const p = this.placeOf(id); if (p) this.f.open(p.section, p.tab);
   }
 
   // ---- views in Advanced ----
   private viewRow() {
+    if (ROWS) { this.views.hidden = true; return; }
     const r = this.run, m = r.m, c = m.views ? r.control(m.views) : undefined; this.views.hidden = this.simple; if (this.simple) return; const own = c?.kind === 'steps' ? c.steps(r.s, r.n).map(x => x.name) : [m.work.name], now = this.view === 'kept' ? -1 : c?.kind === 'steps' ? c.get(r.s, r.n) : 0;
     const go = (i: number) => { this.toWork(); if (c?.kind === 'steps') r.put(s => c.set(s, i, r.n)); this.viewRow(); };
     const bs = own.map((n, i) => { const b = el('button', '', n); b.setAttribute('aria-pressed', String(i === now)); b.addEventListener('click', () => go(i)); return b; });
@@ -198,10 +225,10 @@ export class Shell {
   private seenView: unknown;
   /** The view changed by another way than its row. */
   private viewNow() { const r = this.run, c = r.m.views ? r.control(r.m.views) : undefined, was = this.seenView, now = c?.kind === 'steps' ? `${r.m.id} ${c.get(r.s, r.n)}` : ''; this.seenView = now; if (this.line && was !== undefined && was !== now) this.unwrite(); if (this.simple || this.view === 'kept' || c?.kind !== 'steps') return; const at = c.get(r.s, r.n), l = c.steps(r.s, r.n).length; [...this.views.children].slice(0, l).forEach((b, i) => b.setAttribute('aria-pressed', String(i === at))); }
-  private toWork() { if (this.view === 'work') return; this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.viewRow(); }
+  private toWork() { if (this.view === 'work') return; if (ROWS) { this.shut(); return; } this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.viewRow(); }
   private keptView() {
     const r = this.run, box = el('div', 'kept'); if (!r.kept.length) box.append(el('p', 'none', W.nothingKept));
-    r.kept.forEach((_, i) => { const q = el('div', 'one'), b = el('button', 'pic'), x = el('button', 'drop'); x.append(el('span', '', '×')); b.setAttribute('aria-label', `${r.m.keep!.name} ${i + 1}`); b.append(el('canvas')); b.addEventListener('click', () => { r.openKept(i); this.toWork(); this.say(W.opened); }); x.setAttribute('aria-label', `${W.remove}: ${i + 1}`); x.addEventListener('click', () => { r.dropKept(i); this.say(W.gone); (this.over.querySelectorAll<HTMLElement>('.drop')[Math.max(0, i - 1)] ?? this.views.querySelector<HTMLElement>('button'))?.focus(); this.repaintActs(); }); q.append(b, x); box.prepend(q); });
+    r.kept.forEach((_, i) => { const q = el('div', 'one'), b = el('button', 'pic'), x = el('button', 'drop'); x.append(el('span', '', '×')); b.setAttribute('aria-label', `${r.m.keep!.name} ${i + 1}`); b.append(el('canvas')); b.addEventListener('click', () => { r.openKept(i); this.toWork(); this.say(W.opened); }); x.setAttribute('aria-label', `${W.remove}: ${i + 1}`); x.addEventListener('click', () => { r.dropKept(i); this.say(W.gone); (this.over.querySelectorAll<HTMLElement>('.drop')[Math.max(0, i - 1)] ?? (ROWS ? this.sheet : this.views)?.querySelector<HTMLElement>('button'))?.focus(); this.repaintActs(); }); q.append(b, x); box.prepend(q); });
     this.over.replaceChildren(box); this.over.dataset.is = 'kept'; this.over.hidden = false; this.keptPictures();
   }
   private keptPictures() { const r = this.run, l = [...this.over.querySelectorAll<HTMLCanvasElement>('.pic canvas')].reverse(); r.kept.slice(0, l.length).forEach((w, i) => { const c = l[i]; if (c.dataset.on) return; const p = r.thumb({ ...r.s, work: w }, 'kept'); if (!p) return; c.width = p.width; c.height = p.height; c.getContext('2d')!.drawImage(p, 0, 0); c.dataset.on = '1'; }); }
@@ -238,25 +265,27 @@ export class Shell {
   private after: (() => void) | null = null;
   private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
   /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
-  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); this.stand(); }
+  private shut(focus = false) { if (this.view === 'kept' && ROWS) { this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.body.append(this.over); } this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); this.stand(); if (s && ROWS) this.f?.refresh(); }
   /** What plays stands still while the export is open: what a person sees is what the file begins with. After it, and after the making, it goes on. */
   private stood: Run | null = null; private stand() { const r = this.run, q = r?.m.sound; if (!q) return; if (this.extra === 'export' || this.sheet?.dataset.is === 'export') { if (!this.stood && !this.busy && q.playing()) { this.stood = r; q.stop(); r.draw(); this.repaintActs(); } } else if (this.stood && !this.busy) { const was = this.stood; this.stood = null; if (was === r && !q.playing()) { q.play(r.s, r.hand); r.draw(); this.repaintActs(); } } }
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
     for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : this.go(t.id)); apps.append(q); }
     if (TILES.length > 1) b.append(apps); this.signs(); const own = el('div'); if (r.m.menu.length) b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
-    const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); if (this.simple) { this.f.options(KEPT); return; } this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
+    const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); if (this.simple) { this.f.options(KEPT); return; } if (ROWS) this.makeSheet('kept', r.m.keep!.name, this.leadEl).append(this.over); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
     const row = (name: string, list: string[], at: number, pick: (i: number) => void) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(i === at)); x.addEventListener('click', () => { pick(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
-    b.append(el('h3', '', W.every), row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')), row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }));
+    const mode = row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')); if (ROWS) { if (LOOK.mode === 'own') b.append(mode); } else b.append(el('h3', '', W.every), mode, row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }));
     const p = el('a', '', W.privacy); p.href = PRIVACY; p.target = '_blank'; p.rel = 'noopener'; b.append(p);
   }
   /** The signs of the apps in the menu, in the colours of now. */
   private signs() { const d = Math.min(3, devicePixelRatio || 1); for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-sign]')) { cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, cv.dataset.sign!, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); } }
+  /** The export lies over the key that ends the making: so it has one itself. */
+  private cancel(o: NonNullable<Mirror['out']>) { const b = el('button', 'stop', W.cancel); b.addEventListener('click', () => { o.busy!.stop(this.run.s); this.run.draw(); }); return b; }
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
-    const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
-    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint(); this.stand();
+    const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; }), ...(ROWS && this.busy && o.busy ? [this.cancel(o)] : [])); };
+    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint(); this.stand(); if (ROWS) this.f.refresh();
   }
 
   // ---- export ----
@@ -266,9 +295,9 @@ export class Shell {
     const many = r.m.out ? r.m.out.line(r.s).split(', ').length : 1; return [{ name: W.file, act: many > 1 ? W.saveAll(many) : W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
   }
   private async files(): Promise<File[] | null> {
-    if (this.busy) return null; const r = this.run; this.late = null; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
-    try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; const left = Math.ceil(gone * (n - d) / d / 1000), done = Math.round(d / n * 100); this.say(gone > 1500 && d > 0 ? left < 100 ? W.toGo(done, left) : W.toGoLong(done, Math.ceil(left / 60)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
-    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); this.stand(); }
+    if (this.busy) return null; const r = this.run; this.late = null; this.busy = true; this.f.refresh(); this.f.made?.(0); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
+    try { return (await r.make((d, n) => { this.f.made?.(d / n); const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; const left = Math.ceil(gone * (n - d) / d / 1000), done = Math.round(d / n * 100); this.say(gone > 1500 && d > 0 ? left < 100 ? W.toGo(done, left) : W.toGoLong(done, Math.ceil(left / 60)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
+    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.f.made?.(null); this.sheetPanel?.sync(); this.stand(); }
   }
   private async save() { const l = await this.files(); if (!l) return; const app = native(); if (app) { if (await this.hand(() => app.save(l))) this.say(W.saved(l.map(f => f.name).join(', '))); return; } for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('vdo-code')) this.show(l); }
   /** The files go to the app round this page (native.ts), and no other export begins before it has them. What it answers, or null when that failed. */
@@ -335,6 +364,6 @@ export class Shell {
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
   private colour(p: string) { return getComputedStyle(this.root).getPropertyValue(p).trim(); }
-  private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); for (const r of this.runs.values()) if (r.m.work.at === 'page') r.forget(); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.sheetPanel?.paint(); this.signs(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
+  private theme() { const light = LOOK.mode === 'system' ? DAY.matches : this.prefs.theme === 'light'; document.documentElement.dataset.theme = light ? 'light' : 'dark'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? LOOK.bar.light : LOOK.bar.dark); for (const r of this.runs.values()) if (r.m.work.at === 'page') r.forget(); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.sheetPanel?.paint(); this.signs(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
 }
 export { FONT };

@@ -1,5 +1,6 @@
 // The whole screen, for Watch and for Play: the picture with no controls, and where the browser allows it also without the browser's own bars.
 // The way back: the square key, Back on the phone, Escape.
+import { LOOK } from '../look.ts';
 import { W } from '../words.ts';
 import type { Shell } from '../shell/shell.ts';
 
@@ -31,8 +32,10 @@ export const whole = new Whole();
 
 /** Watch: one square key on the picture, in Simple and in Advanced. The picture stays in its place in the page and only gets all of the window, so the film goes on. */
 export function wide(shell: Shell) {
-  const b = document.createElement('button'), body = shell.root.querySelector('.body'), paint = () => { b.replaceChildren(sign(whole.on ? 'controls' : 'full')); b.setAttribute('aria-label', whole.on ? W.controls : W.whole); }; if (!body) return; b.type = 'button'; b.className = 'square'; body.append(b);
-  const go = () => { if (whole.on) { whole.leave(); return; } whole.enter(() => { shell.root.classList.remove('whole'); paint(); b.focus({ preventScroll: true }); }); shell.root.classList.add('whole'); paint(); b.focus({ preventScroll: true }); };
+  const b = document.createElement('button'), body = shell.root.querySelector('.body'), paint = () => { b.replaceChildren(sign(whole.on ? 'controls' : 'full')); b.setAttribute('aria-label', whole.on ? W.controls : W.whole); }; if (!body) return; b.type = 'button'; b.className = 'square'; if (LOOK.layout === 'strip') body.append(b); /* named places: the key `see` opens it, and a touch on the picture brings the rows back */ else body.addEventListener('click', e => { if (!whole.on) return; e.stopPropagation(); whole.leave(); }, true);
+  if (LOOK.layout === 'rows') addEventListener('keydown', e => { if ((e.key !== 'Enter' && e.key !== ' ') || !shell.root.classList.contains('whole')) return; e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) whole.leave(); }, true);
+  const see = () => LOOK.layout === 'strip' ? b : shell.root.classList.contains('whole') ? shell.run.stage : shell.root.querySelector<HTMLElement>('[data-name=see]');
+  const go = () => { if (whole.on) { whole.leave(); return; } whole.enter(() => { shell.root.classList.remove('whole'); paint(); see()?.focus({ preventScroll: true }); }); shell.root.classList.add('whole'); paint(); see()?.focus({ preventScroll: true }); };
   b.addEventListener('click', go); shell.wide = go; paint();
   addEventListener('keydown', e => { if (e.key !== 'Escape' || !shell.root.classList.contains('whole')) return; e.stopImmediatePropagation(); e.preventDefault(); whole.leave(); }, true);
 }
