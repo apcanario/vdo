@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { fields, hand, same, some } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid', 'escape'];
+/** Two films of thin lines on one ground are not as far apart as two of slabs: so much of 255 shows that they are two. What is asked of the app, no cut and no flash, is the same for all. */ const FINE = 4;
 test.describe('Loop, kept', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   /** `at`: a film stands at this moment with this bar, a loop of 3 s. `shots`: pictures of the reel, small. `flashes`: how many in a second at most, over the pictures that `each` draws. `cold`: at once, before the worker has a picture. `bare`: a browser with no OffscreenCanvas. */
@@ -78,7 +79,7 @@ test.describe('Loop, kept', () => {
   for (const [theme, tint] of some(THEMES.flatMap(t => [[t, false], [t, true]]), [['brutalist', false], ['swiss', true]])) test(`${theme}, flashes: Play closes with a wild bar${tint ? ' and other colours' : ''}: at most two in a second, and the picture from before Play is not seen @alone`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
     const l = []; for (let i = 0; i < 4; i++) l.push(await page.evaluate(([i, tint]) => closing(WILD, { wait: i * 130, tint: tint ? i + 1 : 0 }), [i, tint])); console.log(`${theme}, Play closes with a wild bar${tint ? ' and other colours' : ''}: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture is ${l.map(q => q.last.toFixed(1)).join(', ')} of 255 from the last of Play, and that of before ${l.map(q => q.before.toFixed(1)).join(', ')}`);
-    for (const q of l) { expect(q.bar, 'the bar goes on').toBeGreaterThan(2); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the first picture of Watch is the last one of Play').toBeLessThan(3); } if (theme !== 'phosphor') expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(8); await end();
+    for (const q of l) { expect(q.bar, 'the bar goes on').toBeGreaterThan(2); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the first picture of Watch is the last one of Play').toBeLessThan(3); } if (theme !== 'phosphor') expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(theme === 'escape' ? FINE : 8); await end();
   });
   for (const theme of some(THEMES, ['swiss'])) test(`${theme}, flashes: a wild bar that Play gave back is kept at once and opened: at most two in a second @alone`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
@@ -99,7 +100,7 @@ test.describe('Loop, kept', () => {
       const old = look(); let last = old, step = 0, over = 0, seen = 0; const stop = film.stop; film.stop = () => {}; stand(CALM, { palette: 'black', density: 80, size: 90 }); film.stop = stop; film.repeat(vdo.run.s).go = () => {}; const from = performance.now(), way = [];
       while (performance.now() - from < 1600) { await sleep(0); await new Promise(r => requestAnimationFrame(r)); const now = look(), d = off(now, last); step = Math.max(step, d); last = now; if (film.held) { seen++; over = Math.max(over, off(now, fields(film.held.canvas))); } if (d > .5) way.push(`${Math.round(performance.now() - from)}:${d.toFixed(0)}`); }
       return { step, over, seen, all: off(last, old), way: way.join(' ') }; }, [was, late]);
-    console.log(`${theme}, over ${name}: ${r.all.toFixed(0)} of 255 in all, ${r.step.toFixed(1)} at most in one picture (${r.way})`); expect(r.seen).toBeGreaterThan(5); expect(r.over, 'the stage is the held picture').toBeLessThan(1); if (theme !== 'phosphor') expect(r.all, 'the two films differ, else this asks nothing').toBeGreaterThan(20); expect(r.step, 'no cut').toBeLessThan(r.all * (late ? .45 : .3)); await end();
+    console.log(`${theme}, over ${name}: ${r.all.toFixed(0)} of 255 in all, ${r.step.toFixed(1)} at most in one picture (${r.way})`); expect(r.seen).toBeGreaterThan(5); expect(r.over, 'the stage is the held picture').toBeLessThan(1); if (theme !== 'phosphor') expect(r.all, 'the two films differ, else this asks nothing').toBeGreaterThan(theme === 'escape' ? FINE : 20); expect(r.step, 'no cut').toBeLessThan(r.all * (late ? .45 : .3)); await end();
   });
   /** `edge`: a film with this bar plays, 1.2 s of what a person sees is measured, then `what` happens, and it is measured on: the picture of Play while that is open, else the stage. `held`: pictures that came only in part, from then on. `next`: how far the first picture after it is from the last one before it, and from black. `ends`: ms until nothing holds the light any more, or nothing where it is still held. */
   const edges = page => fields(page).then(() => page.evaluate(() => { globalThis.edge = async (what, bar, { wait = 0, look = 2200 } = {}) => {

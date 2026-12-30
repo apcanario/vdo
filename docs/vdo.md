@@ -101,6 +101,17 @@ What Keep does not know: a slider that moved in the last 2.8 seconds, and the so
 
 `node tools/theme.mjs <theme>` makes these pictures again; `node tools/theme.mjs <theme> all <file>` shows nine moments of each loop.
 
+## Escape, the theme of living pictures
+Eleven pictures in lines: Tide, Rings, Light, Wind, Ink, Drift, Wave, Aurora, Sun, River, Whirl. `docs/escape-390.jpg`, `docs/escape-1440.jpg`, `docs/escape-film.webm`.
+- The drawings are a copy of `kit/scenes/` of hikite, with its commit in `src/themes/escape/lock.json`; a test finds a change by hand. To take a newer one: copy the files, write the commit and the sums.
+- They draw on a 2d canvas (`Theme.paint`). The glass takes that canvas as a texture, and the shader of the theme lays over it what a film needs: doors, sound, the hand. So the effects, Play and the export work as in every theme.
+- The frame of a drawing is always 390 px on its shorter side, whatever the film measures: the small picture and the saved one are the same.
+- **Doors:** bars of the line, of the ground, or of both, and a disc. Bars of both and the disc are states between two scenes.
+- **A loop:** time goes only forward (`Walk.run`). In the last 2.5 s (30 % of a short film) the moments before the beginning come through, so the picture after the last one is the first one, exactly.
+- **Sound:** bass brings the picture nearer and makes the breath larger, the middle lets the lines sway, high notes let them shiver, a blow goes out from the middle as a ring. With no sound there is no beat of its own.
+- **Size and Density:** in the first six Size brings the picture nearer and Density shows more of it; in the other five Size is how thick a line is and Density how many there are.
+- Seven have a sun, a river or a wave that stands: over minutes two moments can be alike from far away. The test "five minutes" asks less of these, by name.
+
 ## Similars
 Six scenes that have a relative in another theme, in `more.ts` of Swiss, Brutalist and Liquid. What each is, what happens in it in five minutes, and what was tried and left: `docs/similars.md`. `src/themes/similars.ts` has one switch that takes them out.
 

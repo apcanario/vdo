@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { FIRST, fields, same, some } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'], SHORT = { small: [360, 640], phone: [390, 844], side: [1024, 768] }, SIZES = { small: [360, 640], phone: [390, 844], large: [412, 780], lies: [850, 390], side: [1024, 768], wide: [1180, 820] };
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid', 'escape'], SHORT = { small: [360, 640], phone: [390, 844], side: [1024, 768] }, SIZES = { small: [360, 640], phone: [390, 844], large: [412, 780], lies: [850, 390], side: [1024, 768], wide: [1180, 820] };
 test.describe('Play', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = SIZES.phone, path = '/', more = {}) => {
