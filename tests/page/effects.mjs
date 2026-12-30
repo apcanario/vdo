@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { FIRST, first, hand, same, SMALL, slow, some } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor'], ALL = ['grain', 'glitch', 'bokeh', 'film', 'tape', 'print', 'glow'];
+const THEMES = ['swiss', 'phosphor', 'escape'], ALL = ['grain', 'glitch', 'bokeh', 'film', 'tape', 'print', 'glow'];
 test.describe('effects', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, theme, more = {}) => {
