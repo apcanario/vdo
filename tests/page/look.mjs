@@ -1,0 +1,58 @@
+// The same app with another theme, from another folder: the named places of src/shell/rows.ts. The theme is tests/look/.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { serve } from 'toolkit/verify';
+
+test.describe('another theme', () => {
+  let site, dir; test.beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), 'vdo-look-')); execFileSync(process.execPath, ['tools/themed.mjs', '--theme', 'tests/look', '--out', join(dir, 'out'), '--name', 'other'], { stdio: ['ignore', 'ignore', 'inherit'] }); site = await serve(join(dir, 'out')); }); test.afterAll(() => { site?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
+  const SAVED = { app: 'vdo', theme: 'light', left: false, ties: {} };
+  async function open(browser, [width, height], saved = null) {
+    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); page.on('response', r => { if (r.status() > 399) bad.push(`${r.url()}: ${r.status()}`); }); page.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(blob|data):/.test(r.url())) bad.push(r.url()); });
+    if (saved) await page.addInitScript(s => { if (!localStorage.getItem('vdo.v1')) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v)); }, saved);
+    await page.goto(site.origin); await page.waitForFunction(() => vdo.run.settled);
+    const key = k => page.locator(`[data-slot] > [data-name="${k}"]:visible`).first(), group = n => page.locator('[data-slot=groups]:visible [data-name]', { hasText: n });
+    return { page, key, group, end: async () => { expect(bad).toEqual([]); await c.close(); }, small: () => page.evaluate(() => [...document.querySelectorAll('#app button, #app input')].filter(e => e.offsetParent).map(e => [e.dataset.name ?? e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([n, r]) => `${n}: ${r.width} x ${r.height}`)) };
+  }
+
+  test('a phone: each place has its keys, the film waits for Play, the groups show what they hold', async ({ browser }) => {
+    const { page, key, group, small, end } = await open(browser, [390, 844]);
+    expect(await page.title()).toBe('other'); await expect(page.locator('.sf-name')).toHaveText('other'); expect(await page.locator('.strip').count()).toBe(0); expect(await page.evaluate(() => [film.on, vdo.root.dataset.home, document.documentElement.dataset.theme])).toEqual([false, 'narrow', 'dark']);
+    const tops = await page.evaluate(() => ['bar', 'picture', 'own', 'line', 'tiles', 'groups', 'foot'].map(n => document.querySelector(`#app > [data-slot=${n}]`).getBoundingClientRect().top)); expect([...tops].sort((a, b) => a - b), 'one under the other').toEqual(tops); await expect(page.locator('[data-slot=bar-start] a')).toHaveAttribute('href', '/create/'); await expect(page.locator('[data-slot=bar-end]')).toBeHidden();
+    // Play is Pause while it goes, with the sign of the theme, and the focus stays on it
+    await expect(key('main')).toHaveAccessibleName('Play'); await key('main').focus(); await page.keyboard.press('Enter'); await expect(key('main')).toHaveAccessibleName('Pause'); await expect(key('main')).toBeFocused(); await expect(page.locator('[data-of="main-on"]')).toHaveCount(1); await page.waitForFunction(() => film.on); await key('main').tap(); await page.waitForFunction(() => !film.on);
+    // a group with two lists, one with names, and a control that comes with the theme of the film
+    await expect(page.locator('[data-slot=tiles] [role=radio]')).toHaveText(['Swiss', 'Phosphor', 'Brutalist', 'Liquid']); await page.locator('[data-slot=line] [role=radio]', { hasText: 'Triangles' }).click(); expect(await page.evaluate(() => vdo.run.s.work.scene)).toBe(await page.evaluate(() => film.parts.themeOf(vdo.run.s.work).scenes.find(s => s.name === 'Triangles').id));
+    await group('Form').tap(); await expect(page.locator('[data-slot=tiles] button')).toHaveText(['Density', 'Size', 'Format']); await page.locator('[data-slot=tiles] button', { hasText: 'Size' }).tap(); const size = await page.evaluate(() => vdo.run.s.work.size); await page.locator('[data-slot=line] input').fill('80'); expect(await page.evaluate(() => vdo.run.s.work.size)).toBe(80); await key('undo').tap(); expect(await page.evaluate(() => vdo.run.s.work.size)).toBe(size); await expect(page.locator('[data-slot=line] input')).toHaveValue(String(size));
+    await group('Scene').tap(); await page.locator('[data-slot=tiles] [role=radio]', { hasText: 'Phosphor' }).tap(); await group('Form').tap(); await expect(page.locator('[data-slot=tiles] button')).toHaveText(['Density', 'Size', 'Echo', 'Format']);
+    for (const g of ['Scene', 'Film', 'Form', 'Colour', 'Effects', 'Sound']) { await group(g).tap(); expect(await small(), g).toEqual([]); } await key('held').tap(); await expect(key('held')).toHaveAttribute('aria-pressed', 'true'); expect(await page.evaluate(() => vdo.run.s.desk.held)).toBe(true); await end();
+  });
+
+  test('the settings, the kept films and the export are doors, and the picture alone comes and goes', async ({ browser }) => {
+    const { page, key, end } = await open(browser, [390, 844]), sheet = page.locator('.sheet');
+    await key('keep').tap(); await key('menu').tap(); await expect(sheet).toBeVisible(); await page.getByRole('button', { name: /^Kept: 1/ }).tap(); await expect(page.locator('.sheet .pic')).toHaveCount(1); await page.locator('.sheet .pic').tap(); await expect(sheet).toHaveCount(0); await key('menu').tap(); await page.getByRole('button', { name: /^Kept: 1/ }).tap(); await page.locator('.drop').tap(); await expect(page.locator('.sheet .pic')).toHaveCount(0); await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0); await expect(key('menu')).toBeFocused(); await key('undo').tap(); expect(await page.evaluate(() => vdo.run.kept.length)).toBe(1);
+    await key('out').tap(); await expect(page.locator('.sheet[data-is=export]')).toBeVisible(); await expect(key('main')).toHaveAccessibleName('Save'); await page.locator('.sheet .sf-head button').tap(); await expect(key('main')).toHaveAccessibleName('Play');
+    await key('see').tap(); await expect(page.locator('[data-slot=foot]')).toBeHidden(); await expect.poll(async () => (await page.locator('.stage canvas').boundingBox()).height, "less one px, the line of the theme").toBe(843); const held = await page.evaluate(() => vdo.run.s.desk.held); await page.locator('.stage canvas').tap(); await expect(page.locator('[data-slot=foot]')).toBeVisible(); expect(await page.evaluate(() => [vdo.run.s.desk.held, film.on]), 'the touch only brings the rows').toEqual([held, false]); await end();
+  });
+
+  test('the pads stand in the same places: five groups, Loop, a pause that holds the film', async ({ browser }) => {
+    const { page, key, group, small, end } = await open(browser, [390, 844]), pads = page.locator('.play'), beat = () => page.evaluate(() => play.film.beat);
+    await key('play').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await expect(key('play')).toHaveAttribute('aria-pressed', 'true'); await expect(key('keep')).toBeDisabled(); await expect(page.locator('#app > [data-slot=foot]')).toBeHidden(); await expect(pads.locator('.pad')).toHaveCount(8);
+    for (const [n, what] of [['Themes', '.play-banks'], ['Colours', '.play-colours'], ['Tempo', '.play-tap'], ['Output', '.play-full'], ['Sound', '[aria-label=Sound]']]) { await group(n).tap(); await expect(pads.locator(what)).toBeVisible(); expect(await pads.locator('[data-slot=line] > *:visible').count(), n).toBe(1); expect(await small(), n).toEqual([]); }
+    await expect(pads.locator('[data-of=glitch]')).toHaveCount(1); const main = pads.locator('[data-slot=main]'); await expect(main).toHaveAccessibleName('Pause'); await main.tap(); await expect(main).toHaveAccessibleName('Play'); await page.waitForTimeout(80); const at = await beat(); await page.waitForTimeout(300); expect(await beat()).toBe(at); await main.tap(); await page.waitForFunction(at => play.film.beat > at, at);
+    await group('Output').tap(); await pads.locator('.play-full').tap(); await expect(pads.locator('[data-slot=foot]')).toBeHidden(); await pads.locator('.play-wake').tap(); await expect(pads.locator('[data-slot=foot]')).toBeVisible(); await key('play').tap(); await expect(pads).toHaveCount(0); await expect(key('main')).toBeVisible(); await expect(key('play')).toBeFocused(); await end();
+  });
+
+  test('a large screen: three columns, all controls of the group open', async ({ browser }) => {
+    const { page, group, small, end } = await open(browser, [1280, 800]); const x = await page.evaluate(() => ['groups', 'picture', 'tiles'].map(n => document.querySelector(`#app > [data-slot=${n}]`).getBoundingClientRect().left)); expect(x[0] < x[1] && x[1] < x[2]).toBe(true); await group('Colour').click(); await expect(page.locator('[data-slot=tiles] .ctl')).toHaveCount(5); expect(await small()).toEqual([]);
+    await page.setViewportSize({ width: 390, height: 844 }); await expect(page.locator('[data-slot=tiles] [data-name]')).toHaveCount(5); await expect(group('Colour')).toHaveAttribute('aria-pressed', 'true'); await end();
+  });
+
+  test('its own place in the storage: it begins with what vdo has, one time, and never writes there', async ({ browser }) => {
+    const first = await open(browser, [390, 844]), work = await first.page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, size: 71 } })); return vdo.run.s.work; }); await first.end();
+    const { page, end } = await open(browser, [390, 844], { 'vdo.v1': SAVED, 'vdo.v1.vdo': { s: { work, desk: {} }, kept: [work] } }), box = () => page.evaluate(() => [localStorage.getItem('vdo.v1'), localStorage.getItem('vdo.v1.vdo')]), was = await box(); expect(await page.evaluate(() => [vdo.run.s.work.size, vdo.run.kept.length])).toEqual([71, 1]);
+    await page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, size: 12 } })); dispatchEvent(new Event('pagehide')); }); await page.reload(); await page.waitForFunction(() => vdo.run.settled); expect(await page.evaluate(() => vdo.run.s.work.size)).toBe(12); expect(await box()).toEqual(was); expect(await page.evaluate(() => document.documentElement.dataset.theme), 'the mode is of the device').toBe('dark'); await end();
+  });
+});

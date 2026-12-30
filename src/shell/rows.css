@@ -18,7 +18,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 .names, .places .chips { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .names > *, .places .chips > * { flex: 1 0 auto; }
 .places .ctl { display: flex; align-items: center; min-height: 44px; min-width: 0; } .places .ctl input[type=range] { flex: 1; min-width: 0; height: 44px; margin: 0 10px; touch-action: pan-y; } .places .ctl .chips { flex: 1; min-width: 0; }
 .places .l { padding: 0 10px; } .places:not([data-wide]) .fill .ctl-steps > .l, .places:not([data-wide]) .fill .ctl-mix > .l { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.places .hint { display: none; } .places .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.places .ctl output { padding: 0 10px; } .places .hint { display: none; } .places .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .places .chips .dot, .places .bands i { display: inline-block; width: 10px; height: 18px; } .places .switch i { display: none; }
 /* what lies over the picture */
 .places .body, .places .stage, .places .over { position: absolute; inset: 0; } .places .stage, .play-place { display: grid; place-items: center; } .places canvas { display: block; }

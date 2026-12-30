@@ -229,6 +229,9 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | The picture. Put a finger on it and move. Two fingers turn it and bring it nearer | picture |  |
 | This page may not open a second window | noWindow |  |
 | The picture is in the other window. Put it on the big screen and tap it | outputOn |  |
+| Themes | rowThemes |  |
+| Colours | rowColours | yes |
+| Tempo | rowTempo |  |
 | This browser cannot draw the film: it has no WebGL 2 | none |  |
 
 ## Doors to apps that come later
