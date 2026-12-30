@@ -29,5 +29,6 @@ const lay = {
     if (name) { t = t.replace(/<title>.*?<\/title>/, () => `<title>${name.replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;')}</title>`).replace(/\s*<link rel="manifest"[^>]*>/, ''); } return t;
   } },
 };
-await build({ root, logLevel: 'warn', plugins: [lay], build: { outDir: out, emptyOutDir: true } });
+// the words of vite.config.ts, which asks for the test runner: another repo may not have it
+await build({ root, configFile: false, base: './', logLevel: 'warn', plugins: [lay], build: { outDir: out, emptyOutDir: true, modulePreload: { polyfill: false } } });
 console.log(`${out}: the app with the theme of ${theme}`);

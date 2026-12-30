@@ -51,6 +51,7 @@ Each has `data-slot`. On a phone they stand from the top to the foot in this ord
 | `foot`: `second`, `main` | the whole picture; Play and Stop, or Save while the export is open | Loop; Play and Stop |
 
 - From 900 px (and 481 px high) the root has `data-wide`: groups at the left, all controls of the open one at the right, `line` is empty. Play keeps its rows.
+- On a phone on its side (up to 480 px high) the picture stands at the left and the rows beside it.
 - A row that can be wider than its place has `data-lane`, or is `.chips`: a theme that shows an arrow there puts it in `drawn`.
 - Settings, Kept and Export are `.sheet`, with `data-is`. While a file is made the root has `data-making` and `--made`, 0 to 1. The main key has `data-on` while the film goes.
 

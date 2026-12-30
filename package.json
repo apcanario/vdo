@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Moving pictures that are generated, with or without sound.",
+  "files": ["index.html", "src", "lib", "engines", "public", "tools/themed.mjs"],
   "scripts": {
     "dev": "vite",
     "types": "tsc",

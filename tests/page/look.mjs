@@ -50,6 +50,11 @@ test.describe('another theme', () => {
     await page.setViewportSize({ width: 390, height: 844 }); await expect(page.locator('[data-slot=tiles] [data-name]')).toHaveCount(5); await expect(group('Colour')).toHaveAttribute('aria-pressed', 'true'); await end();
   });
 
+  test('a phone on its side: the picture stands beside the rows, and all of them are in sight, with the pads too', async ({ browser }) => {
+    const { page, key, small, end } = await open(browser, [780, 360]), box = q => page.locator(q).boundingBox(), whole = async (root, slots) => { for (const n of slots) { const b = await box(`${root} > [data-slot=${n}]`); expect(b.x, n).toBeGreaterThanOrEqual(389); expect(b.y + b.height, n).toBeLessThanOrEqual(360); } expect((await box(`${root} > [data-slot=picture]`)).height).toBeGreaterThan(300); };
+    await whole('#app', ['own', 'line', 'tiles', 'groups', 'foot']); expect(await small()).toEqual([]); await key('out').tap(); const b = await box('.sheet'); expect(b.height).toBeGreaterThan(200); expect(b.y + b.height).toBeLessThanOrEqual(301); await page.locator('.sheet .sf-head button').tap(); await key('play').tap(); await page.waitForFunction(() => play.film.stats.shown > 0); await whole('.play', ['own', 'line', 'tiles', 'groups', 'foot']); await end();
+  });
+
   test('its own place in the storage: it begins with what vdo has, one time, and never writes there', async ({ browser }) => {
     const first = await open(browser, [390, 844]), work = await first.page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, size: 71 } })); return vdo.run.s.work; }); await first.end();
     const { page, end } = await open(browser, [390, 844], { 'vdo.v1': SAVED, 'vdo.v1.vdo': { s: { work, desk: {} }, kept: [work] } }), box = () => page.evaluate(() => [localStorage.getItem('vdo.v1'), localStorage.getItem('vdo.v1.vdo')]), was = await box(); expect(await page.evaluate(() => [vdo.run.s.work.size, vdo.run.kept.length])).toEqual([71, 1]);

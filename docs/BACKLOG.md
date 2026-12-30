@@ -125,6 +125,10 @@ Found with VD-34, older: side by side, five runs of each of the three, 6 of 15 w
 
 Found by reading, in the review of VD-35; older, and not measured. A hold of the light ends when the film has come whole for 1.1 s. When a new one begins before the worker has made one picture without a hold, `Calm.begin` forgets the turns of the one before and counts one. The window is one or two pictures wide. A way: keep the turns when the last look was less than 1.1 s ago. The test "another hold begins again" says today that they are forgotten.
 
+### 38-undo-in-the-pads · Undo and Keep while the pads are open (S)
+
+In the named places (`docs/themes.md`) the bar stays while Play is open, as in the approved drawing of hikite. Undo and Keep are off there: Play has a film of its own, and the wrapper gets it only when Play closes. In the frame of vdo nobody sees this, for its bar goes away. A way for Keep: put the work of Play into the wrapper, as `close` does, and keep that. Undo needs steps inside Play, and there are none today.
+
 ## Done
 
 ### 36-flash-on-a-fresh-page · A fresh page with a wild bar: 2.5 flashes in a second when the first pictures come (S)
