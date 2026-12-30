@@ -1,0 +1,12 @@
+{
+  "repo": "apcanario/hikite",
+  "path": "kit/scenes",
+  "commit": "f9b191f4089fc0ae2fb7cf0ff47fffbb92fc8c66",
+  "files": {
+    "five.js": "24a138b5c9a6b2016e8e8fb261f77e67bc6e4a04ad16f98efc1462669ba904fe",
+    "hand.js": "284bc4cda358e90bd3c218a10657cf7c448ce9ec37d3e4b03745020555b37e38",
+    "index.js": "2db144837455f5cd446ee15ab32038aa4ae6f4f61baa56486e3636f3339e5092",
+    "sheet.js": "33714efb9df1f073fe05049d4a25f80943e02b5c81c164ab4c2d5167c5d70f6e",
+    "six.js": "9084e71a7916c98d647654b2ec5719275c1e144bc82750a3d55c008293c018b8"
+  }
+}
