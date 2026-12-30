@@ -31,6 +31,6 @@ export interface FrameApp {
 export type Mode = 'simple' | 'advanced';
 export interface Frame {
   strip: Strip; readonly mode: Mode; readonly chosen: string; setMode(m: Mode): void; open(section: string, tab?: string): void; close(): void;
-  setSide(side: 'auto' | boolean, left?: boolean): void; setTheme(t: 'dark' | 'light' | null): void; refresh(): void; /** Reads the options again; `k`: the one that is chosen then. */ options(k?: string): void; destroy(): void;
+  setSide(side: 'auto' | boolean, left?: boolean): void; setTheme(t: 'dark' | 'light' | null): void; refresh(): void; /** Reads the options again; `k`: the one that is chosen then. */ options(k?: string): void; destroy(): void; made?(part: number | null): void;
 }
 export function frame(root: HTMLElement, app: FrameApp, set?: { mode?: Mode; side?: 'auto' | boolean; left?: boolean; words?: Record<string, string>; zoom?(): number }): Frame;

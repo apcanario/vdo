@@ -1,0 +1,3 @@
+/* A theme of the tests: it shows that the app takes one (tests/look.test.mjs, tests/page/look.mjs). It is the look of no product. */
+:root { color-scheme: dark; --plane: #101418; --key: #1d242b; --line: #55616d; --ink: #f4f6f8; --strong: #7fd1ff; --on: #101418; }
+:root[data-theme=light] { color-scheme: light; --plane: #f4f6f8; --key: #dfe5ea; --line: #6b7782; --ink: #101418; --strong: #00567f; --on: #ffffff; }

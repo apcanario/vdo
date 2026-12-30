@@ -1,0 +1,5 @@
+body { background: var(--plane); } .places { height: 100%; background: var(--plane); color: var(--ink); font: 15px/1.2 system-ui, sans-serif; }
+.places button { border: 0; border-right: 1px solid var(--line); background: var(--key); color: inherit; } .places button:disabled { opacity: .5; } .places button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.places [data-slot] { border-top: 1px solid var(--line); } .places [aria-pressed=true], .places [aria-checked=true] { box-shadow: inset 0 -3px var(--strong); }
+.places [data-slot=main] { background: var(--strong); color: var(--on); font-size: 20px; } .places [data-slot=main][data-on] { background: var(--key); color: inherit; }
+.places .sheet, .toast, .places .note, .play-note { background: var(--plane); } .places input { accent-color: var(--strong); } .places a { color: inherit; padding: 0 10px; }
