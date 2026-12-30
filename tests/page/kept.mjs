@@ -4,7 +4,8 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { fields, hand, same, some } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid', 'escape'];
+/** Two films of thin lines on one ground are not as far apart as two of slabs: so much of 255 shows that they are two. What is asked of the app, no cut and no flash, is the same for all. */ const FINE = 4;
 test.describe('Loop, kept', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   /** `at`: a film stands at this moment with this bar, a loop of 3 s. `shots`: pictures of the reel, small. `flashes`: how many in a second at most, over the pictures that `each` draws. `cold`: at once, before the worker has a picture. `bare`: a browser with no OffscreenCanvas. */
@@ -78,7 +79,7 @@ test.describe('Loop, kept', () => {
   for (const [theme, tint] of some(THEMES.flatMap(t => [[t, false], [t, true]]), [['brutalist', false], ['swiss', true]])) test(`${theme}, flashes: Play closes with a wild bar${tint ? ' and other colours' : ''}: at most two in a second, and the picture from before Play is not seen @alone`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
     const l = []; for (let i = 0; i < 4; i++) l.push(await page.evaluate(([i, tint]) => closing(WILD, { wait: i * 130, tint: tint ? i + 1 : 0 }), [i, tint])); console.log(`${theme}, Play closes with a wild bar${tint ? ' and other colours' : ''}: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture is ${l.map(q => q.last.toFixed(1)).join(', ')} of 255 from the last of Play, and that of before ${l.map(q => q.before.toFixed(1)).join(', ')}`);
-    for (const q of l) { expect(q.bar, 'the bar goes on').toBeGreaterThan(2); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the first picture of Watch is the last one of Play').toBeLessThan(3); } if (theme !== 'phosphor') expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(8); await end();
+    for (const q of l) { expect(q.bar, 'the bar goes on').toBeGreaterThan(2); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the first picture of Watch is the last one of Play').toBeLessThan(3); } if (theme !== 'phosphor') expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(theme === 'escape' ? FINE : 8); await end();
   });
   for (const theme of some(THEMES, ['swiss'])) test(`${theme}, flashes: a wild bar that Play gave back is kept at once and opened: at most two in a second @alone`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser, theme); await closes(page);
@@ -93,7 +94,7 @@ test.describe('Loop, kept', () => {
   for (const theme of some(THEMES, ['swiss'])) for (const [name, was, late] of [['a film with no bar', false, 0], ['another one with a bar', true, 0], ['another one with a bar, on a slow machine', true, 100]]) test(`${theme}: a film with a calm bar that is opened over ${name} comes over it with no cut, and nothing lies over the held picture @alone`, async ({ browser }) => {
     test.setTimeout(90000); const { page, end } = await open(browser, theme); await fields(page); const r = await page.evaluate(async ([was, late]) => {
       const sleep = n => new Promise(r => setTimeout(r, n)), off = (a, b) => { let v = 0; for (let i = 0; i < a.length; i++) v += Math.abs(a[i] - b[i]); return v / a.length; }, look = () => fields(vdo.run.stage), l = vdo.run.control('palette').steps(vdo.run.s).map(q => q.id), had = film.stats.pictures;
-      stand(was ? CALM : null, { palette: l.find(p => p !== 'black'), density: 20, size: 30, /* another moment: else it is the same film with other values, and nothing goes out */ from: { row: [{ kind: 'loop', visit: { scene: 1, inks: [0, 1, 2], v: [.6, .2, .7, .4] }, beats: 8 }], at: 5, step: 0, round: 0, t: 40, time: 9 } }); film.play(vdo.run.s); while (film.stats.pictures < had + 5) await sleep(20); await sleep(500);
+      stand(was ? CALM : null, { palette: l.includes('stone') ? 'stone' : l.find(p => p !== 'black'), density: 20, size: 30, /* another moment: else it is the same film with other values, and nothing goes out */ from: { row: [{ kind: 'loop', visit: { scene: 1, inks: [0, 1, 2], v: [.6, .2, .7, .4] }, beats: 8 }], at: 5, step: 0, round: 0, t: 40, time: 9 } }); film.play(vdo.run.s); while (film.stats.pictures < had + 5) await sleep(20); await sleep(500);
       if (late) { const p = film.stream, send = p.send; p.send = function (a) { this.busy = true; setTimeout(() => send.call(this, a), late); }; await sleep(400); }
       /* both films stand at one moment, so all that changes is the old picture going out; what is on its way still comes first */ film.parts.Walk.prototype.go = film.parts.Past.prototype.go = () => {}; { const b = film.repeat(vdo.run.s); if (b) b.go = () => {}; } await sleep(700);
       const old = look(); let last = old, step = 0, over = 0, seen = 0; const stop = film.stop; film.stop = () => {}; stand(CALM, { palette: 'black', density: 80, size: 90 }); film.stop = stop; film.repeat(vdo.run.s).go = () => {}; const from = performance.now(), way = [];

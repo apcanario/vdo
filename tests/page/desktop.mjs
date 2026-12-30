@@ -19,7 +19,7 @@ test.describe('the desktop', () => {
     })).map(x => `${where}: ${x}`)); };
     return { c, page, look, bad, end: async () => { expect([...new Set(bad)]).toEqual([]); await c.close(); } };
   };
-  const play = async page => { await page.locator('#app .play-door').click(); await page.waitForFunction(() => play.film.stats.shown > 1, null, { timeout: FIRST }); await page.evaluate(() => { play.idle = () => false; }); };
+  const play = async page => { await page.locator('#app .play-door').click(); /* the keys stay from the first moment: on a slow machine they had gone before the second picture came, and then the test found no key */ await page.waitForFunction(() => { if (!globalThis.play?.film) return false; play.idle = () => false; return true; }, null, { timeout: FIRST }); await page.waitForFunction(() => play.film.stats.shown > 1, null, { timeout: FIRST }); };
   /** All that the hands do in Play, as the film hears it. */
   const hears = page => page.evaluate(() => { globalThis.did = []; const act = play.act.bind(play); play.act = (...a) => { did.push(a); act(...a); }; }), did = page => page.evaluate(() => did.splice(0));
 
@@ -39,10 +39,11 @@ test.describe('the desktop', () => {
     await page.locator('.sf-out').click(); await look('Export in Advanced'); expect((await page.locator('.square').boundingBox()).x, 'nothing of the key looks out beside the sheet').toBeGreaterThanOrEqual((await page.locator('.sheet').boundingBox()).x); await page.keyboard.press('Escape'); await page.locator('.views button', { hasText: 'Full' }).click(); await look('Full'); await end();
   });
 
-  for (const size of SIZES) test(`${size[0]}: Advanced opens at the thing that the strip had, and the frame stands still`, async ({ browser }) => {
+  // in four parts: a machine with no graphics chip took 40 to 60 s for all things at 1920, and the test may take 60
+  for (const size of SIZES) for (const part of [0, 1, 2, 3]) test(`${size[0]}: Advanced opens at the thing that the strip had, and the frame stands still, part ${part + 1} of 4`, async ({ browser }) => {
     test.setTimeout(60000); const { page, look, end } = await open(browser, size);
-    for (const k of await page.evaluate(() => vdo.f.strip.words.map(w => w.k).filter(k => !k.startsWith('vdo:')))) { await page.evaluate(k => vdo.f.strip.choose(k), k); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); await look(`Advanced from ${k}`); await page.getByRole('radio', { name: 'Simple' }).click(); }
-    await page.evaluate(() => vdo.f.strip.choose('ground')); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await page.evaluate(() => { const b = document.querySelector('.sf-body').getBoundingClientRect(), r = document.querySelector('[data-control=ground]').getBoundingClientRect(); return r.top >= b.top - 1 && r.top + 40 < b.bottom; }), 'the ground is in sight').toBe(true); await end();
+    const all = await page.evaluate(() => vdo.f.strip.words.map(w => w.k).filter(k => !k.startsWith('vdo:'))); expect(all.length).toBeGreaterThan(8); for (const k of all.filter((_, i) => i % 4 === part)) { await page.evaluate(k => vdo.f.strip.choose(k), k); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); await look(`Advanced from ${k}`); await page.getByRole('radio', { name: 'Simple' }).click(); }
+    if (part) { await end(); return; } await page.evaluate(() => vdo.f.strip.choose('ground')); await page.waitForFunction(() => !vdo.f.strip.busy); await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await page.evaluate(() => { const b = document.querySelector('.sf-body').getBoundingClientRect(), r = document.querySelector('[data-control=ground]').getBoundingClientRect(); return r.top >= b.top - 1 && r.top + 40 < b.bottom; }), 'the ground is in sight').toBe(true); await end();
   });
 
   for (const size of SIZES) test(`${size[0]}: every page of Play is whole, with no text under 14 px`, async ({ browser }) => {

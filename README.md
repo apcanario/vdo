@@ -7,7 +7,7 @@ Moving pictures that are generated, with or without sound. Circles grow until th
 - **Play:** the picture under your fingers, scenes on pads that come in on the next bar, effects while you hold them, a tempo by taps. A first draft.
 - **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the film changes in the same frame.
 - **Advanced:** every control, in sections, one tap away.
-- **Theme and Scene:** four themes, 47 scenes. Each scene lives for minutes and changes all the time.
+- **Theme and Scene:** five themes, 59 scenes. The fifth, Escape, has the eleven living pictures of the app escape. Each scene lives for minutes and changes all the time.
 - **Evolve:** how long a scene stays: 0 for good, 50 about four and a half minutes, 100 about 25 seconds. **Next** goes on now. A tap on the picture holds the scene.
 - **Sound:** a small beat of its own, a file, or the microphone. Nothing of it is sent or kept.
 - **Export:** a loop that closes, or a film, as MP4 with its sound.

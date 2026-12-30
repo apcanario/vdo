@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { first, hand, same, SMALL, slow, some } from './hand.mjs';
 
-const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid'];
-/** A scene of each theme that is quick to draw. */ const QUICK = { swiss: 'stripes', phosphor: 'ribbon', brutalist: 'slice', liquid: 'contour' };
+const THEMES = ['swiss', 'phosphor', 'brutalist', 'liquid', 'escape'];
+/** A scene of each theme that is quick to draw. */ const QUICK = { swiss: 'stripes', phosphor: 'ribbon', brutalist: 'slice', liquid: 'contour', escape: 'drift' };
 test.describe('vdo', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = [390, 844], more = {}) => {

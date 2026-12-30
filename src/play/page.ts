@@ -40,8 +40,8 @@ export class Play {
 
   private build() {
     const group = (e: HTMLElement, name: string) => { e.setAttribute('role', 'group'); e.setAttribute('aria-label', name); return e; }; this.picture.setAttribute('role', 'img'); this.picture.setAttribute('aria-label', P.picture); this.note.setAttribute('role', 'status'); this.note.hidden = true; this.place.append(this.picture);
-    // the banks: a column for each theme
-    group(this.list, P.bank); THEMES.forEach((t, x) => BANKS.filter(b => b.theme === t.id).forEach((b, y) => { const k = key('', b.name); k.append(el('i', 'pin')); k.style.gridArea = `${y + 1} / ${x + 1}`; quick(k, () => { this.show_(b); this.panel(null); }); this.banks[BANKS.indexOf(b)] = k; this.list.append(k); }));
+    // the banks: a column for each of four themes, as a phone has room for four words. One more stands under the shortest column
+    const high = [0, 0, 0, 0]; group(this.list, P.bank); THEMES.forEach((t, i) => { const x = i < 4 ? i : high.indexOf(Math.min(...high)), from = high[x], own = BANKS.filter(b => b.theme === t.id); high[x] += own.length; own.forEach((b, n) => { const y = from + n; const k = key('', b.name); k.append(el('i', 'pin')); k.style.gridArea = `${y + 1} / ${x + 1}`; quick(k, () => { this.show_(b); this.panel(null); }); this.banks[BANKS.indexOf(b)] = k; this.list.append(k); }); });
     const p = group(el('div', 'play-pads'), P.scenes); for (let i = 0; i < PADS; i++) { const k = key('pad', ''), n = el('b', '', String(i + 1)), name = el('span'), line = el('em'); k.append(el('i', 'pin'), n, name, line); this.pads.push({ b: k, n, name, line, key: '' }); p.append(k); } this.swipes(p);
     const e = group(el('div', 'play-holds'), P.effects); for (const h of HOLDS) { const k = key('', P[h]); k.append(el('i', 'pin')); k.setAttribute('aria-pressed', 'false');
       // a finger that slides over to the next key takes the effect along; with Hold a tap leaves it on, and the next tap takes it away

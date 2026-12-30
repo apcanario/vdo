@@ -3,7 +3,7 @@
 import { chance, pick } from './chance.ts';
 import { lightOf, rgbOf } from './paint.ts';
 import type { Behind } from './past.ts';
-import type { Door, Scene, Theme } from './types.ts';
+import type { Door, Run, Scene, Theme } from './types.ts';
 
 /** Ground, form, accent. Each is a slot: 3 for each palette, counted from the one that is chosen, and the place in it. */
 export type Inks = [number, number, number];
@@ -30,6 +30,7 @@ const FULL: Door[] = ['cover', 'clear'], same = (a: Inks, b: Inks) => a[0] === b
 export const stays = (evolve: number, k: number): number => evolve <= 0 ? Infinity : 270 * (evolve > 50 ? (25 / 270) ** ((evolve - 50) / 50) : 4 ** ((50 - evolve) / 25)) * (.9 + .2 * k);
 /** Seconds of a life in a beat. A fast film lives faster, but not as much faster as it beats; and one that evolves fast shows more of a scene in the short time. */
 const PACE = .65, pace = (r: Pick<Rules, 'long' | 'evolve'>) => Math.sqrt(PACE * r.long) * (1 + .5 * Math.max(0, r.evolve - 50) / 50);
+/** Seconds in which the beginning of a closed film comes through its end, for a scene that goes only forward. */ const OVER = 2.5;
 const neat = (t: number) => Math.round(t * 1e3) / 1e3;
 const lights = new Map<string, number>(), light = (hex: string) => { let l = lights.get(hex); if (l === undefined) lights.set(hex, l = lightOf(rgbOf(hex)) + .05); return l; };
 /** How far two colours stand apart, 1 to 21. */
@@ -70,6 +71,12 @@ export class Walk {
   private begun(p: Piece): Piece { const h = this.home; if (h?.whole && h.first && p.kind === 'loop' && p.visit === h.visit && this.total + p.beats > h.whole + 1e-6) return { ...p, turn: h.first.turn, clock: h.first.clock }; return p.kind === 'loop' ? { ...p, turn: this.round, clock: neat(this.t) } : { ...p, clock: neat(this.t + (p.kind === 'in' ? p.beats * pace(this.rules()) : 0)) }; }
   /** So many beats have gone by. */
   private pass(beats: number) { const r = this.rules(), h = this.home; this.total += beats; this.stood += beats * r.long; if (h?.whole) this.t = Math.abs(this.total - h.whole) < 1e-6 ? h.t! : h.t! + h.whole * pace(r) / Math.PI * (.5 - .5 * Math.cos(Math.PI * 2 * this.total / h.whole)); else this.t += beats * pace(r); }
+  /** When a visit was made: the clock and the beats. */ private born = new WeakMap<Visit, { t: number; at: number }>();
+  /** In a film that closes: the age of the scene of now if time only went forward. Its first scene goes on until the end, and over the last moments what was before the beginning comes through it; one that has been away comes back at that age already. */
+  get run(): Run | undefined {
+    const h = this.home; if (!h?.whole) return undefined; const r = this.rules(), p = this.piece, home = p.visit === h.visit, one = pace(r), age = (at: number) => neat((home ? lifeOf(p.visit, h.t!) : lifeOf(p.visit, this.t)) + at * one); if (!home) { const b = this.born.get(p.visit); return { t: b ? neat(lifeOf(p.visit, b.t) + (this.total - b.at) * one) : age(0) }; }
+    if (this.step > 0 && p.kind !== 'out') return { t: age(this.total - h.whole) }; const over = Math.min(h.whole * .3, OVER / r.long), k = Math.max(0, Math.min(1, (this.total - h.whole) / over + 1)); return k > 0 ? { t: age(this.total), t2: age(this.total - h.whole), k: k > 1 - 1e-9 ? 1 : k * k * (3 - 2 * k) } : { t: age(this.total) };
+  }
   /** The scene that is on, or that comes in. */
   get scene() { return this.piece.visit.scene; }
   get u() { return Math.min(1, this.at / this.piece.beats); }
@@ -133,7 +140,7 @@ export class Walk {
     // light on black can go over into any other colour, so there every change may bring some
     const light = this.theme.light, glide = light && r.wander && k(8) < .75 ? way.inks.map(i => Math.floor(k(9) * this.theme.palettes.length) * 3 + i % 3) as Inks : way.inks;
     // a scene that stays long begins at its beginning; one that is there for half a minute shows any part of its life
-    const v = goal?.v ?? this.luck(r.seed, step), stay = stays(r.evolve, v[3]), begins = neat((stay < 150 ? 210 * k(11) : 0) - this.t - (stands ? 0 : beats * pace(r))), visit: Visit = goal ? goal === this.home?.visit || goal.shift !== undefined ? goal : { ...goal, shift: begins } : { scene, inks: glide, v, shift: begins }; this.want = null; this.last = [from.scene, ...this.last].slice(0, 3); this.round = 0; this.through = way.out; this.queue = [];
+    const v = goal?.v ?? this.luck(r.seed, step), stay = stays(r.evolve, v[3]), begins = neat((stay < 150 ? 210 * k(11) : 0) - this.t - (stands ? 0 : beats * pace(r))), visit: Visit = goal ? goal === this.home?.visit || goal.shift !== undefined ? goal : { ...goal, shift: begins } : { scene, inks: glide, v, shift: begins }; /* the clock of a closed film turns round: a scene that comes in it counts from here */ this.born.set(visit, { t: this.t, at: this.total }); this.want = null; this.last = [from.scene, ...this.last].slice(0, 3); this.round = 0; this.through = way.out; this.queue = [];
     const add = (p: Piece) => { if (S[p.visit.scene].home !== p.door) this.queue.push(p); }; if (!stands) add({ kind: 'out', visit: from, beats, door: way.out, ...(asked && goal !== this.home?.visit ? { brisk: true } : {}) }); add({ kind: 'in', visit, beats, door: way.in, ...(light && visit.inks.join() !== from.inks.join() ? { was: from.inks } : {}) }); this.queue.push(this.loop(visit)); this.shift(); this.at = 0;
   }
   /** Not one of the last, and most of the time one that this scene can become without an empty screen. */

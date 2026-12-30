@@ -129,6 +129,14 @@ Found by reading, in the review of VD-35; older, and not measured. A hold of the
 
 In the named places (`docs/themes.md`) the bar stays while Play is open, as in the approved drawing of hikite. Undo and Keep are off there: Play has a film of its own, and the wrapper gets it only when Play closes. In the frame of vdo nobody sees this, for its bar goes away. A way for Keep: put the work of Play into the wrapper, as `close` does, and keep that. Undo needs steps inside Play, and there are none today.
 
+### 39-escape-in-the-store · The store text says "FOUR THEMES, 47 SCENES". Since HK-50 there are five themes and 59 scenes (47 was one too few before). The text is the owner's, so HK-50 did not change it. (S)
+
+The store text says "FOUR THEMES, 47 SCENES". Since HK-50 there are five themes and 59 scenes (47 was one too few before). The text is the owner's, so HK-50 did not change it.
+
+### 40-paint-the-export-in-a-worker · While a film of Escape is saved, the page draws the lines of each picture itself. Measured with no graphics chip at 1080 x 1920: 9 to 19 ms for a picture, up to 44 ms, and 141 ms at the join of a loop, where two are drawn. So Cancel can answer that much later. The film on the page and Play draw in the worker: there the page works 0.2 ms. Found by the review of HK-50. (M)
+
+While a film of Escape is saved, the page draws the lines of each picture itself. Measured with no graphics chip at 1080 x 1920: 9 to 19 ms for a picture, up to 44 ms, and 141 ms at the join of a loop, where two are drawn. So Cancel can answer that much later. The film on the page and Play draw in the worker: there the page works 0.2 ms. Found by the review of HK-50.
+
 ## Done
 
 ### 36-flash-on-a-fresh-page · A fresh page with a wild bar: 2.5 flashes in a second when the first pictures come (S)

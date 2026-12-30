@@ -106,7 +106,7 @@ Each word here is a draft. None is approved. The name "vdo" is a working name: i
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Theme | theme | yes |
-| Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
+| Swiss, Phosphor, Brutalist, Liquid, Escape | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Scene | scene | yes |
 | Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | scene: steps |  |

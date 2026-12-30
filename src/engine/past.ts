@@ -1,13 +1,13 @@
 // What stands behind a picture. A theme of light draws over its last picture, so a picture depends on those before it. To stay a pure thing it
 // depends on a fixed number of them, at fixed steps of time: a picture carries the numbers of its last steps with it, and whoever draws it can
 // begin with nothing and draws the same. A glass that has the step before only draws the new one: that is quicker, and no other picture.
-import type { Theme, Trail } from './types.ts';
+import type { Theme, Trail, Run } from './types.ts';
 import type { Piece, Place, Walk } from './walk.ts';
 
 /** Seconds of a step, and the most steps that are looked back. */
 export const STEP = 1 / 30, MOST = 84;
 /** `t`: the clock of the film then. */
-export interface Mark { piece: Piece; u: number; t: number }
+export interface Mark { piece: Piece; u: number; t: number; run?: Run }
 /** The marks as plain data, for Keep: the pieces, how many marks each has, and where each mark stands. */
 export interface Behind { row: Piece[]; of: number[]; u: number[]; t?: number[]; part: number }
 /** Where the film stood so many beats ago, when nobody knows it: the scene has gone round before, and what comes in has stood in its state. */

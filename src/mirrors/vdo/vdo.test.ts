@@ -70,7 +70,8 @@ test('a scene that is picked sets all of its own, whatever was there before; the
 });
 test('what was stored with a name of the old list opens as the scene that has taken it over', () => {
   const OLD = { swiss: 'signal bodies print tiles solo grille arcs giant rush', phosphor: 'embers eon kiln lore merge dive coast notes console silk deep quiet surge', brutalist: 'heavy letters site crash monolith crowd', liquid: 'chart paper comb stream' };
-  for (const t of THEMES) for (const id of OLD[t.id as keyof typeof OLD].split(' ')) { const e = t.entries.find(e => e.was?.includes(id))!; expect(e, id).toBeDefined(); for (const w of [{ theme: t.id, preset: id }, ...(t.scenes.some(s => s.id === id) ? [] : [{ theme: t.id, scene: id }])]) expect(read({ work: w }).work, `${t.id} ${id}`).toMatchObject({ scene: e.scene, palette: e.palette, speed: e.speed, evolve: EVOLVE, seed: e.seed }); }
+  // Escape came later: nothing is stored with an old name of it
+  for (const t of THEMES.filter(t => t.id !== 'escape')) for (const id of OLD[t.id as keyof typeof OLD].split(' ')) { const e = t.entries.find(e => e.was?.includes(id))!; expect(e, id).toBeDefined(); for (const w of [{ theme: t.id, preset: id }, ...(t.scenes.some(s => s.id === id) ? [] : [{ theme: t.id, scene: id }])]) expect(read({ work: w }).work, `${t.id} ${id}`).toMatchObject({ scene: e.scene, palette: e.palette, speed: e.speed, evolve: EVOLVE, seed: e.seed }); }
   // a scene that has the name of an old one is itself, and a film that was kept keeps its values
   expect(read({ work: { theme: 'phosphor', scene: 'chart', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'chart', speed: 77 }); expect(read({ work: { theme: 'swiss', scene: 'one', preset: 'rush', speed: 77, drift: 5 } }).work).toMatchObject({ scene: 'one', speed: 77 });
 });
