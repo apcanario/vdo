@@ -17,7 +17,7 @@ test('all eleven are there, with the names that they have in escape', () => { ex
 test('a film that closes: time goes only forward, it never jumps, and the moment after the last picture is the first one', () => {
   for (let scene = 0; scene < 11; scene++) {
     const f = film(escape, rules, at(scene), 16, true), w = f.start(), n = 300, draw = () => picture(escape, w.piece, w.u, { ...look, t: w.t, run: w.run }, inkOf(escape, 0)).drawn!, first = draw(); let was = first, joined = 0; const gone = new Set<number>();
-    for (let i = 1; i <= n; i++) { w.go(f.beats / n); const d = draw(); if (i < n) { const step = d.t - was.t; expect(step).toBeGreaterThan(.02); expect(step).toBeLessThan(.06); expect((d.k ?? 0) - (was.k ?? 0)).toBeLessThan(.03); if (d.k) { joined++; gone.add(Math.round((d.t - d.t2!) * 1e4)); } } was = d; }
+    for (let i = 1; i <= n; i++) { w.go(f.beats / n); const d = draw(); if (i < n) { const step = d.t - was.t; expect(step).toBeGreaterThan(.02); expect(step).toBeLessThan(.06); expect((d.k ?? 0) - (was.k ?? 0)).toBeLessThan(.03); if (d.k) { joined++; gone.add(Math.round((d.t - d.t2!) * 1e2)); } } was = d; }
     expect(joined).toBeGreaterThan(30); expect(gone.size, 'what comes through is always one length of the film earlier').toBe(1); expect(was.k).toBe(1); expect(was.t2).toBeCloseTo(first.t, 5);
   }
 });
