@@ -19,7 +19,7 @@ test.describe('the desktop', () => {
     })).map(x => `${where}: ${x}`)); };
     return { c, page, look, bad, end: async () => { expect([...new Set(bad)]).toEqual([]); await c.close(); } };
   };
-  const play = async page => { await page.locator('#app .play-door').click(); await page.waitForFunction(() => play.film.stats.shown > 1, null, { timeout: FIRST }); await page.evaluate(() => { play.idle = () => false; }); };
+  const play = async page => { await page.locator('#app .play-door').click(); /* the keys stay from the first moment: on a slow machine they had gone before the second picture came, and then the test found no key */ await page.waitForFunction(() => { if (!globalThis.play?.film) return false; play.idle = () => false; return true; }, null, { timeout: FIRST }); await page.waitForFunction(() => play.film.stats.shown > 1, null, { timeout: FIRST }); };
   /** All that the hands do in Play, as the film hears it. */
   const hears = page => page.evaluate(() => { globalThis.did = []; const act = play.act.bind(play); play.act = (...a) => { did.push(a); act(...a); }; }), did = page => page.evaluate(() => did.splice(0));
 
