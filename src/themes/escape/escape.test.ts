@@ -26,4 +26,8 @@ test('a film that goes to other scenes and comes home is there at the moment tha
   for (let i = 0; i < f.beats * 8; i++) { w.go(1 / 8); const now = w.piece.visit === w.home!.visit; if (!now) been++; else if (home && i && i < f.beats * 8 - 1) expect(Math.abs(w.run!.t - was)).toBeLessThan(.3); home = now; was = w.run!.t; }
   expect(been).toBeGreaterThan(100); const r = w.run!; expect(r.k === 1 ? r.t2 : r.t).toBeCloseTo(t0, 5);
 });
+test('in a loop that goes to other scenes, time goes forward in each of them', () => {
+  for (const [evolve, beats] of [[100, 96], [70, 480], [100, 480]]) { const w = film(escape, { ...rules, evolve }, at(3), beats, true).start(), end = w.home!.whole!; let was = { visit: w.piece.visit, t: 0 }, others = 0, back = 0;
+    for (let i = 0; i < end * 8 - 1; i++) { w.go(1 / 8); const visit = w.piece.visit, { t } = w.run!; if (was.visit === visit && visit !== w.home!.visit) { others++; if (t - was.t < .05 || t - was.t > .2) back++; } was = { visit, t }; } expect(others).toBeGreaterThan(100); expect(back, `Evolve ${evolve}, ${beats} beats`).toBe(0); }
+});
 test('a small picture and the saved film are the same drawing: the frame does not know how many px there are', () => { for (const s of escape.scenes) { const of = (w: number, h: number) => picture(escape, { kind: 'loop', visit: at(0), beats: 8 }, .3, { ...look, w, h, t: 12 }, inkOf(escape, 0)).drawn; expect(of(1080, 1920), s.id).toEqual(of(270, 480)); } });

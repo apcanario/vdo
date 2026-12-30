@@ -110,6 +110,7 @@ Eleven pictures in lines: Tide, Rings, Light, Wind, Ink, Drift, Wave, Aurora, Su
 - **A loop:** time goes only forward (`Walk.run`). In the last 2.5 s (30 % of a short film) the moments before the beginning come through, so the picture after the last one is the first one, exactly.
 - **Sound:** bass brings the picture nearer and makes the breath larger, the middle lets the lines sway, high notes let them shiver, a blow goes out from the middle as a ring. With no sound there is no beat of its own.
 - **Size and Density:** in the first six Size brings the picture nearer and Density shows more of it; in the other five Size is how thick a line is and Density how many there are.
+- **The time to save** ten seconds of 1080 x 1920, with no graphics chip: 15 to 21 s, a file of about 13 MB. The page draws each picture itself then, 9 to 19 ms for one and up to 141 ms at the join: `backlog/40-paint-the-export-in-a-worker.md`.
 - Seven have a sun, a river or a wave that stands: over minutes two moments can be alike from far away. The test "five minutes" asks less of these, by name.
 
 ## Similars
