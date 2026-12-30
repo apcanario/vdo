@@ -11,8 +11,8 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url))), said = name
 if (!said('theme') || !said('out')) throw new Error('node tools/themed.mjs --theme <folder> --out <folder> [--name <name>]');
 const theme = resolve(said('theme')), out = resolve(said('out')), name = said('name'), gone = ['tokens.css', 'style.css', 'front/theme.js'].filter(f => !existsSync(join(theme, f)));
 if (gone.length) throw new Error(`the theme has no ${gone.join(', ')}`);
-// the folder is emptied first, so it is never one that holds the app or the theme
-for (const f of [root, theme, process.cwd()]) if ((f + sep).startsWith(out + sep)) throw new Error(`${out} holds ${f}: choose another folder for --out`);
+// the folder is emptied first, so it never holds the app or the theme, and never lies in them
+for (const f of [root, theme, process.cwd()]) if ((f + sep).startsWith(out + sep) || (f !== process.cwd() && (out + sep).startsWith(f + sep))) throw new Error(`${out} holds ${f}, or lies in it: choose another folder for --out`);
 const LOOK = '\0look', PARTS = join(theme, 'front/parts.css'), at = f => join(root, f).replaceAll('\\', '/'), sheets = { [at('src/tokens.css')]: 'tokens.css', [at('src/app.css')]: 'style.css' };
 const lay = {
   name: 'theme', enforce: 'pre',
@@ -24,7 +24,7 @@ const lay = {
   load(id) { if (id === LOOK) return `import own from ${JSON.stringify(join(theme, 'front/theme.js'))};\nconst home = ${JSON.stringify({ offline: false, ...(name ? { name } : {}) })};\nexport default typeof own === 'function' ? () => ({ ...home, ...own() }) : { ...home, ...own };`; },
   transformIndexHtml: { order: 'pre', handler: html => {
     const swap = (text, a, b) => { if (text.split(a).length !== 2) throw new Error(`index.html: ${a} is not there one time`); return text.replace(a, () => b); };
-    let t = swap(html, '<link rel="stylesheet" href="/src/play/play.css">', existsSync(PARTS) ? `<link rel="stylesheet" href="/@fs/${PARTS.replaceAll('\\', '/').replace(/^\//, '')}">` : ''); t = swap(t, '<link rel="stylesheet" href="/src/app.css">', '<link rel="stylesheet" href="/src/shell/rows.css">\n  <link rel="stylesheet" href="/src/app.css">');
+    let t = swap(html, '<link rel="stylesheet" href="/src/play/play.css">', ''); t = swap(t, '</head>', (existsSync(PARTS) ? `  <link rel="stylesheet" href="/@fs/${PARTS.replaceAll('\\', '/').replace(/^\//, '')}">\n` : '') + '</head>'); t = swap(t, '<link rel="stylesheet" href="/src/app.css">', '<link rel="stylesheet" href="/src/shell/rows.css">\n  <link rel="stylesheet" href="/src/play/rows.css">\n  <link rel="stylesheet" href="/src/app.css">');
     // the name of the installed app is only that of vdo
     if (name) { t = t.replace(/<title>.*?<\/title>/, () => `<title>${name.replace(/[&<]/g, c => c === '&' ? '&amp;' : '&lt;')}</title>`).replace(/\s*<link rel="manifest"[^>]*>/, ''); } return t;
   } },

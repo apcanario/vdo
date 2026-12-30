@@ -37,7 +37,7 @@ export class Shell {
     addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel && !this.f.strip.V /* at the side the panel never closes */) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
-    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
+    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip, [data-hands]' /* these hear every finger themselves */) && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); const l = this.lent; this.lend(null); this.lent = l; this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
@@ -90,15 +90,16 @@ export class Shell {
   /** Keys that a part beside the wrapper adds, such as the one of the pads. */ readonly keys = new Map<string, () => FrameAct>();
   /** Something else has the places for now: this closes it. */ over_: (() => void) | null = null;
   /** The export while it is open: the main key saves. */ private get saves() { return this.sheet?.dataset.is === 'export'; }
-  private keyed(k: string): FrameAct | null {
-    const m = this.run.m, off = !!this.over_, own = this.keys.get(k); if (own) { const a = own(); return { ...a, act: () => { this.shut(); a.act(); } }; }
+  private keyed(k: string): FrameAct | null { const a = this.keyOf(k); return a && this.over_ && !this.keys.has(k) && !['name', 'menu', 'main'].includes(k) ? { ...a, off: true } : a; }
+  private keyOf(k: string): FrameAct | null {
+    const m = this.run.m, own = this.keys.get(k); if (own) { const a = own(); return { ...a, act: () => { this.shut(); a.act(); } }; }
     if (k === 'name') return { name: LOOK.name ?? m.name, act() {} };
     if (k === 'menu') return { name: W.menu, act: () => { this.over_?.(); if (this.sheet?.dataset.is === 'menu') this.shut(true); else this.menu(); } };
     if (k === 'out') { const q = m.out; return q ? q.busy?.on(this.run.s) ? { name: this.busy ? W.cancel : W.stop, on: true, act: () => { q.busy!.stop(this.run.s); this.run.draw(); } } : { name: W.export, on: false, act: () => this.saves ? this.shut(true) : this.exports() } : null; }
     if (k === 'see') return { name: W.full, act: () => { this.shut(); this.wide?.(); } };
     if (k === 'main' && this.saves) { const t = this.targets()[0]; return { name: this.busy ? W.making : t.act, off: this.busy, act: () => void t.go() }; }
     const l = this.acts(), a = k === 'main' ? l.find(a => a.main) : k === 'undo' ? l.find(a => a.name === W.undo) : k === 'keep' ? l.find(a => a.key === 'keep') : k === 'next' ? l.find(a => a.key === 'second') ?? null : undefined;
-    if (a) return { ...a, name: k === 'keep' ? W.keep : a.name, off: a.off || (off && k !== 'main'), ...(k === 'main' ? { on: !!m.sound?.playing() } : {}) }; if (a === null) return null;
+    if (a) return { ...a, name: k === 'keep' ? W.keep : a.name, ...(k === 'main' ? { on: !!m.sound?.playing() } : {}) }; if (a === null) return null;
     const c = this.run.control(k); if (c?.kind !== 'switch' || !this.run.there(c)) return null; const on = c.get(this.run.s, this.run.n); return { name: this.run.name(c), on, act: () => this.run.put(s => c.set(s, !on, this.run.n)) };
   }
   private recorded = false;
@@ -227,7 +228,7 @@ export class Shell {
   private toWork() { if (this.view === 'work') return; if (ROWS) { this.shut(); return; } this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.viewRow(); }
   private keptView() {
     const r = this.run, box = el('div', 'kept'); if (!r.kept.length) box.append(el('p', 'none', W.nothingKept));
-    r.kept.forEach((_, i) => { const q = el('div', 'one'), b = el('button', 'pic'), x = el('button', 'drop'); x.append(el('span', '', '×')); b.setAttribute('aria-label', `${r.m.keep!.name} ${i + 1}`); b.append(el('canvas')); b.addEventListener('click', () => { r.openKept(i); this.toWork(); this.say(W.opened); }); x.setAttribute('aria-label', `${W.remove}: ${i + 1}`); x.addEventListener('click', () => { r.dropKept(i); this.say(W.gone); (this.over.querySelectorAll<HTMLElement>('.drop')[Math.max(0, i - 1)] ?? this.views.querySelector<HTMLElement>('button'))?.focus(); this.repaintActs(); }); q.append(b, x); box.prepend(q); });
+    r.kept.forEach((_, i) => { const q = el('div', 'one'), b = el('button', 'pic'), x = el('button', 'drop'); x.append(el('span', '', '×')); b.setAttribute('aria-label', `${r.m.keep!.name} ${i + 1}`); b.append(el('canvas')); b.addEventListener('click', () => { r.openKept(i); this.toWork(); this.say(W.opened); }); x.setAttribute('aria-label', `${W.remove}: ${i + 1}`); x.addEventListener('click', () => { r.dropKept(i); this.say(W.gone); (this.over.querySelectorAll<HTMLElement>('.drop')[Math.max(0, i - 1)] ?? (ROWS ? this.sheet : this.views)?.querySelector<HTMLElement>('button'))?.focus(); this.repaintActs(); }); q.append(b, x); box.prepend(q); });
     this.over.replaceChildren(box); this.over.dataset.is = 'kept'; this.over.hidden = false; this.keptPictures();
   }
   private keptPictures() { const r = this.run, l = [...this.over.querySelectorAll<HTMLCanvasElement>('.pic canvas')].reverse(); r.kept.slice(0, l.length).forEach((w, i) => { const c = l[i]; if (c.dataset.on) return; const p = r.thumb({ ...r.s, work: w }, 'kept'); if (!p) return; c.width = p.width; c.height = p.height; c.getContext('2d')!.drawImage(p, 0, 0); c.dataset.on = '1'; }); }

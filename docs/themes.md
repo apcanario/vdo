@@ -14,7 +14,7 @@ It works from any folder, also when vdo lies in `node_modules/` of another repo 
 | `front/theme.js` | `src/front/theme.ts`: what a sheet cannot say |
 | `front/parts.css` | nothing; it is optional and comes last |
 
-`src/shell/rows.css` lies under `style.css`: it says where the places are. `tests/look/` is the smallest theme that works.
+`src/shell/rows.css` and `src/play/rows.css` (the pads) lie under `style.css`: it says where the places are. `tests/look/` is the smallest theme that works.
 
 ## What a theme can say
 All of it stands in `src/look.ts`, with the answer of vdo for each.
@@ -59,6 +59,6 @@ Each has `data-slot`. On a phone they stand from the top to the foot in this ord
 1. **The same file runs in the worker.** The theme is in it, and a worker has no `matchMedia` and no `document`. So a theme may be a function, called in the page alone.
 2. **A page that is drawn on a canvas takes no theme.** The strip draws its words itself. The panels of Advanced have real buttons and sliders, so the places use these. Look for the part of the app that has real elements, and put that into the places.
 3. **The build of the template cannot be changed.** A file of our own calls Vite with one small plugin. It changes the address of two sheets and of one module. The app is not copied.
-4. **Vite empties the folder of `--out`.** The build refuses one that holds the app or the theme.
+4. **Vite empties the folder of `--out`.** The build refuses one that holds the app or the theme, or lies in them.
 5. **Keys that are made again lose the finger and the focus.** The frame of vdo makes them new at each change. In the places a key stays, and only its word changes.
 6. **The proof comes first.** `node tools/screens.mjs <folder>` makes 300 pictures of the page round the film; run it before the first change and after each step. The film is held apart, by `tools/same.mjs`.

@@ -55,6 +55,30 @@ test.describe('another theme', () => {
     await whole('#app', ['own', 'line', 'tiles', 'groups', 'foot']); expect(await small()).toEqual([]); await key('out').tap(); const b = await box('.sheet'); expect(b.height).toBeGreaterThan(200); expect(b.y + b.height).toBeLessThanOrEqual(301); await page.locator('.sheet .sf-head button').tap(); await key('play').tap(); await page.waitForFunction(() => play.film.stats.shown > 0); await whole('.play', ['own', 'line', 'tiles', 'groups', 'foot']); await end();
   });
 
+  test('a second finger calls a pad one time, and a pause in the pads stays when they close', async ({ browser }) => {
+    const { page, key, group, end } = await open(browser, [390, 844]), cdp = await page.context().newCDPSession(page), t = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }), mid = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, main = page.locator('.play [data-slot=main]'), beat = page.locator('.play [data-slot=line] button', { hasText: 'Beat' }), on = () => page.evaluate(() => film.sounds.on);
+    await key('play').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await page.evaluate(() => { globalThis.calls = []; const f = play.act.bind(play); play.act = (...a) => { if (a[0] === 'call') calls.push(a.join()); f(...a); }; });
+    const [x, y] = await mid(page.locator('.play-place')), [u, v] = await mid(page.locator('.pad').nth(6)); await t('touchStart', [{ x, y, id: 1 }]); await t('touchStart', [{ x, y, id: 1 }, { x: u, y: v, id: 2 }]); await t('touchEnd', [{ x, y, id: 1 }]); await t('touchEnd', []); expect(await page.evaluate(() => calls.length)).toBe(1);
+    // Beat, a pause, Beat again: it sounds on, and is not turned off
+    await group('Sound').tap(); await beat.tap(); await expect.poll(on).toBe('beat'); await main.tap(); await expect.poll(on).toBe('none'); await beat.tap(); await expect.poll(on).toBe('beat'); await expect(main).toHaveAccessibleName('Pause'); await main.tap(); await key('play').tap(); await expect(key('main')).toHaveAccessibleName('Play'); expect(await page.evaluate(() => [film.on, film.sounds.on])).toEqual([false, 'none']); await end();
+  });
+
+  test('the focus and the place of a row stay when the rows are made again', async ({ browser }) => {
+    const { page, key, group, end } = await open(browser, [360, 640]); await page.addStyleTag({ content: '.names button { padding: 0 34px !important; }' }); const seen = l => l.evaluate(e => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; });
+    await group('Effects').evaluate(e => e.click()); await expect.poll(() => seen(group('Effects'))).toBe(true); await page.locator('[data-slot=tiles] [role=radio]', { hasText: 'None' }).focus(); await page.keyboard.press('ArrowRight'); await expect(page.locator('[data-slot=line] input')).toHaveCount(1); await page.keyboard.press('ArrowRight'); await expect(page.locator('[data-slot=tiles] [aria-checked=true]')).toBeFocused(); expect(await page.evaluate(() => vdo.run.control('effect').get(vdo.run.s))).toBe(2);
+    await group('Sound').evaluate(e => e.click()); await page.locator('[data-slot=line] [role=radio]', { hasText: 'None' }).focus(); await page.keyboard.press('ArrowRight'); await expect(page.locator('[data-slot=line] [aria-checked=true]')).toBeFocused();
+    const last = page.locator('[data-slot=tiles] [data-name=kick]'); await last.evaluate(e => e.click()); await expect.poll(() => seen(last)).toBe(true);
+    // the picture alone by keys: Enter brings the rows back and holds nothing
+    await key('see').focus(); await page.keyboard.press('Enter'); await expect(page.locator('[data-slot=foot]')).toBeHidden(); await page.keyboard.press('Enter'); await expect(page.locator('[data-slot=foot]')).toBeVisible(); expect(await page.evaluate(() => vdo.run.s.desk.held)).toBe(false); await expect(key('see')).toBeFocused();
+    await key('keep').tap(); await key('menu').tap(); await page.getByRole('button', { name: /^Kept: 1/ }).tap(); await page.locator('.drop').focus(); await page.keyboard.press('Enter'); await expect(page.locator('.sheet .sf-head button')).toBeFocused(); await end();
+  });
+
+  test('while a file is made the main key says so, and the settings can be closed', async ({ browser }) => {
+    const { page, key, end } = await open(browser, [390, 844]); await page.evaluate(() => { vdo.run.make = tell => { tell(1, 4); return new Promise((_, no) => { globalThis.enough = () => no(new Error('enough')); }); }; });
+    await key('out').tap(); await key('main').tap(); await expect(key('main')).toHaveAccessibleName('Making'); await expect(key('main')).toBeDisabled(); expect(await page.evaluate(() => [vdo.root.hasAttribute('data-making'), vdo.root.style.getPropertyValue('--made')])).toEqual([true, '0.25']); await page.locator('.sheet .sf-head button').tap(); await expect(page.locator('.sheet')).toHaveCount(0); await key('menu').tap(); await page.locator('.sheet .sf-head button').tap(); await expect(page.locator('.sheet')).toHaveCount(0);
+    await page.evaluate(() => enough()); await expect(page.locator('#app')).not.toHaveAttribute('data-making'); await expect(key('main')).toHaveAccessibleName('Play'); await end();
+  });
+
   test('its own place in the storage: it begins with what vdo has, one time, and never writes there', async ({ browser }) => {
     const first = await open(browser, [390, 844]), work = await first.page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, size: 71 } })); return vdo.run.s.work; }); await first.end();
     const { page, end } = await open(browser, [390, 844], { 'vdo.v1': SAVED, 'vdo.v1.vdo': { s: { work, desk: {} }, kept: [work] } }), box = () => page.evaluate(() => [localStorage.getItem('vdo.v1'), localStorage.getItem('vdo.v1.vdo')]), was = await box(); expect(await page.evaluate(() => [vdo.run.s.work.size, vdo.run.kept.length])).toEqual([71, 1]);

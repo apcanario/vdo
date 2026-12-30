@@ -1,0 +1,12 @@
+/* Play in the named places of a theme (src/shell/rows.ts, docs/themes.md). tools/themed.mjs puts it in the place of play.css. */
+.play-place { display: grid; place-items: center; } .play-holds { display: flex; } .play-holds > * { flex: 1 1 0; } .places .bands i { display: inline-block; width: 10px; height: 18px; }
+.play-note { position: absolute; z-index: 1; grid-area: picture; left: 10px; right: 10px; top: 10px; padding: 8px 10px; pointer-events: none; }
+/* the pads have the places under the bar */
+.places[data-play] > :not([data-slot=bar], .play) { display: none; } .play.places { grid-area: picture / 1 / foot / -1; grid-template: "picture" minmax(0, 1fr) "own" auto "line" auto "tiles" auto "groups" auto "foot" auto / minmax(0, 1fr); touch-action: none; }
+.play-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .play-pads .pad { position: relative; overflow: hidden; } .play-pads b, .play-pads span { display: block; } .pad em, .play-loop em, .play-tint em { position: absolute; inset: auto 0 0; height: 2px; transform-origin: 0 50%; background: currentColor; visibility: hidden; } .pad.waits em { visibility: visible; }
+.play-banks, .play-colours { display: flex; overflow-x: auto; scrollbar-width: none; } .play-banks > *, .play-colours > * { flex: 1 0 auto; } .play .pin { display: none; } .play .bands { display: inline-flex; } .play-loop { position: relative; } .play-loop[data-dressed] > svg, .play-loop svg .stop { display: none; } .play-loop svg { display: block; margin: auto; width: 24px; fill: none; stroke: currentColor; }
+.play .play-wake { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 2; } .play .play-wake svg { width: 24px; fill: none; stroke: currentColor; } .play.away > :not([data-slot=picture], .play-wake) { display: none; } .play.away { display: block; } .play.away [data-slot=picture] { height: 100%; } .play.away .play-wake { display: block; } .places[data-play]:has(.play.away) { display: block; } .places[data-play]:has(.play.away) > [data-slot=bar] { display: none; } .places[data-play] > .play.away { height: 100%; }
+.places[data-wide] > .play { grid-area: 2 / 1 / 5 / 4; }
+@media (max-height: 480px) and (min-width: 560px) {
+  .places > .play { grid-area: 2 / 1 / -1 / -1; } .play.places { grid-template-areas: "picture own" "picture line" "picture tiles" "picture groups" "picture ." "picture foot"; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

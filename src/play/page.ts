@@ -4,7 +4,7 @@
 import { host, type Given, type Last } from '../mirrors/vdo/host.ts';
 import { palettesOf, type Source, type St } from '../mirrors/vdo/types.ts';
 import { LOOK } from '../look.ts';
-import { face, names, place } from '../shell/rows.ts';
+import { face, names, place, sight } from '../shell/rows.ts';
 import type { Shell } from '../shell/shell.ts';
 import { W } from '../words.ts';
 import { el } from '../shell/panel.ts';
@@ -28,7 +28,7 @@ const quick = (b: Key, does: () => void) => { let at = -1e9; b.addEventListener(
 /** What Play needs of the page that it is mounted in. */
 export interface House {
   /** Play is laid into it and fills it. */ box: HTMLElement; /** The film that it takes over. */ state(): St;
-  /** It opens: the page round it gives way. */ open(): void; /** It is closed: the film as it stands now, and what a person saw last, when there was a picture. */ close(work: St['work'], last?: Last): void;
+  /** It opens: the page round it gives way. */ open(): void; /** It is closed: the film as it stands now, and what a person saw last, when there was a picture. */ close(work: St['work'], last?: Last, /** The person had paused it. */ still?: boolean): void;
 }
 /** Milliseconds until the keys go away, and until an open panel does. */ const REST = 5000, OPEN = 12000;
 /** px: less is a tap, more is a swipe. */ const TAP = 12, SWIPE = 28;
@@ -51,7 +51,7 @@ export class Play {
     // what is set once
     group(this.more, P.more); this.tapKey = key('play-tap', ''); const f = el('div', 'play-figure'); f.append(this.pin, this.tempo); this.tapKey.append(f, el('span', '', P.tap)); quick(this.tapKey, () => { this.act('tap'); this.paint(); }); this.outKey = key('play-out', P.output, () => this.out()); this.outKey.append(el('i', 'pin')); this.outKey.hidden = !fits() && !this.display.there; this.display.changed = () => { this.outKey.hidden = !fits() && !this.display.there; if (this.film) { this.layout(); this.paint(); } }; this.display.begin = () => this.begin(); const one = (cls: string, sign: string, name: string, by: number) => { const k = key(cls, sign); k.setAttribute('aria-label', name); quick(k, () => { this.act('pace', by); this.paint(); }); return k; }; this.more.append(one('play-slower', '\u2212', P.slower, -1), this.tapKey, one('play-faster', '+', P.faster, 1), this.fullKey, this.outKey, key('play-door', P.watch, () => this.close())); for (const s of ['beat', 'mic', 'file'] as const) { const k = key('', P[s], () => void this.listen(s)); k.append(el('i', 'pin')); this.sources.set(s, k); this.more.append(k); }
     this.wakeKey.setAttribute('aria-label', P.keys); this.wakeKey.append(sign('controls')); quick(this.wakeKey, () => this.wake()); this.more.hidden = this.list.hidden = true; this.loopKey.append(loopSign(), this.loopWord, this.loopLine); quick(this.loopKey, () => this.loop()); group(this.tints, P.coloursOf); this.tints.hidden = true; this.tintKey.append(this.bands, this.tintWord, this.tintLine); quick(this.tintKey, () => this.panel(this.tints)); this.root.append(this.place, this.note, this.wakeKey, this.list, this.more, this.hand, this.loopKey, this.tintKey, this.tints); this.fingers();
-    if (this.rows) this.arrange(p, e);
+    this.root.dataset.hands = ''; if (this.rows) this.arrange(p, e);
     // a touch on any key keeps all of them there; a mouse brings them back when it comes near
     for (const part of [this.hand, this.more, this.list, this.tintKey, this.tints] as HTMLElement[]) { part.addEventListener('pointerdown', ev => { this.down.add(ev.pointerId); this.wake(); }); part.addEventListener('focusin', () => this.wake()); part.addEventListener('keydown', () => this.wake()); }
     // the click that ends the waking touch would hit the key that has just come under the finger; the same where the colours of the desk go and the scenes lie under them
@@ -67,7 +67,7 @@ export class Play {
   }
   /** The theme can put a sign beside the word; the pin stays. */
   private dress(b: HTMLElement, name: string, word: string) { const html = LOOK.face(name, word, false); if (html === null) return; const pin = b.querySelector('.pin'); b.innerHTML = html; b.setAttribute('aria-label', word); if (pin) b.append(pin); }
-  private turn(name: string) { this.tab = name; this.groups.replaceChildren(names(P.more, [...this.lines.keys()].map(n => [n, n]), name, n => { this.turn(n); this.groups.querySelector<HTMLElement>(`[data-name="${n}"]`)?.focus({ preventScroll: true }); })); for (const [n, b] of this.lines) b.hidden = n !== name; LOOK.drawn(this.root); }
+  private turn(name: string) { const left = this.groups.firstElementChild?.scrollLeft ?? 0; this.tab = name; this.groups.replaceChildren(names(P.more, [...this.lines.keys()].map(n => [n, n]), name, n => { this.turn(n); this.groups.querySelector<HTMLElement>(`[data-name="${n}"]`)?.focus({ preventScroll: true }); })); for (const [n, b] of this.lines) b.hidden = n !== name; for (const r of [this.groups.firstElementChild as HTMLElement, this.lines.get(name)!]) sight(r, r.parentElement === this.groups ? left : r.scrollLeft); LOOK.drawn(this.root); }
   /** The film and its sound stand, and go on from there. The TV takes the same steps of no length. */
   private halt(on: boolean) { const f = this.film; if (!f || on === this.halted) return; this.halted = on; if (on) host.sounds.stop(); else void host.sounds.start(f.s.work.source, f.beat); this.paint(); }
   // ---- one screen or two ----
@@ -126,8 +126,8 @@ export class Play {
   }
   private say(t: string) { this.note.textContent = t; this.note.hidden = false; clearTimeout(this.clock); this.clock = window.setTimeout(() => { this.note.hidden = true; }, Math.max(2600, t.length * 60)); }
   private async listen(s: 'beat' | 'mic' | 'file') {
-    const f = this.film; if (!f) return; this.halt(false); if (host.sounds.on === s) { await this.source('none'); this.paint(); return; }
-    if (s === 'file') { const got = await this.pick(); if (!got) return; try { await host.sounds.load(got); } catch (e) { this.say((e as Error).message); return; } } if (this.film === f) await this.source(s); this.paint();
+    const f = this.film; if (!f) return; /* in a pause no source is on: the touch chooses this one, and the film goes on */ if (host.sounds.on === s) { await this.source('none'); this.paint(); return; }
+    if (s === 'file') { const got = await this.pick(); if (!got) return; try { await host.sounds.load(got); } catch (e) { this.say((e as Error).message); return; } } this.halted = false; if (this.film === f) await this.source(s); this.paint();
   }
   private async source(of: Source) { const f = this.film; if (!f) return; this.act('source', of); await host.sounds.start(of, f.beat); }
   private pick(): Promise<File | null> { return new Promise(ok => { const i = el('input'); i.type = 'file'; i.accept = 'audio/*,video/mp4'; i.hidden = true; const end = () => { i.remove(); ok(i.files?.[0] ?? null); }; i.addEventListener('change', end); i.addEventListener('cancel', end); this.root.append(i); i.click(); }); }
@@ -176,7 +176,7 @@ export class Play {
     this.panel(null); this.root.classList.add('away'); this.wake(); this.paint(); this.display.start(); /* a picture that is on its way can come before the first step */ this.size(); this.frame = requestAnimationFrame(this.tick); (this.rows ? this.main : this.sign).focus({ preventScroll: true });
   }
   close() {
-    const f = this.film; if (!f) return; this.stay(false); const { work } = f.state; /* before the end: it stops the bar that repeats, and the film keeps it */ cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); this.film = null; this.halted = false; whole.leave(); this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(work, f.stats.shown || this.given?.goes ? { picture: this.picture, calm: f.calm } : undefined);
+    const f = this.film; if (!f) return; this.stay(false); const { work } = f.state; /* before the end: it stops the bar that repeats, and the film keeps it */ cancelAnimationFrame(this.frame); this.stop.forEach(s => s()); const still = this.halted; this.film = null; this.halted = false; whole.leave(); this.display.end(); f.end(); this.output.close(); this.layout(); this.root.remove(); this.down.clear(); this.house.close(work, f.stats.shown || this.given?.goes ? { picture: this.picture, calm: f.calm } : undefined, still);
   }
   private tick = (now: number) => {
     const f = this.film; if (!f) return; this.frame = requestAnimationFrame(this.tick); const dt = this.last && !f.waits && !this.halted ? Math.min(.1, (now - this.last) / 1000) : 0; this.last = now; this.layout(); const [w, h] = this.size(); if (w < 2 || h < 2) return; { const m = Math.min(w, h), pad: [number, number] = [w / m / 2, h / m / 2], d = seconds(dt), b = heard(host.sounds.hear()); if (f.fingers.pad[0] !== pad[0] || f.fingers.pad[1] !== pad[1]) this.act('size', ...pad); const a = this.acts; this.acts = []; host.sounds.tick(f.beat + d / f.long, f.long, f.s.work.seed); this.display.step(d, b, a); f.tick(d, b, w, h); if (this.steps++ % this.display.every === 0) f.draw(this.display.less); } this.paint(); if (!this.root.classList.contains('away') && this.idle(performance.now())) this.rest();
@@ -198,6 +198,6 @@ export function doors(shell: Shell) {
 /** In the named places: Play stands in the same frame, under the bar, and the key `play` in the bar opens and closes it. */
 function inPlaces(shell: Shell) {
   const door = () => shell.root.querySelector<HTMLElement>('[data-slot=bar] [data-name=play]'), turn = (on: boolean) => { shell.over_ = on ? () => play.close() : null; shell.root.toggleAttribute('data-play', on); shell.f.refresh(); };
-  const play: Play = new Play({ box: shell.root, state: () => shell.run.s as St, open: () => { if (whole.on) whole.leave(); turn(true); }, close: (work, last) => { turn(false); shell.run.put(q => ({ ...q, work })); host.resume(last); shell.run.settle(); shell.f.refresh(); door()?.focus({ preventScroll: true }); } });
+  const play: Play = new Play({ box: shell.root, state: () => shell.run.s as St, open: () => { if (whole.on) whole.leave(); turn(true); }, close: (work, last, still) => { turn(false); shell.run.put(q => ({ ...q, work })); host.resume(last); if (still) shell.m.sound?.stop(); shell.run.settle(); shell.f.refresh(); door()?.focus({ preventScroll: true }); } });
   shell.keys.set('play', () => ({ name: P.play, on: !!shell.over_, act: () => shell.over_ ? shell.over_() : play.open() })); shell.f.refresh(); Object.assign(globalThis, { play }); // for the tests
 }
