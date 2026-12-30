@@ -26,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 .places .mark { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border: 2px solid; pointer-events: none; } .places .hop { position: absolute; left: 0; top: 0; pointer-events: none; }
 /* the settings, the kept films and the export: a door from the right, between the bar and the foot */
 .places .sheet { grid-area: picture / 1 / groups / 2; z-index: 4; display: flex; flex-direction: column; min-height: 0; margin-left: 48px; } .places .sf-head { display: flex; align-items: center; justify-content: space-between; } .places .sheet-body { overflow-y: auto; min-height: 0; } .places .sheet .ctl { flex-wrap: wrap; } .places .sheet .over { position: static; }
-.places .sheet .go, .places .sheet a { display: flex; min-height: 44px; align-items: center; } .places[data-making] .sheet[data-is=export] .sheet-body { pointer-events: none; }
+.places .sheet .go, .places .sheet a { display: flex; min-height: 44px; align-items: center; } .places[data-making] .sheet[data-is=export] .sheet-body > :not(.go) { pointer-events: none; }
 .kept { display: flex; flex-wrap: wrap; gap: 8px; } .kept .one { position: relative; } .kept canvas { width: 96px; height: 72px; object-fit: cover; } .kept .drop { position: absolute; right: 0; top: 0; }
 .places .full { position: fixed; inset: 0; z-index: 9; }
 /* the picture alone */

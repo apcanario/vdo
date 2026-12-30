@@ -26,6 +26,8 @@ test('the build lays a theme over the app from any folder, and dist/ is not touc
     const css = one('.css'), js = one('.js'); expect(css).toContain('of-the-parts'); expect(css).toContain('--strong'); expect(css, 'the sheet of the places').toContain('data-slot'); expect(css, 'the sheet of the wrapper of vdo').not.toContain('.sf-out'); expect(js).toContain('look.v1'); expect(of()).toBe(was);
     // what would empty the folder of the app or of the theme is refused, and so is a folder that is no theme
     for (const bad of [ROOT, dir, theme, join(ROOT, 'docs/none'), join(theme, 'made')]) { const no = go('--out', bad); expect(no.status, bad).not.toBe(0); expect(no.stderr).toMatch(/choose another folder/); } expect(existsSync(join(theme, 'style.css'))).toBe(true);
+    // the same from the folder of the app itself
+    const here = spawnSync(process.execPath, ['tools/themed.mjs', '--theme', 'tests/look', '--out', 'docs/none'], { cwd: ROOT, encoding: 'utf8' }); expect(existsSync(join(ROOT, 'docs/none'))).toBe(false); expect(here.status).not.toBe(0); expect(here.stderr).toMatch(/choose another folder/);
     rmSync(join(theme, 'style.css')); const no = go('--out', out); expect(no.status).not.toBe(0); expect(no.stderr).toMatch(/the theme has no style\.css/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 60000);

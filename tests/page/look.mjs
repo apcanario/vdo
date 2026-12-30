@@ -59,6 +59,8 @@ test.describe('another theme', () => {
     const { page, key, group, end } = await open(browser, [390, 844]), cdp = await page.context().newCDPSession(page), t = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }), mid = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, main = page.locator('.play [data-slot=main]'), beat = page.locator('.play [data-slot=line] button', { hasText: 'Beat' }), on = () => page.evaluate(() => film.sounds.on);
     await key('play').tap(); await page.waitForFunction(() => play.film.stats.shown > 1); await page.evaluate(() => { globalThis.calls = []; const f = play.act.bind(play); play.act = (...a) => { if (a[0] === 'call') calls.push(a.join()); f(...a); }; });
     const [x, y] = await mid(page.locator('.play-place')), [u, v] = await mid(page.locator('.pad').nth(6)); await t('touchStart', [{ x, y, id: 1 }]); await t('touchStart', [{ x, y, id: 1 }, { x: u, y: v, id: 2 }]); await t('touchEnd', [{ x, y, id: 1 }]); await t('touchEnd', []); expect(await page.evaluate(() => calls.length)).toBe(1);
+    // the keys that hear a click take it too
+    const second = async l => { const [u, v] = await mid(l); await t('touchStart', [{ x, y, id: 1 }]); await t('touchStart', [{ x, y, id: 1 }, { x: u, y: v, id: 2 }]); await t('touchEnd', [{ x, y, id: 1 }]); await t('touchEnd', []); }; await second(group('Tempo')); await expect(page.locator('.play-tap')).toBeVisible(); await second(main); await expect(main).toHaveAccessibleName('Play'); await main.tap();
     // Beat, a pause, Beat again: it sounds on, and is not turned off
     await group('Sound').tap(); await beat.tap(); await expect.poll(on).toBe('beat'); await main.tap(); await expect.poll(on).toBe('none'); await beat.tap(); await expect.poll(on).toBe('beat'); await expect(main).toHaveAccessibleName('Pause'); await main.tap(); await key('play').tap(); await expect(key('main')).toHaveAccessibleName('Play'); expect(await page.evaluate(() => [film.on, film.sounds.on])).toEqual([false, 'none']); await end();
   });
@@ -77,6 +79,10 @@ test.describe('another theme', () => {
     const { page, key, end } = await open(browser, [390, 844]); await page.evaluate(() => { vdo.run.make = tell => { tell(1, 4); return new Promise((_, no) => { globalThis.enough = () => no(new Error('enough')); }); }; });
     await key('out').tap(); await key('main').tap(); await expect(key('main')).toHaveAccessibleName('Making'); await expect(key('main')).toBeDisabled(); expect(await page.evaluate(() => [vdo.root.hasAttribute('data-making'), vdo.root.style.getPropertyValue('--made')])).toEqual([true, '0.25']); await page.locator('.sheet .sf-head button').tap(); await expect(page.locator('.sheet')).toHaveCount(0); await key('menu').tap(); await page.locator('.sheet .sf-head button').tap(); await expect(page.locator('.sheet')).toHaveCount(0);
     await page.evaluate(() => enough()); await expect(page.locator('#app')).not.toHaveAttribute('data-making'); await expect(key('main')).toHaveAccessibleName('Play'); await end();
+  });
+
+  test('a film that is made can be cancelled with the export open', async ({ browser }) => {
+    const { page, key, end } = await open(browser, [390, 844]); await key('out').tap(); await key('main').tap(); await expect(key('main')).toHaveAccessibleName('Making'); await page.waitForFunction(() => vdo.m.out.busy.on(vdo.run.s)); await page.locator('.sheet').getByRole('button', { name: 'Cancel' }).tap(); await expect(key('main')).toHaveAccessibleName('Save'); await expect(page.locator('#app')).not.toHaveAttribute('data-making'); await expect(page.locator('.sheet').getByRole('button', { name: 'Cancel' })).toHaveCount(0); await end();
   });
 
   test('its own place in the storage: it begins with what vdo has, one time, and never writes there', async ({ browser }) => {

@@ -12,7 +12,7 @@ if (!said('theme') || !said('out')) throw new Error('node tools/themed.mjs --the
 const theme = resolve(said('theme')), out = resolve(said('out')), name = said('name'), gone = ['tokens.css', 'style.css', 'front/theme.js'].filter(f => !existsSync(join(theme, f)));
 if (gone.length) throw new Error(`the theme has no ${gone.join(', ')}`);
 // the folder is emptied first, so it never holds the app or the theme, and never lies in them
-for (const f of [root, theme, process.cwd()]) if ((f + sep).startsWith(out + sep) || (f !== process.cwd() && (out + sep).startsWith(f + sep))) throw new Error(`${out} holds ${f}, or lies in it: choose another folder for --out`);
+const holds = (a, b) => (b + sep).startsWith(a + sep); for (const [a, b] of [[out, root], [out, theme], [out, process.cwd()], [root, out], [theme, out]]) if (holds(a, b)) throw new Error(`${a} holds ${b}: choose another folder for --out`);
 const LOOK = '\0look', PARTS = join(theme, 'front/parts.css'), at = f => join(root, f).replaceAll('\\', '/'), sheets = { [at('src/tokens.css')]: 'tokens.css', [at('src/app.css')]: 'style.css' };
 const lay = {
   name: 'theme', enforce: 'pre',

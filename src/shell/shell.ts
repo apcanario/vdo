@@ -280,9 +280,11 @@ export class Shell {
   }
   /** The signs of the apps in the menu, in the colours of now. */
   private signs() { const d = Math.min(3, devicePixelRatio || 1); for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-sign]')) { cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, cv.dataset.sign!, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); } }
+  /** The export lies over the key that ends the making: so it has one itself. */
+  private cancel(o: NonNullable<Mirror['out']>) { const b = el('button', 'stop', W.cancel); b.addEventListener('click', () => { o.busy!.stop(this.run.s); this.run.draw(); }); return b; }
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
-    const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
+    const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; }), ...(ROWS && this.busy && o.busy ? [this.cancel(o)] : [])); };
     this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint(); this.stand(); if (ROWS) this.f.refresh();
   }
 
