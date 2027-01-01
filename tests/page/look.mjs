@@ -82,8 +82,8 @@ test.describe('another theme', () => {
   });
 
   test('a film that is made can be cancelled with the export open', async ({ browser }) => {
-    // a scene that is quick to draw, in the smallest shape: with no graphics chip a picture of the whole height keeps the page busy, and this asks if Cancel is there
-    const { page, key, end } = await open(browser, [390, 844]); await page.evaluate(() => vdo.run.put(s => ({ ...s, work: { ...s.work, format: '1:1', scene: 'stripes', from: null, call: s.work.call + 1 } }))); await key('out').tap(); await key('main').tap(); await expect(key('main')).toHaveAccessibleName('Making'); await page.waitForFunction(() => vdo.m.out.busy.on(vdo.run.s)); await page.locator('.sheet').getByRole('button', { name: 'Cancel' }).tap(); await expect(key('main')).toHaveAccessibleName('Save'); await expect(page.locator('#app')).not.toHaveAttribute('data-making'); await expect(page.locator('.sheet').getByRole('button', { name: 'Cancel' })).toHaveCount(0); await end();
+    // a scene that is quick to draw, in the smallest shape: with no graphics chip a picture of the whole height keeps the page busy, and this asks if Cancel is there. It has the 40 s of five.mjs for it: on the EPYC 7763 of GitHub, as the first test of its part, 9 were too few
+    test.setTimeout(60000); const { page, key, end } = await open(browser, [390, 844]); await page.evaluate(() => vdo.run.put(s => ({ ...s, work: { ...s.work, format: '1:1', scene: 'stripes', from: null, call: s.work.call + 1 } }))); await key('out').tap(); await key('main').tap(); await expect(key('main')).toHaveAccessibleName('Making'); await page.waitForFunction(() => vdo.m.out.busy.on(vdo.run.s)); await page.locator('.sheet').getByRole('button', { name: 'Cancel' }).tap({ timeout: 40000 }); await expect(key('main')).toHaveAccessibleName('Save'); await expect(page.locator('#app')).not.toHaveAttribute('data-making'); await expect(page.locator('.sheet').getByRole('button', { name: 'Cancel' })).toHaveCount(0); await end();
   });
 
   test('its own place in the storage: it begins with what vdo has, one time, and never writes there', async ({ browser }) => {
