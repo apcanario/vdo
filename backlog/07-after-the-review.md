@@ -21,6 +21,6 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.
 5. Colour on the strip has only names, in Advanced only colours.
 6. Done (VD-14): Density in the scene One. At 0 one half circle, at 50 the circle in two halves as before, at 100 the same circle three across. Not even: from 50 to about 64 the circle only gets smaller, the first neighbours come after that; from 0 to 50 the second half grows. A quicker start gains about 4 points, in the range where the flashes were hardest to hold. `docs/density-one.png`; the tests are `src/themes/swiss/one.test.ts`.
-7. Moire is the weakest scene: fine lines with no focus. Sheet and Lift fill the whole picture and leave no empty space.
+7. (The same as point 1 of `backlog/11-after-five-minutes.md`; do it there.) Moire is the weakest scene: fine lines with no focus. Sheet and Lift fill the whole picture and leave no empty space.
 8. On a tablet the word Sound stands below the edge of the words at the start; they slide.
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.

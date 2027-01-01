@@ -3,17 +3,17 @@
 
 ## Ready
 
-### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
-
-A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
 ### 05-poster-as-source · A poster as the source of a film (S · blocked by 01-idea)
 
 A poster of another app as the picture that a film begins with. It was wished for as a later extra and left out on purpose. A poster would come as its forms, not as a picture, so that they can become others.
 
+**State, 1 January 2027:** not in vdo. It works in the old suite only, as a theme more (`src/mirrors/vdo/play.ts` there). Whether the suite goes on is not decided, and this plan hangs on it.
+
 ### 06-real-phone · See and hear it on a real phone (S · blocked by 01-idea)
 
 Not one of these was seen: time of a frame, Safari with WebGL 2 and float tables, the microphone, AAC in the export, Share with a film, the loudness of the beat, the strip while the film runs.
+
+On 1 January 2027 none of these has an answer. The phone can open https://apcanario.github.io/vdo/ or the same app in hikite, https://hikite.org/video/.
 
 ### 07-after-the-review · What a fresh reviewer found, and is open (M · blocked by 01-idea)
 
@@ -25,7 +25,7 @@ A reviewer who had never seen vdo used it by touch. Repaired after it: too many 
 4. A kept picture is a small tile that lies, cut out of a film that stands. The wrapper does so for each app that draws in the page.
 5. Colour on the strip has only names, in Advanced only colours.
 6. Done (VD-14): Density in the scene One. At 0 one half circle, at 50 the circle in two halves as before, at 100 the same circle three across. Not even: from 50 to about 64 the circle only gets smaller, the first neighbours come after that; from 0 to 50 the second half grows. A quicker start gains about 4 points, in the range where the flashes were hardest to hold. `docs/density-one.png`; the tests are `src/themes/swiss/one.test.ts`.
-7. Moire is the weakest scene: fine lines with no focus. Sheet and Lift fill the whole picture and leave no empty space.
+7. (The same as point 1 of `backlog/11-after-five-minutes.md`; do it there.) Moire is the weakest scene: fine lines with no focus. Sheet and Lift fill the whole picture and leave no empty space.
 8. On a tablet the word Sound stands below the edge of the words at the start; they slide.
 9. Before the first picture the place of the film is empty for a moment, on a computer without a graphics chip about a second.
 
@@ -63,9 +63,11 @@ The folder has six new scenes. They passed the tests of seams, flashes, sound, K
 
 Done: 1 to 8 of the first review (Weave, the changes, the accent, flashing cells, Terrain, Life, Maze; Moon is gone). Open: what the second review finds.
 
+**State, 1 January 2027: parked.** The six scenes are on main and switched off: `src/themes/index.ts` does not name the theme. The owner said not yet. He decides if Pixel goes in, and the second review comes before that.
+
 ### 10-whole-run-weekly · The whole run once a week on GitHub (S)
 
-A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The repo is public now. The yes is still open. This item also takes the place of the nightly run (`backlog/02-nightly.md`). The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
 
 ### 11-after-five-minutes · What a fresh reviewer found in the five minutes, and is open (M)
 
@@ -136,6 +138,16 @@ The store text says "FOUR THEMES, 47 SCENES". Since HK-50 there are five themes 
 ### 40-paint-the-export-in-a-worker · While a film of Escape is saved, the page draws the lines of each picture itself. Measured with no graphics chip at 1080 x 1920: 9 to 19 ms for a picture, up to 44 ms, and 141 ms at the join of a loop, where two are drawn. So Cancel can answer that much later. The film on the page and Play draw in the worker: there the page works 0.2 ms. Found by the review of HK-50. (M)
 
 While a film of Escape is saved, the page draws the lines of each picture itself. Measured with no graphics chip at 1080 x 1920: 9 to 19 ms for a picture, up to 44 ms, and 141 ms at the join of a loop, where two are drawn. So Cancel can answer that much later. The film on the page and Play draw in the worker: there the page works 0.2 ms. Found by the review of HK-50.
+
+## Inbox
+
+### 41-the-privacy-page-is-not-exact-in-two-sentences · The privacy page is not exact in two sentences (S)
+
+Found with PV-2, read again in the code on 1 January 2027. "No film and no sound is in it": a long film is written into the private folder of the page while it is made and can stay there for a time (`disk.ts`). "It has no address of any server in it": the settings link to the privacy page on the web (`PRIVACY` in `src/words.ts`). The text is the owner's: he says the new words.
+
+### 42-what-stands-there-before-the-first-picture · What stands there before the first picture (S)
+
+The question of `backlog/19-slow-start.md`, which is done: on a start with no picture before it (the first opening, Play, the TV) the place is empty until the first picture comes. What stands there is a choice of look, so the owner decides.
 
 ## Done
 
@@ -306,3 +318,11 @@ Done before this repo was made: a trial page was played with, and the look was c
 ### 01-idea · Write the idea (S)
 
 Done before this repo was made: the stage `idea.md` of the vault. The 12 headings are in `docs/idea.md`.
+
+## Dropped
+
+### 02-nightly · Add the nightly full run (S · blocked by 01-idea · closed 2027-01-01)
+
+A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
+
+**Dropped, 1 January 2027: double.** `backlog/10-whole-run-weekly.md` has the full run on GitHub. Once a week is enough, and it waits for the yes of the owner to one guarded file. If he wants it each night, the command above still makes it.

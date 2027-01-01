@@ -43,4 +43,4 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - All words are drafts until the owner says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The name stands in `src/words.ts`.
 - Names of scenes and presets are our own: none of another product or a film.
 - `dist/vdo.html` is one file under 8 MB that asks no host for anything.
-- The repo can become public: nothing private, no address of a session, no name of a model in any file.
+- The repo is public: nothing private, no address of a session, no name of a model in any file.

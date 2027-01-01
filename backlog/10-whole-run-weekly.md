@@ -13,4 +13,4 @@ claim:
 ---
 
 # The whole run once a week on GitHub
-A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.
+A pull request runs the short set there; the whole run is only as sure as the person who starts it (`docs/vdo.md`, "Which tests run where"). Once a week it could run by itself: about 55 machine minutes each time. It needs a new workflow, which is a guarded file: the owner has to say yes first. The repo is public now. The yes is still open. This item also takes the place of the nightly run (`backlog/02-nightly.md`). The lines and the numbers: `docs/plans/split.md`. The speed tests stay out of it.

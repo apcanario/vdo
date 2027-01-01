@@ -2,7 +2,7 @@
 id: 02-nightly
 type: code
 size: S
-state: ready
+state: dropped
 blocked_by: [01-idea]
 touches: .github/workflows/full-nightly.yml, .agent/profile.toml
 needs_pedro:
@@ -10,7 +10,10 @@ place: C-cloud
 model:
 done_when: .github/workflows/full-nightly.yml is on main
 claim:
+closed: 2027-01-01
 ---
 
 # Add the nightly full run
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
+
+**Dropped, 1 January 2027: double.** `backlog/10-whole-run-weekly.md` has the full run on GitHub. Once a week is enough, and it waits for the yes of the owner to one guarded file. If he wants it each night, the command above still makes it.
