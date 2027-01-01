@@ -107,14 +107,6 @@ Found with DT-7, which changes no picture below 900 px.
 
 Found with DT-7. One finger on the picture has keys (the arrows and Enter), and a mouse has the wheel for two. By keys alone the picture cannot come nearer or turn. The keys + and - are the tempo already, so it needs others.
 
-### 29-second-pinch · With Hold on, a second pinch begins with a small step back (S)
-
-Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
-
-### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S)
-
-Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
-
 ### 34-black-on-the-tv · The page on the TV begins black, and its limit does not know (S)
 
 Found by reading, with VD-34; not measured. The page on the TV (`src/play/screen.ts`) is black until its film begins, and black again when Play is closed. The limit of the flashes there does not know of that black, so it could be one step of the light too many: the fault that Play itself had (`backlog/33`). A way: `screen.ts` tells it as `Host.give` does.
@@ -205,6 +197,12 @@ One fault in all of them: something came on the screen that the limit did not kn
 
 A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: the black of the page on the TV, `backlog/34`.
 
+### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S · closed 2027-01-01)
+
+Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
+
+1 January 2027: it was red two times of two on the gate of pull request 40 (EPYC 7763 and Xeon 8370C). Measured: the time goes into the drawing of each picture, not into the measure of the memory. Each of the two films has a test of its own now, of the scene Stripes.
+
 ### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
 
 Found in the review of DT-7 and measured there; older, it came with VD-9.3. The limit is two flashes in a second. With the bar WILD of `tests/page/kept.mjs`, measured on the picture of Play for 1.2 s and then on the stage of Watch: Brutalist 4, 4, 4; Swiss 2.5, 3, 4; Swiss with other colours chosen in Play 2.5, 3, 4. A quiet bar was not measured.
@@ -232,6 +230,10 @@ Found and repaired with DT-7. "swiss, flashes: a wild bar makes at most two in a
 The test of Watch asks more than before: from the first moment, in the place of another film that stands and of one that plays, and the picture of that film counts. It holds 2 in all themes, three runs each. In Swiss and Liquid the two films differ much in light, so there it is red when the count of the old picture is taken out of `Calm.begin`.
 
 A trap: the part "without the limit" draws on a canvas of its own, and the film takes the last canvas that it drew on for the screen. Watch after it was measured at 2.5 and 3 flashes, which is a fault of the test: in the app the film of the page is drawn on the stage alone. So that part comes last. When Play closes, the film does begin from a picture that is not on the screen: `backlog/31`.
+
+### 29-second-pinch · With Hold on, a second pinch begins with a small step back (S · closed 2027-01-01)
+
+Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
 
 ### 26-output-test-at-its-limit · A test of Output is red at times (S)
 

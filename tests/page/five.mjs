@@ -16,13 +16,14 @@ test.describe('a long film', () => {
   const left = page => page.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('vdo-films', { create: true }), l = []; for await (const n of d.keys()) l.push(n.split('.')[0]); return new Set(l).size; });
   const lengths = page => page.evaluate(() => vdo.run.control('seconds').steps(vdo.run.s).map(q => q.name)), offered = page => expect.poll(() => lengths(page)).toContain('5 min');
 
-  test('the memory of the page: no more for minutes than for one minute', async ({ browser }) => {
+  // each film in a test of its own, so that the slowest machine of GitHub has the time; the second compares
+  test.describe.serial('the memory of the page', () => { let short; for (const seconds of [60, LONG]) test(seconds === 60 ? 'a film of one minute is made' : 'no more for minutes than for one minute', async ({ browser }) => {
     test.setTimeout(240000); const { c, page, end } = await open(browser), cdp = await c.newCDPSession(page), now = async () => { await cdp.send('HeapProfiler.collectGarbage'); const h = await cdp.send('Runtime.getHeapUsage'); return (h.usedSize + h.backingStorageSize) / 1e6; };
     /** The most that is held while a film is made, MB, and the size of its file. */
-    const made = async seconds => { await set(page, { seconds }, { grain: 100 }); await page.evaluate(() => { globalThis.done = null; vdo.m.out.make(vdo.run.s, () => {}).then(([f]) => { done = f.bytes.size / 1e6; }, e => { done = String(e); }); }); let top = 0, done = null; while (done === null) { top = Math.max(top, await now()); await page.waitForTimeout(250); done = await page.evaluate(() => globalThis.done); } expect(typeof done, String(done)).toBe('number'); return { top, file: done }; };
-    const short = await made(60), long = await made(LONG); console.log(`the memory while a film is made: ${short.top.toFixed(0)} MB for 60 s (a file of ${short.file.toFixed(0)} MB), ${long.top.toFixed(0)} MB for ${LONG} s (${long.file.toFixed(0)} MB)`);
+    const made = async seconds => { await set(page, { seconds }, { grain: 100, scene: 'stripes', evolve: 0 }); await page.evaluate(() => { globalThis.done = null; vdo.m.out.make(vdo.run.s, () => {}).then(([f]) => { done = f.bytes.size / 1e6; }, e => { done = String(e); }); }); let top = 0, done = null; while (done === null) { top = Math.max(top, await now()); await page.waitForTimeout(250); done = await page.evaluate(() => globalThis.done); } expect(typeof done, String(done)).toBe('number'); return { top, file: done }; };
+    if (seconds === 60) { short = await made(60); await end(); return; } await offered(page); const long = await made(LONG); console.log(`the memory while a film is made: ${short.top.toFixed(0)} MB for 60 s (a file of ${short.file.toFixed(0)} MB), ${long.top.toFixed(0)} MB for ${LONG} s (${long.file.toFixed(0)} MB)`);
     expect(long.file, 'the file is a longer one').toBeGreaterThan(short.file * LONG / 60 * .7); expect(long.top).toBeLessThan(short.top * 1.1); await end();
-  });
+  }); });
 
   for (const [closed, theme] of some([[true, 'swiss'], [false, 'phosphor']], [[true, 'swiss']])) test(`${closed ? 'a loop' : 'an open film'}, ${theme}: picture and sound are together from the beginning to the end, and one can jump in it`, async ({ browser }) => {
     test.setTimeout(240000); const { page, end } = await open(browser); await offered(page); await set(page, { seconds: LONG, closed }, { theme }); await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); if (!SMALL) await page.getByRole('radio', { name: '5 min' }).tap();

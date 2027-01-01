@@ -307,3 +307,15 @@ It stands at the moment that was kept, also while another film plays, and so doe
 - An export of the microphone takes the length of the film first, then the time to draw it.
 - The kept film that is open already does not begin again when it is tapped once more. After Next it comes through a door, at the start of its scene (`backlog/20-kept-moment.md`).
 - On a phone the picture is redrawn at up to three times the size of the page; how fast that is on an old one is open (`backlog/06-real-phone.md`).
+
+## Traps, and looks that stand
+Until 1 January 2027 these lines stood in `docs/NEXT.md`, which each hand-off replaces. All the old lines: `git show 058651e:docs/NEXT.md`.
+- **Tunnel keeps its look** (`src/themes/phosphor/tunnel.ts`, `docs/tunnel.jpg`): the owner has seen it and likes it. Left there: in a hard bend the rim has small steps, and for a moment the end can look like a stump or a grey patch. `docs/five-minutes.jpg` still has the old one.
+- The textures of `light.ts` and of the effects share one list of units. It stands at the top of `light.ts`.
+- One step of a picture hangs on the place in the tunnel: look at many moments, not at four.
+- A scene keeps its id for ever. Only its name may change.
+- An angle that grows with the age must not go to 0 in a door: it spins back (`ringTo` in Swiss).
+- A sound that moves the whole picture must swell slowly, else each beat is a jump. The export test finds it.
+- A state must be the same picture for each scene, also when a scene has more parts than places.
+- Every file of `src/` is loaded in a worker too.
+- The test `@alone liquid 390` is red at times on a machine with no graphics chip (3 of 8 runs): the film goes back to 100 % of the sharpness and then needs 20 to 28 ms for a picture. Look at `Pace` in `src/engine/stream.ts`, not at the limit.

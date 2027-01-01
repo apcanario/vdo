@@ -25,9 +25,9 @@ test.describe('the display on the cable', () => {
   /** All that a film knows. `null` in place of what hangs on the shape of the screen. */
   const all = (p, of) => p.evaluate(of => { const q = eval(of).save(); delete q.fingers.w; delete q.fingers.h; delete q.plain.eye; return JSON.parse(JSON.stringify(q)); }, of);
 
-  test('the key is there only with a cable; one touch opens, one closes; without the display the phone goes on alone', async ({ browser }) => {
+  test('the key is there only with a cable; one touch opens, one closes; without the display the phone goes on alone @alone', async ({ browser }) => {
     const { page, plug, pull, out, end } = await phone(browser), key = page.locator('.play-out');
-    /** The film of the phone from now on: the longest time in which it stands. It may not be more than a second: a person sees that. */
+    /** The film of the phone from now on: the longest time in which it stands. It may not be more than a second: a person sees that. It is a measure of time, so nothing else runs beside it. */
     const watch = () => page.evaluate(() => { const g = globalThis.gap = { most: 0, now: 0, steps: 0 }; let was = performance.now(), t = play.film.t; const go = () => { if (globalThis.gap !== g) return; const n = performance.now(); g.now = n - was; g.most = Math.max(g.most, g.now); if (play.film.t !== t) { t = play.film.t; was = n; g.steps++; } }; const id = setInterval(() => { if (globalThis.gap !== g) clearInterval(id); go(); }, 4); });
     const goes = async when => { await page.waitForTimeout(1300); const g = await page.evaluate(() => gap); console.log(`${when}: the film of the phone stands for ${Math.round(g.most)} ms at most, ${g.steps} steps`); expect(g.most, `${when}: ms in which the film stands`).toBeLessThan(1000); expect(g.steps).toBeGreaterThan(3); }; await page.locator('.play-sign').tap(); await expect(key).toBeHidden(); await plug(); await expect(key).toBeVisible(); await page.locator('.play-sign').tap(); const tv = await out(); await expect(key).toHaveAttribute('aria-pressed', 'true'); expect(await page.evaluate(() => [play.display.live, play.display.every > 1, play.display.less < 1])).toEqual([true, true, true]);
     // nothing but the picture: no key, no sound, black round it, and a touch does nothing
