@@ -1,6 +1,6 @@
 # vdo
 
-Moving pictures that are generated, with or without sound. Circles grow until the screen is one colour, triangles open in it and turn, and so on, without a cut and without an end. Open it: https://apcanario.github.io/vdo/
+Moving pictures that are generated, with or without sound. Circles grow until the screen is one colour, triangles open in it and turn, and so on, without a cut and without an end. Open it: https://apcanario.github.io/vdo/, or in hikite: https://hikite.org/video/
 
 ![Every scene over five minutes, one row for each](docs/five-minutes.jpg)
 
@@ -19,6 +19,7 @@ Moving pictures that are generated, with or without sound. Circles grow until th
 | Phosphor | light on black with depth and an echo: a tunnel, a ribbon, a galaxy, smoke, constellations |
 | Brutalist | heavy slabs that push and hit: blocks, letters, towers, dominoes, walls that move as waves |
 | Liquid | ink on water, seen from above: contour lines, drops, combed ink, smoke, a stream |
+| Escape | the eleven living pictures of the app escape: tide, rings, light, wind, ink, drift, wave, aurora, sun, river, whirl |
 
 ## Work on it
 
