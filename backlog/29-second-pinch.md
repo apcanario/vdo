@@ -2,14 +2,14 @@
 id: 29-second-pinch
 type: code
 size: S
-state: ready
+state: doing
 blocked_by: []
 touches: src/play/hand.ts, src/play/play.test.ts
 needs_pedro:
 place: C-cloud
 model:
 done_when: with Hold on, two fingers that come down again on a picture that is nearer change nothing until they move; a test holds it
-claim:
+claim: grok/29-second-pinch 2027-01-01T20:35:37Z
 ---
 
 # With Hold on, a second pinch begins with a small step back
