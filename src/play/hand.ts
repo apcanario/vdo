@@ -13,6 +13,8 @@ export const swing = (u: number, n: number) => u >= 1 ? 0 : (1 - u) ** 2 * Math.
 export const rests = (beat: number) => Math.ceil(beat + 1.75 - 1e-6);
 /** Two fingers bring it between about 1/2 and 2 1/2 times, with no hard end: farther in, a flat scene is one colour. */
 const soft = (z: number) => { const v = Math.log(z), end = v > 0 ? Math.log(2.6) : Math.log(2.1); return Math.exp(end * Math.tanh(v / end)); };
+/** The zoom before `soft`, so a second pinch starts from the picture that is there and does not soften it again. */
+const plain = (z: number) => { const v = Math.log(z), end = v > 0 ? Math.log(2.6) : Math.log(2.1); return Math.exp(end * Math.atanh(Math.max(-1 + 1e-12, Math.min(1 - 1e-12, v / end)))); };
 interface Free { from: number; beat: number; to: number }
 const back = (f: Free, beat: number) => { const long = f.to - f.from; return swing((beat - f.from) / long, Math.max(1, Math.round(long))); };
 interface Finger { id: number; x: number; y: number }
@@ -35,7 +37,7 @@ export class Fingers {
   private offset(t: number) { const k = Math.exp(-(t - this.off.t) / this.off.by); return { x: this.off.x * k, y: this.off.y * k }; }
   down(id: number, x: number, y: number, t: number, beat: number) {
     if (this.l.some(f => f.id === id) || this.l.length > 1) return; const k = this.much(t, beat); if (this.l[0]?.id === LOOP) { this.l = []; this.close(t); this.unturn(beat); } const first = !this.l.length; this.kept = false; this.l.push({ id, x, y }); this.struck = t; this.hits++;
-    if (first) { this.lead(t, beat, k); this.free = null; this.ways.push({ x, y, x0: x, y0: y, t, done: null }); } else { const s = this.span(), q = this.turned(beat); this.pair = { d: s.d, a: s.a, zoom: q.zoom, turn: q.turn }; this.two = { x: s.x, y: s.y, turn: q.turn, zoom: q.zoom }; this.twoFree = null; }
+    if (first) { this.lead(t, beat, k); this.free = null; this.ways.push({ x, y, x0: x, y0: y, t, done: null }); } else { const s = this.span(), q = this.turned(beat); this.pair = { d: s.d, a: s.a, zoom: plain(q.zoom), turn: q.turn }; this.two = { x: s.x, y: s.y, turn: q.turn, zoom: q.zoom }; this.twoFree = null; }
   }
   private span() { const [a, b] = this.l, x = b.x - a.x, y = b.y - a.y; return { d: Math.max(.05, Math.hypot(x, y)), a: Math.atan2(y, x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   move(id: number, x: number, y: number, t: number, long: number) {
