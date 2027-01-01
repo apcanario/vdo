@@ -107,10 +107,6 @@ Found with DT-7, which changes no picture below 900 px.
 
 Found with DT-7. One finger on the picture has keys (the arrows and Enter), and a mouse has the wheel for two. By keys alone the picture cannot come nearer or turn. The keys + and - are the tempo already, so it needs others.
 
-### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S)
-
-Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
-
 ### 34-black-on-the-tv · The page on the TV begins black, and its limit does not know (S)
 
 Found by reading, with VD-34; not measured. The page on the TV (`src/play/screen.ts`) is black until its film begins, and black again when Play is closed. The limit of the flashes there does not know of that black, so it could be one step of the light too many: the fault that Play itself had (`backlog/33`). A way: `screen.ts` tells it as `Host.give` does.
@@ -200,6 +196,12 @@ One fault in all of them: something came on the screen that the limit did not kn
 - **A picture that is shown late.** Found when the check of GitHub was red once (Play closes with other colours, 2.5). The limit looks back 1.1 s from when a picture was made, and a page that stands still shows it later, so five turns could be seen in one second. With stalls of 0.16 s put in on purpose: the version of VD-33 1 of 12, this one 2 of 12, and with the repair 0 of 14, and 0 of 6 with stalls of 0.6 s (0 of 52 with a first form of it, which did not reach past 0.5 s). The worker knows by the next request that the last picture is there, and counts from then (`Calm.shown`).
 
 A calm bar and calm fingers: black at once, no picture held back, the first picture of Watch is the last one of Play. The limit is the same: two flashes, .07, four turns, 1.1 s. Not measured: the black of the page on the TV, `backlog/34`.
+
+### 32-memory-test-at-its-time · The memory test is red at times on the slowest machine of GitHub (S · closed 2027-01-01)
+
+Found with DT-7. "the memory of the page: no more for minutes than for one minute" may take 4 minutes. On the EPYC 7763 it took 3.9 and 4.0 and once came to its end; on the 9V74 3.0, on the Xeon 6975P-C 2.2 and 2.3, on the Xeon 8370C 3.7. A way: a film that is drawn quicker, with as many seconds.
+
+1 January 2027: it was red two times of two on the gate of pull request 40 (EPYC 7763 and Xeon 8370C). Measured: the time goes into the drawing of each picture, not into the measure of the memory. Each of the two films has a test of its own now, of the scene Stripes.
 
 ### 31-flash-when-play-closes · Play closes with a recorded bar: more flashes than the limit (S)
 
