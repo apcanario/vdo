@@ -54,6 +54,17 @@ test.describe('the desktop', () => {
     await page.locator('.play-tint').click(); await look('the colours of the desk'); await other.close(); await end();
   });
 
+  for (const size of [[390, 844], [899, 800], [850, 390]]) test(`${size.join(' x ')}: Kept in Advanced has no key for the picture that it hides`, async ({ browser }) => {
+    const { page, end } = await open(browser, size); await page.getByRole('button', { name: /^Keep/ }).click(); await page.getByRole('radio', { name: 'Advanced' }).click(); await expect(page.locator('.square')).toBeVisible();
+    await page.locator('.views button', { hasText: 'Kept' }).click(); await expect(page.locator('.pic')).toHaveCount(1); await expect(page.locator('.square')).toBeHidden(); await page.locator('.views button').first().click(); await expect(page.locator('.square')).toBeVisible(); await end();
+  });
+
+  for (const size of [[850, 390], [720, 360], [640, 360]]) test(`${size.join(' x ')}: two screens on a phone on its side: the word stands on the picture, and no key covers it`, async ({ browser }) => {
+    const { c, page, end } = await open(browser, size); await play(page); await page.locator('.play-sign').click(); const [other] = await Promise.all([c.waitForEvent('page'), page.locator('.play-out').click()]); await page.waitForFunction(() => document.querySelector('.play.desk.lies')); const word = page.locator('.play-note'); await expect(word).toBeVisible();
+    const n = await word.boundingBox(), p = await page.locator('.play-place').boundingBox(); expect(n.x).toBeGreaterThanOrEqual(p.x); expect(n.x + n.width, 'not under the keys at the right').toBeLessThanOrEqual(p.x + p.width + .5); expect(n.y).toBeGreaterThanOrEqual(p.y); expect(n.y + n.height, 'not under the keys below').toBeLessThanOrEqual(p.y + p.height + .5);
+    expect(await word.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1), 'the word is whole').toBe(true); await other.close(); await end();
+  });
+
   for (const size of [[390, 844], [899, 800]]) test(`${size[0]}: below 900 px the sizes and places are the old ones`, async ({ browser }) => {
     const { page, end } = await open(browser, size), read = l => page.evaluate(l => Object.fromEntries(l.map(([q, k]) => [q, getComputedStyle(document.querySelector(q))[k]])), l);
     await page.getByRole('radio', { name: 'Advanced' }).click(); expect(await read([['.hint', 'fontSize'], ['.sf-sections button', 'fontSize'], ['.square', 'bottom'], ['.sf-body', 'position']])).toEqual({ '.hint': '13px', '.sf-sections button': '13px', '.square': '20px', '.sf-body': 'static' }); expect(await read([['.square', 'right']])).toEqual({ '.square': '16px' });

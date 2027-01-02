@@ -22,6 +22,7 @@ export class Sounds {
     } else { out.connect(c.destination); if (of === 'file') { const s = this.src = c.createBufferSource(); s.buffer = this.file!.buffer; s.loop = true; s.connect(out); s.start(0, this.turn % this.file!.buffer.duration); this.from = c.currentTime - this.turn; } else this.next = Math.ceil(pos - .02); }
     this.on = of;
   }
+  /** The sound goes on over a film that counts its beats from another place: Play opens, or Watch comes back. */ again(pos: number) { if (this.on === 'beat') this.next = Math.ceil(pos - .02); }
   /** Keeps the beat some moments ahead of the film. `pos`: beats of now. */
   tick(pos: number, long: number, seed: number) { if (this.on !== 'beat' || !this.ctx || !this.out) return; if (this.next < pos - 1) this.next = Math.ceil(pos); while ((this.next - pos) * long < AHEAD) { beat(this.ctx, this.out, seed, this.next, this.ctx.currentTime + Math.max(.005, (this.next - pos) * long), long); this.next++; } }
   hear(): Bands | null { if (this.on === 'none' || this.ctx?.state !== 'running') return null; this.node!.getFloatTimeDomainData(this.buf as Float32Array<ArrayBuffer>); return listenTo(this.buf, 0, this.ctx.sampleRate); }

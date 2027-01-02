@@ -122,7 +122,6 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
   /* a word that comes stands under the row of views, and the key lies on the picture, as far from both its edges */
   #app:is([data-side=right], [data-side=left])[data-mode=advanced] .toast { top: 60px; }
   #app:is([data-side=right], [data-side=left]):not(.whole) .square { right: 36px; bottom: 36px; } #app:is([data-side=right], [data-side=left]) .body:has(.square) .note { bottom: 96px; }
-  #app .over:not([hidden]) ~ .square { display: none; }
   /* what only a screen reader hears scrolls with the panel */
   #app .sf-body { position: relative; }
 }
