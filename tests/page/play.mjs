@@ -93,6 +93,16 @@ test.describe('Play', () => {
     await page.locator('.play-wake').focus(); await page.keyboard.press('Enter'); await expect.poll(away).toBe(false); await end();
   });
 
+  test('the sound Beat goes on when Play opens over a film that runs for long, and when Watch comes back: the next beat sounds within one beat', async ({ browser }) => {
+    const { page, end } = await open(browser); await page.evaluate(() => play.close());
+    await page.evaluate(() => { vdo.run.put(s => ({ ...s, work: { ...s.work, source: 'beat' } })); film.play(vdo.run.s); }); await page.waitForFunction(() => film.sounds.on === 'beat');
+    /** Beats from now to the next one that sounds. 1, and what is planned ahead of it (.16 s), is the most. */ const wait = where => page.evaluate(where => { const p = where === 'play' ? play.film : null, at = p ? p.beat : film.stats.pos; return { to: film.sounds.next - at, most: 1.1 + .16 / (p ? p.long : 60 / 200) }; }, where);
+    await page.evaluate(() => { film.pos = 40.3; }); await page.waitForFunction(() => film.stats.pos > 40.4 && film.sounds.next > 40);
+    await page.locator('#app .play-door').tap(); await page.waitForFunction(() => play.film?.stats.shown > 1); const a = await wait('play'); expect(a.to, 'Play opens').toBeLessThanOrEqual(a.most); expect(a.to).toBeGreaterThan(-.5);
+    await page.evaluate(() => { film.pos = 2.3; play.film.beat = 60.3; }); await page.waitForFunction(() => film.sounds.next > 60);
+    await page.evaluate(() => play.close()); await page.waitForFunction(() => film.on && film.stats.pos > 2.3); const b = await wait('watch'); expect(b.to, 'Watch comes back').toBeLessThanOrEqual(b.most); expect(b.to).toBeGreaterThan(-.5); await end();
+  });
+
   test('the whole screen, in Watch and in Play: the picture has all of it and the film goes on; the square key, Back and Escape bring the rest back; and Play is there after Advanced too', async ({ browser }) => {
     test.setTimeout(60000); const { page, end } = await open(browser, SIZES.phone, '/', { first: FIRST }), [w, h] = SIZES.phone, key = page.locator('#app .square'), box = () => page.locator('.stage canvas').boundingBox(), pos = () => page.evaluate(() => film.stats.pos), full = () => page.evaluate(() => !!document.fullscreenElement), away = () => page.evaluate(() => document.querySelector('.play').classList.contains('away'));
     /* The page gives the picture the size of its place in its next frame, which can come late: what is taken before that is the size of the mode before. */

@@ -2,7 +2,7 @@
 id: 25-beat-when-play-opens
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: src/mirrors/vdo/sound.ts, src/play/page.ts
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: with the sound Beat on, the next beat sounds within one beat after Play opens and after Watch comes back
 claim:
+closed: 2027-01-02
 ---
 
 # The beat is silent for a while when Play opens

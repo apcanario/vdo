@@ -93,16 +93,6 @@ A way: let the worker draw the first picture of a standing film too. That is a c
 
 Found by a fresh review of VD-9, moved here with VD-9.2. A scene of the same theme goes through a door and stands on the bar. A scene of another theme begins on the bar and comes over the last picture in 0.35 s: two pictures lie over each other, which no other change of the app does. Two themes have two shaders, so a door that both share does not exist. A way to look at: the full screen of one colour, which every scene can reach (`cover`, `clear`), as the state that both share.
 
-### 25-beat-when-play-opens · The beat is silent for a while when Play opens (S)
-
-Found with VD-9.3, and in the version before it too. `Sounds.next` is the number of the next beat that sounds. Watch counts its beats from the start of the film, Play begins at 0. So when Play opens over a film that has run for 15 beats, the next beat that sounds is the 15th of Play: measured, `next` 15 at beat 2.3. The way back to Watch has the same fault the other way round. `tick` puts `next` right only when it lies behind. A way: also when it lies more than two beats ahead.
-
-### 27-below-900 · Two faults of the desktop are there below 900 px too (S)
-
-Found with DT-7, which changes no picture below 900 px.
-1. In Advanced, the view Kept: the square key for the whole screen stands over the kept films. The rule in `play.css` that hides it (`.over:not([hidden]) ~ .square`) is weaker than the one that shows it (`#app .square`). On the desktop it is repaired in `app.css`.
-2. Play with two screens, a phone on its side: the word "The picture is in the other window" stands in the middle of the page, so the keys cover its end. On the desktop it stands on the picture.
-
 ### 28-two-fingers-by-keys · Two fingers in Play cannot be played by keys (S)
 
 Found with DT-7. One finger on the picture has keys (the arrows and Enter), and a mouse has the wheel for two. By keys alone the picture cannot come nearer or turn. The keys + and - are the tempo already, so it needs others.
@@ -235,11 +225,21 @@ A trap: the part "without the limit" draws on a canvas of its own, and the film 
 
 Found by reading, in the review of DT-7; older than it, and not seen on a screen. `Fingers.move` in `src/play/hand.ts` puts the zoom that was kept through `soft` a second time, so about 1.87 becomes about 1.73 as soon as two fingers move again. The wheel of a mouse has it too.
 
+### 27-below-900 · Two faults of the desktop are there below 900 px too (S · closed 2027-01-02)
+
+Found with DT-7, which changes no picture below 900 px.
+1. In Advanced, the view Kept: the square key for the whole screen stands over the kept films. The rule in `play.css` that hides it (`.over:not([hidden]) ~ .square`) is weaker than the one that shows it (`#app .square`). On the desktop it is repaired in `app.css`.
+2. Play with two screens, a phone on its side: the word "The picture is in the other window" stands in the middle of the page, so the keys cover its end. On the desktop it stands on the picture.
+
 ### 26-output-test-at-its-limit · A test of Output is red at times (S)
 
 Found with VD-9.3. "Output while the limit of the flashes holds the picture back" compares the two windows in 8 x 8 points and asks for less than 12 of 255. On a busy machine with no graphics chip it was red in 2 of 10 runs of the version before (13 and 15) and in 4 of 10 of VD-9.3 (12 to 18). A cause to look at first: two pictures of different size are made small in one step, so a point beside an edge can fall on the other side of it, and which film is on when the test stops the clock is not always the same. Do not make the limit wider.
 
 Repaired with DT-7, where GitHub showed it twice, and a second test that measured in the same way ("the second window comes and goes" in `tests/page/loop.mjs`). The cause: two canvases of different size were compared in 64 single points, and beside an edge such points differ. Over 150 moments they differ by up to 21 in the version before and 30 in DT-7; at 12 or more in 20 and 21 of the 150. The means of the same 8 x 8 fields differ by 2 at most in both: the windows show the same picture. Both tests take the means now (`fields` in `tests/page/hand.mjs`), which is another measure, with a limit of 6 where 2 is the most that was seen. 20 runs of 20 are green for each, on four cores with a load of 8; with a fifth of the old picture left in the window on purpose the first test is red.
+
+### 25-beat-when-play-opens · The beat is silent for a while when Play opens (S · closed 2027-01-02)
+
+Found with VD-9.3, and in the version before it too. `Sounds.next` is the number of the next beat that sounds. Watch counts its beats from the start of the film, Play begins at 0. So when Play opens over a film that has run for 15 beats, the next beat that sounds is the 15th of Play: measured, `next` 15 at beat 2.3. The way back to Watch has the same fault the other way round. `tick` puts `next` right only when it lies behind. A way: also when it lies more than two beats ahead.
 
 ### 21-late-frame · VD-27 and VD-30: two tests that were red at times on a slow machine (S)
 
